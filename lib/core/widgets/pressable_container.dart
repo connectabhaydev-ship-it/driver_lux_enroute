@@ -71,12 +71,29 @@ class _PressableContainerState extends State<PressableContainer>
   /// False once disposed, so a cancelled press never touches the controller.
   bool _alive = true;
 
+  /// The route's cover animation: runs when another screen is pushed on top
+  /// (or popped back off). Watched to drop an unfinished press.
+  Animation<double>? _cover;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A tap that opened another screen: drop the press at once. Otherwise
-    // the covered route's muted ticker would replay it on coming back.
-    if (ModalRoute.isCurrentOf(context) == false) _controller.value = 0;
+    // Hidden under a screen this route's cover animation doesn't see (a tab
+    // inside the shell covered by a root route): drop the press too, or the
+    // muted ticker replays it on coming back.
+    if (!TickerMode.valuesOf(context).enabled) _controller.value = 0;
+    final cover = ModalRoute.of(context)?.secondaryAnimation;
+    if (identical(cover, _cover)) return;
+    _cover?.removeStatusListener(_onCoverStatus);
+    _cover = cover?..addStatusListener(_onCoverStatus);
+  }
+
+  /// A screen opened on top of (or popped off) this one: abort the press at
+  /// once instead of finishing it, so it never replays on coming back.
+  /// `isCurrent` isn't used: a router (go_router) swaps pages during build,
+  /// when the covered route doesn't notify its dependents.
+  void _onCoverStatus(AnimationStatus status) {
+    if (status.isAnimating) _controller.value = 0;
   }
 
   void _onTapUp(TapUpDetails _) {
@@ -85,11 +102,12 @@ class _PressableContainerState extends State<PressableContainer>
       return;
     }
     unawaited(Feedback.forTap(context));
-    widget.onTap!();
-    // Keep the pressed state visible briefly even on a quick tap.
+    // Keep the pressed state visible briefly even on a quick tap. Started
+    // before onTap, so a screen it opens can still abort it.
     _controller.forward().whenCompleteOrCancel(() {
       if (_alive) unawaited(_controller.reverse());
     });
+    widget.onTap!();
   }
 
   void _onLongPress() {
@@ -101,6 +119,7 @@ class _PressableContainerState extends State<PressableContainer>
   @override
   void dispose() {
     _alive = false;
+    _cover?.removeStatusListener(_onCoverStatus);
     _controller.dispose();
     super.dispose();
   }

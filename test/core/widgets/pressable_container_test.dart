@@ -1,3 +1,4 @@
+import 'package:driver_lux_enroute/core/design_system/tokens/app_motion.dart';
 import 'package:driver_lux_enroute/core/widgets/pressable_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,10 +133,114 @@ void main() {
 
     await tester.tap(find.byKey(key));
     await tester.pump();
+    await tester.pump(AppMotion.instant ~/ 2);
     expect(scale(), 1, reason: 'press dropped once the route is covered');
 
     await tester.pumpAndSettle();
     nav.currentState!.pop();
+    await tester.pump();
+    expect(scale(), 1);
+    await tester.pumpAndSettle();
+    expect(scale(), 1);
+  });
+
+  testWidgets('a router-driven page push also drops the press', (tester) async {
+    // Routers (go_router) rebuild the Navigator's pages during build.
+    final pages = ValueNotifier<List<Page<void>>>([]);
+    addTearDown(pages.dispose);
+    const key = ValueKey('pressable');
+    const second = MaterialPage<void>(
+      key: ValueKey('second'),
+      child: Scaffold(),
+    );
+    pages.value = [
+      MaterialPage<void>(
+        key: const ValueKey('first'),
+        child: Scaffold(
+          body: Center(
+            child: PressableContainer(
+              key: key,
+              onTap: () => pages.value = [...pages.value, second],
+              child: const SizedBox.square(dimension: 50),
+            ),
+          ),
+        ),
+      ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder<List<Page<void>>>(
+          valueListenable: pages,
+          builder: (_, value, _) => Navigator(
+            pages: value,
+            onDidRemovePage: (page) =>
+                pages.value = [...pages.value]..remove(page),
+          ),
+        ),
+      ),
+    );
+    double scale() => tester
+        .widget<ScaleTransition>(
+          find.descendant(
+            of: find.byKey(key, skipOffstage: false),
+            matching: find.byType(ScaleTransition, skipOffstage: false),
+          ),
+        )
+        .scale
+        .value;
+
+    await tester.tap(find.byKey(key));
+    await tester.pump();
+    await tester.pump(AppMotion.instant ~/ 2);
+    expect(scale(), 1, reason: 'press dropped once the route is covered');
+
+    await tester.pumpAndSettle();
+    pages.value = pages.value.sublist(0, 1);
+    await tester.pump();
+    expect(scale(), 1);
+    await tester.pumpAndSettle();
+    expect(scale(), 1);
+  });
+
+  testWidgets('a tab covered by a root route keeps no press', (tester) async {
+    final root = GlobalKey<NavigatorState>();
+    const key = ValueKey('pressable');
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: root,
+        // A nested navigator, like a shell tab.
+        home: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: Center(
+                child: PressableContainer(
+                  key: key,
+                  onTap: () => root.currentState!.push(
+                    MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+                  ),
+                  child: const SizedBox.square(dimension: 50),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final state = tester.state(find.byKey(key));
+    double scale() => tester
+        .widget<ScaleTransition>(
+          find.descendant(
+            of: find.byKey(key, skipOffstage: false),
+            matching: find.byType(ScaleTransition, skipOffstage: false),
+          ),
+        )
+        .scale
+        .value;
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byKey(key, skipOffstage: false)), same(state));
+    root.currentState!.pop();
     await tester.pump();
     expect(scale(), 1);
     await tester.pumpAndSettle();

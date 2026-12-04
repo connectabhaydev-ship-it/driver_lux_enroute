@@ -135,8 +135,6 @@ class _AppToastState extends State<AppToast>
                           Text(
                             title ?? widget.message,
                             key: CommonWidgetKeys.toastTitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: context.text.titleSmall?.copyWith(
                               color: colors.onSurface,
                             ),
@@ -146,8 +144,6 @@ class _AppToastState extends State<AppToast>
                             Text(
                               widget.message,
                               key: CommonWidgetKeys.toastMessage,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: context.text.bodySmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
