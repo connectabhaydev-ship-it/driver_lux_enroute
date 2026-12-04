@@ -49,5 +49,11 @@ require_env_file() {
 # Regenerates env classes (envied bakes values in at codegen time) and assets.
 run_codegen() {
   echo "▸ Code generation (env, assets)…"
+  # build_runner doesn't track env/.env.* as inputs, so an edited env file
+  # alone never regenerates. Drop the stale generated class to force it.
+  local generated="lib/config/env/env_${FLAVOR}.g.dart"
+  if [ -f "$generated" ] && [ "$ENV_FILE" -nt "$generated" ]; then
+    rm -f "$generated"
+  fi
   dart run build_runner build --delete-conflicting-outputs >/dev/null
 }

@@ -148,6 +148,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 
 ## Form field titles
 - A field's title is a separate `FieldTitle` widget placed by the screen above the field. Fields (`CustomFormField`, `EmailField`, `PasswordField`, `PhoneField`, `AppSelectField`) never carry their own title.
+- **No helper text under fields.** Don't add hint/rule lines below a field (e.g. "*Use at least 8 characters."), even if a design shows one; no `helperText` either. Requirements are reported by the field's validator error only.
 
 ## Toasts
 - A user-triggered action that succeeds (send/resend code, reset password, save, submit …) shows `alertService.showSuccessMessage(...)` wherever it fits the UX. Failures show `showErrorMessage`.

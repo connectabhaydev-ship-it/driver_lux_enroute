@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "594489171540",
+    "project_id": "lux-enroute-d4397",
+    "storage_bucket": "lux-enroute-d4397.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594489171540:android:c2157ac76357b5876397c1",
+        "android_client_info": {
+          "package_name": "com.luxenroute.customer.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvsC-rcslngw_rjpu_SiXLZY_H22X5Fmk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594489171540:android:8bdac5879324e8cf6397c1",
+        "android_client_info": {
+          "package_name": "com.luxenroute.driver.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvsC-rcslngw_rjpu_SiXLZY_H22X5Fmk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

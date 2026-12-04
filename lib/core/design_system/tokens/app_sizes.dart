@@ -111,6 +111,16 @@ abstract final class AppSizes {
 
   /// Empty-state illustration box.
   static const double emptyStateImage = 240;
+
+  /// Document image card (design: Vehicle Details "Choose Image" box).
+  static const double imageUploadTileHeight = 112;
+
+  /// Round box behind the camera icon in an empty image card.
+  static const double imageUploadIconBox = 36;
+
+  /// Dashed border of an empty image card: dash / gap.
+  static const double uploadDash = 6;
+  static const double uploadDashGap = 4;
   static const double vehicleThumbWidth = 120; // design: trip card car image
   static const double vehicleThumbHeight = 80;
 

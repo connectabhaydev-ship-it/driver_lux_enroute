@@ -1941,6 +1941,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a note for your driver (optional)'**
   String get kNotes;
+
+  /// Welcome: tagline under the logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your premium ride experience starts here. Sign in to manage your rides with ease.'**
+  String get kDriverWelcomeTagline;
+
+  /// Welcome: text before the Sign Up link.
+  ///
+  /// In en, this message translates to:
+  /// **'New to LUX Enroute?'**
+  String get kNewToLuxEnroute;
+
+  /// Login: subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to your LUX Enroute driver account to manage your rides and get back on the road.'**
+  String get kDriverSignInSubtitle;
+
+  /// No description provided for @kVehicleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Details'**
+  String get kVehicleDetails;
+
+  /// No description provided for @kVehicleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Type'**
+  String get kVehicleType;
+
+  /// No description provided for @kSelectVehicleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Vehicle Type'**
+  String get kSelectVehicleType;
+
+  /// No description provided for @kVehicleMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Make'**
+  String get kVehicleMake;
+
+  /// Vehicle Details: hint of the make field (e.g. Mercedes).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your vehicle make'**
+  String get kVehicleMakeHint;
+
+  /// No description provided for @kVehiclePlateNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Registration Plate Number'**
+  String get kVehiclePlateNumber;
+
+  /// No description provided for @kVehiclePlateNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your plate number'**
+  String get kVehiclePlateNumberHint;
+
+  /// No description provided for @kChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Image'**
+  String get kChooseImage;
+
+  /// No description provided for @kTapToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to upload'**
+  String get kTapToUpload;
+
+  /// Vehicle Details: a required image card is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add your {document}.'**
+  String kDocumentRequired(String document);
+
+  /// No description provided for @kProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Photo'**
+  String get kProfilePhoto;
+
+  /// No description provided for @kDrivingLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving License'**
+  String get kDrivingLicense;
+
+  /// No description provided for @kVehicleRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Registration'**
+  String get kVehicleRegistration;
+
+  /// No description provided for @kVehicleInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Insurance'**
+  String get kVehicleInsurance;
+
+  /// No description provided for @kTcpCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'TCP Certificate'**
+  String get kTcpCertificate;
+
+  /// No description provided for @kIdCardInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance ID Card'**
+  String get kIdCardInsurance;
+
+  /// No description provided for @kVehicleInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Inspection'**
+  String get kVehicleInspection;
+
+  /// No description provided for @kVehicleTypeSedan.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedan'**
+  String get kVehicleTypeSedan;
+
+  /// No description provided for @kVehicleTypeSuv.
+  ///
+  /// In en, this message translates to:
+  /// **'SUV'**
+  String get kVehicleTypeSuv;
+
+  /// No description provided for @kVehicleTypeBusinessSuv.
+  ///
+  /// In en, this message translates to:
+  /// **'Business SUV'**
+  String get kVehicleTypeBusinessSuv;
+
+  /// No description provided for @kVehicleTypeFirstClass.
+  ///
+  /// In en, this message translates to:
+  /// **'First Class'**
+  String get kVehicleTypeFirstClass;
+
+  /// No description provided for @kSignUpCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up completed successfully'**
+  String get kSignUpCompletedTitle;
+
+  /// Sign-up completed: the admin reviews the driver before they can log in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is pending review with us. You will be notified soon.'**
+  String get kSignUpCompletedMessage;
+
+  /// No description provided for @kGoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Home'**
+  String get kGoHome;
 }
 
 class _AppLocalizationsDelegate

@@ -496,5 +496,55 @@
   "kNotes": "Add a note for your driver (optional)",
   "@kNotes": {
     "description": "Ride Summary: note for the driver, field hint."
-  }
+  },
+  "kDriverWelcomeTagline": "Your premium ride experience starts here. Sign in to manage your rides with ease.",
+  "@kDriverWelcomeTagline": {
+    "description": "Welcome: tagline under the logo."
+  },
+  "kNewToLuxEnroute": "New to LUX Enroute?",
+  "@kNewToLuxEnroute": {
+    "description": "Welcome: text before the Sign Up link."
+  },
+  "kDriverSignInSubtitle": "Log in to your LUX Enroute driver account to manage your rides and get back on the road.",
+  "@kDriverSignInSubtitle": {
+    "description": "Login: subtitle."
+  },
+  "kVehicleDetails": "Vehicle Details",
+  "kVehicleType": "Vehicle Type",
+  "kSelectVehicleType": "Select Vehicle Type",
+  "kVehicleMake": "Vehicle Make",
+  "kVehicleMakeHint": "Enter your vehicle make",
+  "@kVehicleMakeHint": {
+    "description": "Vehicle Details: hint of the make field (e.g. Mercedes)."
+  },
+  "kVehiclePlateNumber": "Vehicle Registration Plate Number",
+  "kVehiclePlateNumberHint": "Enter your plate number",
+  "kChooseImage": "Choose Image",
+  "kTapToUpload": "Tap to upload",
+  "kDocumentRequired": "Please add your {document}.",
+  "@kDocumentRequired": {
+    "description": "Vehicle Details: a required image card is empty.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "kProfilePhoto": "Profile Photo",
+  "kDrivingLicense": "Driving License",
+  "kVehicleRegistration": "Vehicle Registration",
+  "kVehicleInsurance": "Vehicle Insurance",
+  "kTcpCertificate": "TCP Certificate",
+  "kIdCardInsurance": "Insurance ID Card",
+  "kVehicleInspection": "Vehicle Inspection",
+  "kVehicleTypeSedan": "Sedan",
+  "kVehicleTypeSuv": "SUV",
+  "kVehicleTypeBusinessSuv": "Business SUV",
+  "kVehicleTypeFirstClass": "First Class",
+  "kSignUpCompletedTitle": "Sign up completed successfully",
+  "kSignUpCompletedMessage": "Your profile is pending review with us. You will be notified soon.",
+  "@kSignUpCompletedMessage": {
+    "description": "Sign-up completed: the admin reviews the driver before they can log in."
+  },
+  "kGoHome": "Go Home"
 }

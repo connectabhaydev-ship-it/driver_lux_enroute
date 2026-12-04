@@ -17,20 +17,23 @@ abstract final class ApiEndpoints {
   const ApiEndpoints._();
 
   // ── Auth ──
-  static const String login = '/api/auth/login';
+  static const String login = '/api/auth/driver/login';
+
+  /// Shared by riders and drivers.
   static const String logout = '/api/auth/logout';
-  static const String resetPassword = '/api/auth/password/reset/mobile';
-  static const String changePassword = '/api/auth/password/change';
-  static const String deleteMyAccount = '/api/users/delete/my/account';
+  static const String resetPassword = '/api/auth/driver/password/reset/mobile';
+  static const String changePassword = '/api/auth/driver/password/change';
+  static const String deleteMyAccount = '/api/driver/delete/my/account';
 
   // ── OTP ──
   static const String otpCreate = '/api/otp/create';
   static const String otpVerify = '/api/otp/verify';
 
-  // ── Users ──
-  static const String register = '/api/users';
-  static const String checkUserAvailability = '/api/users/verify';
-  static const String userProfile = '/api/users/profile';
+  // ── Drivers ──
+  /// `POST`: creates a driver pending admin approval (no session).
+  static const String register = '/api/driver';
+  static const String checkUserAvailability = '/api/driver/verify';
+  static const String userProfile = '/api/driver/profile';
 
   /// `PUT`: same path as [register].
   static const String updateProfile = register;

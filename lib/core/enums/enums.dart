@@ -7,6 +7,7 @@ export 'card_funding.dart';
 export 'card_scheme.dart';
 export 'contact_change_step.dart';
 export 'dispatch_status.dart';
+export 'driver_document.dart';
 export 'driver_status.dart';
 export 'fare_component_type.dart';
 export 'greeting_period.dart';

@@ -3,5 +3,6 @@
 /// Rules: docs/project/rules.md → "Appium widget keys"; guide: docs/project/widget-keys.md.
 library;
 
+export 'auth_widget_keys.dart';
 export 'common_widget_keys.dart';
 export 'splash_widget_keys.dart';

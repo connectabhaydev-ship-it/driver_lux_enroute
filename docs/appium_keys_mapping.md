@@ -2,7 +2,7 @@
 
 Generated 2026-12-04 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**41 keys** · 4 of them are key builders that end with an id (shown as `<id>`).
+**86 keys** · 6 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,48 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | added | `auth_welcome_page` | Auth | Welcome | Page root | `Scaffold` | wait | `AuthWidgetKeys.welcomePage` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_welcome_taglineText` | Auth | Welcome | Tagline under the logo | `Text` | read | `AuthWidgetKeys.welcomeTaglineText` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_welcome_emailButton` | Auth | Welcome | "Continue with email" | `AppButton` | tap | `AuthWidgetKeys.welcomeEmailButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_welcome_appleButton` | Auth | Welcome | "Continue with Apple" | `AppButton` | tap | `AuthWidgetKeys.welcomeAppleButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_welcome_googleButton` | Auth | Welcome | "Continue with Google" | `AppButton` | tap | `AuthWidgetKeys.welcomeGoogleButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_welcome_signUpLink` | Auth | Welcome | "Sign Up" link | `AppTextLink` | tap | `AuthWidgetKeys.welcomeSignUpLink` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
+| 2026-12-04 | added | `auth_login_page` | Auth | Login | Page root | `Scaffold` | wait | `AuthWidgetKeys.loginPage` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_login_emailField` | Auth | Login | Email | `EmailField` | type | `AuthWidgetKeys.loginEmailField` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_login_passwordField` | Auth | Login | Password | `PasswordField` | type | `AuthWidgetKeys.loginPasswordField` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_login_forgotPasswordLink` | Auth | Login | "Forgot password?" | `AppTextLink` | tap | `AuthWidgetKeys.loginForgotPasswordLink` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_login_loginButton` | Auth | Login | "Login" | `AppButton` | tap | `AuthWidgetKeys.loginButton` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_login_signUpLink` | Auth | Login | "Sign Up" link | `AppTextLink` | tap | `AuthWidgetKeys.loginSignUpLink` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_legal_termsLink` | Auth | Login | "Terms of Service" | `AppTextLink` | tap | `AuthWidgetKeys.termsLink` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_legal_privacyLink` | Auth | Login | "Privacy Policy" | `AppTextLink` | tap | `AuthWidgetKeys.privacyLink` | `lib/features/auth/presentation/screens/login_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_page` | Auth | Sign up | Page root | `Scaffold` | wait | `AuthWidgetKeys.signUpPage` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_fullNameField` | Auth | Sign up | Full name | `CustomFormField` | type | `AuthWidgetKeys.signUpFullNameField` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_emailField` | Auth | Sign up | Email | `EmailField` | type | `AuthWidgetKeys.signUpEmailField` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_phoneField` | Auth | Sign up | Phone number | `PhoneField` | type | `AuthWidgetKeys.signUpPhoneField` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_passwordField` | Auth | Sign up | Password | `PasswordField` | type | `AuthWidgetKeys.signUpPasswordField` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_termsCheckbox` | Auth | Sign up | Accept terms | `AppCheckbox` | tap | `AuthWidgetKeys.signUpTermsCheckbox` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_createAccountButton` | Auth | Sign up | "Create Account" | `AppButton` | tap | `AuthWidgetKeys.signUpCreateAccountButton` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_signUp_loginLink` | Auth | Sign up | "Log in" link | `AppTextLink` | tap | `AuthWidgetKeys.signUpLoginLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-04 | added | `auth_verifyOtp_page` | Auth | Verify code (sign-up + reset) | Page root | `Scaffold` | wait | `AuthWidgetKeys.verifyOtpPage` | `lib/features/auth/presentation/screens/verify_otp_screen.dart` |
+| 2026-12-04 | added | `auth_verifyOtp_verifyButton` | Auth | Verify code (sign-up + reset) | "Verify" | `AppButton` | tap | `AuthWidgetKeys.verifyOtpVerifyButton` | `lib/features/auth/presentation/screens/verify_otp_screen.dart` |
+| 2026-12-04 | added | `auth_verifyOtp_changeLink` | Auth | Verify code (sign-up + reset) | "Change email" / "Change phone number" | `AppTextLink` | tap | `AuthWidgetKeys.verifyOtpChangeLink` | `lib/features/auth/presentation/screens/verify_otp_screen.dart` |
+| 2026-12-04 | added | `auth_forgotPassword_page` | Auth | Forgot password | Page root | `Scaffold` | wait | `AuthWidgetKeys.forgotPasswordPage` | `lib/features/auth/presentation/screens/forgot_password_screen.dart` |
+| 2026-12-04 | added | `auth_forgotPassword_sendButton` | Auth | Forgot password | "Send Verification Code" | `AppButton` | tap | `AuthWidgetKeys.forgotPasswordSendButton` | `lib/features/auth/presentation/screens/forgot_password_screen.dart` |
+| 2026-12-04 | added | `auth_resetPassword_page` | Auth | Reset password | Page root | `Scaffold` | wait | `AuthWidgetKeys.resetPasswordPage` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
+| 2026-12-04 | added | `auth_resetPassword_passwordField` | Auth | Reset password | New password | `PasswordField` | type | `AuthWidgetKeys.resetPasswordField` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
+| 2026-12-04 | added | `auth_resetPassword_confirmField` | Auth | Reset password | Confirm password | `PasswordField.confirm` | type | `AuthWidgetKeys.resetPasswordConfirmField` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
+| 2026-12-04 | added | `auth_resetPassword_resetButton` | Auth | Reset password | "Reset Password" | `AppButton` | tap | `AuthWidgetKeys.resetPasswordButton` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_page` | Auth | Vehicle details (sign-up step 3) | Page root | `Scaffold` | wait | `AuthWidgetKeys.vehicleDetailsPage` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_vehicleTypeField` | Auth | Vehicle details (sign-up step 3) | Vehicle type | `AppSelectField` | tap | `AuthWidgetKeys.vehicleDetailsVehicleTypeField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_vehicleTypeOption_<name>` | Auth | Vehicle details (sign-up step 3) | Vehicle type option in the sheet (sedan / suv / businessSuv / firstClass) | `AppOptionSheet row` | tap | `AuthWidgetKeys.vehicleDetailsVehicleTypeOption(VehicleType type)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_vehicleMakeField` | Auth | Vehicle details (sign-up step 3) | Vehicle make | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsVehicleMakeField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_documentTile_<name>` | Auth | Vehicle details (sign-up step 3) | Image card per document (profilePic / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection) | `AppImageUploadTile` | tap | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_plateNumberField` | Auth | Vehicle details (sign-up step 3) | Plate number | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsPlateNumberField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_continueButton` | Auth | Vehicle details (sign-up step 3) | "Continue" | `AppButton` | tap | `AuthWidgetKeys.vehicleDetailsContinueButton` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_signUpCompleted_page` | Auth | Sign-up completed | Page root | `Scaffold` | wait | `AuthWidgetKeys.signUpCompletedPage` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
+| 2026-12-04 | added | `auth_signUpCompleted_titleText` | Auth | Sign-up completed | "Sign up completed successfully" | `Text` | read | `AuthWidgetKeys.signUpCompletedTitleText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
+| 2026-12-04 | added | `auth_signUpCompleted_messageText` | Auth | Sign-up completed | Pending-review message | `Text` | read | `AuthWidgetKeys.signUpCompletedMessageText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
+| 2026-12-04 | added | `auth_signUpCompleted_goHomeButton` | Auth | Sign-up completed | "Go Home" | `AppButton` | tap | `AuthWidgetKeys.signUpCompletedGoHomeButton` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-03 | added | `common_map_focusButton` | Common | Map focus button | Centre the map on my location (default) | `MapFocusButton` | tap | `CommonWidgetKeys.mapFocusButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-03 | added | `common_optionSheet_page` | Common | Option sheet | Sheet root (title + options; a screen passes each option's key) | `AppOptionSheet` | wait | `CommonWidgetKeys.optionSheet` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
 | 2026-12-03 | added | `common_optionSheet_titleText` | Common | Option sheet | Sheet title | `Text` | read | `CommonWidgetKeys.optionSheetTitle` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
@@ -38,6 +80,9 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-02 | added | `common_imageSource_page` | Common | Image source picker | Image source dialog root | `AppDialog` | wait | `CommonWidgetKeys.imageSourceDialog` | `lib/core/widgets/dialogs/image_source_dialog.dart` |
 | 2026-12-02 | added | `common_imageSource_cameraTile` | Common | Image source picker | "Take Photo" option | `AppButton` | tap | `CommonWidgetKeys.imageSourceCameraButton` | `lib/core/widgets/dialogs/image_source_dialog.dart` |
 | 2026-12-02 | added | `common_imageSource_galleryTile` | Common | Image source picker | "Choose from Gallery" option | `AppButton` | tap | `CommonWidgetKeys.imageSourceGalleryButton` | `lib/core/widgets/dialogs/image_source_dialog.dart` |
+| 2026-12-02 | renamed from auth_forgotPassword_emailField | `auth_forgotPassword_phoneField` | Auth | Forgot password | Phone number | `PhoneField` | type | `AuthWidgetKeys.forgotPasswordPhoneField` | `lib/features/auth/presentation/screens/forgot_password_screen.dart` |
+| 2026-12-02 | added | `auth_resetPassword_passwordToggle` | Auth | Reset password | New password show / hide toggle | `PressableContainer` | tap | `AuthWidgetKeys.resetPasswordToggle` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
+| 2026-12-02 | added | `auth_resetPassword_confirmToggle` | Auth | Reset password | Confirm password show / hide toggle | `PressableContainer` | tap | `AuthWidgetKeys.resetPasswordConfirmToggle` | `lib/features/auth/presentation/screens/reset_password_screen.dart` |
 | 2026-12-01 | added | `common_toast_page` | Common | Toast | Toast card root (swipe to dismiss, hold to pause) | `AppToast` | wait | `CommonWidgetKeys.toast` | `lib/core/widgets/status/app_toast.dart` |
 | 2026-12-01 | added | `common_toast_titleText` | Common | Toast | Title (or the message when there is no title) | `Text` | read | `CommonWidgetKeys.toastTitle` | `lib/core/widgets/status/app_toast.dart` |
 | 2026-12-01 | added | `common_toast_messageText` | Common | Toast | Message under the title | `Text` | read | `CommonWidgetKeys.toastMessage` | `lib/core/widgets/status/app_toast.dart` |
@@ -223,6 +268,109 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Update available dialog root | `AppDialog` | wait | `common_updateAvailable_page` | `CommonWidgetKeys.updateAvailableDialog` |
 | "Update Now" button | `AppButton` | tap | `common_updateAvailable_updateNowButton` | `CommonWidgetKeys.updateAvailableUpdateNowButton` |
 | "Update Later" link | `PressableContainer` | tap | `common_updateAvailable_updateLaterButton` | `CommonWidgetKeys.updateAvailableUpdateLaterButton` |
+
+## Auth
+
+### Welcome
+
+`lib/features/auth/presentation/screens/welcome_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_welcome_page` | `AuthWidgetKeys.welcomePage` |
+| Tagline under the logo | `Text` | read | `auth_welcome_taglineText` | `AuthWidgetKeys.welcomeTaglineText` |
+| "Continue with email" | `AppButton` | tap | `auth_welcome_emailButton` | `AuthWidgetKeys.welcomeEmailButton` |
+| "Continue with Apple" | `AppButton` | tap | `auth_welcome_appleButton` | `AuthWidgetKeys.welcomeAppleButton` |
+| "Continue with Google" | `AppButton` | tap | `auth_welcome_googleButton` | `AuthWidgetKeys.welcomeGoogleButton` |
+| "Sign Up" link | `AppTextLink` | tap | `auth_welcome_signUpLink` | `AuthWidgetKeys.welcomeSignUpLink` |
+
+### Login
+
+`lib/features/auth/presentation/screens/login_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_login_page` | `AuthWidgetKeys.loginPage` |
+| Email | `EmailField` | type | `auth_login_emailField` | `AuthWidgetKeys.loginEmailField` |
+| Password | `PasswordField` | type | `auth_login_passwordField` | `AuthWidgetKeys.loginPasswordField` |
+| "Forgot password?" | `AppTextLink` | tap | `auth_login_forgotPasswordLink` | `AuthWidgetKeys.loginForgotPasswordLink` |
+| "Login" | `AppButton` | tap | `auth_login_loginButton` | `AuthWidgetKeys.loginButton` |
+| "Sign Up" link | `AppTextLink` | tap | `auth_login_signUpLink` | `AuthWidgetKeys.loginSignUpLink` |
+| "Terms of Service" | `AppTextLink` | tap | `auth_legal_termsLink` | `AuthWidgetKeys.termsLink` |
+| "Privacy Policy" | `AppTextLink` | tap | `auth_legal_privacyLink` | `AuthWidgetKeys.privacyLink` |
+
+### Sign up
+
+`lib/features/auth/presentation/screens/sign_up_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_signUp_page` | `AuthWidgetKeys.signUpPage` |
+| Full name | `CustomFormField` | type | `auth_signUp_fullNameField` | `AuthWidgetKeys.signUpFullNameField` |
+| Email | `EmailField` | type | `auth_signUp_emailField` | `AuthWidgetKeys.signUpEmailField` |
+| Phone number | `PhoneField` | type | `auth_signUp_phoneField` | `AuthWidgetKeys.signUpPhoneField` |
+| Password | `PasswordField` | type | `auth_signUp_passwordField` | `AuthWidgetKeys.signUpPasswordField` |
+| Accept terms | `AppCheckbox` | tap | `auth_signUp_termsCheckbox` | `AuthWidgetKeys.signUpTermsCheckbox` |
+| "Create Account" | `AppButton` | tap | `auth_signUp_createAccountButton` | `AuthWidgetKeys.signUpCreateAccountButton` |
+| "Log in" link | `AppTextLink` | tap | `auth_signUp_loginLink` | `AuthWidgetKeys.signUpLoginLink` |
+
+### Verify code (sign-up + reset)
+
+`lib/features/auth/presentation/screens/verify_otp_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_verifyOtp_page` | `AuthWidgetKeys.verifyOtpPage` |
+| "Verify" | `AppButton` | tap | `auth_verifyOtp_verifyButton` | `AuthWidgetKeys.verifyOtpVerifyButton` |
+| "Change email" / "Change phone number" | `AppTextLink` | tap | `auth_verifyOtp_changeLink` | `AuthWidgetKeys.verifyOtpChangeLink` |
+
+### Forgot password
+
+`lib/features/auth/presentation/screens/forgot_password_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_forgotPassword_page` | `AuthWidgetKeys.forgotPasswordPage` |
+| Phone number | `PhoneField` | type | `auth_forgotPassword_phoneField` | `AuthWidgetKeys.forgotPasswordPhoneField` |
+| "Send Verification Code" | `AppButton` | tap | `auth_forgotPassword_sendButton` | `AuthWidgetKeys.forgotPasswordSendButton` |
+
+### Reset password
+
+`lib/features/auth/presentation/screens/reset_password_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_resetPassword_page` | `AuthWidgetKeys.resetPasswordPage` |
+| New password | `PasswordField` | type | `auth_resetPassword_passwordField` | `AuthWidgetKeys.resetPasswordField` |
+| New password show / hide toggle | `PressableContainer` | tap | `auth_resetPassword_passwordToggle` | `AuthWidgetKeys.resetPasswordToggle` |
+| Confirm password | `PasswordField.confirm` | type | `auth_resetPassword_confirmField` | `AuthWidgetKeys.resetPasswordConfirmField` |
+| Confirm password show / hide toggle | `PressableContainer` | tap | `auth_resetPassword_confirmToggle` | `AuthWidgetKeys.resetPasswordConfirmToggle` |
+| "Reset Password" | `AppButton` | tap | `auth_resetPassword_resetButton` | `AuthWidgetKeys.resetPasswordButton` |
+
+### Vehicle details (sign-up step 3)
+
+`lib/features/auth/presentation/screens/vehicle_details_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_vehicleDetails_page` | `AuthWidgetKeys.vehicleDetailsPage` |
+| Vehicle type | `AppSelectField` | tap | `auth_vehicleDetails_vehicleTypeField` | `AuthWidgetKeys.vehicleDetailsVehicleTypeField` |
+| Vehicle type option in the sheet (sedan / suv / businessSuv / firstClass) | `AppOptionSheet row` | tap | `auth_vehicleDetails_vehicleTypeOption_<name>` | `AuthWidgetKeys.vehicleDetailsVehicleTypeOption(VehicleType type)` |
+| Vehicle make | `CustomFormField` | type | `auth_vehicleDetails_vehicleMakeField` | `AuthWidgetKeys.vehicleDetailsVehicleMakeField` |
+| Image card per document (profilePic / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection) | `AppImageUploadTile` | tap | `auth_vehicleDetails_documentTile_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` |
+| Plate number | `CustomFormField` | type | `auth_vehicleDetails_plateNumberField` | `AuthWidgetKeys.vehicleDetailsPlateNumberField` |
+| "Continue" | `AppButton` | tap | `auth_vehicleDetails_continueButton` | `AuthWidgetKeys.vehicleDetailsContinueButton` |
+
+### Sign-up completed
+
+`lib/features/auth/presentation/screens/sign_up_completed_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `auth_signUpCompleted_page` | `AuthWidgetKeys.signUpCompletedPage` |
+| "Sign up completed successfully" | `Text` | read | `auth_signUpCompleted_titleText` | `AuthWidgetKeys.signUpCompletedTitleText` |
+| Pending-review message | `Text` | read | `auth_signUpCompleted_messageText` | `AuthWidgetKeys.signUpCompletedMessageText` |
+| "Go Home" | `AppButton` | tap | `auth_signUpCompleted_goHomeButton` | `AuthWidgetKeys.signUpCompletedGoHomeButton` |
 
 ## Splash
 

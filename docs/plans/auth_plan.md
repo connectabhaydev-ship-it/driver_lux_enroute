@@ -1,6 +1,6 @@
 # Auth plan (driver)
 
-Date: 2026-12-04 · Branch: `feature/2026-12-04-auth` · Status: Approved (2026-12-04)
+Date: 2026-12-04 · Branch: `feature/2026-12-04-auth` · Status: Done (2026-12-04)
 
 Design: `assets/design_reference/02_auth.png` (may contain mistakes; the API wins). Reuses the customer `auth` feature (`../customer_lux_enroute/lib/features/auth`, `docs/plans/auth_plan.md`, `otp_plan.md`): copy what's built, don't re-create it.
 

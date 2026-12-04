@@ -34,8 +34,9 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
 | Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
-| Splash | Done (stays on splash until auth exists) |
-| Driver features (auth, vehicle details, dashboard, ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Splash | Done (signed out → Welcome; signed in stays until the dashboard exists) |
+| Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
+| Driver features (dashboard, ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

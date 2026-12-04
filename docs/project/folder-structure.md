@@ -106,7 +106,7 @@ core/
 │   ├── app_info_service/ ✅ BaseAppInfoService + PackageInfoAppInfoService (`package_info_plus`): app version
 │   ├── logger_service/ ✅ AppLogger (static facade — the only way to log), BaseLoggerService,
 │   │                      ConsoleLoggerService (package:logger, silent in release) + logger_service.dart barrel
-│   ├── auth_service/   ✅ BaseAuthService contract only — AuthService comes with the auth feature
+│   ├── auth_service/   ✅ BaseAuthService contract only — AuthService lives in `features/auth/data/services/`
 │   ├── card_token_service/ ✅ BaseCardTokenService.createCardToken → `tok_…` + StripeCardTokenService (card number/CVC never reach our API)
 │   ├── file_upload_service/ ✅ BaseFileUploadService.uploadImage → URL + S3FileUploadService (`/api/s3upload/image-upload`)
 │   ├── dialog_service/ ✅ BaseDialogService.confirm + AppDialogService (shows AppDialog) + dialog_service.dart barrel
@@ -165,6 +165,7 @@ features/<feature>/
 ```
 
 Current features:
-- `splash`: launch screen (`/splash`). Until the auth feature exists it has no redirect and stays on splash.
+- `splash`: launch screen (`/splash`). Signed out → Welcome; signed in stays on splash until the dashboard exists (`signedInHome`, `TODO(dashboard)`).
+- `auth`: Welcome, Login, Sign up → Verify code → Vehicle Details → Sign-up completed, Forgot / Reset password (`auth_routes.dart`). `AuthService` (session in secure storage) is registered as `BaseAuthService`. Vehicle Details (sign-up step 3) lives here, not in a separate `vehicle` feature.
 
-TODO: driver features from [driver_app_plan.md](../plans/driver_app_plan.md) (`auth`, `vehicle`, `dashboard`, `ride_request`, `rides`, `earnings`, `history`, `settings`).
+TODO: driver features from [driver_app_plan.md](../plans/driver_app_plan.md) (`dashboard`, `ride_request`, `rides`, `earnings`, `history`, `settings`).

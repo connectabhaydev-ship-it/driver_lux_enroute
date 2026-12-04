@@ -1002,4 +1002,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kNotes => 'Add a note for your driver (optional)';
+
+  @override
+  String get kDriverWelcomeTagline =>
+      'Your premium ride experience starts here. Sign in to manage your rides with ease.';
+
+  @override
+  String get kNewToLuxEnroute => 'New to LUX Enroute?';
+
+  @override
+  String get kDriverSignInSubtitle =>
+      'Log in to your LUX Enroute driver account to manage your rides and get back on the road.';
+
+  @override
+  String get kVehicleDetails => 'Vehicle Details';
+
+  @override
+  String get kVehicleType => 'Vehicle Type';
+
+  @override
+  String get kSelectVehicleType => 'Select Vehicle Type';
+
+  @override
+  String get kVehicleMake => 'Vehicle Make';
+
+  @override
+  String get kVehicleMakeHint => 'Enter your vehicle make';
+
+  @override
+  String get kVehiclePlateNumber => 'Vehicle Registration Plate Number';
+
+  @override
+  String get kVehiclePlateNumberHint => 'Enter your plate number';
+
+  @override
+  String get kChooseImage => 'Choose Image';
+
+  @override
+  String get kTapToUpload => 'Tap to upload';
+
+  @override
+  String kDocumentRequired(String document) {
+    return 'Please add your $document.';
+  }
+
+  @override
+  String get kProfilePhoto => 'Profile Photo';
+
+  @override
+  String get kDrivingLicense => 'Driving License';
+
+  @override
+  String get kVehicleRegistration => 'Vehicle Registration';
+
+  @override
+  String get kVehicleInsurance => 'Vehicle Insurance';
+
+  @override
+  String get kTcpCertificate => 'TCP Certificate';
+
+  @override
+  String get kIdCardInsurance => 'Insurance ID Card';
+
+  @override
+  String get kVehicleInspection => 'Vehicle Inspection';
+
+  @override
+  String get kVehicleTypeSedan => 'Sedan';
+
+  @override
+  String get kVehicleTypeSuv => 'SUV';
+
+  @override
+  String get kVehicleTypeBusinessSuv => 'Business SUV';
+
+  @override
+  String get kVehicleTypeFirstClass => 'First Class';
+
+  @override
+  String get kSignUpCompletedTitle => 'Sign up completed successfully';
+
+  @override
+  String get kSignUpCompletedMessage =>
+      'Your profile is pending review with us. You will be notified soon.';
+
+  @override
+  String get kGoHome => 'Go Home';
 }

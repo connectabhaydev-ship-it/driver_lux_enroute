@@ -2,6 +2,29 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-04 — Driver auth implemented
+- Copied from the customer `auth` feature and switched to the driver API: `ApiEndpoints` keep their names with driver paths (`/api/auth/driver/login`, `/api/driver`, `/api/driver/verify`, driver reset / change password, `/api/driver/profile`, `/api/driver/delete/my/account`), and `OtpPurpose` uses `DR` / `DU` / `DFP`.
+- Register (`POST /api/driver`) starts no session: Verify code → Vehicle Details (form + `otpToken` as args) → upload all images in parallel (`BaseFileUploadService`), then register → Sign-up completed. A failed register re-uploads on retry; uploads aren't cached.
+- `DriverEntity` replaces `UserEntity`. It is parsed from the API doc's register fields plus `driverId` / `status` / `creationDate` / `insertDate`, because there is no login or profile response example yet (`TODO`: update when the developer shares one). Documents are a `DriverDocument` → URL map, and the vehicle fields are grouped in `DriverVehicleEntity`. Expiry dates stay as raw `MM-DD-YYYY` strings.
+- Left out until the settings plan: logout, change password, delete account, contact-change OTP and the profile merge (`LogoutCubit`, `updateUser`).
+- Bugs fixed in the copied code:
+  - the routes cast `state.extra!` without a guard; they now use `requireExtra` → Welcome;
+  - a stored session of the wrong shape threw a `TypeError` at start-up; it is now read as signed out;
+  - the models used raw casts; they now use the `JsonUtils` readers;
+  - a repeated identical resend error didn't toast again, and an empty error could toast;
+  - `GeoPoint.toJson` (`latitude` / `longitude`) doesn't round-trip through `fromLatLng` (`lat` / `lng`), so `DriverModel` writes `{lat, lng}`.
+- Design text slips fixed:
+  - the Welcome tagline says "manage your rides" instead of "book your next ride";
+  - Login's button reads "Login";
+  - the plate field has a plate hint.
+- Waiting for the developer: the Welcome background photo and a light-text logo (`TODO(icon)`). The screen uses a muted background until they arrive.
+- Customer follow-ups:
+  - `AppImageUploadTile` and the `uploadDash` / `imageUploadTile*` size tokens;
+  - the `GeoPoint.toJson` key mismatch;
+  - the `requireExtra` guard on the auth routes;
+  - the `readSession` shape check;
+  - the resend-error toast fix.
+
 ## 2026-12-04 — Driver auth plan approved
 `plans/auth_plan.md`. Verification by phone (4-digit `DR`/`DFP` codes), not the design's 6-digit email code; forgot password follows the customer flow; Vehicle Details adds image cards for every document `POST /api/driver` requires; Apple/Google show "coming soon"; upload stays on the fast endpoint; design text slips fixed. Rules added: copy built code from the customer app first; designs may contain mistakes (API wins). Customer follow-up: the design-mistakes rule applies there too (the copy-first rule is driver-only).
 
@@ -503,3 +526,4 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 - **2026-12-03 — Booking pushes update one booking, never a list.** Foreground pushes (`BaseNotificationService.pushes`) of a ride type (`PushNotificationType.isBookingUpdate`) make `BookingUpdatesRepository` fetch that booking alone (`GET /api/booking?bookingId=`), and only while a screen listens (Trip history, Trip details / receipt / cancelled via `TripScope`, Booking confirmation); every listener updates from the one response. Fetches for the same id share one call; a push during a fetch adds one follow-up (the running one may predate it). Taps open the screen by `?tripId=`, which loads once (cached per trip). Untapped background pushes cost nothing: the cold-launch silent refresh covers them. Enroute / arrived / onTrip now have their own `TripStatus` (no cancel once on trip). The push spec gives no per-type payload beyond `driverArrived`, so numeric strings (`freeWaitingMins`, `extendedHours`, `amount`, epoch `waitingTimeStartAt`) are parsed but not shown yet.
 - **2026-12-03 — Trip History mapping update.** Supersedes "enRoute / arrived / onTrip as Driver assigned" in the Trip History entry above.
 - **2026-12-03 — Recent destinations on Home.** Home shows the same list (shared `RecentDestinations`, address on one line via `AppTile.subtitleMaxLines`). It follows `BookingLocalDataSource.recentDropOffChanges`, so a booking or removal updates the live Home tab without refetching; not part of Home's HydratedBloc cache (already stored locally). Tapping a Home recent opens Where to? with it as the drop-off (optional `BookingRequestArgs` extra); `BookingRequestCubit.start` sets it, then the current-location pickup, which loads the route and polyline.
+- **2026-12-04 — Env edits force env codegen.** build_runner does not track `env/.env.*`, so `run_codegen` (`tool/flavor_common.sh`) deletes `env_<flavor>.g.dart` when the env file is newer, forcing envied to regenerate. Follow-up: mirror in the customer app.
