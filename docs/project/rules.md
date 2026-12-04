@@ -57,6 +57,10 @@ Then, in order:
 
 Never duplicate a helper, widget or value. Never fall back to a raw value (number, colour, string, URL) because looking was skipped. Mention in your reply what you reused or extended.
 
+**Driver app: copy from the customer app first.** Before building a screen, bloc, model, widget, key file or test, check `../customer_lux_enroute`. If it's already built there, copy it and adapt it (driver endpoints, driver key prefix, bug review) instead of re-creating it.
+
+**Designs may contain mistakes** (wrong button text, copied hints, fields the API doesn't match). The API doc and these rules win. Fix obvious slips, ask about real conflicts, and list both in the reply.
+
 ## Knowledge base (KB) — always maintain it
 - Read the relevant KB docs before changing structure, flavors, env, dependencies or conventions.
 - Every change that affects any of these updates the matching doc **in the same commit**:

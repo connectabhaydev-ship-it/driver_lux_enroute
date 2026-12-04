@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-04 — Driver auth plan approved
+`plans/auth_plan.md`. Verification by phone (4-digit `DR`/`DFP` codes), not the design's 6-digit email code; forgot password follows the customer flow; Vehicle Details adds image cards for every document `POST /api/driver` requires; Apple/Google show "coming soon"; upload stays on the fast endpoint; design text slips fixed. Rules added: copy built code from the customer app first; designs may contain mistakes (API wins). Customer follow-up: the design-mistakes rule applies there too (the copy-first rule is driver-only).
+
 ## 2026-12-04 — Driver app created from the customer app
 Same structure, rules, core, tooling and KB as `customer_lux_enroute`; customer features left out at the developer's request (driver screens listed in `plans/driver_app_plan.md`). Entries below this one are inherited from the customer app and kept for their reasoning; ones about customer features (booking, cards, trip history, profile) don't describe code in this app.
 - `NotificationNavigator` takes `bool Function() isSignedIn` instead of `BaseAuthService`, so it works before an auth service is registered. `resolveNotificationRoute` returns null (no destinations yet). Follow-up: mirror the `isSignedIn` change in the customer app.
