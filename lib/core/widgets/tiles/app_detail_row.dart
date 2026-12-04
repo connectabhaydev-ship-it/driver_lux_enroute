@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+
+import '../../design_system/design_system.dart';
+import '../../extensions/context_extensions.dart';
+
+/// A read-only "label · value" line: grey label on the start, the value
+/// on the end (Ride Summary trip details). Long values wrap.
+class AppDetailRow extends StatelessWidget {
+  const AppDetailRow({required this.label, required this.value, super.key});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: text.bodyMedium?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        AppSpacing.hGapMd,
+        Flexible(
+          child: Text(value, textAlign: TextAlign.end, style: text.labelLarge),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,500 @@
+{
+  "@@locale": "en",
+  "kSomethingWentWrong": "Something went wrong. Please try again.",
+  "kYouAreOffline": "You are offline",
+  "kYouAreOnline": "You are back online",
+  "kSessionExpired": "Your session has expired. Please sign in again.",
+  "kCancel": "Cancel",
+  "kPleaseWait": "Please wait",
+  "kOpenSettings": "Open Settings",
+  "kPermissionRequired": "Permission Required",
+  "kUploadPhoto": "Upload Photo",
+  "kTakePhoto": "Take Photo",
+  "kChooseFromGallery": "Choose from Gallery",
+  "kCropImage": "Crop Image",
+  "kCameraPermissionDescription": "Camera access is off. Allow it in Settings to take a photo.",
+  "kPhotosPermissionDescription": "Photo access is off. Allow it in Settings to choose a photo.",
+  "kPermissionRequiredDescription": "This permission is required to use this feature. Please enable it in settings.",
+  "kErrorTimeout": "The connection timed out. Please check your internet connection.",
+  "kErrorNoInternet": "No internet connection.",
+  "kErrorBadCertificate": "The connection is not secure.",
+  "kErrorDataFormat": "Received data in an unexpected format.",
+  "kErrorServer": "The server is not responding ({statusCode}). Please try again in a moment.",
+  "@kErrorServer": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "kErrorBadResponse": "Received an invalid response from the server ({statusCode}).",
+  "@kErrorBadResponse": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "kFieldRequired": "This field is required",
+  "kEmailRequired": "Email is required",
+  "kInvalidEmail": "Please enter a valid email address",
+  "kPasswordRequired": "Password is required",
+  "kInvalidPassword": "Password must be at least 8 characters, include an uppercase letter, a number, and a special character",
+  "kConfirmPasswordRequired": "Please confirm your password",
+  "kPasswordDoNotMatch": "Passwords do not match",
+  "kNewPasswordRequired": "New password is required",
+  "kInvalidNewPassword": "New password must be at least 8 characters, include an uppercase letter, a number, and a special character",
+  "kOldNewCannotBeSame": "New password cannot be the same as the old password",
+  "kNameRequired": "Name is required",
+  "kInvalidName": "Please enter a valid name",
+  "kFirstNameRequired": "First name is required",
+  "kInvalidFirstName": "Please enter a valid first name",
+  "kLastNameRequired": "Last name is required",
+  "kInvalidLastName": "Please enter a valid last name",
+  "kUsernameEmpty": "Username cannot be empty",
+  "kUsernameLengthError": "Username must be between 3 and 16 characters",
+  "kUsernameInvalidChars": "Username can contain only letters, numbers, _ and -",
+  "kMobileNumberRequired": "Phone number is required",
+  "kInvalidMobileNumber": "Phone number must contain only digits and be 7 to 15 digits long",
+  "kInvalidMobileForCountry": "Enter a valid {country} phone number",
+  "@kInvalidMobileForCountry": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "kSelectCountry": "Select country",
+  "kSearchCountry": "Search country or code",
+  "kOtpRequired": "OTP is required",
+  "kOtpWrongLength": "OTP must be {length} digits long",
+  "@kOtpWrongLength": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "kOtpDigitsOnly": "OTP must contain digits only",
+  "kEmailAddress": "Email address",
+  "kEnterYourEmail": "Enter your email address",
+  "kPassword": "Password",
+  "kEnterYourPassword": "Enter your password",
+  "kShowPassword": "Show password",
+  "kHidePassword": "Hide password",
+  "kConfirmPassword": "Confirm password",
+  "kEnterConfirmPassword": "Re-enter your password",
+  "kVerificationCode": "Verification code",
+  "kPhoneNumber": "Phone number",
+  "kEnterYourPhone": "Enter your phone number",
+  "kResendCodeIn": "Resend code in",
+  "kResendCode": "Resend code",
+  "kEditPhoto": "Edit photo",
+  "kWelcomeTitleStart": "Your ride,",
+  "kWelcomeTitleAccent": "planned ahead",
+  "kWelcomeSubtitle": "Schedule your pickup at least 2 hours in advance.",
+  "kContinueWithEmail": "Continue with email",
+  "kContinueWithApple": "Continue with Apple",
+  "kContinueWithGoogle": "Continue with Google",
+  "kOr": "OR",
+  "kOrContinueWith": "or continue with",
+  "kApple": "Apple",
+  "kGoogle": "Google",
+  "kNoAccount": "Don't have an account?",
+  "kSignUp": "Sign Up",
+  "kHaveAccount": "Already have an account?",
+  "kLogIn": "Log in",
+  "kComingSoon": "Coming soon",
+  "kCouldNotOpenLink": "Couldn't open the link",
+  "kWelcomeBack": "Welcome back",
+  "kSignInSubtitle": "Sign in to plan your next ride.",
+  "kForgotPassword": "Forgot password?",
+  "kLogin": "Login",
+  "kTermsOfService": "Terms of Service",
+  "kPrivacyPolicy": "Privacy Policy",
+  "kCreateYourAccount": "Create your account",
+  "kCreateAccountSubtitle": "A few details, then you're ready to ride.",
+  "kFullName": "Full name",
+  "kEnterFullName": "Enter your full name",
+  "kAgreeToTerms": "I agree to the Terms of Service and Privacy Policy.",
+  "kAcceptTermsRequired": "Please accept the Terms of Service and Privacy Policy.",
+  "kCreateAccount": "Create Account",
+  "kVerifyYourEmail": "Verify your email",
+  "kVerifyYourPhone": "Verify your phone",
+  "kEnterCodeSentTo": "Enter the {length}-digit code sent to {destination}",
+  "kVerify": "Verify",
+  "kChangeEmail": "Change email",
+  "kChangePhoneNumber": "Change phone number",
+  "kForgotPasswordSubtitle": "Enter your account phone number and we'll send you a verification code.",
+  "kSendVerificationCode": "Send Verification Code",
+  "kSetNewPassword": "Set a new password",
+  "kSetNewPasswordSubtitle": "Choose a password you haven't used before.",
+  "kResetPassword": "Reset Password",
+  "kResetPasswordFootnote": "After resetting, sign in with your new password.",
+  "kPasswordResetDone": "Your password has been reset. Please sign in.",
+  "kPasswordChanged": "Your password has been changed.",
+  "kHome": "Home",
+  "kTripHistory": "Trip History",
+  "kUpcoming": "Upcoming",
+  "kPast": "Past",
+  "kNoUpcomingRides": "No upcoming rides",
+  "kNoUpcomingRidesMessage": "Plan your next trip at least 2 hours ahead. Your scheduled rides will appear here.",
+  "kNoPastRides": "No past rides",
+  "kNoPastRidesMessage": "Your completed trips will appear here.",
+  "kPickupCaption": "PICKUP",
+  "kDropOffCaption": "DROP-OFF",
+  "kViewTripDetails": "View trip details",
+  "kDriverPending": "Driver pending",
+  "kDriverAssigned": "Driver assigned",
+  "kDriverEnRoute": "Driver on the way",
+  "kDriverArrived": "Driver arrived",
+  "kTripOnTrip": "On trip",
+  "kTripCompleted": "Completed",
+  "kTripCancelled": "Cancelled",
+  "kTripDetails": "Trip Details",
+  "kCancelRide": "Cancel Ride",
+  "kCancelRideMessage": "Are you sure you want to cancel this ride?",
+  "kYesCancel": "Yes, Cancel",
+  "kCancelRideTitle": "Cancel this scheduled ride?",
+  "kCancelRideSubtitle": "Review any cancellation fee before confirming.",
+  "kKeepMyRide": "Keep my ride",
+  "kConfirmCancellation": "Confirm Cancellation",
+  "kCancelledRide": "Cancelled Ride",
+  "kRideWasCancelled": "This ride was cancelled",
+  "kNoCancellationCharge": "No cancellation charge",
+  "kBackToHome": "Back to Home",
+  "kBackToPastRides": "Back to past rides",
+  "kViewReceipt": "View Receipt",
+  "kAmountPaid": "Amount paid",
+  "kTripCaption": "TRIP",
+  "kRideFare": "Ride fare",
+  "kTotalPaid": "Total paid",
+  "kReceiptHelp": "Need help with this charge? Contact support from your trip details.",
+  "kBookRouteAgain": "Book this route again",
+  "kDriverAssignmentPending": "Driver assignment pending",
+  "kDriverAssignmentPendingMessage": "Your request is received. We will notify you when a driver is assigned.",
+  "kGetHelpWithRide": "Get help with this ride",
+  "kRideSupport": "Ride Support",
+  "kHowCanWeHelp": "How can we help?",
+  "kSupportPickupOrDriver": "Pickup or driver issue",
+  "kSupportPickupOrDriverHint": "Get help with your scheduled ride.",
+  "kSupportFarePayment": "Fare, payment or cancellation",
+  "kSupportFarePaymentHint": "Include the booking reference with your support request.",
+  "kBackToTripDetails": "Back to trip details",
+  "kMoreOptions": "More options",
+  "kTripDurationDistance": "{minutes} min - {distance} Km",
+  "@kTripDurationDistance": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "kTripDateTime": "{date} · {time}",
+  "@kTripDateTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kProfile": "Profile",
+  "kLogout": "Logout",
+  "kPersonalDetails": "Personal Details",
+  "kEdit": "Edit",
+  "kEditProfile": "Edit Profile",
+  "kSaveChanges": "Save Changes",
+  "kProfileUpdated": "Your profile has been updated.",
+  "kProfilePhotoUpdated": "Your profile photo has been updated.",
+  "kAddAccount": "Add Account",
+  "kCardNumber": "Card Number",
+  "kCardNumberHint": "xxxx-xxxx-xxxx-xxxx",
+  "kCardHolderName": "Card Holder Name",
+  "kEnterCardHolderName": "Enter Card Holder Name",
+  "kExpiryDate": "Expiry Date",
+  "kExpiryDateHint": "MM-YYYY",
+  "kCvv": "CVV",
+  "kCvvHint": "xxx",
+  "kCardNumberRequired": "Card number is required",
+  "kInvalidCardNumber": "Please enter a valid card number",
+  "kCardHolderNameRequired": "Card holder name is required",
+  "kInvalidCardHolderName": "Please enter a valid card holder name",
+  "kExpiryDateRequired": "Expiry date is required",
+  "kInvalidExpiryDate": "Please enter the expiry date as MM-YYYY",
+  "kCardExpired": "This card has expired",
+  "kCvvRequired": "CVV is required",
+  "kInvalidCvv": "Please enter a valid CVV",
+  "kChangePassword": "Change Password",
+  "kCurrentPassword": "Current Password",
+  "kNewPassword": "New Password",
+  "kConfirmNewPassword": "Confirm New Password",
+  "kPayment": "Payment",
+  "kAddCard": "Add card",
+  "kNoSavedCards": "No Saved Cards",
+  "kNoSavedCardsMessage": "Add a card to pay for your rides faster",
+  "kAddYourCard": "Add your card",
+  "kCardSchemeVisa": "Visa",
+  "kCardSchemeMastercard": "Mastercard",
+  "kCardSchemeAmex": "American Express",
+  "kCardSchemeDiscover": "Discover",
+  "kCardSchemeOther": "Card",
+  "kCardAdded": "Card added",
+  "kCardRemoved": "Card removed",
+  "kRemove": "Remove",
+  "kRemoveCard": "Remove card",
+  "kRemoveCardTitle": "Remove Card?",
+  "kRemoveCardMessage": "Are you sure you want to remove this card?",
+  "kDefaultCard": "Default",
+  "kSetAsDefault": "Set as default",
+  "kDefaultCardSet": "Default card updated",
+  "kCardFundingCredit": "Credit",
+  "kCardFundingDebit": "Debit",
+  "kCardExpiresOn": "Expires {date}",
+  "@kCardExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "kCardExpiredOn": "Expired {date}",
+  "@kCardExpiredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "kDeleteAccount": "Delete Account",
+  "kDeleteAccountTitle": "Delete Account?",
+  "kDeleteAccountMessage": "Are you sure you want to delete your account?",
+  "kAccountDeleted": "Your account has been deleted.",
+  "kLogoutTitle": "Leaving Already?",
+  "kLogoutMessage": "Are you sure you want to log out of your account?",
+  "kGoodMorning": "Good Morning",
+  "kGoodAfternoon": "Good Afternoon",
+  "kGoodEvening": "Good Evening",
+  "kGreetingWithName": "{greeting}, {name}",
+  "kNotifications": "Notifications",
+  "kWhereTo": "Where to?",
+  "kEnterDropOffLocation": "Enter DropOff Location",
+  "kDropOffHintAirport": "Heading to the airport?",
+  "kDropOffHintHotel": "Back to your hotel?",
+  "kDropOffHintMeeting": "Off to a business meeting?",
+  "kDropOffHintDinner": "Dinner reservation tonight?",
+  "kPickupDropOff": "Pickup / Drop Off",
+  "kOptionForHourly": "Option for Hourly",
+  "kEnterPickupLocation": "Enter Pickup Location",
+  "kSelectHours": "Select Hours",
+  "kSelectDateTime": "Select Date & Time",
+  "kIncludingKidsBoosterSeat": "Including Kids booster seat",
+  "kIsAirportPickupLocation": "Is it Airport Pickup Location",
+  "kEnterTerminalNumber": "Enter Terminal Number",
+  "kEnterFlightNumber": "Enter Flight Number",
+  "kMeetAndGreetService": "Meet & Greet Service",
+  "kBookedHours": "Booked Hours",
+  "kTerminalNumber": "Terminal Number",
+  "kFlightNumber": "Flight Number",
+  "kKidsBoosterSeat": "Kids Booster Seat",
+  "kIncluded": "Included",
+  "kContinue": "Continue",
+  "kChooseLocations": "Choose Locations",
+  "kChooseRide": "Choose Ride",
+  "kChooseYourRide": "Choose\nyour Ride",
+  "kRouteSummary": "{from} → {to} | {distance}km",
+  "@kRouteSummary": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "kEstimatedFare": "(Estimated Fare)",
+  "kEstimatingFare": "Estimating fare…",
+  "kBookNow": "Book Now",
+  "kRideBooked": "Your {vehicle} Ride is booked.",
+  "@kRideBooked": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "kShareRide": "Share Ride",
+  "kPickupDate": "Pickup date",
+  "kBookACar": "Book a Car",
+  "kScheduleYourRideNow": "Schedule your ride now",
+  "kEvent": "Event:",
+  "kDateAtTime": "{date} at {time}",
+  "@kDateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kSchedule": "Schedule",
+  "kPreviousMonth": "Previous month",
+  "kNextMonth": "Next month",
+  "kCurrentLocation": "Current Location",
+  "kFetchingLocation": "Fetching location…",
+  "kWhereAreYouGoing": "Where are you going?",
+  "kRecentDestinations": "Recent Destinations",
+  "kRemoveAddressTitle": "Remove Address?",
+  "kRemoveAddressMessage": "Are you sure you want to remove this address from your recent destinations?",
+  "kAddressRemoved": "Address removed",
+  "kMap": "Map",
+  "kSelectYourLocation": "Select your location",
+  "kChange": "Change",
+  "kNewEmailAddress": "New email address",
+  "kChangeEmailHint": "We'll send a code to your new email to verify it.",
+  "kChangePhoneHint": "We'll send a code to your new phone number to verify it.",
+  "kSendCode": "Send Code",
+  "kNewUpdateAvailable": "New Update Available",
+  "kNewUpdateAvailableMessage": "A new version of LUX Enroute is here! Update now for improved performance, new features, and a smoother ride experience.",
+  "kUpdateNow": "Update Now",
+  "kUpdateLater": "Update Later",
+  "kEditNumber": "Edit number",
+  "kEditEmail": "Edit email",
+  "kSelectPickup": "Select Pickup",
+  "kSelectDrop": "Select Drop",
+  "kAddressNotFound": "No address here. Move the pin a little.",
+  "kMyLocation": "My location",
+  "kLocationPermissionMessage": "Allow location access so we can set your pickup to where you are.",
+  "@kGreetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@kEnterCodeSentTo": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "kNotificationChannelBookings": "Ride updates",
+  "@kNotificationChannelBookings": {
+    "description": "System notification settings: name of the channel for ride updates."
+  },
+  "kNotificationChannelBookingsDescription": "Driver assigned, arrival and trip status updates.",
+  "@kNotificationChannelBookingsDescription": {
+    "description": "System notification settings: description of the ride updates channel."
+  },
+  "kNotificationChannelGeneral": "General",
+  "@kNotificationChannelGeneral": {
+    "description": "System notification settings: name of the channel for other notifications."
+  },
+  "kNotificationChannelGeneralDescription": "Account updates, offers and announcements.",
+  "@kNotificationChannelGeneralDescription": {
+    "description": "System notification settings: description of the general channel."
+  },
+  "kHoursOption": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@kHoursOption": {
+    "description": "Hourly ride: an hours option, e.g. \"3 hours\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kHourlyChargeTitle": "Charged for all booked hours",
+  "@kHourlyChargeTitle": {
+    "description": "Where to? (hourly): warning title."
+  },
+  "kHourlyChargeMessage": "Ending the ride early doesn't lower the price. Need more time? Extend the hours during the ride.",
+  "@kHourlyChargeMessage": {
+    "description": "Where to? (hourly): warning message."
+  },
+  "kPickupLocationRequired": "Please select a pickup location",
+  "@kPickupLocationRequired": {
+    "description": "Where to?: pickup missing."
+  },
+  "kDropOffLocationRequired": "Please select a drop-off location",
+  "@kDropOffLocationRequired": {
+    "description": "Where to?: drop-off missing."
+  },
+  "kHoursRequired": "Please select the hours",
+  "@kHoursRequired": {
+    "description": "Where to?: hourly ride without hours."
+  },
+  "kPickupTimeRequired": "Please select the pickup date & time",
+  "@kPickupTimeRequired": {
+    "description": "Where to?: pickup time missing."
+  },
+  "kTerminalRequired": "Terminal details are required",
+  "@kTerminalRequired": {
+    "description": "Where to?: airport pickup without terminal."
+  },
+  "kFlightNumberRequired": "Flight number is required",
+  "@kFlightNumberRequired": {
+    "description": "Where to?: airport pickup without flight number."
+  },
+  "kInvalidFlightNumber": "Enter a valid flight number, e.g. AA123",
+  "@kInvalidFlightNumber": {
+    "description": "Where to?: flight number format."
+  },
+  "kNoVehiclesTitle": "No rides available",
+  "@kNoVehiclesTitle": {
+    "description": "Choose your Ride: no vehicle for the trip."
+  },
+  "kNoVehiclesMessage": "No vehicles are available for this trip. Try another time or ride type.",
+  "@kNoVehiclesMessage": {
+    "description": "Choose your Ride: empty message."
+  },
+  "kRetry": "Retry",
+  "@kRetry": {
+    "description": "Retry button."
+  },
+  "kAddCardToBook": "Add a payment card to book your ride.",
+  "@kAddCardToBook": {
+    "description": "Book Now without a default card."
+  },
+  "kCardHoldFailed": "We couldn't hold the fare on your card. Please choose another card and try again.",
+  "@kCardHoldFailed": {
+    "description": "Book Now: the card hold failed."
+  },
+  "kRideCancelledMessage": "Your ride has been cancelled.",
+  "@kRideCancelledMessage": {
+    "description": "Cancel Ride: success toast when the server sends no message."
+  },
+  "kRideSummary": "Ride Summary",
+  "@kRideSummary": {
+    "description": "Ride Summary: app bar title."
+  },
+  "kCustomerDetails": "Customer Details",
+  "@kCustomerDetails": {
+    "description": "Ride Summary: section title."
+  },
+  "kCustomerName": "Customer name",
+  "@kCustomerName": {
+    "description": "Ride Summary: customer name field hint."
+  },
+  "kNotes": "Add a note for your driver (optional)",
+  "@kNotes": {
+    "description": "Ride Summary: note for the driver, field hint."
+  }
+}

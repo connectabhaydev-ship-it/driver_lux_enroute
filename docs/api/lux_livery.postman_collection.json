@@ -1,0 +1,5017 @@
+{
+  "info": {
+    "name": "LuxLivery Backend API",
+    "description": "# LuxLivery (Lux Enroute) Backend API\n\nChauffeur / luxury ride booking platform. Three client apps talk to this API:\n\n| Client | Role in JWT | Logs in with |\n|---|---|---|\n| Rider app | `user` | `POST /api/auth/login` or `/api/auth/social/login` |\n| Driver app | `driver` | `POST /api/auth/driver/login` |\n| Admin panel | `admin` / `manager` | `POST /api/admins/login` |\n\n---\n\n## 1. Base URL\nSet the `baseUrl` collection variable. Local default: `http://localhost:6000`. Every route is prefixed with `/api`.\n\n## 2. Authentication\n* Login / signup responses return the JWT in the **`Authorization` response header** (not in the body).\n* Send it back **as-is** in the `Authorization` request header. **No `Bearer ` prefix.**\n* Only one session per account: logging in again replaces the stored token, and the old token starts returning `401`.\n* Logging out (`POST /api/auth/logout`) clears the token and device token.\n* Token is rejected with `401` if the account status is not `active`.\n\nIn this collection the login requests have a test script that **automatically stores the token** into `userToken`, `driverToken`, `adminToken` or `managerToken`. Each folder/request already uses the correct variable.\n\n## 3. Response envelope\nEvery JSON response follows:\n```json\n{ \"statusCode\": 200, \"message\": \"Success\", \"data\": { } }\n```\nErrors:\n```json\n{ \"statusCode\": 400, \"message\": \"Failure\", \"data\": \"\\\"email\\\" must be a valid email\" }\n```\n* `data` on failure is **either a string or an object `{ \"message\": \"...\" }`**: handle both. Show it to the user.\n* Validation errors (Joi) return the first failed rule as a string.\n* `401`: missing/invalid/expired token, or account inactive → send the user to login.\n* `403`: token valid but role not allowed for this route.\n* Unknown body keys are **rejected** by validation: send only the documented fields.\n\nExceptions to the envelope: `/api/dashboard/monthly*` return an array, and `GET /api/webview/:status` redirects (302).\n\n## 4. Conventions\n* **Timestamps** are Unix epoch **seconds** (e.g. `scheduledEpoch`, `insertDate`, `couponStartTime`), unless noted.\n* **IDs** are 24-char Mongo ObjectIds. Responses usually expose them as `userId`, `driverId`, `bookingId`, `cardId`, etc.\n* **Locations**: `{ \"lat\": 30.7046, \"lng\": 76.7179 }`.\n* **Mobile** numbers are stored with country code, e.g. `+15551234567`. Admin list filters prepend `+1` automatically.\n* **Driver document dates**: `MM-DD-YYYY` (e.g. `01-31-2027`).\n* **Pagination**: `offset` + `limit` query params; list responses return `totalCount`.\n* **Images**: upload first with `POST /api/s3upload/image-upload-sync`, then send the returned URL in other APIs.\n\n## 5. Enums\n| Field | Values |\n|---|---|\n| booking `type` | `hourly`, `pickupDropOff` |\n| booking `status` | `scheduled` → `enRoute` → `arrived` → `onTrip` → `completed`; also `cancelled`, `rescheduled` |\n| booking `driverStatus` | `assignmentPending`, `assigned`, `accept`, `reject`, `cancel` |\n| booking `dispatchStatus` | `none`, `searching`, `accepted`, `manual` |\n| `vehicleType` | `sedan`, `suv`, `businessSuv`, `firstClass` |\n| user/driver `status` | `active`, `inactive`, `blocked`, `suspended`, `deleted` |\n| OTP `type` | `UR` user register, `UU` user update mobile, `FP` user forgot password, `DR` driver register, `DU` driver update mobile, `DFP` driver forgot password |\n| `appType` | `android`, `ios` (rider), `androidD`, `iosD` (driver) |\n\n## 6. Key flows\n\n### Rider signup\n1. `POST /api/users/verify`: check email/mobile not taken.\n2. `POST /api/otp/create` with `type: \"UR\"`.\n3. `POST /api/otp/verify` → returns `data.token` (= **otpToken**).\n4. `POST /api/users` with `otpToken` → logged in (token in header).\n\n### Driver signup\nSame, using `/api/driver/verify`, OTP `type: \"DR\"`, then `POST /api/driver`. A new driver is **not active** until an admin approves it (`PUT /api/driver` with `status: \"active\"`).\n\n### Forgot password\n`/api/otp/create` (`FP` or `DFP`) → `/api/otp/verify` → `/api/auth/password/reset/mobile` (or driver variant).\n\n### Change mobile number\n`/api/otp/create` (`UU` or `DU`) → `/api/otp/verify` → `PUT /api/users` (or `/api/driver`) with new `mobile` + `otpToken`.\n\n### Booking (rider)\n1. `GET /api/booking/valid/time/range`: get scheduling window / validate a time.\n2. `POST /api/vehicle/summary`: list vehicles with prices for the trip.\n3. `POST /api/booking/calculate/estimated/amount`: fare breakdown for the chosen vehicle.\n4. A card is needed: `GET /api/card` / `POST /api/card`.\n5. `POST /api/booking`: create. Rides must be scheduled at least `canScheduleAfterSeconds` ahead and at most 60 days ahead.\n6. Track with `GET /api/booking?time=presentAndFuture`.\n7. After completion: `POST /api/rating/user` (optional tip).\n\n### Driver dispatch and ride (driver app)\n* New bookings are **auto-dispatched**: broadcast to all nearby eligible drivers at once. They appear in the driver's `GET /api/booking` list with `driverStatus: \"assigned\"`.\n* First driver to call `PUT /api/booking/driver/assignment/status` with `accept` gets the ride; others get an \"offer expired\" error.\n* `reject` on a broadcast only hides it for that driver.\n* If nobody accepts after the configured rounds, the booking falls back to admin (`dispatchStatus: \"manual\"`) → `POST /api/booking/assign/driver`.\n* After accepting, drive the ride with `PUT /api/booking/ride/current/status`: `enRoute` → `arrived` → `onTrip` → `completed` (strict order).\n* Rate the rider with `POST /api/rating/driver`.\n\n## 7. Real-time (MQTT, not HTTP)\nThe broker host/credentials come from the backend team. `{env}` = server environment (e.g. `dev`).\n| Topic | Direction | Payload |\n|---|---|---|\n| `lux/driverLocation/{driverId}` | Driver app → server | `{ \"driverId\": \"...\", \"currentLocation\": { \"lat\": 0, \"lng\": 0 } }`. Send periodically while online; dispatch only targets drivers with a fresh location. |\n| `lux/{env}/connection/chat/{id1}.{id2}` | App ↔ App | Chat message: `{ \"eventType\": \"chat\", \"senderId\", \"receiverId\", \"message\", \"type\", \"userType\", \"messageId\", \"sentAt\" }`. Ids sorted alphabetically. |\n| `lux/{env}/status/chat` | App → server | `{ \"userId\": \"...\", \"isOnline\": true }`: marks pending messages read. |\n| `lux/error` | server → apps | Error for malformed payloads. |\n\nPush notifications are sent through Firebase (FCM) using the `deviceToken` given at login/signup.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "description": "Login, logout and password management for riders (`user`) and drivers. Login responses put the JWT in the **Authorization response header**; the scripts here save it automatically.",
+      "item": [
+        {
+          "name": "User login (email or mobile)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nRider login with password. Send **either** `email` **or** `mobile` (exactly one).\n\n| Field | Type | Req | Notes |\n|---|---|---|---|\n| email | string | one of | 5–255 chars |\n| mobile | string | one of | with country code |\n| password | string | ✔ | 5–255 chars |\n| deviceToken | string | | FCM token for push |\n| version | string | | app version |\n\nErrors: invalid credentials, inactive account (`status` returned), or account registered via Google/Facebook/Apple (use social login).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rider@example.com\",\n  \"password\": \"secret123\",\n  \"deviceToken\": \"fcm-device-token\",\n  \"version\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 200,\n  \"message\": \"Success\",\n  \"data\": {\n    \"userId\": \"64f...\",\n    \"firstName\": \"John\",\n    \"mobile\": \"+15551234567\",\n    \"email\": \"rider@example.com\",\n    \"status\": \"active\",\n    \"profilePic\": \"\",\n    \"userType\": \"app\",\n    \"insertDate\": 1733100000,\n    \"referralCode\": \"JOHN12\",\n    \"receiveFcms\": true\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.headers.get(\"Authorization\");",
+                  "if (t) { pm.collectionVariables.set(\"userToken\", t); console.log(\"Saved userToken\"); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User social login (Google / Facebook / Apple)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/social/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "social",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nTwo-step social login.\n\n| Field | Type | Req | Notes |\n|---|---|---|---|\n| userType | string | ✔ | `google` / `facebook` / `apple` |\n| googleId / facebookId / appleId | string | ✔ for matching type | provider user id |\n| email | string | | |\n| firstName | string | | |\n| deviceToken | string | ✔ | |\n| profilePic | string | | URL |\n| mobile | number | step 2 | |\n| otpToken | number | step 2 | from `/otp/verify` (type `UR`) |\n| referralCode | string | | another user's code |\n| version | string | | |\n\n**Flow:**\n1. Call without `mobile`/`otpToken`. If the account exists and has a mobile → logged in (`isNewUser: false`, token in header).\n2. If response has `isNewUser: true` (no token): collect mobile → `/otp/create` (`UR`) → `/otp/verify` → call this API again with `mobile` + `otpToken` to finish signup.\n\nError if the email is already registered with a different login method.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userType\": \"google\",\n  \"googleId\": \"1234567890\",\n  \"email\": \"rider@example.com\",\n  \"firstName\": \"John\",\n  \"deviceToken\": \"fcm-device-token\",\n  \"profilePic\": \"\",\n  \"version\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.headers.get(\"Authorization\");",
+                  "if (t) { pm.collectionVariables.set(\"userToken\", t); console.log(\"Saved userToken\"); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Driver login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/driver/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "driver",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nDriver login. Same body as user login (`email` **xor** `mobile`, `password`, optional `deviceToken`, `version`).\n\nResponse `data` is the full driver profile (without password/tokens) plus `driverId`. Drivers whose `status` is not `active` (e.g. awaiting admin approval) get an error.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"driver@example.com\",\n  \"password\": \"secret123\",\n  \"deviceToken\": \"fcm-device-token\",\n  \"version\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.headers.get(\"Authorization\");",
+                  "if (t) { pm.collectionVariables.set(\"driverToken\", t); console.log(\"Saved driverToken\"); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User change password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/password/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "password",
+                "change"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\n| Field | Req | Notes |\n|---|---|---|\n| oldPassword | ✔ | 5–255 |\n| newPassword | ✔ | 5–255 |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"secret123\",\n  \"newPassword\": \"newSecret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Driver change password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/driver/password/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "driver",
+                "password",
+                "change"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\nSame as user change password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"secret123\",\n  \"newPassword\": \"newSecret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User reset password (forgot)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/password/reset/mobile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "password",
+                "reset",
+                "mobile"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nFinal step of forgot password. Get `otpToken` from `/otp/create` + `/otp/verify` with `type: \"FP\"`.\n\n| Field | Req |\n|---|---|\n| mobile | ✔ |\n| newPassword | ✔ (5–255) |\n| otpToken | ✔ number |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"+15551234567\",\n  \"newPassword\": \"newSecret123\",\n  \"otpToken\": \"{{otpToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Driver reset password (forgot)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/driver/password/reset/mobile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "driver",
+                "password",
+                "reset",
+                "mobile"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nSame as user reset, but OTP `type` must be `DFP`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"+15551234567\",\n  \"newPassword\": \"newSecret123\",\n  \"otpToken\": \"{{otpToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (user or driver)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nClears the access token and device token (stops push notifications). Switch the auth value to `{{driverToken}}` for the driver app.\n\nNote: this response uses `status` instead of `message`: `{ statusCode, status: \"Success\", data: { apiId, data: \"<msg>\" } }`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. OTP",
+      "description": "SMS one-time codes. `create` sends a 4-digit code by SMS; `verify` exchanges it for an **otpToken** that other APIs require. Codes expire after 15 minutes; 3 wrong attempts invalidate the code.",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/otp/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "otp",
+                "create"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\n| Field | Req | Notes |\n|---|---|---|\n| mobile | one of | 5–20 chars, with country code |\n| email | one of | (mobile is what's used for SMS) |\n| type | ✔ | `UR`, `UU`, `FP`, `DR`, `DU`, `DFP` |\n\nChecks done per type:\n* `UR`/`UU` (user) and `DR`/`DU` (driver): fails if the mobile is **already registered**.\n* `FP`/`DFP`: fails if the mobile is **not registered**.\n\nReturns `500` \"invalid mobile number\" if the SMS provider rejects the number. Calling again replaces the previous code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"+15551234567\",\n  \"type\": \"UR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/otp/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "otp",
+                "verify"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\n| Field | Req | Notes |\n|---|---|---|\n| mobile / email | one of | same as used in create |\n| otp | ✔ | **number**, 4 digits |\n| type | ✔ | same type as create |\n\nSuccess returns `{ token, type }`. Pass `token` as `otpToken` to signup / reset password / update mobile. The token is single-use. On wrong code the error message includes remaining attempts.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"+15551234567\",\n  \"otp\": 1234,\n  \"type\": \"UR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/otp/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "otp",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 200,\n  \"message\": \"Success\",\n  \"data\": {\n    \"token\": 482913,\n    \"type\": \"UR\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.token) pm.collectionVariables.set(\"otpToken\", j.data.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Users (Rider)",
+      "description": "Rider account and profile APIs, plus admin user management.",
+      "item": [
+        {
+          "name": "Check email/mobile availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "verify"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nCall before signup. Fails with a message if the email and/or mobile already exist. Both fields optional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rider@example.com\",\n  \"mobile\": \"+15551234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register user (signup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nCreates a rider and logs in (token in response header).\n\n| Field | Type | Req | Notes |\n|---|---|---|---|\n| userType | string | ✔ | always `app` |\n| firstName | string | ✔ | 1–200 |\n| email | string | ✔ | valid email |\n| mobile | string | ✔ | **exactly the same string used for OTP**, e.g. `+15551234567` (OTP token is matched by exact string) |\n| password | string | ✔ | **6–20** chars |\n| deviceToken | string | ✔ | FCM token |\n| otpToken | number | ✔ | from `/otp/verify` type `UR` |\n| profilePic | string | | URL, may be \"\" |\n| referralCode | string | | friend's code; invalid code = error. Omit if empty |\n| version | string | | |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userType\": \"app\",\n  \"firstName\": \"John\",\n  \"email\": \"rider@example.com\",\n  \"mobile\": \"+15551234567\",\n  \"password\": \"secret123\",\n  \"deviceToken\": \"fcm-device-token\",\n  \"profilePic\": \"\",\n  \"otpToken\": \"{{otpToken}}\",\n  \"referralCode\": \"\",\n  \"version\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 200,\n  \"message\": \"Success\",\n  \"data\": {\n    \"userId\": \"64f...\",\n    \"firstName\": \"John\",\n    \"mobile\": \"+15551234567\",\n    \"email\": \"rider@example.com\",\n    \"status\": \"active\",\n    \"profilePic\": \"\",\n    \"userType\": \"app\",\n    \"insertDate\": 1733100000,\n    \"referralCode\": \"JOHN12\",\n    \"receiveFcms\": true\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.headers.get(\"Authorization\");",
+                  "if (t) { pm.collectionVariables.set(\"userToken\", t); console.log(\"Saved userToken\"); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "profile"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user (admin allowed but returns own id)\n\nReturns profile fields plus:\n* `ratingPendingBookingId`: id of the last completed ride the rider hasn't rated/skipped, or `\"\"`.\n* `ratingPendingBooking`: that booking (with `driverDetails`), or `{}`.\n\n**Use on app launch:** if `ratingPendingBookingId` is non-empty, show the rating screen (`POST /api/rating/user`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, admin\n\nPartial update: send only fields to change.\n\n| Field | Notes |\n|---|---|\n| firstName | 1–200 |\n| email | must be unused |\n| mobile | number; **requires `otpToken`** (OTP type `UU`) |\n| otpToken | number |\n| profilePic | URL or \"\" |\n| deviceToken | |\n| receiveFcms | boolean: push notifications on/off |\n| version | |\n| **Admin only:** userId (target user, required for admin), password (6–20), status (`active`/`inactive`/`blocked`/`suspended`, non-active logs the user out) | |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"profilePic\": \"https://.../pic.jpg\",\n  \"receiveFcms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Referral info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/referralCount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "referralCount"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nReturns `{ referralCount, displayMessage, conditionMessage, referralCodeMessage, referralCodeDiscount }` for the \"Refer a friend\" screen. The user's own code is `referralCode` from profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete my account",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/delete/my/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "delete",
+                "my",
+                "account"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nSoft-deletes the rider (status `deleted`), frees the email/mobile, logs out. Show a confirmation dialog first; this can't be undone from the app."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] User list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/userList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "userList"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "Search firstName / email / mobile",
+                  "disabled": true
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Exact user id",
+                  "disabled": true
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "description": "Exact email",
+                  "disabled": true
+                },
+                {
+                  "key": "mobile",
+                  "value": "",
+                  "description": "Mobile without +1",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "active | inactive | blocked | suspended | deleted (default: all except deleted)",
+                  "disabled": true
+                },
+                {
+                  "key": "startDate",
+                  "value": "",
+                  "description": "insertDate >= (epoch sec)",
+                  "disabled": true
+                },
+                {
+                  "key": "endDate",
+                  "value": "",
+                  "description": "insertDate <= (epoch sec)",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin, manager\n\nReturns `{ totalCount, userList[] }`. Each user includes `userId` and `avgRating`. Newest first."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Delete user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/delete/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "delete",
+                "{{userId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSoft-deletes a user by id (path param)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Drivers",
+      "description": "Driver registration, profile, Google Maps proxy APIs, and admin driver management. Upload every document image with S3 upload first and send the URL.",
+      "item": [
+        {
+          "name": "Check email/mobile availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "verify"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nSame as user verify, against the drivers collection.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"driver@example.com\",\n  \"mobile\": \"+15551234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register driver (signup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nCreates a driver account **pending admin approval** (not logged in; driver must wait for activation, then use driver login).\n\n**Required:** fullName, email, mobile (same string as used for OTP, e.g. `+15551234567`), password (6–20), deviceToken, profilePic, drivingLicense, otpToken (OTP type `DR`), tcpCertificate, idCardInsurance, vehicleInspection, vehiclePlateNumber, vehicleMakerType.\n\n**Optional:**\n| Field | Notes |\n|---|---|\n| vehicleType | `sedan` / `suv` / `businessSuv` / `firstClass` |\n| vehicleName, vehicleImage, vehiclePlateNumber, vehicleMakerType | strings |\n| vehicleRegistrationNumber, vehicleRegistrationImage, vehicleRegistrationExpiry | expiry `MM-DD-YYYY` |\n| insuranceImage, insuranceExpiry | expiry `MM-DD-YYYY` |\n| drivingLicense (image URL), drivingLicenseExpiry | expiry `MM-DD-YYYY` |\n| tcpCertificate, idCardInsurance, vehicleInspection | document image URLs |\n| isAirportImage, airportImage | airport permit |\n| currentLocation | `{ lat, lng }` |\n| version | |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Driver\",\n  \"email\": \"driver@example.com\",\n  \"mobile\": \"+15551234567\",\n  \"password\": \"secret123\",\n  \"deviceToken\": \"fcm-device-token\",\n  \"profilePic\": \"https://.../pic.jpg\",\n  \"otpToken\": \"{{otpToken}}\",\n  \"vehicleType\": \"sedan\",\n  \"vehicleName\": \"Mercedes E-Class\",\n  \"vehicleImage\": \"https://.../car.jpg\",\n  \"vehicleRegistrationNumber\": \"ABC123\",\n  \"vehicleRegistrationImage\": \"https://.../reg.jpg\",\n  \"vehicleRegistrationExpiry\": \"01-31-2027\",\n  \"insuranceImage\": \"https://.../ins.jpg\",\n  \"insuranceExpiry\": \"01-31-2027\",\n  \"drivingLicense\": \"https://.../dl.jpg\",\n  \"drivingLicenseExpiry\": \"01-31-2027\",\n  \"tcpCertificate\": \"https://.../tcp.jpg\",\n  \"idCardInsurance\": \"https://.../idc.jpg\",\n  \"vehicleInspection\": \"https://.../insp.jpg\",\n  \"vehiclePlateNumber\": \"7ABC123\",\n  \"vehicleMakerType\": \"Mercedes\",\n  \"isAirportImage\": false,\n  \"airportImage\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get my driver profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "profile"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\nFull driver profile + `driverId` + `ratingPendingBookingId` / `ratingPendingBooking` (with `userDetails`). If `ratingPendingBookingId` is non-empty, prompt the driver to rate the rider (`POST /api/rating/driver`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update driver profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, admin\n\nPartial update: send only changed fields.\n\n| Field | Notes |\n|---|---|\n| fullName, profilePic, email | |\n| mobile | number; needs `otpToken` (type `DU`) |\n| deviceToken, version, receiveFcms | |\n| vehicleType | `sedan` / `suv` / `businessSuv` / `firstClass` |\n| vehicleName, vehicleImage, vehiclePlateNumber, vehicleMakerType | strings |\n| vehicleRegistrationNumber, vehicleRegistrationImage, vehicleRegistrationExpiry | expiry `MM-DD-YYYY` |\n| insuranceImage, insuranceExpiry | expiry `MM-DD-YYYY` |\n| drivingLicense (image URL), drivingLicenseExpiry | expiry `MM-DD-YYYY` |\n| tcpCertificate, idCardInsurance, vehicleInspection | document image URLs |\n| isAirportImage, airportImage | airport permit |\n| currentLocation | `{ lat, lng }` |\n| **Admin only:** driverId (required for admin), password, status (`active` approves the driver and emails them; other values log them out) | |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Driver\",\n  \"profilePic\": \"https://.../pic.jpg\",\n  \"receiveFcms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete my account",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/delete/my/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "delete",
+                "my",
+                "account"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\nSoft-deletes the driver and logs out."
+          },
+          "response": []
+        },
+        {
+          "name": "Google directions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/directions?origin=30.7046,76.7179&destination=30.7333,76.7794",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "directions"
+              ],
+              "query": [
+                {
+                  "key": "origin",
+                  "value": "30.7046,76.7179",
+                  "description": "lat,lng or address",
+                  "disabled": false
+                },
+                {
+                  "key": "destination",
+                  "value": "30.7333,76.7794",
+                  "description": "lat,lng or address",
+                  "disabled": false
+                },
+                {
+                  "key": "mode",
+                  "value": "driving",
+                  "description": "default driving",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, user\n\nProxy to Google Directions API (keeps the API key on the server). `data` is Google's raw response (`routes`, `status`, ...). `/directions/v2` is identical."
+          },
+          "response": []
+        },
+        {
+          "name": "Google directions v2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/directions/v2?origin=30.7046,76.7179&destination=30.7333,76.7794",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "directions",
+                "v2"
+              ],
+              "query": [
+                {
+                  "key": "origin",
+                  "value": "30.7046,76.7179",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "destination",
+                  "value": "30.7333,76.7794",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "mode",
+                  "value": "driving",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, user\n\nSame as `/directions`."
+          },
+          "response": []
+        },
+        {
+          "name": "Places autocomplete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/places/v2?input=Times Square",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "places",
+                "v2"
+              ],
+              "query": [
+                {
+                  "key": "input",
+                  "value": "Times Square",
+                  "description": "Search text",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, user\n\nProxy to Google Places Autocomplete. `data.predictions[]` each has `place_id` → pass to `/location/v2` to get coordinates."
+          },
+          "response": []
+        },
+        {
+          "name": "Place details (lat/lng)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/location/v2?place_id=ChIJmQJIxlVYwokRLgeuocVOGVU",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "location",
+                "v2"
+              ],
+              "query": [
+                {
+                  "key": "place_id",
+                  "value": "ChIJmQJIxlVYwokRLgeuocVOGVU",
+                  "description": "From places autocomplete",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, user\n\nProxy to Google Place Details. Coordinates at `data.result.geometry.location` (`{lat,lng}`)."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Driver list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/driverList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "driverList"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "Search name / email / mobile / registration no.",
+                  "disabled": true
+                },
+                {
+                  "key": "driverId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "mobile",
+                  "value": "",
+                  "description": "without +1",
+                  "disabled": true
+                },
+                {
+                  "key": "vehicleType",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "vehicleName",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "startDate",
+                  "value": "",
+                  "description": "epoch sec",
+                  "disabled": true
+                },
+                {
+                  "key": "endDate",
+                  "value": "",
+                  "description": "epoch sec",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin, manager\n\nReturns `{ totalCount, driverList[] }`."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Driver list with live location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/driverList/currentLocation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "driverList",
+                "currentLocation"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "driverId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "vehicleType",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin, manager\n\nSame filters as driver list; includes `currentLocation` / `currentLocationUpdatedAt` for the map view."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Delete driver",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/delete/{{driverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "delete",
+                "{{driverId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSoft-deletes a driver."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Vehicles",
+      "description": "Vehicle categories (one per `vehicleType`) with their pricing.",
+      "item": [
+        {
+          "name": "Vehicle list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "vehicleType",
+                  "value": "all",
+                  "description": "sedan | suv | businessSuv | firstClass | all",
+                  "disabled": true
+                },
+                {
+                  "key": "vehicleId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "admin only filter",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** public, user, driver, admin (token optional)\n\nReturns `{ totalCount, vehicleList[] }` with `vehicleId` and pricing fields. Works without a token too."
+          },
+          "response": []
+        },
+        {
+          "name": "Vehicle list with trip prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** public, user, driver, admin\n\n\"Choose vehicle\" screen. Same query filters as vehicle list; the body describes the trip and each vehicle's price is replaced with the **estimated trip amount**.\n\nBody: `type`, `bookedHours` (hourly), `isAirportBooking`, `isMeetAndGreetService`, `sourceLocation`, `destLocation` (pickupDropOff), `scheduledEpoch`, optional `couponCode`, `useReferralCode`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"pickupDropOff\",\n  \"isAirportBooking\": false,\n  \"isMeetAndGreetService\": false,\n  \"sourceLocation\": {\n    \"lat\": 40.758,\n    \"lng\": -73.9855\n  },\n  \"destLocation\": {\n    \"lat\": 40.6413,\n    \"lng\": -73.7781\n  },\n  \"scheduledEpoch\": 1767225600,\n  \"couponCode\": \"\",\n  \"useReferralCode\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Create vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nOnly one active vehicle per `vehicleType`.\n\n**Required:** vehicleType, vehicleImage, vehicleName, passengerCapacity (string), luggageCapacity (string), mode (array of `hourly`/`pickupDropOff`), freeWaitingMins.\n* If mode has `hourly`: hourlyPrice, minBookingHours, hourlyBookingDetails required.\n* If mode has `pickupDropOff`: pickDropPerMileCharge, pickDropPerMinuteCharge, pickDropMinCharge required.\nOptional: tag, additionalHourlyPrice, basePrice, waitingChargesPerMin.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleType\": \"sedan\",\n  \"vehicleName\": \"Business Sedan\",\n  \"vehicleImage\": \"https://.../sedan.png\",\n  \"passengerCapacity\": \"3\",\n  \"luggageCapacity\": \"2\",\n  \"tag\": \"Popular\",\n  \"mode\": [\n    \"hourly\",\n    \"pickupDropOff\"\n  ],\n  \"hourlyPrice\": 95,\n  \"minBookingHours\": 2,\n  \"additionalHourlyPrice\": 95,\n  \"hourlyBookingDetails\": \"Chauffeur at your disposal\",\n  \"basePrice\": 20,\n  \"pickDropPerMileCharge\": 4.5,\n  \"pickDropPerMinuteCharge\": 0.5,\n  \"pickDropMinCharge\": 75,\n  \"freeWaitingMins\": 15,\n  \"waitingChargesPerMin\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Update vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`vehicleId` required; other fields as in create, all optional. **Send `mode` every time** (the server reads it). Adding a mode requires that mode's price fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"hourlyPrice\": 100,\n  \"mode\": [\n    \"hourly\",\n    \"pickupDropOff\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Delete vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle/{{vehicleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle",
+                "{{vehicleId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nHard delete."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Bookings",
+      "description": "Ride booking lifecycle. See the collection overview, section \"Key flows\", for the full rider and driver sequence and the auto-dispatch rules.",
+      "item": [
+        {
+          "name": "Scheduling window / validate time",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/valid/time/range",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "valid",
+                "time",
+                "range"
+              ],
+              "query": [
+                {
+                  "key": "scheduledEpoch",
+                  "value": "1767225600",
+                  "description": "Optional: epoch sec to validate",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nNo auth. Without `scheduledEpoch` returns `{ canScheduleAfterSeconds, canScheduleBeforeSeconds }` (use to limit the date picker). With it, also returns `isValid` and a `message` (too soon → also `PhoneNumber` to call)."
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate estimated fare",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/calculate/estimated/amount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "calculate",
+                "estimated",
+                "amount"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver, admin, manager\n\nSame body as **Create booking** (`cardId` optional). Returns `{ estimates: { amount, amountBreakdown[], totalDiscount } }`.\n\n`amountBreakdown[].type` values: `baseFare`, `pickDropDistance`, `pickDropMinimum`, `hourlyTime`, `airportBooking`, `meetAndGreetService`, `waitingCharges`, `couponDiscount` (negative), `referralDiscount` (negative), `cancellationCharges`. Each item has `amount` and may have `perUnitCharge`, `consumedUnits`, `unit`, `code`. Render as a fare breakdown list.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"pickupDropOff\",\n  \"isAirportBooking\": false,\n  \"airportTerminalDetails\": \"\",\n  \"flightNumber\": \"\",\n  \"note\": \"Please call on arrival\",\n  \"isMeetAndGreetService\": false,\n  \"meetAndGreetUserName\": \"\",\n  \"hasBoosterSeat\": false,\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"cardId\": \"{{cardId}}\",\n  \"scheduledEpoch\": 1767225600,\n  \"sourceName\": \"Times Square, New York\",\n  \"sourceLocation\": {\n    \"lat\": 40.758,\n    \"lng\": -73.9855\n  },\n  \"destName\": \"JFK Airport\",\n  \"destLocation\": {\n    \"lat\": 40.6413,\n    \"lng\": -73.7781\n  },\n  \"couponCode\": \"\",\n  \"useReferralCode\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/booking/calculate/estimated/amount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking",
+                    "calculate",
+                    "estimated",
+                    "amount"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 200,\n  \"message\": \"Success\",\n  \"data\": {\n    \"estimates\": {\n      \"amount\": 93.85,\n      \"totalDiscount\": 0,\n      \"amountBreakdown\": [\n        {\n          \"type\": \"baseFare\",\n          \"isCalculated\": true,\n          \"amount\": 20\n        },\n        {\n          \"type\": \"pickDropDistance\",\n          \"isCalculated\": true,\n          \"amount\": 73.85,\n          \"perUnitCharge\": 4.5,\n          \"consumedUnits\": 16.41,\n          \"unit\": \"miles\"\n        }\n      ]\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\n| Field | Type | Req | Notes |\n|---|---|---|---|\n| type | string | ✔ | `hourly` or `pickupDropOff` |\n| bookedHours | number | hourly | ≥ vehicle `minBookingHours` |\n| vehicleId | id | ✔ | vehicle must support `type` |\n| cardId | id | ✔ | rider's saved card |\n| scheduledEpoch | number | ✔ | epoch sec; within the allowed window |\n| sourceName | string | ✔ | address text |\n| sourceLocation | {lat,lng} | ✔ | |\n| destName | string | pickupDropOff | |\n| destLocation | {lat,lng} | pickupDropOff | |\n| isAirportBooking | bool | ✔ | adds airport charge |\n| airportTerminalDetails, flightNumber | string | | when airport |\n| isMeetAndGreetService | bool | ✔ | |\n| meetAndGreetUserName | string | | name on the sign |\n| hasBoosterSeat | bool | ✔ | |\n| note | string | | max 500 |\n| couponCode | string | | |\n| useReferralCode | bool | | apply referral discount |\n| isDefault | bool | | |\n\nReturns `{ booking }` (status `scheduled`). Admins are notified; nearby drivers receive the auto-dispatch offer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"pickupDropOff\",\n  \"isAirportBooking\": false,\n  \"airportTerminalDetails\": \"\",\n  \"flightNumber\": \"\",\n  \"note\": \"Please call on arrival\",\n  \"isMeetAndGreetService\": false,\n  \"meetAndGreetUserName\": \"\",\n  \"hasBoosterSeat\": false,\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"cardId\": \"{{cardId}}\",\n  \"scheduledEpoch\": 1767225600,\n  \"sourceName\": \"Times Square, New York\",\n  \"sourceLocation\": {\n    \"lat\": 40.758,\n    \"lng\": -73.9855\n  },\n  \"destName\": \"JFK Airport\",\n  \"destLocation\": {\n    \"lat\": 40.6413,\n    \"lng\": -73.7781\n  },\n  \"couponCode\": \"\",\n  \"useReferralCode\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.booking) pm.collectionVariables.set(\"bookingId\", j.data.booking._id || j.data.booking.bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Booking list / details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking?time=presentAndFuture",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "time",
+                  "value": "presentAndFuture",
+                  "description": "past | future | present | presentAndFuture",
+                  "disabled": false
+                },
+                {
+                  "key": "bookingId",
+                  "value": "",
+                  "description": "Single booking details",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "scheduled | enRoute | arrived | onTrip | completed | cancelled",
+                  "disabled": true
+                },
+                {
+                  "key": "onHomeScreen",
+                  "value": "true",
+                  "description": "Sort: active rides first, then upcoming, then past",
+                  "disabled": true
+                },
+                {
+                  "key": "ticketId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "driverAssignment",
+                  "value": "",
+                  "description": "pending → driverStatus in assignmentPending/reject/cancel (admin)",
+                  "disabled": true
+                },
+                {
+                  "key": "refundStatus",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "transactionStatus",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "stripeId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver, admin, manager\n\nResults are scoped by role automatically:\n* **user**: own bookings.\n* **driver**: own bookings **plus** auto-dispatch offers currently open to them (shown with `driverStatus: \"assigned\"`, accept/reject them like a normal assignment). `time=future` returns upcoming + active rides sorted by time.\n* **admin/manager**: all bookings.\n\n`time`: `past` = cancelled/completed/rescheduled, `future` = scheduled, `present` = enRoute/arrived/onTrip.\n\nReturns `{ totalCount, bookingList[] }`; each booking includes vehicle, user and driver details. Use `bookingId` for a details screen."
+          },
+          "response": []
+        },
+        {
+          "name": "[Driver] Accept / reject / cancel assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/driver/assignment/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "driver",
+                "assignment",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\n| Field | Req | Notes |\n|---|---|---|\n| bookingId | ✔ | |\n| driverStatus | ✔ | `accept`, `reject`, `cancel` |\n| isReassignDriver | | bool |\n\n* **Broadcast offer**: first `accept` wins. Others get an \"offer expired / already taken\" error: refresh the list. `reject` hides it for this driver only.\n* `reject`/`cancel` after accepting an auto-dispatched ride puts it back into dispatch for other drivers.\n* Not allowed once the ride is `onTrip`, `cancelled` or `completed`.\n\nReturns `{ booking }`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"driverStatus\": \"accept\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Driver] Update ride status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/ride/current/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "ride",
+                "current",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\nMove the ride forward. **Strict order:** `scheduled` → `enRoute` → `arrived` → `onTrip` → `completed`. `enRoute` requires the driver to have accepted.\n\n| Field | Req | Notes |\n|---|---|---|\n| bookingId | ✔ | |\n| status | ✔ | `enRoute`, `arrived`, `onTrip`, `completed` |\n| coordinates | completed (pickupDropOff) | GPS trail `[[lat,lng],[lat,lng],...]`, used to compute miles |\n\n* `arrived` starts the waiting timer; waiting beyond `freeWaitingMins` is charged at `onTrip`.\n* `completed` computes the final fare, charges the card and creates the driver payout.\n\nExample for completed:\n```json\n{ \"bookingId\": \"...\", \"status\": \"completed\", \"coordinates\": [[40.758,-73.9855],[40.7,-73.9],[40.6413,-73.7781]] }\n```",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"status\": \"enRoute\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Extend hours (hourly rides)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/extend/hours",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "extend",
+                "hours"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nAdds hours to an hourly booking. `extendedHours` number ≥ 0.1. The other party gets a push notification.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"extendedHours\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check new destination price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/check/destination/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "check",
+                "destination",
+                "price"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nPreview only (nothing saved). Returns `{ message, booking }` with the recalculated amounts; show it to confirm before calling **Update destination**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"destName\": \"Newark Airport\",\n  \"destLocation\": {\n    \"lat\": 40.6895,\n    \"lng\": -74.1745\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update destination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/update/destination",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "update",
+                "destination"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nChanges the drop-off and recalculates the fare from the driver's current location. The other party is notified.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"destName\": \"Newark Airport\",\n  \"destLocation\": {\n    \"lat\": 40.6895,\n    \"lng\": -74.1745\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancellation charges preview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/cancel?bookingId={{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "cancel"
+              ],
+              "query": [
+                {
+                  "key": "bookingId",
+                  "value": "{{bookingId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, admin\n\nCall before showing the cancel dialog. Returns `{ message, refundPercentage, cancellationChargesPercentage, refundAmount, cancellationCharges }`. Show `message` to the rider."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "cancel"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver, admin\n\n| Field | Req | Notes |\n|---|---|---|\n| bookingId | ✔ | |\n| reason | | |\n| deductCharges | | **admin only** bool; `false` = waive charges. Don't send for other roles (rejected) |\n| isReassignDriver | | bool |\n\nDo **not** send `role`; it's taken from the token. Charges the cancellation fee if applicable and notifies the other parties. Returns the updated booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"reason\": \"Change of plans\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Driver] Set default booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/setDefault",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "setDefault"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\nMarks a booking as the driver's default (pinned to the top of their list).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"isDefault\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Assign driver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/assign/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "assign",
+                "driver"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin, manager\n\nManual assignment (e.g. when auto-dispatch found nobody). Set `isReassignDriver: true` to replace an already-assigned driver; the old driver is notified. The new driver must still **accept** from the app.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"driverId\": \"{{driverId}}\",\n  \"isReassignDriver\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Invoices (completed rides)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/invoice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking",
+                "invoice"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "Search driver/user name",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nCompleted bookings whose driver payout is `paid`, with platform earning per ride. Returns `{ bookingList, totalCount }`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Cards (Stripe)",
+      "description": "Saved payment cards. Card details never touch this API: tokenize with the Stripe SDK on the client and send the **token**.",
+      "item": [
+        {
+          "name": "List my cards",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "card"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nReturns `{ cardList[] }` of active cards (`cardId`, `maskedCard`, `cardScheme`, `expiryMonth`, `expiryYear`, `isDefault`, ...). Newest first."
+          },
+          "response": []
+        },
+        {
+          "name": "Add card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "card"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\n| Field | Req | Notes |\n|---|---|---|\n| cardToken | ✔ | Stripe token (`tok_...`) from the Stripe SDK, max 40 chars |\n| nameOnCard | | |\n| maskedCard | | for display |\n| cardScheme | | `visa`, `mastercard`, `amex`, `discover`, `other` |\n| cardType | | `debit`, `credit` |\n| expiryMonth | | 1–12 |\n| expiryYear | | e.g. 2029 |\n| isDefault | | bool |\n\nStripe errors are returned as `data.message`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardToken\": \"tok_visa\",\n  \"nameOnCard\": \"John Doe\",\n  \"maskedCard\": \"**** **** **** 4242\",\n  \"cardScheme\": \"visa\",\n  \"cardType\": \"credit\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2029,\n  \"isDefault\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.cardId) pm.collectionVariables.set(\"cardId\", j.data.cardId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set default card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/card/default",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "card",
+                "default"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\n`cardId` required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardId\": \"{{cardId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete card",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/card/{{cardId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "card",
+                "{{cardId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nFails if the card is the **default** card (set another default first) or is used by an active booking."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Coupons",
+      "description": "Discount codes. Riders apply them via `couponCode` in estimate / booking APIs.",
+      "item": [
+        {
+          "name": "Validate coupon",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon/validate/WELCOME10/100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon",
+                "validate",
+                "WELCOME10",
+                "100"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nPath: `/validate/:code/:amount`. Checks the code for this rider and returns `{ message, discountValue }` for the given ride amount. Errors explain why (expired, usage limit, etc.)."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Coupon list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "search code",
+                  "disabled": true
+                },
+                {
+                  "key": "code",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "active | deleted | ...",
+                  "disabled": true
+                },
+                {
+                  "key": "couponId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ totalCount, couponList[] }`."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Check code available",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon/verify/WELCOME10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon",
+                "verify",
+                "WELCOME10"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSuccess if no active coupon has this code."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Create coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nAll fields required. `couponType`: `percentage` or `fixed`. Times are epoch seconds.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WELCOME10\",\n  \"description\": \"10% off your first ride\",\n  \"couponStartTime\": 1764547200,\n  \"couponEndTime\": 1767225600,\n  \"perUserLimit\": 1,\n  \"value\": 10,\n  \"couponType\": \"percentage\",\n  \"maxRedemption\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Update coupon",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`couponId` required. Optional: description, couponStartTime, couponEndTime, perUserLimit, maxRedemption, status. Code, value and type can't be changed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"couponId\": \"{{couponId}}\",\n  \"description\": \"Updated\",\n  \"couponEndTime\": 1769904000,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Delete coupon",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupon/{{couponId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupon",
+                "{{couponId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSoft delete (status `deleted`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Ratings",
+      "description": "Post-ride ratings. Pending rating detection: `ratingPendingBookingId` in the user/driver profile.",
+      "item": [
+        {
+          "name": "Rating questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "questions"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver, admin\n\nReturns `{ questionList[] }` (with `questionId`), shown as selectable chips on the rating screen."
+          },
+          "response": []
+        },
+        {
+          "name": "[User] Rate driver (+ tip)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "user"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\n| Field | Req | Notes |\n|---|---|---|\n| bookingId | ✔ | |\n| rating | ✔ unless skipped | 0–5 |\n| remarks | | |\n| customQuestions | | array of selected `questionId`s |\n| tipForDriver | | amount in USD, charged to the booking's card |\n| isRatingSkippedByUser | | `true` = \"Skip\" button, no rating required |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"remarks\": \"Great ride\",\n  \"customQuestions\": [],\n  \"tipForDriver\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Driver] Rate rider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "driver"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver\n\n`bookingId` required, `rating` 0–5 (unless `isRatingSkippedByDriver: true`), optional `remarks`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"remarks\": \"Polite passenger\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Ratings received by drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/details/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "details",
+                "driver"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "driverId",
+                  "value": "",
+                  "description": "filter",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ totalCount, ratingList[] }`."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Ratings received by users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/details/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "details",
+                "user"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "filter",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ totalCount, ratingList[] }`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Chat",
+      "description": "Rider ↔ driver chat **history**. Messages are sent/received live over MQTT (see the collection overview).",
+      "item": [
+        {
+          "name": "Conversation list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "200",
+                  "description": "default 200",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "search by name",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nReturns `{ chatSummaryList[] }`: one entry per conversation with the last message, `unReadCount` and the other person's details."
+          },
+          "response": []
+        },
+        {
+          "name": "Messages with a person",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/individual?driverId={{driverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "individual"
+              ],
+              "query": [
+                {
+                  "key": "driverId",
+                  "value": "{{driverId}}",
+                  "description": "When the caller is a user",
+                  "disabled": false
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "When the caller is a driver",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "100",
+                  "description": "default 100",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user, driver\n\nReturns `{ chatList[], currentUser, totalCount }`. Pass the **other** party's id."
+          },
+          "response": []
+        },
+        {
+          "name": "Unread conversations count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/unreadCount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "unreadCount"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nReturns `{ unreadChats }`, the number of conversations with unread messages (for the badge)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete conversation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "{{conversationId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** user\n\nHides the conversation for the current user. `conversationId` = the two ids sorted and joined with `.`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Driver Payments",
+      "description": "Weekly driver payouts. A payout row is created per completed ride; `weekString` groups them by week.",
+      "item": [
+        {
+          "name": "Weekly summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/payment/weekly/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "payment",
+                "weekly",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "driverId",
+                  "value": "",
+                  "description": "Required for admin; ignored for driver",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "pending | paid",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, admin\n\nReturns `{ driverWeeklyPaymentList[] }`: totals per week."
+          },
+          "response": []
+        },
+        {
+          "name": "Weekly details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/payment/weekly/details?weekString=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "payment",
+                "weekly",
+                "details"
+              ],
+              "query": [
+                {
+                  "key": "weekString",
+                  "value": "",
+                  "description": "From weekly summary",
+                  "disabled": false
+                },
+                {
+                  "key": "driverId",
+                  "value": "",
+                  "description": "admin only",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "pending | paid",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** driver, admin\n\nRides in a week. Returns `{ totalDriverAmount, bookingList[] }`."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Mark week paid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/driver/payment/update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "driver",
+                "payment",
+                "update"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`driverId`, `weekString` required; `status` `pending`/`paid`; optional `transferRemarks`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverId\": \"{{driverId}}\",\n  \"weekString\": \"2026-48\",\n  \"status\": \"paid\",\n  \"transferRemarks\": \"Bank transfer ref 123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. File Upload",
+      "description": "Upload images to S3 and get back a public URL to use in other APIs (profile pic, driver documents, vehicle images). No auth required.",
+      "item": [
+        {
+          "name": "Upload image (wait for upload)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/s3upload/image-upload-sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "s3upload",
+                "image-upload-sync"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\n`multipart/form-data` with one file field named **`image`**. Returns `{ data: { url } }` once the file is on S3. **Recommended.**\n\nNote: the response is sent with `Content-Type: text/plain`, so parse the body as JSON yourself if your HTTP client doesn't.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "description": "Image file"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload image (fast, returns before upload)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/s3upload/image-upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "s3upload",
+                "image-upload"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nSame input/output, but returns the URL **before** the upload finishes, so the URL may 404 for a moment, or permanently if the upload fails. Prefer the sync version.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "description": "Image file"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. App Version & Static Pages",
+      "description": "Force-update checks and links to legal/help pages.",
+      "item": [
+        {
+          "name": "Check for app update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/version/check?v=1.0.0&appType=android",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "version",
+                "check"
+              ],
+              "query": [
+                {
+                  "key": "v",
+                  "value": "1.0.0",
+                  "description": "Current app version",
+                  "disabled": false
+                },
+                {
+                  "key": "appType",
+                  "value": "android",
+                  "description": "android | ios | androidD | iosD",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nCall on app launch. Returns `{ forceUpdate, optionalUpdate, message }`. If `forceUpdate`, block the app and send the user to the store; if `optionalUpdate`, show a dismissible prompt."
+          },
+          "response": []
+        },
+        {
+          "name": "Latest versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/version/latestVersions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "version",
+                "latestVersions"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nLatest version record for each app type: `{ android, androidD, ios, iosD }` (each an array of 0–1 items)."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Publish app version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "version"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nAll fields required. `updateType` (`major`/`minor`/`patch`) decides which older versions are **forced** to update.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"major\": 1,\n  \"minor\": 2,\n  \"patch\": 0,\n  \"appType\": \"android\",\n  \"updateType\": \"minor\",\n  \"androidMessage\": \"Please update to continue\",\n  \"iosMessage\": \"Please update to continue\",\n  \"androidMessageOptional\": \"A new version is available\",\n  \"iosMessageOptional\": \"A new version is available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Static pages list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webview"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "filter by page key",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\nReturns all pages `[{ webviewId, status, url, docType }]`. `status` keys: `termsNConditions`, `privacyPolicy`, `copyRight`, `help`, `refundPolicy`, `disclaimer`."
+          },
+          "response": []
+        },
+        {
+          "name": "Open static page (redirect)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webview/privacyPolicy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webview",
+                "privacyPolicy"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\n`/api/webview/:status` **redirects (302)** to the page URL. Load this path directly in a WebView/browser."
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Set static page URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/webview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webview"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nCreates or updates the URL for a page key. `url` and `docType` required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"privacyPolicy\",\n  \"url\": \"https://example.com/privacy\",\n  \"docType\": \"url\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14. Admin Panel",
+      "description": "Admin/manager login, manager management, dashboard and admin notifications. Other admin-only endpoints are in their feature folders, prefixed **[Admin]**.",
+      "item": [
+        {
+          "name": "Admin / manager login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admins/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admins",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Access:** Public (no token)\n\n`email`, `password` required. `webFirebaseToken`: browser FCM token to receive new-booking push notifications. Returns `{ _id, email, status, role, createdAt }`; token in header.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"secret123\",\n  \"webFirebaseToken\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.headers.get(\"Authorization\");",
+                  "const j = pm.response.json();",
+                  "if (t && j.data) { const v = j.data.role === \"manager\" ? \"managerToken\" : \"adminToken\"; pm.collectionVariables.set(v, t); console.log(\"Saved \" + v); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Manager list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admins/manager",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admins",
+                "manager"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Records to skip (default 0)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Max records (default 5000 if omitted)",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "value": "",
+                  "description": "search email",
+                  "disabled": true
+                },
+                {
+                  "key": "managerId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ totalCount, managerList[] }`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admins/manager",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admins",
+                "manager"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nManagers can view users/drivers/bookings and assign drivers.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@example.com\",\n  \"password\": \"secret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update manager",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admins/manager",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admins",
+                "manager"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`managerId` required; optional `password`, `status` (`active`/`blocked`/`inactive`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerId\": \"{{managerId}}\",\n  \"status\": \"blocked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete manager",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admins/manager/{{managerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admins",
+                "manager",
+                "{{managerId}}"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nHard delete."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ totalUsers, totalDrivers, totalBookings, totalRevenue }`. Note: the envelope key is misspelled `mesage` here."
+          },
+          "response": []
+        },
+        {
+          "name": "Users by status (pie)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/userData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "userData"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`data: [{ name: \"<status>\", value: <count> }]`"
+          },
+          "response": []
+        },
+        {
+          "name": "Drivers by status (pie)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/driverData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "driverData"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`data: [{ name, value }]`"
+          },
+          "response": []
+        },
+        {
+          "name": "Bookings by status (pie)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/bookingData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "bookingData"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`data: [{ name, value }]`"
+          },
+          "response": []
+        },
+        {
+          "name": "Daily user signups (chart)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/monthlyUserData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "monthlyUserData"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n**Not wrapped in the usual envelope.** Returns an array ready for ngx-charts style line charts:\n```json\n[{ \"statusCode\": 200, \"name\": \"Users registered\", \"series\": [{ \"name\": \"12-1-2026\", \"value\": 4 }] }]\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Daily driver signups (chart)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/monthlyDriverData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "monthlyDriverData"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSame shape as daily user signups."
+          },
+          "response": []
+        },
+        {
+          "name": "Daily bookings & revenue (chart)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/monthlyBooking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "monthlyBooking"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nSame array shape; each series item also has `revenue`."
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "100",
+                  "description": "default 100",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nAdmin's notification feed. Returns `{ totalCount, unreadCount, notificationArray[] }`; each item has `notificationId`, `bookingId`, `type`, `title`, `message`, `isRead`, `insertDate`, `name`."
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification",
+                "unread-count"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\n`{ unreadCount }` for the bell badge."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification/mark-all-read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification",
+                "mark-all-read"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Access:** admin\n\nReturns `{ modifiedCount, message }`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:6000",
+      "type": "string",
+      "description": "Server URL, no trailing slash"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by User login / signup"
+    },
+    {
+      "key": "driverToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Driver login"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Admin login"
+    },
+    {
+      "key": "managerToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Admin login when role is manager"
+    },
+    {
+      "key": "otpToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Verify OTP"
+    },
+    {
+      "key": "bookingId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Create booking"
+    },
+    {
+      "key": "cardId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-filled by Add card"
+    },
+    {
+      "key": "vehicleId",
+      "value": "",
+      "type": "string",
+      "description": "Copy from Vehicle list"
+    },
+    {
+      "key": "driverId",
+      "value": "",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "couponId",
+      "value": "",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "managerId",
+      "value": "",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "conversationId",
+      "value": "",
+      "type": "string",
+      "description": ""
+    }
+  ]
+}

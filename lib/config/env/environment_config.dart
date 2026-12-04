@@ -1,0 +1,58 @@
+import 'package:flutter/foundation.dart';
+
+import 'app_environment.dart';
+import 'env_values.dart';
+
+/// Single source of runtime configuration. Read values only through
+/// `EnvironmentConfig.instance` — never hard-code URLs or keys.
+final class EnvironmentConfig {
+  EnvironmentConfig._(this.environment, this.values);
+
+  static EnvironmentConfig? _instance;
+
+  static EnvironmentConfig get instance =>
+      _instance ??
+      (throw StateError(
+        'EnvironmentConfig.initialize must run before the config is read.',
+      ));
+
+  static void initialize({
+    required AppEnvironment environment,
+    required EnvValues values,
+  }) {
+    _instance = EnvironmentConfig._(environment, values);
+  }
+
+  final AppEnvironment environment;
+  final EnvValues values;
+
+  bool get isProduction => environment.isProduction;
+
+  /// Whether the phone field's country picker is enabled. Production is
+  /// locked to the default country (United States).
+  bool get canChangePhoneCountry => !isProduction;
+
+  /// Test login prefilled on Login (`DEBUG_EMAIL` / `DEBUG_PASSWORD`).
+  /// Empty outside debug builds and in production, whatever the env file says.
+  String get debugEmail => _debugOnly(values.debugEmail);
+  String get debugPassword => _debugOnly(values.debugPassword);
+
+  String _debugOnly(String value) => kDebugMode && !isProduction ? value : '';
+
+  String get appName => values.appName;
+  String get apiBaseUrl => values.apiBaseUrl;
+  String get termsUrl => values.termsUrl;
+  String get privacyUrl => values.privacyUrl;
+
+  /// Google Maps Platform key for the running platform
+  /// (`GOOGLE_MAPS_API_KEY_ANDROID` / `_IOS`): used by the web APIs in
+  /// `GoogleMapsService`. The native map SDKs read their own key from
+  /// Gradle / Info.plist.
+  String get googleMapsApiKey => defaultTargetPlatform == TargetPlatform.iOS
+      ? values.googleMapsApiKeyIos
+      : values.googleMapsApiKeyAndroid;
+
+  /// Stripe publishable key (`pk_…`): tokenizes cards on the device before
+  /// they are saved (`POST /api/card`).
+  String get stripePublishableKey => values.stripePublishableKey;
+}

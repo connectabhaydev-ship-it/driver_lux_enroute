@@ -1,0 +1,184 @@
+import 'package:flutter/widgets.dart';
+
+/// Component sizes, icon sizes and border widths.
+/// Defaults follow Material 3 and platform accessibility guidelines.
+@immutable
+abstract final class AppSizes {
+  const AppSizes._();
+
+  // ── Touch targets ──
+
+  /// Minimum tappable size (M3 / Android accessibility: 48 dp; iOS HIG: 44 pt).
+  static const double minTouchTarget = 48;
+  static const Size minTouchTargetSize = Size.square(minTouchTarget);
+
+  // ── Icons ──
+  static const double iconXs = 16;
+
+  /// Chevron glyph height inside an [iconXs] frame ("View trip details ›").
+  static const double chevronGlyph = 10;
+  static const double iconSm = 20;
+  static const double iconMd = 24;
+  static const double iconLg = 32;
+  static const double iconXl = 48;
+
+  // ── Avatars ──
+  static const double avatarSm = 32;
+  static const double avatarMd = 40;
+  static const double avatarLg = 56;
+  static const double avatarXl = 96;
+
+  /// Edit-photo badge on an avatar.
+  static const double avatarBadge = 28;
+
+  /// Profile header photo (design: 124, white ring of [borderThick]).
+  static const double avatarProfile = 124;
+
+  /// Part of the profile photo that sits over the dark header.
+  static const double profileAvatarOverlap = 76;
+
+  /// White rounded box around a menu row's leading icon (design: profile menu).
+  static const double menuIconBox = 48;
+
+  /// Gray square around a menu row's trailing chevron.
+  static const double menuChevronBox = 28;
+
+  // ── Components (M3 defaults) ──
+  static const double buttonHeight = 40;
+
+  /// Default `AppButton` height (design).
+  static const double buttonHeightLg = 72;
+
+  /// Social sign-in buttons (Continue with email / Apple / Google).
+  static const double socialButtonHeight = 52;
+  static const double inputHeight = 52; // design: text fields
+
+  /// One line of field text (`AppTextStyles.input`: 14 px, line height 100%).
+  static const double inputTextLine = 14;
+
+  /// Leading / trailing icon inside a text field.
+  static const double fieldIcon = iconSm;
+  static const double otpBoxHeight = 56;
+
+  /// Height of the typing cursor drawn in the active OTP box.
+  static const double otpCursorHeight = 24;
+  static const double appBarHeight = 64;
+
+  /// Bottom nav total height incl. the system bottom inset (design 90 → 4px
+  /// grid). Grows when the inset leaves less than [navigationBarContentHeight].
+  static const double navigationBarHeight = 88;
+
+  /// Room the bottom nav tabs need above the system inset
+  /// (indicator + gap + icon + gap + label).
+  static const double navigationBarContentHeight = 64;
+
+  /// Active-tab indicator bar at the top of the bottom nav item.
+  static const double navIndicatorWidth = 56;
+  static const double navIndicatorHeight = 4;
+  static const double listTileHeight = 56;
+  static const double listTileHeightLg = 72;
+  static const double chipHeight = 40; // design: time slots
+
+  /// Calendar day cell (selected = black rounded square).
+  static const double calendarDay = 40;
+  static const double fabSize = 56;
+
+  /// Route timeline: stop dot diameter and connector width.
+  static const double routeDot = 10;
+
+  /// Every map marker: the pickup / drop-off dots' width and the location
+  /// pin's height (its width follows the image's aspect ratio).
+  static const double mapMarker = iconLg;
+
+  /// Widest a map label chip gets before its text is cut off.
+  static const double mapLabelMaxWidth = 160;
+
+  /// Route line on maps, in logical pixels (the maps SDK takes an int).
+  static const int mapRouteWidth = 4;
+  static const double routeLine = borderThin;
+  static const double routeDash = 4; // dashed connector: dash / gap
+  static const double routeDashGap = 3;
+  static const double statusDot = 6;
+
+  /// Logo at the top of auth screens.
+  static const double authLogo = 84;
+
+  /// Welcome intro artwork (362 × 215): scales to the screen width.
+  static const double welcomeIntroAspectRatio = 362 / 215;
+
+  /// Splash icon: matches the native splash (924 px launcher icon as @4x).
+  static const double splashLogo = 231;
+
+  /// Empty-state illustration box.
+  static const double emptyStateImage = 240;
+  static const double vehicleThumbWidth = 120; // design: trip card car image
+  static const double vehicleThumbHeight = 80;
+
+  /// Narrow screens: the car image and the fare each take at most this share
+  /// of the vehicle row, so the vehicle name keeps room.
+  static const double vehicleRowSideFactor = 0.3;
+  static const double vehicleCardImageWidthFactor =
+      0.55; // design: Choose your Ride car image
+
+  /// Trip details route map (design: 362 × 193).
+  static const double tripMapAspectRatio = 362 / 193;
+
+  /// Home map (design: 345 × 265).
+  static const double homeMapAspectRatio = 345 / 265;
+
+  /// Checkbox box (design: rounded square, inner fill when checked).
+  static const double checkbox = iconMd;
+
+  /// Round icon button (close / back): the minimum touch target.
+  static const double circleButton = 44;
+
+  /// Toast: ✕ tap area and its (smaller, quieter) glyph.
+  static const Size toastCloseSize = Size.square(iconMd);
+  static const double toastCloseGlyph = 12;
+
+  /// Dialog icon badge: outer circle, inner ring, icon.
+  static const double dialogBadge = 96;
+  static const double dialogBadgeInner = 40;
+
+  /// Modal sheet drag handle (Material 3 size, 32 × 4).
+  static const double bottomSheetDragHandleWidth = 32;
+  static const double bottomSheetDragHandleHeight = 4;
+
+  /// Draggable sheet handle (design: black bar, 134 × 4).
+  static const double draggableSheetHandleWidth = 134;
+  static const double draggableSheetHandleHeight = 4;
+
+  /// Draggable sheets over a map (fractions of the space they slide in):
+  /// collapsed peek, resting size, fully open.
+  static const double draggableSheetMin = 0.3;
+  static const double draggableSheetInitial = 0.7;
+  static const double draggableSheetMax = 1;
+  static const double progressIndicatorSm = 16;
+  static const double progressIndicatorMd = 24;
+  static const double progressIndicatorLg = 48;
+  static const double progressIndicatorXl = 88;
+
+  /// Ring thickness of the [progressIndicatorXl] loader.
+  static const double progressStrokeXl = 3;
+
+  /// Logo inside the loading overlay's ring.
+  static const double loadingOverlayLogo = 56;
+
+  // ── Borders ──
+  static const double borderHairline = 0.5;
+  static const double borderThin = 1;
+  static const double borderThick = 2;
+  static const double dividerThickness = 1;
+
+  /// Focus ring / selected outline.
+  static const double focusOutline = 2;
+
+  // ── Content widths ──
+
+  /// Max width of readable content (forms, text) on tablets / large screens.
+  static const double maxContentWidth = 600;
+  static const double maxDialogWidth = 560;
+
+  /// Blur sigma behind blocking overlays ([AppLoadingOverlay]).
+  static const double backdropBlur = 6;
+}

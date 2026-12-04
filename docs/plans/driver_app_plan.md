@@ -1,0 +1,22 @@
+# Driver app plan
+
+Date: 2026-12-04 · Status: Draft (each feature gets its own `<feature>_plan.md`, approved before it's built)
+
+## Goal
+Build the driver screens from the design (screenshots in `assets/design_reference/`, not bundled). Reuse the customer app's code where a screen matches; the API is the driver half of `docs/api/lux_livery.postman_collection.json`.
+
+## Screens (all TODO)
+- [ ] **Splash**: done (no redirect until auth exists).
+- [ ] **auth**: Register/Welcome (email, Apple, Google), Login, Sign up (name, email, phone, password, terms), Verify email (6-digit code, resend), Forgot password, Sign-up completed ("pending review", Go Home). API: Driver login, Register driver, Check email/mobile, Send/Verify OTP, Driver reset password. Close to the customer `auth` feature.
+- [ ] **vehicle** (sign-up step): Vehicle Details form (vehicle type select, driving licence / registration / insurance image uploads, plate number, Continue). API: Vehicle list, file upload, Register driver.
+- [ ] **dashboard**: bottom nav shell (LUX home, Rides, Earnings, History, Settings), the same `AppBottomNavBar` as the customer app. Home (LUX) tab not in the design yet.
+- [ ] **ride_request**: Pick & Drop Ride (map, pickup / drop-off, note, kids booster seat, Accept / Cancel). API: Accept / reject / cancel assignment.
+- [ ] **rides**: Upcoming Rides list (route card, date, Cancel). API: Booking list.
+- [ ] **earnings**: total earnings banner + latest transactions. API: Driver Payments weekly summary.
+- [ ] **history**: Ongoing / Completed / Cancelled tabs (`AppSegmentedControl`), route card + price + status. API: Booking list.
+- [ ] **settings**: Settings header (avatar, name, email), menu (Driver Details, Vehicle Details, Disclaimer, Terms and Conditions, Delete Account, Logout), Delete Account and Logout dialogs. Driver Details view/edit and Vehicle Details view/edit (replace document images). API: Get / Update driver profile, Delete my account, Logout.
+
+## Open
+- Icons still missing from the provided assets: bottom nav tab icons (rides, history), Disclaimer icon, the camera badge style. They get `// TODO(icon)` until provided.
+- Driver Firebase apps (Android + iOS, per flavor).
+- Driver push types and their destinations (`resolveNotificationRoute`).

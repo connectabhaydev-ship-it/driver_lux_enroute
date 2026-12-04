@@ -1,0 +1,19 @@
+# Native splash: the provided launcher icon centred on black.
+# Regenerate:  dart run flutter_native_splash:create
+# Then revert its Info.plist reformat:  git checkout ios/Runner/Info.plist
+# The Flutter SplashScreen draws the same icon at AppSizes.splashLogo on
+# AppColors.splashBackground, so the hand-over has no visible jump.
+flutter_native_splash:
+  color: "#000000"            # = the launcher icon's own black (AppColors.splashBackground)
+  image: assets/ic_launcher/launcher_icon.png
+
+  android_12:
+    color: "#000000"
+    icon_background_color: "#000000"
+    # Android 12+ crops the icon to a circle: a padded copy keeps it inside.
+    image: assets/splash/android12_logo.png
+
+  android: true
+  ios: true
+  web: false
+  fullscreen: false

@@ -1,0 +1,358 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../constants/app_constants.dart';
+import '../../../constants/key_constants.dart';
+import '../../../localization/app_l10n.dart';
+import '../../logger_service/logger_service.dart';
+import '../../storage_service/base_storage_service.dart';
+import '../model/push_notification_model.dart';
+import '../navigator/notification_navigator.dart';
+import 'base_notification_service.dart';
+import 'local_notification_service.dart';
+
+/// Firebase Cloud Messaging: permission, token, and the three app states.
+///
+/// | App state  | Push arrives                | User taps it            |
+/// |------------|-----------------------------|-------------------------|
+/// | Foreground | `onMessage` → shown by us   | local tap / iOS opened  |
+/// | Background | shown by the OS             | `onMessageOpenedApp`    |
+/// | Terminated | shown by the OS             | `getInitialMessage`     |
+///
+/// Data-only pushes in the background: `firebaseMessagingBackgroundHandler`.
+class FcmNotificationService implements BaseNotificationService {
+  FcmNotificationService(this._local, this._navigator, this._storage);
+
+  final LocalNotificationService _local;
+  final NotificationNavigator _navigator;
+  final BaseStorageService _storage;
+
+  static const String _tag = 'Notifications';
+
+  /// The running / finished [init]; reset when it fails so it can retry.
+  Future<bool>? _initFuture;
+
+  /// The open permission request, so concurrent callers share one dialog.
+  Future<void>? _permissionRequest;
+  String? _token;
+  StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<RemoteMessage>? _onOpenedSub;
+  StreamSubscription<String>? _tokenRefreshSub;
+
+  /// Pushes already shown in the foreground, so a repeat isn't shown twice.
+  final Set<String> _shownIds = {};
+
+  final StreamController<PushNotificationModel> _pushes =
+      StreamController<PushNotificationModel>.broadcast();
+
+  @override
+  Stream<PushNotificationModel> get pushes => _pushes.stream;
+
+  /// Firebase is initialized in `bootstrap.dart`; without a config file for
+  /// the flavor it isn't, and push notifications stay off.
+  bool get _firebaseReady => Firebase.apps.isNotEmpty;
+
+  /// =============================================================
+  /// 🚀 Initialize Firebase Cloud Messaging (FCM)
+  /// =============================================================
+  /// Runs at startup and asks for **no** permission: the dialog belongs
+  /// where notifications matter ([requestPermission], from the dashboard),
+  /// not over the splash or sign-in screens. Without permission, messages
+  /// still arrive; they just aren't shown.
+  @override
+  Future<void> init() => _initOnce().then((_) {});
+
+  /// True once FCM is set up; false when Firebase is off or setup failed.
+  Future<bool> _initOnce() => _initFuture ??= _init();
+
+  Future<bool> _init() async {
+    if (!_firebaseReady) {
+      AppLogger.warning('⚠️ Firebase not initialized: push is off', tag: _tag);
+      return false;
+    }
+    AppLogger.debug('🚀 Init FCM started', tag: _tag);
+    try {
+      await _initLocalNotifications(); // 1️⃣ Channels + local tap handling
+      await _configureIosForeground(); // 2️⃣ iOS foreground presentation
+      _listenForTokenRefresh(); // 3️⃣ Keep the token current
+      _onMessage(); // 4️⃣ Foreground messages
+      _onMessageOpenedApp(); // 5️⃣ Taps while in background
+      await _processInitialMessage(); // 6️⃣ Tap that launched the app
+      AppLogger.debug('✅ Init FCM done', tag: _tag);
+      return true;
+    } on Object catch (error, stackTrace) {
+      _initFuture = null; // Let a later call retry.
+      AppLogger.error(
+        '❌ Init FCM failed',
+        tag: _tag,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
+  /// ==============================================================
+  /// 🛠️ Local Notifications Initialization
+  /// ==============================================================
+  /// Android needs its channels before the first notification. Taps on a
+  /// local notification (shown by [_onMessage]) come back here.
+  Future<void> _initLocalNotifications() async {
+    await _local.init(onTap: _openPayload);
+    await _local.createChannels(appL10n);
+  }
+
+  /// ==============================================================
+  /// 📢 Configure iOS Foreground Notification Presentation
+  /// ==============================================================
+  /// Tells iOS to show the system banner (alert, sound) even when the app is
+  /// open, so no local notification is needed there. The icon badge is left
+  /// alone: in the app it shows the server count (`BaseAppBadgeService`),
+  /// never a push's `aps.badge`, which may be older. Taps on that
+  /// banner arrive through `onMessageOpenedApp`.
+  Future<void> _configureIosForeground() =>
+      FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: false,
+        sound: true,
+      );
+
+  /// ==============================================================
+  /// 📩 Request Notification Permissions
+  /// ==============================================================
+  /// Called where notifications are needed (dashboard), after [init].
+  /// The system dialog shows only once; later calls return the saved
+  /// answer, so this never nags. A denial is only logged: the user can turn
+  /// notifications on in the system settings.
+  @override
+  Future<void> requestPermission() async {
+    if (!await _initOnce()) return;
+    // Concurrent callers share one request, so only one dialog shows.
+    return _permissionRequest ??= _requestPermission()
+        .onError<Object>(
+          (error, stackTrace) => AppLogger.warning(
+            '❌ Permission request failed',
+            tag: _tag,
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        )
+        .whenComplete(() => _permissionRequest = null);
+  }
+
+  Future<void> _requestPermission() async {
+    // 🤖 Android 13+: runtime POST_NOTIFICATIONS permission.
+    await _local.requestAndroidPermission();
+
+    // 🍏 iOS (and older Android, where it's always granted).
+    final settings = await FirebaseMessaging.instance.requestPermission(
+      /// 🔔 Show banners / alerts.
+      alert: true,
+
+      /// 🔴 Badge number on the app icon.
+      badge: true,
+
+      /// 🔊 Play a sound.
+      sound: true,
+
+      /// 🟡 OFF → ask for full permission (no quiet trial delivery).
+      provisional: false,
+
+      /// 🚨 OFF → respect Silent / Do Not Disturb (needs Apple approval).
+      criticalAlert: false,
+    );
+
+    /// Performing actions based on the authorization status.
+    switch (settings.authorizationStatus) {
+      case AuthorizationStatus.authorized:
+        AppLogger.debug('🟢 [Authorized] Notifications allowed', tag: _tag);
+        await deviceToken();
+      case AuthorizationStatus.provisional:
+        AppLogger.debug('🟡 [Provisional] Delivered quietly', tag: _tag);
+        await deviceToken();
+      case AuthorizationStatus.notDetermined:
+        AppLogger.debug('⚪ [Not determined] Not asked yet', tag: _tag);
+      case AuthorizationStatus.denied:
+      case AuthorizationStatus.deniedPermanently:
+        AppLogger.info('🔴 [Denied] Notifications turned off', tag: _tag);
+    }
+  }
+
+  /// ==============================================================
+  /// 🔑 Get the Current FCM Token
+  /// ==============================================================
+  /// Cached after the first call. The token is logged in debug builds only
+  /// (to test pushes from the Firebase console), never in release.
+  @override
+  Future<String?> deviceToken() async {
+    if (_token != null) return _token;
+    if (!_firebaseReady) return null;
+    try {
+      await _waitForApnsToken();
+      // `register()` + `onRegistered` replace this, but they return the
+      // Firebase Installation ID; the API expects the FCM registration token.
+      // ignore: deprecated_member_use
+      _token = await FirebaseMessaging.instance.getToken();
+      _logToken(_token == null ? '⚠️ No FCM token' : '📱 FCM token ready');
+      return _token;
+    } on Object catch (error, stackTrace) {
+      AppLogger.warning(
+        '❌ Error fetching FCM token',
+        tag: _tag,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  /// Logs [message] and, in debug builds only, the token value.
+  void _logToken(String message) => AppLogger.debug(
+    kDebugMode && _token != null ? '$message: $_token' : message,
+    tag: _tag,
+  );
+
+  /// 🍏 iOS: the FCM token exists only after APNs gives the device token,
+  /// which can take a moment after launch. Waits briefly for it.
+  Future<void> _waitForApnsToken() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+    for (var i = 0; i < AppConstants.apnsTokenAttempts; i++) {
+      if (await FirebaseMessaging.instance.getAPNSToken() != null) return;
+      await Future<void>.delayed(AppConstants.apnsTokenRetryDelay);
+    }
+    AppLogger.warning('⚠️ APNs token missing: FCM token may fail', tag: _tag);
+  }
+
+  /// ==============================================================
+  /// ♻️ Listen for Token Refresh
+  /// ==============================================================
+  void _listenForTokenRefresh() {
+    // Registration token, not FID: see [deviceToken].
+    // ignore: deprecated_member_use
+    _tokenRefreshSub ??= FirebaseMessaging.instance.onTokenRefresh.listen(
+      (token) {
+        _token = token;
+        _logToken('🔄 FCM token refreshed');
+        // TODO(api): send the new token once the API has an endpoint for
+        // it; today it's sent only on login / sign-up (`deviceToken`).
+      },
+      onError: (Object error, StackTrace stackTrace) => AppLogger.warning(
+        '❌ Token refresh error',
+        tag: _tag,
+        error: error,
+        stackTrace: stackTrace,
+      ),
+    );
+  }
+
+  /// ==============================================================
+  /// 🔔 Foreground Message Listener
+  /// ==============================================================
+  /// Platform-specific behavior:
+  /// - Android: FCM does NOT show notifications while the app is in the
+  ///            foreground, so a local notification is shown instead.
+  /// - iOS: the system banner shows by itself
+  ///        ([_configureIosForeground]); showing one here would duplicate it.
+  void _onMessage() {
+    _onMessageSub ??= FirebaseMessaging.onMessage.listen(
+      (message) async {
+        AppLogger.debug(
+          '📩 Foreground message received: ${message.logSummary}',
+          tag: _tag,
+        );
+        final push = PushNotificationModel.fromRemoteMessage(message);
+
+        // 🔁 FCM can deliver the same message twice: show it once.
+        if (!_shownIds.add(push.dedupeId)) return;
+        _pushes.add(push);
+
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          await _local.show(push);
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) => AppLogger.warning(
+        '❌ onMessage error',
+        tag: _tag,
+        error: error,
+        stackTrace: stackTrace,
+      ),
+    );
+  }
+
+  /// =============================================================
+  /// 🚀 Handle FCM Notification Tap (App in Background)
+  /// =============================================================
+  /// For FCM notifications:
+  /// - Foreground → `onMessage` (+ local tap on Android)
+  /// - Background → `onMessageOpenedApp` (here)
+  /// - Terminated → `getInitialMessage` ([_processInitialMessage])
+  void _onMessageOpenedApp() {
+    _onOpenedSub ??= FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      AppLogger.debug(
+        '📬 Notification tapped (background): ${message.logSummary}',
+        tag: _tag,
+      );
+      _navigator.open(PushNotificationModel.fromRemoteMessage(message));
+    });
+  }
+
+  /// =============================================================
+  /// 🔍 Check for Initial Message (App Launched via Notification)
+  /// =============================================================
+  /// Checks whether a tap launched the app from the terminated state.
+  Future<void> _processInitialMessage() async {
+    // 1️⃣ Launched by an FCM notification (shown by the OS).
+    final message = await FirebaseMessaging.instance.getInitialMessage();
+    if (message != null) {
+      AppLogger.debug(
+        '📬 App opened via notification (FCM): ${message.logSummary}',
+        tag: _tag,
+      );
+      _navigator.open(PushNotificationModel.fromRemoteMessage(message));
+      return; // Done, no need to check local notifications.
+    }
+
+    // 2️⃣ Launched by a local notification (shown by us).
+    // ⚠️ On a later cold start the plugin may return the same launch again,
+    //    even though nothing was tapped. The handled id is saved, and a
+    //    launch with that id is skipped.
+    final launch = await _local.launchPayload();
+    if (launch == null) return;
+    final launchId = launch.id?.toString();
+    final lastId = _storage.getString(KeyConstants.lastOpenedNotificationId);
+    if (launchId != null && launchId == lastId) {
+      AppLogger.debug('⏭️ Launch notification already handled', tag: _tag);
+      return;
+    }
+    if (launchId != null) {
+      await _storage.setString(KeyConstants.lastOpenedNotificationId, launchId);
+    }
+    AppLogger.debug('📬 App opened via notification (local)', tag: _tag);
+    _openPayload(launch.payload);
+  }
+
+  /// Cancels the listeners (GetIt calls it on reset); [init] can run again.
+  /// [pushes] stays open: screens may still be listening.
+  Future<void> dispose() async {
+    await _onMessageSub?.cancel();
+    await _onOpenedSub?.cancel();
+    await _tokenRefreshSub?.cancel();
+    _onMessageSub = null;
+    _onOpenedSub = null;
+    _tokenRefreshSub = null;
+    _initFuture = null;
+  }
+
+  /// Opens the screen for a tapped local notification's [payload].
+  void _openPayload(String? payload) {
+    final push = PushNotificationModel.fromPayload(payload);
+    if (push == null) {
+      AppLogger.debug('📬 No payload, skipping navigation', tag: _tag);
+      return;
+    }
+    _navigator.open(push);
+  }
+}

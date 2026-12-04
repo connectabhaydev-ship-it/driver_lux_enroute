@@ -1,0 +1,43 @@
+import 'package:meta/meta.dart';
+
+import '../../../enums/notification_navigation_readiness.dart';
+import '../model/push_notification_model.dart';
+
+/// Where tapping a notification takes the user. Decided by
+/// [resolveNotificationRoute]; opened by `NotificationNavigator`.
+/// New destinations are new subclasses (plus a case in the resolver).
+@immutable
+sealed class NotificationRoute {
+  const NotificationRoute();
+
+  /// The app location this route opens.
+  String get location;
+}
+
+/// =============================================================
+/// 🧭 Decide Where A Push Goes
+/// =============================================================
+/// From the push's `type` and `bookingId`, never guessed. Null = no screen
+/// to open (the app just comes to the front).
+// TODO(notifications): driver destinations (ride request, ride details,
+// earnings) once those screens exist; map the driver push types then.
+NotificationRoute? resolveNotificationRoute(PushNotificationModel push) => null;
+
+/// =============================================================
+/// 🚦 Can It Open Now?
+/// =============================================================
+/// • No router yet / splash screen → [NotificationNavigationReadiness.wait].
+/// • Signed out → [NotificationNavigationReadiness.drop]: after signing in
+///   the user expects Home, not an old push's screen.
+/// • Otherwise → [NotificationNavigationReadiness.ready].
+NotificationNavigationReadiness notificationReadiness({
+  required String? currentLocation,
+  required String splashLocation,
+  required bool signedIn,
+}) {
+  if (currentLocation == null || currentLocation == splashLocation) {
+    return NotificationNavigationReadiness.wait;
+  }
+  if (!signedIn) return NotificationNavigationReadiness.drop;
+  return NotificationNavigationReadiness.ready;
+}

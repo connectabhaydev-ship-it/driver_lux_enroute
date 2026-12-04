@@ -1,0 +1,21 @@
+import 'geo_point.dart';
+
+/// The device's position. Resolve with `getIt<BaseLocationService>()`.
+abstract interface class BaseLocationService {
+  /// Current position, asking for the location permission (and to turn
+  /// location on) when needed. Null when the user says no or it fails.
+  Future<GeoPoint?> currentLocation();
+
+  /// The last position read this session (e.g. by Home), so other screens
+  /// don't read the device again; reads [currentLocation] when there is none.
+  Future<GeoPoint?> lastKnownLocation();
+
+  /// The last position read this session, without reading the device; null
+  /// when none was read yet. Lets a map open straight on it.
+  GeoPoint? get cachedLocation;
+
+  /// Asks to turn location on and for the permission when needed (settings
+  /// dialog if permanently denied); true when location can be read.
+  /// Concurrent callers share one request, so dialogs never stack.
+  Future<bool> requestPermission();
+}

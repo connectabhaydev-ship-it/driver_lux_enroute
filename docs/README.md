@@ -1,0 +1,40 @@
+# Lux Enroute Driver App — Knowledge Base
+
+Last updated: 2026-12-04
+
+The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
+
+Keep this KB current: every change that touches structure, flavors, env keys, dependencies or conventions updates the matching doc **in the same commit** (rule in `docs/project/rules.md`).
+
+## Index
+
+| Doc | What it covers |
+|---|---|
+| [project/setup.md](project/setup.md) | Toolchain, first run, everyday commands |
+| [project/folder-structure.md](project/folder-structure.md) | Root, `lib/`, `core/` and feature layout |
+| [project/environments.md](project/environments.md) | Flavors, bundle IDs, env files, Android/iOS wiring, adding a key |
+| [architecture/clean-architecture.md](architecture/clean-architecture.md) | Layers, data flow, code patterns, naming, new-feature checklist |
+| [project/dependencies.md](project/dependencies.md) | Packages and versions, toolchain versions |
+| [project/shared-structure.md](project/shared-structure.md) | How this app and the customer app stay in sync |
+| [project/components.md](project/components.md) | Catalog of shared UI components (check before building UI) |
+| [project/widget-keys.md](project/widget-keys.md) | Appium widget keys: naming, file format, mapping generator |
+| [project/decisions.md](project/decisions.md) | Decision log (why things are the way they are) |
+| [api/lux_livery.postman_collection.json](api/lux_livery.postman_collection.json) | Backend API reference (Postman, with docs per request): import into Postman and set `baseUrl` |
+| [plans/driver_app_plan.md](plans/driver_app_plan.md) | Driver screens from the design and their TODO status |
+| [plans/](plans/) | Feature plans (`<feature>_plan.md`), written before implementation |
+| [templates/plan-template.md](templates/plan-template.md) | Template for a feature plan |
+
+## Status
+
+| Area | State |
+|---|---|
+| Project + 3 flavors (Android + iOS), IDs `com.luxenroute.driver(.dev/.staging)` | Done — copied from the customer app |
+| Folder structure, `core/` (tokens, theme, widgets, network, services, motion, enums, l10n) | Done — same as the customer app |
+| Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
+| Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
+| Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
+| Splash | Done (stays on splash until auth exists) |
+| Driver features (auth, vehicle details, dashboard, ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Dark theme | Pending — needs a dark palette from design |
+| Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
+| Release signing (Android) | Pending — release still uses the debug key |

@@ -1,0 +1,16 @@
+# App icon for all flavors, generated from the provided icon as-is.
+# Regenerate:  dart run flutter_launcher_icons
+# Then revert the tool's Xcode bug:  git checkout ios/Runner.xcodeproj/project.pbxproj
+#
+# No adaptive icon (no adaptive_icon_* keys): the tool would add an inset and
+# a separate background layer, changing the artwork.
+flutter_launcher_icons:
+  image_path: "assets/ic_launcher/launcher_icon.png"
+  android: true
+  min_sdk_android: 21
+  ios: true
+  # The App Store rejects icons with transparency; the icon's transparent
+  # corners are filled with its own black. iOS masks the corners, so the
+  # visible icon is unchanged.
+  remove_alpha_ios: true
+  background_color_ios: "#000000"
