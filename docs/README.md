@@ -18,6 +18,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | [project/shared-structure.md](project/shared-structure.md) | How this app and the customer app stay in sync |
 | [project/components.md](project/components.md) | Catalog of shared UI components (check before building UI) |
 | [project/widget-keys.md](project/widget-keys.md) | Appium widget keys: naming, file format, mapping generator |
+| [project/manual-todo.md](project/manual-todo.md) | Manual setup steps the developer still has to do (Firebase, keys, signing, icons …) |
 | [project/decisions.md](project/decisions.md) | Decision log (why things are the way they are) |
 | [api/lux_livery.postman_collection.json](api/lux_livery.postman_collection.json) | Backend API reference (Postman, with docs per request): import into Postman and set `baseUrl` |
 | [plans/driver_app_plan.md](plans/driver_app_plan.md) | Driver screens from the design and their TODO status |
