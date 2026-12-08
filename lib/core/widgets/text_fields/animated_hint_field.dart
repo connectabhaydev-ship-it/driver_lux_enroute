@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../motion/vertical_text_cycler.dart';
 import '../pressable_container.dart';

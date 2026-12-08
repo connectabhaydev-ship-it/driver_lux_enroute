@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-wide [ThemeMode], persisted across launches. Defaults to the system mode.
 /// Uses the **preferences** storage (survives logout), passed from DI.

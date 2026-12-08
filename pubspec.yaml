@@ -13,6 +13,10 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # UI
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
+
   # State management
   bloc: ^9.2.2
   flutter_bloc: ^9.1.2

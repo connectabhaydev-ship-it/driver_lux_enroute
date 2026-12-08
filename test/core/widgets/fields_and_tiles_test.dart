@@ -2,8 +2,8 @@ import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
   MaterialApp(

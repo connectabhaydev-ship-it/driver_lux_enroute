@@ -4,8 +4,8 @@ import 'package:driver_lux_enroute/core/localization/l10n/app_localizations.dart
 import 'package:driver_lux_enroute/core/validators/app_validators.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<ValueNotifier<CountryPhoneMetadata>> _pump(
   WidgetTester tester, {

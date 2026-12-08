@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "On" uses the success colour (green); "off" uses the muted surface.
 @immutable

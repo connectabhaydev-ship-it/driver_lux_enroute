@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Zero-height [Divider]; colour and thickness default to the theme.
 class CommonDivider extends StatelessWidget {

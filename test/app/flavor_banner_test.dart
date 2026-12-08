@@ -2,8 +2,8 @@ import 'package:driver_lux_enroute/app/flavor_banner.dart';
 import 'package:driver_lux_enroute/config/env/app_environment.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester, AppEnvironment environment) =>
     tester.pumpWidget(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Animation durations and curves — Material 3 motion tokens.
 /// Aliases Flutter's [Durations] / [Easing] under intent-based names.

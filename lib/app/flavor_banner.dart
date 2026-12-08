@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../config/env/app_environment.dart';
 import '../core/widget_keys/widget_keys.dart';

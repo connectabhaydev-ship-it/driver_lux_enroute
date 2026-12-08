@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic colour of statuses and banners, mapped onto the stylesheet
 /// palette through the theme. No extra colours: trip statuses use these four
