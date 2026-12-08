@@ -24,6 +24,9 @@ class GeoPoint extends Equatable {
   final double latitude;
   final double longitude;
 
+  /// The API's `{lat, lng}` form (what [GeoPoint.fromLatLng] reads).
+  Map<String, double> toLatLng() => {'lat': latitude, 'lng': longitude};
+
   Map<String, dynamic> toJson() => {
     'latitude': latitude,
     'longitude': longitude,

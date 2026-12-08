@@ -22,6 +22,7 @@ class AppScaffold extends StatelessWidget {
     this.bottomAction,
     this.bottomNavigationBar,
     this.scrollable = false,
+    this.centered = false,
     this.padded = true,
     this.safeTop = true,
     this.background,
@@ -39,7 +40,12 @@ class AppScaffold extends StatelessWidget {
   /// Wraps [body] in a scroll view (forms, long content).
   final bool scrollable;
 
-  /// Applies the horizontal screen padding to [body].
+  /// Centres [body] vertically in the space left (e.g. a success screen).
+  /// With [scrollable], it still scrolls when taller than the screen.
+  final bool centered;
+
+  /// Applies the screen padding to [body]: horizontal, plus a top gap below
+  /// the app bar and a bottom gap ([AppSpacing.screenWithVertical]).
   final bool padded;
 
   /// Keeps [body] below the status bar. Off for a shell whose pages handle
@@ -57,12 +63,21 @@ class AppScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget content = padded
-        ? Padding(padding: AppSpacing.screen, child: body)
+        ? Padding(padding: AppSpacing.screenWithVertical, child: body)
         : body;
+    if (centered) content = Center(child: content);
     if (scrollable) {
-      content = SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: content,
+      final child = content;
+      content = LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: centered
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: child,
+                )
+              : child,
+        ),
       );
     }
     Widget safeBody = SafeArea(

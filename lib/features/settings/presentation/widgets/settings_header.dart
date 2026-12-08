@@ -4,8 +4,8 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../auth/domain/entities/driver_entity.dart';
-import 'driver_photo.dart';
 
 /// Dark header with the centred title, the driver's photo, name and email
 /// (design: Settings tab). Draws behind the status bar.
@@ -44,9 +44,10 @@ class SettingsHeader extends StatelessWidget {
               ),
               Row(
                 children: [
-                  DriverPhoto(
+                  AppAvatar(
                     key: SettingsWidgetKeys.avatarImage,
-                    url: driver?.profilePic,
+                    size: AppSizes.avatarLg,
+                    imageUrl: driver?.profilePic,
                   ),
                   AppSpacing.hGapMd,
                   Expanded(

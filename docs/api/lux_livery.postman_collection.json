@@ -1139,7 +1139,35 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "Success example",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/driver",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "driver"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 200,\n  \"message\": \"Success\",\n  \"data\": {\n    \"_id\": \"6b17f10099a0e37eaecacc47\",\n    \"fullName\": \"Abhay Kumar\",\n    \"mobile\": \"+18091771054\",\n    \"email\": \"driver1@yopmail.com\",\n    \"profilePic\": \"https://media.codknox.com/LuxLivery/1796731135434_image_cropper_1796731020731.jpg\",\n    \"version\": \"1.0.0\",\n    \"status\": \"active\",\n    \"deletedMobile\": \"\",\n    \"deletedEmail\": \"\",\n    \"deletedAt\": 0,\n    \"deletedBy\": \"\",\n    \"vehicleType\": \"sedan\",\n    \"vehicleName\": \"sedan\",\n    \"vehicleImage\": \"https://media.codknox.com/LuxLivery/1796731135670_image_cropper_1796731062473.jpg\",\n    \"drivingLicense\": \"https://media.codknox.com/LuxLivery/1796731135608_image_cropper_1796731101879.jpg\",\n    \"drivingLicenseExpiry\": \"12-23-2026\",\n    \"vehicleRegistrationNumber\": \"123456789\",\n    \"vehicleRegistrationExpiry\": \"12-30-2026\",\n    \"vehicleRegistrationImage\": \"https://media.codknox.com/LuxLivery/1796731135657_image_cropper_1796731071570.jpg\",\n    \"insuranceImage\": \"https://media.codknox.com/LuxLivery/1796731135570_image_cropper_1796731083220.jpg\",\n    \"insuranceExpiry\": \"12-24-2026\",\n    \"vehiclePlateNumber\": \"12345678\",\n    \"vehicleMakerType\": \"Vehicle Make\",\n    \"rateCount\": 0,\n    \"rateValue\": 0,\n    \"currentLocationUpdatedAt\": 0,\n    \"receiveFcms\": true,\n    \"isOnline\": false,\n    \"lastSeen\": 0,\n    \"tcpCertificate\": \"https://media.codknox.com/LuxLivery/1796731135583_image_cropper_1796731112331.jpg\",\n    \"idCardInsurance\": \"https://media.codknox.com/LuxLivery/1796731135593_image_cropper_1796731094047.jpg\",\n    \"vehicleInspection\": \"https://media.codknox.com/LuxLivery/1796731135636_image_cropper_1796731119721.jpg\",\n    \"isAirportImage\": true,\n    \"airportImage\": \"https://media.codknox.com/LuxLivery/1796731135647_image_cropper_1796731128062.jpg\",\n    \"insertDate\": 1796731136,\n    \"creationDate\": \"2026-12-08T11:58:56.333Z\",\n    \"__v\": 0,\n    \"driverId\": \"6b17f10099a0e37eaecacc47\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Delete my account",

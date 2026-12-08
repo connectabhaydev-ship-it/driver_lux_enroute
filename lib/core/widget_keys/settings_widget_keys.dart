@@ -67,7 +67,7 @@ abstract final class SettingsWidgetKeys {
     'settings_driverDetails_editButton',
   );
 
-  /// Driver photo (both modes) | DriverPhoto | read | added 2026-12-08
+  /// Driver photo (both modes) | AppAvatar | read | added 2026-12-08
   static const driverDetailsPhotoImage = ValueKey<String>(
     'settings_driverDetails_photoImage',
   );
@@ -95,5 +95,57 @@ abstract final class SettingsWidgetKeys {
   /// "Save Changes" button (edit mode) | AppButton | tap | added 2026-12-08
   static const editDriverDetailsSaveButton = ValueKey<String>(
     'settings_editDriverDetails_saveButton',
+  );
+
+  /// "Change" link in the email field (edit mode) | FieldSuffixLink | tap | added 2026-12-08
+  static const editDriverDetailsEmailChangeButton = ValueKey<String>(
+    'settings_editDriverDetails_emailChangeButton',
+  );
+
+  /// "Change" link in the phone field (edit mode) | FieldSuffixLink | tap | added 2026-12-08
+  static const editDriverDetailsPhoneChangeButton = ValueKey<String>(
+    'settings_editDriverDetails_phoneChangeButton',
+  );
+
+  // ── Screen: Change Contact Dialog | lib/features/settings/presentation/widgets/change_contact_dialog.dart
+
+  /// Dialog root (change email / phone) | AppDialogFrame | wait | added 2026-12-08
+  static const changeContactDialog = ValueKey<String>(
+    'settings_changeContact_dialog',
+  );
+
+  /// Close (✕) button | AppCircleButton.close | tap | added 2026-12-08
+  static const changeContactCloseButton = ValueKey<String>(
+    'settings_changeContact_closeButton',
+  );
+
+  /// New email | EmailField | type | added 2026-12-08
+  static const changeContactEmailField = ValueKey<String>(
+    'settings_changeContact_emailField',
+  );
+
+  /// New phone number | PhoneField | type | added 2026-12-08
+  static const changeContactPhoneField = ValueKey<String>(
+    'settings_changeContact_phoneField',
+  );
+
+  /// "Send Code" (email / phone) | AppButton | tap | added 2026-12-08
+  static const changeContactSendCodeButton = ValueKey<String>(
+    'settings_changeContact_sendCodeButton',
+  );
+
+  /// Code sent to the new email / number | OtpField | type | added 2026-12-08
+  static const changeContactOtpField = ValueKey<String>(
+    'settings_changeContact_otpField',
+  );
+
+  /// "Verify" (saves the new email / number) | AppButton | tap | added 2026-12-08
+  static const changeContactVerifyButton = ValueKey<String>(
+    'settings_changeContact_verifyButton',
+  );
+
+  /// "Edit email" / "Edit number" (back to the value step) | AppTextLink | tap | added 2026-12-08
+  static const changeContactEditNumberLink = ValueKey<String>(
+    'settings_changeContact_editNumberLink',
   );
 }

@@ -43,4 +43,8 @@ class AuthUseCase {
   Future<Either<Exception, void>> logout() => _repository.logout();
 
   DriverEntity? get currentDriver => _repository.currentDriver;
+
+  Future<Either<Exception, String>> requestContactChangeOtp(
+    ResendOtpParams params,
+  ) => _repository.requestContactChangeOtp(params);
 }

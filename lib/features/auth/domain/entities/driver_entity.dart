@@ -19,6 +19,12 @@ class DriverEntity extends Equatable {
     this.version,
     this.createdAt,
     this.insertedAt,
+    this.rating = const DriverRatingEntity(),
+    this.isOnline = false,
+    this.lastSeen,
+    this.currentLocationUpdatedAt,
+    this.receiveFcms = true,
+    this.deletion = const DriverDeletionEntity(),
   });
 
   /// `driverId` (falls back to `_id`).
@@ -33,7 +39,8 @@ class DriverEntity extends Equatable {
   /// lists no other values.
   final String? status;
 
-  /// Uploaded image URLs (profile photo + documents); missing = none.
+  /// Uploaded image URLs (profile photo, vehicle photo, documents, airport
+  /// permit); missing = none.
   final Map<DriverDocument, String> documents;
   final DriverVehicleEntity vehicle;
   final GeoPoint? currentLocation;
@@ -42,9 +49,58 @@ class DriverEntity extends Equatable {
   final String? version;
   final DateTime? createdAt;
   final DateTime? insertedAt;
+  final DriverRatingEntity rating;
+  final bool isOnline;
+
+  /// `lastSeen` (epoch seconds); null when never seen.
+  final DateTime? lastSeen;
+
+  /// When [currentLocation] was last sent; null when never.
+  final DateTime? currentLocationUpdatedAt;
+
+  /// Whether the driver receives push notifications.
+  final bool receiveFcms;
+  final DriverDeletionEntity deletion;
 
   /// Photo URL; null when the driver has none.
   String? get profilePic => documents[DriverDocument.profilePic];
+
+  /// [newer] (a profile / update response) over this driver: an empty or
+  /// missing value in [newer] keeps the current one, and document URLs are
+  /// merged. Login and update responses merge this way, so the session keeps
+  /// one driver record.
+  DriverEntity mergedWith(DriverEntity newer) {
+    String pick(String current, String next) =>
+        next.trim().isEmpty ? current : next;
+    String? pickOptional(String? current, String? next) =>
+        next == null || next.trim().isEmpty ? current : next;
+    return DriverEntity(
+      id: pick(id, newer.id),
+      fullName: pick(fullName, newer.fullName),
+      email: pick(email, newer.email),
+      mobile: pickOptional(mobile, newer.mobile),
+      status: pickOptional(status, newer.status),
+      documents: {...documents, ...newer.documents},
+      vehicle: newer.vehicle == const DriverVehicleEntity()
+          ? vehicle
+          : newer.vehicle,
+      currentLocation: newer.currentLocation ?? currentLocation,
+      version: pickOptional(version, newer.version),
+      createdAt: newer.createdAt ?? createdAt,
+      insertedAt: newer.insertedAt ?? insertedAt,
+      rating: newer.rating == const DriverRatingEntity()
+          ? rating
+          : newer.rating,
+      isOnline: newer.isOnline,
+      lastSeen: newer.lastSeen ?? lastSeen,
+      currentLocationUpdatedAt:
+          newer.currentLocationUpdatedAt ?? currentLocationUpdatedAt,
+      receiveFcms: newer.receiveFcms,
+      deletion: newer.deletion == const DriverDeletionEntity()
+          ? deletion
+          : newer.deletion,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -59,17 +115,60 @@ class DriverEntity extends Equatable {
     version,
     createdAt,
     insertedAt,
+    rating,
+    isOnline,
+    lastSeen,
+    currentLocationUpdatedAt,
+    receiveFcms,
+    deletion,
   ];
 }
 
-/// The driver's vehicle and permits. Expiry dates stay as the API's
+/// The driver's rating: [count] ratings averaging [value].
+@immutable
+class DriverRatingEntity extends Equatable {
+  const DriverRatingEntity({this.count = 0, this.value = 0});
+
+  /// `rateCount`.
+  final int count;
+
+  /// `rateValue`.
+  final double value;
+
+  @override
+  List<Object?> get props => [count, value];
+}
+
+/// Account deletion details; all null while the account is live.
+@immutable
+class DriverDeletionEntity extends Equatable {
+  const DriverDeletionEntity({
+    this.mobile,
+    this.email,
+    this.deletedAt,
+    this.deletedBy,
+  });
+
+  /// `deletedMobile` / `deletedEmail`: the contact details freed on delete.
+  final String? mobile;
+  final String? email;
+  final DateTime? deletedAt;
+  final String? deletedBy;
+
+  bool get isDeleted => deletedAt != null;
+
+  @override
+  List<Object?> get props => [mobile, email, deletedAt, deletedBy];
+}
+
+/// The driver's vehicle and permit details (their images are
+/// [DriverEntity.documents]). Expiry dates stay as the API's
 /// `MM-DD-YYYY` strings until a screen shows them.
 @immutable
 class DriverVehicleEntity extends Equatable {
   const DriverVehicleEntity({
     this.type,
     this.name,
-    this.imageUrl,
     this.makerType,
     this.plateNumber,
     this.registrationNumber,
@@ -77,12 +176,10 @@ class DriverVehicleEntity extends Equatable {
     this.insuranceExpiry,
     this.drivingLicenseExpiry,
     this.hasAirportPermit = false,
-    this.airportPermitUrl,
   });
 
   final VehicleType? type;
   final String? name;
-  final String? imageUrl;
   final String? makerType;
   final String? plateNumber;
   final String? registrationNumber;
@@ -90,17 +187,13 @@ class DriverVehicleEntity extends Equatable {
   final String? insuranceExpiry;
   final String? drivingLicenseExpiry;
 
-  /// `isAirportImage`.
+  /// `isAirportImage`; the permit image is [DriverDocument.airportImage].
   final bool hasAirportPermit;
-
-  /// `airportImage`.
-  final String? airportPermitUrl;
 
   @override
   List<Object?> get props => [
     type,
     name,
-    imageUrl,
     makerType,
     plateNumber,
     registrationNumber,
@@ -108,6 +201,5 @@ class DriverVehicleEntity extends Equatable {
     insuranceExpiry,
     drivingLicenseExpiry,
     hasAirportPermit,
-    airportPermitUrl,
   ];
 }

@@ -2,11 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/services.dart';
+import '../../../../core/utils/utils.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -15,12 +17,21 @@ import '../args/vehicle_details_args.dart';
 import '../bloc/vehicle_details/vehicle_details_bloc.dart';
 import 'sign_up_completed_screen.dart';
 
-/// Sign-up step 3 (design: Vehicle Details): vehicle type, make, plate and
-/// one image card per [DriverDocument]. Continue uploads and registers.
+/// Sign-up step 3 (design: Vehicle Details): every `POST /api/driver`
+/// vehicle field, grouped: vehicle (type, make, name, plate, photo), then
+/// registration, insurance, driver documents, inspection, airport permit. Vehicle type comes from `GET /api/vehicle`; only make,
+/// plate and the required documents must be filled. Continue uploads and
+/// registers. Opened from Settings ([VehicleDetailsArgs.edit]) it shows the
+/// driver's stored details, and Save Changes uploads new images and sends
+/// only the changed fields (`PUT /api/driver`).
 class VehicleDetailsScreen extends StatefulWidget {
   const VehicleDetailsScreen({required this.args, super.key});
 
   static const String routeName = '/vehicle-details';
+
+  /// Settings → Vehicle Details, nested under the Settings tab.
+  static const String settingsPath = 'vehicle-details';
+  static const String settingsRouteName = '/settings/$settingsPath';
 
   final VehicleDetailsArgs args;
 
@@ -31,31 +42,57 @@ class VehicleDetailsScreen extends StatefulWidget {
 class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   final _formKey = GlobalKey<FormState>();
   final _make = TextEditingController();
+  final _name = TextEditingController();
+  final _registration = TextEditingController();
   final _plate = TextEditingController();
   final _makeFocus = FocusNode();
+  final _nameFocus = FocusNode();
+  final _registrationFocus = FocusNode();
   final _plateFocus = FocusNode();
+
+  /// Field rules for the country of the dial code picked on Sign up.
+  late final _rules = VehicleValidators.forDialCode(widget.args.dialCode);
+
+  @override
+  void initState() {
+    super.initState();
+    final vehicle = widget.args.driver?.vehicle;
+    if (vehicle != null) {
+      _make.text = vehicle.makerType ?? '';
+      _name.text = vehicle.name ?? '';
+      _registration.text = vehicle.registrationNumber ?? '';
+      _plate.text = vehicle.plateNumber ?? '';
+    }
+  }
 
   @override
   void dispose() {
     _make.dispose();
+    _name.dispose();
+    _registration.dispose();
     _plate.dispose();
     _makeFocus.dispose();
+    _nameFocus.dispose();
+    _registrationFocus.dispose();
     _plateFocus.dispose();
     super.dispose();
   }
 
+  /// Lists every [VehicleType].
   Future<void> _pickVehicleType(BuildContext context) async {
     final bloc = context.read<VehicleDetailsBloc>();
+    final l10n = context.l10n;
+    context.unfocus();
     final type = await AppOptionSheet.show<VehicleType>(
       context,
-      title: context.l10n.kSelectVehicleType,
+      title: l10n.kSelectVehicleType,
       selected: bloc.state.vehicleType,
       options: [
-        for (final t in VehicleType.values)
+        for (final type in VehicleType.values)
           AppOption(
-            value: t,
-            label: t.label(context.l10n),
-            key: AuthWidgetKeys.vehicleDetailsVehicleTypeOption(t),
+            value: type,
+            label: type.label(l10n),
+            key: AuthWidgetKeys.vehicleDetailsVehicleTypeOption(type),
           ),
       ],
     );
@@ -68,32 +105,81 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   ) async {
     final bloc = context.read<VehicleDetailsBloc>();
     context.unfocus();
-    final picked = await getIt<BaseFilePickerService>().pickImage(
-      crop: document == DriverDocument.profilePic
-          ? const ImageCropOptions.avatar()
-          : const ImageCropOptions(),
-    );
+    final picked = await getIt<BaseFilePickerService>().pickImage();
     if (picked != null && !bloc.isClosed) {
       bloc.add(DocumentPicked(document: document, path: picked.path));
+    }
+  }
+
+  /// Expiry dates run from today up to [AppConstants.documentExpiryMaxYears].
+  Future<void> _pickExpiry(
+    BuildContext context,
+    DriverDocument document,
+  ) async {
+    final bloc = context.read<VehicleDetailsBloc>();
+    context.unfocus();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: bloc.state.expiries[document] ?? today,
+      firstDate: today,
+      lastDate: DateTime(
+        today.year + AppConstants.documentExpiryMaxYears,
+        today.month,
+        today.day,
+      ),
+    );
+    if (picked != null && !bloc.isClosed) {
+      bloc.add(ExpiryPicked(document: document, date: picked));
     }
   }
 
   void _submit(BuildContext context) {
     context.unfocus();
     final bloc = context.read<VehicleDetailsBloc>();
-    if (!_formKey.currentState!.validate()) return;
+    final l10n = context.l10n;
+    // Inline errors on the fields, plus a toast with the first error in
+    // screen order (that field may be scrolled out of view).
+    _formKey.currentState!.validate();
+    final fieldError = [
+      _rules.make(_make.text),
+      _rules.model(_name.text),
+      _rules.plateNumber(_plate.text),
+      _rules.registrationNumber(_registration.text),
+    ].nonNulls.firstOrNull;
+    if (fieldError != null) {
+      alertService.showErrorMessage(fieldError);
+      return;
+    }
     final missing = bloc.state.missingDocument;
     if (missing != null) {
       alertService.showErrorMessage(
-        context.l10n.kDocumentRequired(missing.label(context.l10n)),
+        l10n.kDocumentRequired(missing.label(l10n)),
       );
+      return;
+    }
+    final account = widget.args.account;
+    if (account == null) {
+      final changes = bloc.changes(
+        vehicleMakerType: _make.text,
+        vehiclePlateNumber: _plate.text,
+        vehicleName: _name.text,
+        registrationNumber: _registration.text,
+      );
+      // Nothing edited: nothing to send.
+      changes.isEmpty
+          ? context.pop()
+          : bloc.add(VehicleDetailsUpdated(changes));
       return;
     }
     bloc.add(
       VehicleDetailsSubmitted(
-        account: widget.args.account,
+        account: account,
         vehicleMakerType: _make.text,
         vehiclePlateNumber: _plate.text,
+        vehicleName: _name.text,
+        registrationNumber: _registration.text,
       ),
     );
   }
@@ -102,84 +188,207 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     if (state.apiStatus.isError) {
       alertService.showErrorMessage(state.errorMessage ?? '');
     }
-    if (state.apiStatus.isSuccess) {
-      final message = state.message ?? '';
-      if (message.isNotEmpty) alertService.showSuccessMessage(message);
-      context.go(SignUpCompletedScreen.routeName);
+    if (!state.apiStatus.isSuccess) return;
+    final message = state.message ?? '';
+    if (widget.args.isEditing) {
+      alertService.showSuccessMessage(
+        message.isEmpty ? context.l10n.kVehicleDetailsUpdated : message,
+      );
+      context.pop();
+      return;
     }
+    if (message.isNotEmpty) alertService.showSuccessMessage(message);
+    context.go(SignUpCompletedScreen.routeName);
   }
+
+  /// One image card, plus its expiry date field when it has one. Rebuilds
+  /// only when this document's image, expiry or the submit state changes.
+  Widget _document(DriverDocument document) =>
+      BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
+        buildWhen: (a, b) =>
+            a.documents[document] != b.documents[document] ||
+            a.documentUrls[document] != b.documentUrls[document] ||
+            a.expiries[document] != b.expiries[document] ||
+            a.apiStatus.isLoading != b.apiStatus.isLoading,
+        builder: (context, state) {
+          final l10n = context.l10n;
+          final expiry = state.expiries[document];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FieldTitle(document.label(l10n)),
+              AppImageUploadTile(
+                key: AuthWidgetKeys.vehicleDetailsDocumentTile(document),
+                semanticLabel: document.label(l10n),
+                imagePath: state.documents[document],
+                imageUrl: state.documentUrls[document],
+                onTap: state.apiStatus.isLoading
+                    ? null
+                    : () => _pickDocument(context, document),
+                onDelete: () => context.read<VehicleDetailsBloc>().add(
+                  DocumentRemoved(document),
+                ),
+                deleteKey: AuthWidgetKeys.vehicleDetailsDocumentDeleteButton(
+                  document,
+                ),
+              ),
+              AppSpacing.vGapMd,
+              if (document.expiryApiKey != null) ...[
+                FieldTitle(document.expiryLabel(l10n)),
+                AppSelectField(
+                  key: AuthWidgetKeys.vehicleDetailsExpiryField(document),
+                  value: expiry == null
+                      ? null
+                      : DateTimeUtils.format(
+                          expiry,
+                          AppConstants.driverDocumentDatePattern,
+                        ),
+                  hintText: l10n.kSelectExpiryDate,
+                  onTap: () => _pickExpiry(context, document),
+                ),
+                AppSpacing.vGapMd,
+              ],
+            ],
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return BlocProvider(
-      create: (_) => getIt<VehicleDetailsBloc>(),
-      child: BlocListener<VehicleDetailsBloc, VehicleDetailsState>(
-        listenWhen: (a, b) => a.apiStatus != b.apiStatus,
-        listener: _onStatus,
+      create: (_) {
+        final bloc = getIt<VehicleDetailsBloc>();
+        final driver = widget.args.driver;
+        final account = widget.args.account;
+        if (driver != null) bloc.add(VehicleDetailsPrefilled(driver));
+        if (account != null) {
+          bloc.add(
+            DocumentPicked(
+              document: DriverDocument.profilePic,
+              path: account.profilePicPath,
+            ),
+          );
+        }
+        return bloc;
+      },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<VehicleDetailsBloc, VehicleDetailsState>(
+            listenWhen: (a, b) => a.apiStatus != b.apiStatus,
+            listener: _onStatus,
+          ),
+        ],
         child: Form(
           key: _formKey,
           child: AppScaffold(
             key: AuthWidgetKeys.vehicleDetailsPage,
             appBar: AppAppBar(title: l10n.kVehicleDetails),
             scrollable: true,
-            body: BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
-              builder: (context, state) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FieldTitle(l10n.kVehicleType),
-                  AppSelectField(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FieldTitle(l10n.kVehicleType),
+                BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
+                  buildWhen: (a, b) => a.vehicleType != b.vehicleType,
+                  builder: (context, state) => AppSelectField(
                     key: AuthWidgetKeys.vehicleDetailsVehicleTypeField,
                     value: state.vehicleType?.label(l10n),
                     hintText: l10n.kSelectVehicleType,
-                    validator: AppValidators.required,
                     onTap: () => _pickVehicleType(context),
                   ),
-                  AppSpacing.vGapMd,
-                  FieldTitle(l10n.kVehicleMake),
-                  CustomFormField(
-                    key: AuthWidgetKeys.vehicleDetailsVehicleMakeField,
-                    controller: _make,
-                    focusNode: _makeFocus,
-                    nextFocusNode: _plateFocus,
-                    hintText: l10n.kVehicleMakeHint,
-                    textCapitalization: TextCapitalization.words,
-                    validator: AppValidators.required,
-                  ),
-                  AppSpacing.vGapMd,
-                  for (final document in DriverDocument.values) ...[
-                    FieldTitle(document.label(l10n)),
-                    AppImageUploadTile(
-                      key: AuthWidgetKeys.vehicleDetailsDocumentTile(document),
-                      semanticLabel: document.label(l10n),
-                      imagePath: state.documents[document],
-                      onTap: state.apiStatus.isLoading
-                          ? null
-                          : () => _pickDocument(context, document),
+                ),
+                AppSpacing.vGapMd,
+                FieldTitle(l10n.kVehicleMake),
+                CustomFormField(
+                  key: AuthWidgetKeys.vehicleDetailsVehicleMakeField,
+                  controller: _make,
+                  focusNode: _makeFocus,
+                  nextFocusNode: _nameFocus,
+                  hintText: l10n.kVehicleMakeHint,
+                  textCapitalization: TextCapitalization.words,
+                  validator: _rules.make,
+                ),
+                AppSpacing.vGapMd,
+                FieldTitle(l10n.kVehicleName),
+                CustomFormField(
+                  key: AuthWidgetKeys.vehicleDetailsVehicleNameField,
+                  controller: _name,
+                  focusNode: _nameFocus,
+                  nextFocusNode: _plateFocus,
+                  hintText: l10n.kVehicleNameHint,
+                  textCapitalization: TextCapitalization.words,
+                  validator: _rules.model,
+                ),
+                AppSpacing.vGapMd,
+                FieldTitle(l10n.kVehiclePlateNumber),
+                CustomFormField(
+                  key: AuthWidgetKeys.vehicleDetailsPlateNumberField,
+                  controller: _plate,
+                  focusNode: _plateFocus,
+                  hintText: l10n.kVehiclePlateNumberHint,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.done,
+                  validator: _rules.plateNumber,
+                ),
+                AppSpacing.vGapMd,
+                // Cards in DriverDocument order: vehicle photo,
+                // registration (number, card, expiry), insurance, driver
+                // documents, inspection.
+                for (final document in DriverDocument.values.where(
+                  (d) => !d.isPickedOnSignUp && !d.isAirportPermit,
+                )) ...[
+                  if (document == DriverDocument.vehicleRegistrationImage) ...[
+                    FieldTitle(l10n.kVehicleRegistrationNumber),
+                    CustomFormField(
+                      key: AuthWidgetKeys.vehicleDetailsRegistrationNumberField,
+                      controller: _registration,
+                      focusNode: _registrationFocus,
+                      hintText: l10n.kVehicleRegistrationNumberHint,
+                      textCapitalization: TextCapitalization.characters,
+                      textInputAction: TextInputAction.done,
+                      validator: _rules.registrationNumber,
                     ),
                     AppSpacing.vGapMd,
                   ],
-                  FieldTitle(l10n.kVehiclePlateNumber),
-                  CustomFormField(
-                    key: AuthWidgetKeys.vehicleDetailsPlateNumberField,
-                    controller: _plate,
-                    focusNode: _plateFocus,
-                    hintText: l10n.kVehiclePlateNumberHint,
-                    textCapitalization: TextCapitalization.characters,
-                    textInputAction: TextInputAction.done,
-                    validator: AppValidators.required,
-                    onFieldSubmitted: (_) => _submit(context),
+                  _document(document),
+                ],
+                BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
+                  buildWhen: (a, b) => a.hasAirportPermit != b.hasAirportPermit,
+                  builder: (context, state) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppCheckbox(
+                        key: AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox,
+                        value: state.hasAirportPermit,
+                        label: l10n.kHasAirportPermit,
+                        onChanged: (value) => context
+                            .read<VehicleDetailsBloc>()
+                            .add(AirportPermitToggled(value)),
+                      ),
+                      if (state.hasAirportPermit) ...[
+                        AppSpacing.vGapMd,
+                        _document(DriverDocument.airportImage),
+                      ],
+                    ],
                   ),
-                  AppSpacing.vGapXl,
-                  AppButton.primary(
-                    key: AuthWidgetKeys.vehicleDetailsContinueButton,
-                    label: l10n.kContinue,
+                ),
+                AppSpacing.vGapXl,
+                BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
+                  buildWhen: (a, b) => a.apiStatus != b.apiStatus,
+                  builder: (context, state) => AppButton.primary(
+                    key: widget.args.isEditing
+                        ? AuthWidgetKeys.vehicleDetailsSaveButton
+                        : AuthWidgetKeys.vehicleDetailsContinueButton,
+                    label: widget.args.isEditing
+                        ? l10n.kSaveChanges
+                        : l10n.kContinue,
                     isLoading: state.apiStatus.isLoading,
                     onPressed: () => _submit(context),
                   ),
-                  AppSpacing.vGapLg,
-                ],
-              ),
+                ),
+                AppSpacing.vGapLg,
+              ],
             ),
           ),
         ),

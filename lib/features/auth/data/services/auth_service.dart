@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../config/env/environment_config.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/services.dart';
+import '../../domain/entities/driver_entity.dart';
 import '../../domain/entities/session_entity.dart';
 import '../data_sources/local/auth_local_data_source.dart';
 
@@ -53,6 +54,18 @@ class AuthService implements BaseAuthService {
     _session = session;
     await _local.saveSession(session);
     _authState.value = true;
+  }
+
+  /// Merges [driver] (e.g. the profile update response) into the session
+  /// driver and persists it, so login and profile data stay one record.
+  /// Returns the merged driver, or null when signed out.
+  Future<DriverEntity?> updateDriver(DriverEntity driver) async {
+    final current = _session;
+    if (current == null) return null;
+    final updated = current.copyWith(driver: current.driver.mergedWith(driver));
+    _session = updated;
+    await _local.saveSession(updated);
+    return updated.driver;
   }
 
   // TODO(auth): the backend has no refresh endpoint yet. Login stores an empty

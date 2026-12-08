@@ -103,6 +103,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
               AppSpacing.vGapMd,
               BlocBuilder<ResetPasswordBloc, ResetPasswordState>(
+                buildWhen: (a, b) => a.apiStatus != b.apiStatus,
                 builder: (context, state) => AppButton.primary(
                   key: AuthWidgetKeys.resetPasswordButton,
                   label: l10n.kResetPassword,

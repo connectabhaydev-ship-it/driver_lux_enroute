@@ -1,5 +1,7 @@
+import 'package:dartz/dartz.dart';
 import 'package:driver_lux_enroute/config/env/env.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
+import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/services/services.dart';
 import 'package:driver_lux_enroute/features/auth/domain/entities/driver_entity.dart';
@@ -12,7 +14,14 @@ import 'package:driver_lux_enroute/features/auth/presentation/bloc/reset_passwor
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/sign_up/sign_up_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/vehicle_details/vehicle_details_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
+import 'package:driver_lux_enroute/features/settings/domain/entities/profile_update_result.dart';
+import 'package:driver_lux_enroute/features/settings/domain/entities/update_profile_param.dart';
+import 'package:driver_lux_enroute/features/settings/domain/entities/update_vehicle_param.dart';
+import 'package:driver_lux_enroute/features/settings/domain/repositories/profile_repository.dart';
+import 'package:driver_lux_enroute/features/settings/domain/use_cases/profile_use_case.dart';
+import 'package:driver_lux_enroute/features/settings/presentation/bloc/change_contact/change_contact_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/delete_account/delete_account_cubit.dart';
+import 'package:driver_lux_enroute/features/settings/presentation/bloc/driver_details/driver_details_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/settings/settings_cubit.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -34,9 +43,80 @@ class RecordingAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<DriverEntity?> updateCurrentDriver(DriverEntity driver) async {
+    calls.add('updateCurrentDriver');
+    return currentDriver = currentDriver?.mergedWith(driver);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     calls.add(invocation.memberName.toString());
     return super.noSuchMethod(invocation);
+  }
+}
+
+/// Saves into the [RecordingAuthRepository] session, with no network.
+class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository(this._auth);
+
+  final RecordingAuthRepository _auth;
+
+  final List<UpdateProfileParams> updates = [];
+
+  @override
+  Future<Either<Exception, ProfileUpdateResult>> updateProfile(
+    UpdateProfileParams params,
+  ) async {
+    updates.add(params);
+    final driver = await _auth.updateCurrentDriver(
+      DriverEntity(
+        id: '',
+        fullName: params.fullName ?? '',
+        email: params.email ?? '',
+        mobile: params.mobile,
+      ),
+    );
+    return Right(ProfileUpdateResult(driver: driver!, message: ''));
+  }
+
+  final List<String> photoPaths = [];
+
+  @override
+  Future<Either<Exception, ProfileUpdateResult>> updateProfilePhoto(
+    String filePath,
+  ) async {
+    photoPaths.add(filePath);
+    final driver = await _auth.updateCurrentDriver(
+      DriverEntity(
+        id: '',
+        fullName: '',
+        email: '',
+        documents: {DriverDocument.profilePic: 'https://x.co/$filePath'},
+      ),
+    );
+    return Right(ProfileUpdateResult(driver: driver!, message: ''));
+  }
+
+  final List<UpdateVehicleParams> vehicleUpdates = [];
+
+  @override
+  Future<Either<Exception, ProfileUpdateResult>> updateVehicle(
+    UpdateVehicleParams params,
+  ) async {
+    vehicleUpdates.add(params);
+    final driver = await _auth.updateCurrentDriver(
+      DriverEntity(
+        id: '',
+        fullName: '',
+        email: '',
+        vehicle: DriverVehicleEntity(
+          type: params.vehicleType,
+          makerType: params.vehicleMakerType,
+          plateNumber: params.vehiclePlateNumber,
+        ),
+      ),
+    );
+    return Right(ProfileUpdateResult(driver: driver!, message: 'Saved'));
   }
 }
 
@@ -78,9 +158,26 @@ Future<RecordingAuthRepository> setUpAuthScreens([
     ..registerFactory(() => VerifyOtpBloc(authUseCase: useCase))
     ..registerFactory(() => ForgotPasswordBloc(authUseCase: useCase))
     ..registerFactory(() => ResetPasswordBloc(authUseCase: useCase))
-    ..registerFactory(() => VehicleDetailsBloc(authUseCase: useCase))
+    ..registerFactory(
+      () => VehicleDetailsBloc(
+        authUseCase: useCase,
+        profileUseCase: ProfileUseCase(FakeProfileRepository(repo)),
+      ),
+    )
     ..registerFactory(() => LogoutCubit(authUseCase: useCase))
     ..registerFactory(() => SettingsCubit(authUseCase: useCase))
+    ..registerFactory(
+      () => DriverDetailsCubit(
+        profileUseCase: ProfileUseCase(FakeProfileRepository(repo)),
+        authUseCase: useCase,
+      ),
+    )
+    ..registerFactory(
+      () => ChangeContactCubit(
+        profileUseCase: ProfileUseCase(FakeProfileRepository(repo)),
+        authUseCase: useCase,
+      ),
+    )
     ..registerFactory(() => DeleteAccountCubit(authUseCase: useCase));
   return repo;
 }

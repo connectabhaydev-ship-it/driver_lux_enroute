@@ -31,7 +31,7 @@ void injectAuth() {
       dependsOn: [AuthService],
     )
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSourceImpl(getIt(), getIt(), getIt()),
+      () => AuthRemoteDataSourceImpl(getIt(), getIt(), getIt(), getIt()),
     )
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(
@@ -47,6 +47,8 @@ void injectAuth() {
     ..registerFactory(() => VerifyOtpBloc(authUseCase: getIt()))
     ..registerFactory(() => ForgotPasswordBloc(authUseCase: getIt()))
     ..registerFactory(() => ResetPasswordBloc(authUseCase: getIt()))
-    ..registerFactory(() => VehicleDetailsBloc(authUseCase: getIt()))
+    ..registerFactory(
+      () => VehicleDetailsBloc(authUseCase: getIt(), profileUseCase: getIt()),
+    )
     ..registerFactory(() => LogoutCubit(authUseCase: getIt()));
 }

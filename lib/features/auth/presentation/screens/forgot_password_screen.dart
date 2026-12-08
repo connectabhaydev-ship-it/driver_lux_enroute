@@ -92,6 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               AppSpacing.vGapMd,
               BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
+                buildWhen: (a, b) => a.apiStatus != b.apiStatus,
                 builder: (context, state) => AppButton.primary(
                   key: AuthWidgetKeys.forgotPasswordSendButton,
                   label: l10n.kSendVerificationCode,

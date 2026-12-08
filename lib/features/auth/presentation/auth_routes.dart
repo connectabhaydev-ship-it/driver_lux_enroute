@@ -20,6 +20,12 @@ import 'screens/welcome_screen.dart';
 abstract final class AuthRoutes {
   const AuthRoutes._();
 
+  /// Where a signed-out driver lands. Login for now: there is no driver
+  /// social login API, so Welcome (its Google/Apple buttons) is skipped.
+  /// Its route stays registered; set this back to Welcome to restore it.
+  // TODO(welcome): use WelcomeScreen.routeName once driver social login exists.
+  static const String signedOutHome = LoginScreen.routeName;
+
   static const Set<String> public = {
     WelcomeScreen.routeName,
     LoginScreen.routeName,
@@ -48,23 +54,23 @@ abstract final class AuthRoutes {
       path: ForgotPasswordScreen.routeName,
       builder: (_, _) => const ForgotPasswordScreen(),
     ),
-    // Screens that need their `extra` go back to Welcome without it (e.g. a
+    // Screens that need their `extra` go to [signedOutHome] without it (e.g. a
     // restored deep link) instead of crashing on the cast.
     appRoute(
       path: VerifyOtpScreen.routeName,
-      redirect: requireExtra<VerifyOtpArgs>(WelcomeScreen.routeName),
+      redirect: requireExtra<VerifyOtpArgs>(signedOutHome),
       builder: (_, state) =>
           VerifyOtpScreen(args: state.extra! as VerifyOtpArgs),
     ),
     appRoute(
       path: ResetPasswordScreen.routeName,
-      redirect: requireExtra<ResetPasswordArgs>(WelcomeScreen.routeName),
+      redirect: requireExtra<ResetPasswordArgs>(signedOutHome),
       builder: (_, state) =>
           ResetPasswordScreen(args: state.extra! as ResetPasswordArgs),
     ),
     appRoute(
       path: VehicleDetailsScreen.routeName,
-      redirect: requireExtra<VehicleDetailsArgs>(WelcomeScreen.routeName),
+      redirect: requireExtra<VehicleDetailsArgs>(signedOutHome),
       builder: (_, state) =>
           VehicleDetailsScreen(args: state.extra! as VehicleDetailsArgs),
     ),

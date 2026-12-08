@@ -10,7 +10,9 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
+import '../../../auth/presentation/args/vehicle_details_args.dart';
 import '../../../auth/presentation/bloc/logout/logout_cubit.dart';
+import '../../../auth/presentation/screens/vehicle_details_screen.dart';
 import '../bloc/delete_account/delete_account_cubit.dart';
 import '../bloc/settings/settings_cubit.dart';
 import '../widgets/settings_header.dart';
@@ -48,13 +50,26 @@ class _SettingsView extends StatelessWidget {
         SettingsWidgetKeys.driverDetailsTile,
         Assets.svgs.profileCircle.path,
         l10n.kDriverDetails,
-        () => context.push(DriverDetailsScreen.routeName),
+        () async {
+          await context.push(DriverDetailsScreen.routeName);
+          // Driver Details saves to the session; show it (no API call).
+          if (context.mounted) context.read<SettingsCubit>().syncFromSession();
+        },
       ),
       (
         SettingsWidgetKeys.vehicleDetailsTile,
         Assets.svgs.vehicleDetails.path,
         l10n.kVehicleDetails,
-        null,
+        () async {
+          final driver = context.read<SettingsCubit>().state;
+          if (driver == null) return;
+          await context.push(
+            VehicleDetailsScreen.settingsRouteName,
+            extra: VehicleDetailsArgs.edit(driver: driver),
+          );
+          // Vehicle Details saves to the session; reopening must show it.
+          if (context.mounted) context.read<SettingsCubit>().syncFromSession();
+        },
       ),
       (
         SettingsWidgetKeys.disclaimerTile,

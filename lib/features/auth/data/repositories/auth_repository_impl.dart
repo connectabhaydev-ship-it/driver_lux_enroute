@@ -47,6 +47,17 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       });
 
+  /// Checks the new email / mobile is free, then sends the code to it.
+  @override
+  Future<Either<Exception, String>> requestContactChangeOtp(
+    ResendOtpParams params,
+  ) => guardCall(() async {
+    await _remote.checkUserAvailability(
+      UserAvailabilityParams(email: params.email, mobile: params.mobile),
+    );
+    return _remote.resendOtp(params);
+  });
+
   /// Uploads every document image (in parallel), then registers with the
   /// URLs. Does not sign the driver in: the account awaits approval.
   @override
@@ -104,4 +115,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   DriverEntity? get currentDriver => _authService.session?.driver;
+
+  @override
+  Future<DriverEntity?> updateCurrentDriver(DriverEntity driver) =>
+      _authService.updateDriver(driver);
 }

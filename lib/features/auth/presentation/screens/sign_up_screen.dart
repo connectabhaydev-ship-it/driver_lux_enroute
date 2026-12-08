@@ -7,6 +7,7 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network.dart';
+import '../../../../core/services/services.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -41,6 +42,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _passwordFocus = FocusNode();
   final _country = ValueNotifier(CountryPhones.defaultCountry);
 
+  /// Picked profile photo (local path): widget-local form input.
+  final _photo = ValueNotifier<String?>(null);
+
   /// Terms checkbox: widget-local form input (no setState).
   final _acceptedTerms = ValueNotifier<bool>(false);
 
@@ -55,13 +59,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _phoneFocus.dispose();
     _passwordFocus.dispose();
     _country.dispose();
+    _photo.dispose();
     _acceptedTerms.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    context.unfocus();
+    final picked = await getIt<BaseFilePickerService>().pickImage(
+      crop: const ImageCropOptions.avatar(),
+    );
+    if (picked != null && mounted) _photo.value = picked.path;
   }
 
   void _submit(BuildContext context) {
     context.unfocus();
     if (!_formKey.currentState!.validate()) return;
+    if (_photo.value == null) {
+      alertService.showErrorMessage(
+        context.l10n.kDocumentRequired(context.l10n.kProfilePhoto),
+      );
+      return;
+    }
     if (!_acceptedTerms.value) {
       alertService.showErrorMessage(context.l10n.kAcceptTermsRequired);
       return;
@@ -74,6 +93,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     email: _email.text,
     phone: _country.value.fullNumber(_phone.text),
     password: _password.text,
+    dialCode: _country.value.dialCode,
+    profilePicPath: _photo.value ?? '',
   );
 
   void _onStatus(BuildContext context, SignUpState state) {
@@ -111,6 +132,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
             title: l10n.kCreateYourAccount,
             subtitle: l10n.kCreateAccountSubtitle,
             children: [
+              Center(
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: _photo,
+                  builder: (_, path, _) => AppAvatar(
+                    key: AuthWidgetKeys.signUpPhotoImage,
+                    filePath: path,
+                    size: AppSizes.avatarProfile,
+                    onEdit: _pickPhoto,
+                  ),
+                ),
+              ),
+              AppSpacing.vGapLg,
               FieldTitle(l10n.kFullName),
               NameField(
                 key: AuthWidgetKeys.signUpFullNameField,
@@ -156,6 +189,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               AppSpacing.vGapMd,
               BlocBuilder<SignUpBloc, SignUpState>(
+                buildWhen: (a, b) => a.apiStatus != b.apiStatus,
                 builder: (context, state) => AppButton.primary(
                   key: AuthWidgetKeys.signUpCreateAccountButton,
                   label: l10n.kCreateAccount,

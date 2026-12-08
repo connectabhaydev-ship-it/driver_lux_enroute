@@ -123,7 +123,7 @@ core/
 ├── utils/              utils.dart barrel
 │   ├── date_time_utils, enum_utils, svg_utils, ui_utils   ✅
 │   └── url_launcher_utils                                 ✅ UrlLauncherUtils.open (external links)
-├── validators/         ✅ app_validators (localized) + validators.dart barrel
+├── validators/         ✅ app_validators (localized), vehicle_validators (per-country vehicle rules, picked by dial code; one subclass per country, e.g. us_vehicle_validators) + validators.dart barrel
 ├── widget_keys/        ✅ ALL Appium widget keys, one file per feature (see widget-keys.md)
 │   ├── widget_keys.dart          barrel — the one import
 │   ├── common_widget_keys.dart   CommonWidgetKeys (shared widgets, `common_…`)
@@ -167,7 +167,7 @@ features/<feature>/
 Current features:
 - `splash`: launch screen (`/splash`). Signed out → Welcome; signed in → `/upcoming-rides` (`signedInHome`).
 - `dashboard`: signed-in shell (`DashboardRoutes`, `StatefulShellRoute.indexedStack`) with the floating `AppBottomNavBar` (LUX logo first, not a tab); tabs `rides` (`/upcoming-rides`), `earnings` (`/earnings`), `history` (`/history`), `settings` (`/settings`), each an empty screen for now.
-- `settings`: Settings tab (`SettingsHeader`, `SettingsMenuTile`); `SettingsCubit` reads the stored driver, `DeleteAccountCubit` (`PUT /api/driver/delete/my/account`); Logout uses `LogoutCubit` from `auth`. `DriverDetailsScreen` (view + edit mode, `/settings/driver-details[/edit]`, `SettingsRoutes`), `DriverPhoto` (gold rounded-square photo, shared by the header and Driver Details). `inject_settings.dart`.
+- `settings`: Settings tab (`SettingsHeader`, `SettingsMenuTile`); `SettingsCubit` reads the stored driver, `DeleteAccountCubit` (`PUT /api/driver/delete/my/account`); Logout uses `LogoutCubit` from `auth`. `DriverDetailsScreen` (view + edit mode, `/settings/driver-details[/edit]`, `SettingsRoutes`); photos use the shared circular `AppAvatar`. Driver profile update (`PUT /api/driver`): `data` (`ProfileRemoteDataSource`, `ProfileRepositoryImpl`, `UpdateProfileRequestModel`), `domain` (`ProfileRepository`, `ProfileUseCase`, `UpdateProfileParams`, `ProfileUpdateResult`), `DriverDetailsCubit`, `ChangeContactCubit` + `ChangeContactDialog`. `inject_settings.dart`.
 - `auth`: Welcome, Login, Sign up → Verify code → Vehicle Details → Sign-up completed, Forgot / Reset password (`auth_routes.dart`). `AuthService` (session in secure storage) is registered as `BaseAuthService`. Vehicle Details (sign-up step 3) lives here, not in a separate `vehicle` feature.
 
 TODO: driver features from [driver_app_plan.md](../plans/driver_app_plan.md) (`ride_request`; screens of `rides`, `earnings`, `history`, `settings`).

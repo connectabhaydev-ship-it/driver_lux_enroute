@@ -41,7 +41,11 @@ class SettingsMenuTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AppIconBox(child: UniversalImage(path: iconPath)),
+            AppIconBox(
+              size: AppSizes.settingsIconBox,
+              glowColor: colors.tertiary,
+              child: UniversalImage(path: iconPath),
+            ),
             AppSpacing.hGapMd,
             Expanded(
               child: Text(

@@ -43,6 +43,9 @@ abstract final class AppRadius {
   static const BorderRadius input = rFull; // design: pill fields
   static const BorderRadius chip = rSm;
   static const BorderRadius card = rMd;
+  static const BorderRadius iconBox = BorderRadius.all(
+    Radius.circular(9),
+  ); // design: settings row icon box
   static const BorderRadius fab = rLg;
   static const BorderRadius dialog = rXl;
   static const BorderRadius snackBar = rXs;
@@ -54,9 +57,6 @@ abstract final class AppRadius {
   static const BorderRadius welcomeCard = BorderRadius.all(
     Radius.circular(lgXl),
   ); // design: welcome sign-in card
-  static const BorderRadius driverPhotoLg = BorderRadius.all(
-    Radius.circular(lgXl),
-  ); // design: Driver Details photo
   static const BorderRadius checkbox = rSm; // design: checkbox outline
   static const BorderRadius checkboxFill = rXs; // design: checkbox inner fill
 

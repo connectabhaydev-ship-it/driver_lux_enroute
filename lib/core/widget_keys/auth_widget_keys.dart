@@ -75,6 +75,9 @@ abstract final class AuthWidgetKeys {
   /// Page root | Scaffold | wait | added 2026-12-04
   static const signUpPage = ValueKey<String>('auth_signUp_page');
 
+  /// Profile photo (edit badge: CommonWidgetKeys.avatarEditButton) | AppAvatar | read | added 2026-12-08
+  static const signUpPhotoImage = ValueKey<String>('auth_signUp_photoImage');
+
   /// Full name | CustomFormField | type | added 2026-12-04
   static const signUpFullNameField = ValueKey<String>(
     'auth_signUp_fullNameField',
@@ -183,9 +186,35 @@ abstract final class AuthWidgetKeys {
     'auth_vehicleDetails_vehicleMakeField',
   );
 
-  /// Image card per document (profilePic / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection) | AppImageUploadTile | tap | added 2026-12-04
+  /// Vehicle name (model) | CustomFormField | type | added 2026-12-08
+  static const vehicleDetailsVehicleNameField = ValueKey<String>(
+    'auth_vehicleDetails_vehicleNameField',
+  );
+
+  /// Image card per document (vehicleImage / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | AppImageUploadTile | tap | added 2026-12-04
   static ValueKey<String> vehicleDetailsDocumentTile(DriverDocument document) =>
       ValueKey<String>('auth_vehicleDetails_documentTile_${document.name}');
+
+  /// Remove button on a filled image card, shown after tapping it (same documents as the card) | PressableContainer | tap | added 2026-12-08
+  static ValueKey<String> vehicleDetailsDocumentDeleteButton(
+    DriverDocument document,
+  ) => ValueKey<String>(
+    'auth_vehicleDetails_documentDeleteButton_${document.name}',
+  );
+
+  /// Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | AppSelectField | tap | added 2026-12-08
+  static ValueKey<String> vehicleDetailsExpiryField(DriverDocument document) =>
+      ValueKey<String>('auth_vehicleDetails_expiryField_${document.name}');
+
+  /// "I have an airport permit" | AppCheckbox | tap | added 2026-12-08
+  static const vehicleDetailsAirportPermitCheckbox = ValueKey<String>(
+    'auth_vehicleDetails_airportPermitCheckbox',
+  );
+
+  /// Vehicle registration number | CustomFormField | type | added 2026-12-08
+  static const vehicleDetailsRegistrationNumberField = ValueKey<String>(
+    'auth_vehicleDetails_registrationNumberField',
+  );
 
   /// Plate number | CustomFormField | type | added 2026-12-04
   static const vehicleDetailsPlateNumberField = ValueKey<String>(
@@ -195,6 +224,11 @@ abstract final class AuthWidgetKeys {
   /// "Continue" | AppButton | tap | added 2026-12-04
   static const vehicleDetailsContinueButton = ValueKey<String>(
     'auth_vehicleDetails_continueButton',
+  );
+
+  /// "Save Changes" (Settings → Vehicle Details) | AppButton | tap | added 2026-12-08
+  static const vehicleDetailsSaveButton = ValueKey<String>(
+    'auth_vehicleDetails_saveButton',
   );
 
   // ── Screen: Sign-up completed | lib/features/auth/presentation/screens/sign_up_completed_screen.dart
@@ -213,7 +247,7 @@ abstract final class AuthWidgetKeys {
     'auth_signUpCompleted_messageText',
   );
 
-  /// "Go Home" | AppButton | tap | added 2026-12-04
+  /// "Back to login" | AppButton | tap | added 2026-12-04
   static const signUpCompletedGoHomeButton = ValueKey<String>(
     'auth_signUpCompleted_goHomeButton',
   );

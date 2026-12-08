@@ -32,11 +32,17 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  AuthRemoteDataSourceImpl(this._api, this._appInfo, this._notifications);
+  AuthRemoteDataSourceImpl(
+    this._api,
+    this._appInfo,
+    this._notifications,
+    this._location,
+  );
 
   final ApiService _api;
   final BaseAppInfoService _appInfo;
   final BaseNotificationService _notifications;
+  final BaseLocationService _location;
 
   Map<String, dynamic> _map(Object? json) =>
       json is Map<String, dynamic> ? json : const <String, dynamic>{};
@@ -88,6 +94,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             params,
             version: _appInfo.version,
             deviceToken: await _notifications.deviceToken(),
+            // Optional: only a location already read this session, so
+            // sign-up never asks for permission; left out when none.
+            currentLocation: _location.cachedLocation,
           ).toJson(),
         ),
       );

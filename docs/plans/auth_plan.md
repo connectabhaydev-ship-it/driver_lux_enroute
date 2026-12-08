@@ -11,15 +11,15 @@ A driver can sign up (account details → phone code → vehicle details), see "
 **In**
 | Screen | Route | Content | Source |
 |---|---|---|---|
-| Welcome (Register) | `/welcome` | Background image, logo, tagline, Continue with email / Apple / Google, "New to LUX Enroute? Sign Up" | customer `welcome_screen` |
+| Welcome (Register) | `/welcome` | **Skipped for now** (no driver social login API; route kept, see `AuthRoutes.signedOutHome`). Background image, logo, tagline, Continue with email / Apple / Google, "New to LUX Enroute? Sign Up" | customer `welcome_screen` |
 | Login | `/login` | Email, password, Forgot password?, **Login** button, Sign up link, Terms · Privacy | customer `login_screen` (no social row: not in the driver design) |
 | Sign up | `/sign-up` | Full name, email, phone, password + "at least 8 characters" hint, terms checkbox, Create Account, Login link | customer `sign_up_screen` |
 | Verify code | `/verify-otp` | Phone, 4-digit code (`OtpChannel.phone`), resend timer, Verify | customer `verify_otp_screen` |
 | Forgot password | `/forgot-password` | Phone → send code | customer `forgot_password_screen` |
 | Reset password | `/reset-password` | New + confirm password | customer `reset_password_screen` |
 | Vehicle Details | `/vehicle-details` | Vehicle type select, vehicle make, plate number; image cards for every document the API requires (below) | **new** (sign-up step 3) |
-| Sign-up completed | `/sign-up-completed` | Logo, "Sign up completed successfully", pending-review text, Go Home (→ Welcome) | **new** |
-| Splash routing | `/splash` | Signed in → `TODO(dashboard)` placeholder, else Welcome | customer router redirect |
+| Sign-up completed | `/sign-up-completed` | Logo, "Sign up completed successfully", pending-review text, Back to login (→ Login) | **new** |
+| Splash routing | `/splash` | Signed in → dashboard, else `AuthRoutes.signedOutHome` (Login while Welcome is skipped) | customer router redirect |
 
 - Copy `AuthService` (session in secure storage, `clearSession()`), `AuthLocalDataSource`, the blocs (`// cache: off — credentials`) and the widgets `auth_logo`, `legal_links`, `social_sign_in_buttons`, `auth_form_layout`.
 - **Sign-up flow:** Sign up → `POST /api/driver/verify` (availability) → OTP `DR` → Verify → Vehicle Details (sign-up data + `otpToken` passed as args) → pick images (`BaseFilePickerService`) → upload on Continue (`BaseFileUploadService`) → `POST /api/driver` → Sign-up completed. Register does **not** sign the driver in.
@@ -40,7 +40,7 @@ Existing `ApiEndpoints` names keep their names and get the driver paths; the `pu
 | `resetPassword` | `POST /api/auth/driver/password/reset/mobile` | mobile, newPassword, otpToken | message |
 | `imageUpload` | `POST /api/s3upload/image-upload` (fast, unchanged) | multipart `image` | `data.url` |
 
-Register body (all required by the API): fullName, email, mobile, password, otpToken, deviceToken, version, vehicleType (`VehicleType`: sedan / suv / businessSuv / firstClass), vehicleMakerType (text field), vehiclePlateNumber, and image cards for **profilePic, drivingLicense, vehicleRegistrationImage, insuranceImage, tcpCertificate, idCardInsurance, vehicleInspection**. Optional fields (expiry dates, vehicle name/image, airport permit, location) are left out.
+Register body. **Required:** fullName, email, mobile, password, otpToken, deviceToken, vehicleMakerType, vehiclePlateNumber, and images for profilePic, drivingLicense, tcpCertificate, idCardInsurance, vehicleInspection. **Optional** (sent only when set): vehicleType (picked from the `VehicleType` enum), vehicleName, vehicleImage, vehicleRegistrationNumber, vehicleRegistrationImage, insuranceImage, the three expiry dates (`MM-DD-YYYY`), isAirportImage + airportImage (required once ticked), currentLocation, version. (Updated 2026-12-08; see `decisions.md`.)
 
 ## Structure
 ```

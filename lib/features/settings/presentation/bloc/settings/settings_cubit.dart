@@ -8,5 +8,14 @@ import '../../../../auth/domain/use_cases/auth_use_case.dart';
 // cache: off — reads the session, which is already stored locally
 class SettingsCubit extends Cubit<DriverEntity?> {
   SettingsCubit({required AuthUseCase authUseCase})
-    : super(authUseCase.currentDriver);
+    : _authUseCase = authUseCase,
+      super(authUseCase.currentDriver);
+
+  final AuthUseCase _authUseCase;
+
+  /// Re-reads the stored driver (no API), e.g. after Driver Details saved it.
+  void syncFromSession() {
+    final driver = _authUseCase.currentDriver;
+    if (driver != state) emit(driver);
+  }
 }

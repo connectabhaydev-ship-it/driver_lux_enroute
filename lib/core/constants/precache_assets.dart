@@ -10,11 +10,12 @@ abstract final class PrecacheAssets {
   const PrecacheAssets._();
 
   static final List<String> paths = [
-    // Welcome
-    Assets.images.welcomeScreenBg.path,
-    Assets.svgs.email.path,
-    Assets.svgs.apple.path,
-    Assets.svgs.google.path,
+    // TODO(welcome): restore when Welcome is shown again (skipped for now,
+    // see AuthRoutes.signedOutHome).
+    // Assets.images.welcomeScreenBg.path,
+    // Assets.svgs.email.path,
+    // Assets.svgs.apple.path,
+    // Assets.svgs.google.path,
     // Dashboard bottom nav
     Assets.images.luxLogo.path,
   ];

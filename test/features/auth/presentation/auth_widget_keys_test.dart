@@ -1,5 +1,7 @@
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
+import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:driver_lux_enroute/features/auth/domain/entities/driver_entity.dart';
 import 'package:driver_lux_enroute/features/auth/domain/entities/sign_up_param.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/args/reset_password_args.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/args/vehicle_details_args.dart';
@@ -69,6 +71,8 @@ void main() {
     'AuthWidgetKeys are wired: Sign up',
     (tester) => expectKeys(tester, const SignUpScreen(), const [
       AuthWidgetKeys.signUpPage,
+      AuthWidgetKeys.signUpPhotoImage,
+      CommonWidgetKeys.avatarEditButton,
       AuthWidgetKeys.signUpFullNameField,
       AuthWidgetKeys.signUpEmailField,
       AuthWidgetKeys.signUpPhoneField,
@@ -144,10 +148,34 @@ void main() {
         AuthWidgetKeys.vehicleDetailsPage,
         AuthWidgetKeys.vehicleDetailsVehicleTypeField,
         AuthWidgetKeys.vehicleDetailsVehicleMakeField,
-        for (final d in DriverDocument.values)
+        AuthWidgetKeys.vehicleDetailsVehicleNameField,
+        for (final d in DriverDocument.values.where(
+          (d) => !d.isPickedOnSignUp && !d.isAirportPermit,
+        )) ...[
           AuthWidgetKeys.vehicleDetailsDocumentTile(d),
+          if (d.expiryApiKey != null)
+            AuthWidgetKeys.vehicleDetailsExpiryField(d),
+        ],
+        AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox,
+        AuthWidgetKeys.vehicleDetailsRegistrationNumberField,
         AuthWidgetKeys.vehicleDetailsPlateNumberField,
         AuthWidgetKeys.vehicleDetailsContinueButton,
+      ],
+    ),
+  );
+
+  testWidgets(
+    'AuthWidgetKeys are wired: Vehicle details (Settings edit)',
+    (tester) => expectKeys(
+      tester,
+      const VehicleDetailsScreen(
+        args: VehicleDetailsArgs.edit(
+          driver: DriverEntity(id: 'd1', fullName: 'Alex', email: 'a@b.co'),
+        ),
+      ),
+      const [
+        AuthWidgetKeys.vehicleDetailsPage,
+        AuthWidgetKeys.vehicleDetailsSaveButton,
       ],
     ),
   );
@@ -187,6 +215,87 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('Vehicle details (edit): every stored image is shown', (
+    tester,
+  ) async {
+    const docs = {
+      DriverDocument.vehicleImage: 'https://x.co/car.jpg',
+      DriverDocument.tcpCertificate: 'https://x.co/tcp.jpg',
+      DriverDocument.idCardInsurance: 'https://x.co/idc.jpg',
+      DriverDocument.vehicleInspection: 'https://x.co/insp.jpg',
+    };
+    await tester.pumpWidget(
+      authApp(
+        const VehicleDetailsScreen(
+          args: VehicleDetailsArgs.edit(
+            driver: DriverEntity(
+              id: 'd1',
+              fullName: 'Alex',
+              email: 'a@b.co',
+              documents: docs,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    for (final MapEntry(:key, :value) in docs.entries) {
+      final tile = tester.widget<AppImageUploadTile>(
+        find.byKey(AuthWidgetKeys.vehicleDetailsDocumentTile(key)),
+      );
+      expect(tile.imageUrl, value, reason: key.name);
+    }
+
+    // Tapping a filled card shows its remove button; removing empties it.
+    final card = find.byKey(
+      AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument.tcpCertificate),
+    );
+    final remove = find.byKey(
+      AuthWidgetKeys.vehicleDetailsDocumentDeleteButton(
+        DriverDocument.tcpCertificate,
+      ),
+    );
+    expect(remove, findsNothing);
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pump();
+    expect(remove, findsOneWidget);
+    await tester.tap(remove);
+    await tester.pump();
+    expect(tester.widget<AppImageUploadTile>(card).imageUrl, isNull);
+    expect(remove, findsNothing);
+  });
+
+  testWidgets('Vehicle details: ticking the airport permit shows its card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      authApp(
+        const VehicleDetailsScreen(
+          args: VehicleDetailsArgs(
+            account: SignUpParams(
+              fullName: 'Alex',
+              email: 'a@b.co',
+              phone: '+15551234567',
+              password: 'Secret#1',
+            ),
+          ),
+        ),
+      ),
+    );
+    final tile = AuthWidgetKeys.vehicleDetailsDocumentTile(
+      DriverDocument.airportImage,
+    );
+    expect(find.byKey(tile), findsNothing);
+    final checkbox = find.byKey(
+      AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox,
+    );
+    await tester.ensureVisible(checkbox);
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+    expect(find.byKey(tile), findsOneWidget);
   });
 
   testWidgets('Login: empty submit shows validation errors and calls nothing', (

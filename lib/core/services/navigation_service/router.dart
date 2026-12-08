@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/auth/presentation/auth_routes.dart';
-import '../../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../../features/dashboard/presentation/dashboard_routes.dart';
 import '../../../features/rides/presentation/screens/upcoming_rides_screen.dart';
 import '../../../features/splash/presentation/screens/splash_screen.dart';
@@ -42,10 +41,10 @@ const String signedInHome = UpcomingRidesScreen.routeName;
 /// so `/splash` forwards at once (the session is restored before `runApp`).
 String? authRedirect({required String location, required bool signedIn}) {
   if (location == SplashScreen.routeName) {
-    return signedIn ? signedInHome : WelcomeScreen.routeName;
+    return signedIn ? signedInHome : AuthRoutes.signedOutHome;
   }
   final isPublic = AuthRoutes.public.contains(location);
-  if (!signedIn && !isPublic) return WelcomeScreen.routeName;
+  if (!signedIn && !isPublic) return AuthRoutes.signedOutHome;
   if (signedIn && isPublic) return signedInHome;
   return null;
 }

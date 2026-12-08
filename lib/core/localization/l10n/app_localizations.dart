@@ -1099,6 +1099,12 @@ abstract class AppLocalizations {
   /// **'Your profile photo has been updated.'**
   String get kProfilePhotoUpdated;
 
+  /// No description provided for @kVehicleDetailsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle details have been updated.'**
+  String get kVehicleDetailsUpdated;
+
   /// No description provided for @kAddAccount.
   ///
   /// In en, this message translates to:
@@ -2041,6 +2047,48 @@ abstract class AppLocalizations {
   /// **'Enter your plate number'**
   String get kVehiclePlateNumberHint;
 
+  /// No description provided for @kVehicleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Name'**
+  String get kVehicleName;
+
+  /// Vehicle Details: hint of the vehicle name field (e.g. Mercedes E-Class).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your vehicle model'**
+  String get kVehicleNameHint;
+
+  /// No description provided for @kVehicleRegistrationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Registration Number'**
+  String get kVehicleRegistrationNumber;
+
+  /// No description provided for @kVehicleRegistrationNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registration number'**
+  String get kVehicleRegistrationNumberHint;
+
+  /// No description provided for @kSelectExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select expiry date'**
+  String get kSelectExpiryDate;
+
+  /// Vehicle Details: title of a document's expiry date field.
+  ///
+  /// In en, this message translates to:
+  /// **'{document} Expiry Date'**
+  String kDocumentExpiryDate(String document);
+
+  /// No description provided for @kHasAirportPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an airport permit'**
+  String get kHasAirportPermit;
+
   /// No description provided for @kChooseImage.
   ///
   /// In en, this message translates to:
@@ -2058,6 +2106,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please add your {document}.'**
   String kDocumentRequired(String document);
+
+  /// A required text field is empty (toast on submit).
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your {field}.'**
+  String kFieldIsRequired(String field);
+
+  /// Vehicle Details: the make has characters or a length the country's rules don't allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid vehicle make (letters, numbers, spaces or hyphens).'**
+  String get kVehicleMakeInvalid;
+
+  /// Vehicle Details: the model has characters or a length the country's rules don't allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid vehicle model (letters, numbers, spaces or hyphens).'**
+  String get kVehicleNameInvalid;
+
+  /// Vehicle Details: the plate doesn't match the country's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid plate number (up to {max} letters or numbers).'**
+  String kVehiclePlateNumberInvalid(int max);
+
+  /// Vehicle Details: the registration number doesn't match the country's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid registration number ({min}–{max} letters or numbers).'**
+  String kVehicleRegistrationNumberInvalid(int min, int max);
 
   /// No description provided for @kProfilePhoto.
   ///
@@ -2101,6 +2179,18 @@ abstract class AppLocalizations {
   /// **'Vehicle Inspection'**
   String get kVehicleInspection;
 
+  /// No description provided for @kVehiclePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Photo'**
+  String get kVehiclePhoto;
+
+  /// No description provided for @kAirportPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Permit'**
+  String get kAirportPermit;
+
   /// No description provided for @kVehicleTypeSedan.
   ///
   /// In en, this message translates to:
@@ -2128,20 +2218,20 @@ abstract class AppLocalizations {
   /// No description provided for @kSignUpCompletedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign up completed successfully'**
+  /// **'Account created\nsuccessfully'**
   String get kSignUpCompletedTitle;
 
-  /// Sign-up completed: the admin reviews the driver before they can log in.
+  /// Sign-up completed: the account waits for admin approval; the driver logs in once it is activated.
   ///
   /// In en, this message translates to:
-  /// **'Your profile is pending review with us. You will be notified soon.'**
+  /// **'Our team is reviewing your details.\nYou can log in once your account is approved.'**
   String get kSignUpCompletedMessage;
 
-  /// No description provided for @kGoHome.
+  /// No description provided for @kBackToLogin.
   ///
   /// In en, this message translates to:
-  /// **'Go Home'**
-  String get kGoHome;
+  /// **'Back to login'**
+  String get kBackToLogin;
 }
 
 class _AppLocalizationsDelegate

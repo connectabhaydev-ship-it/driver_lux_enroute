@@ -27,6 +27,7 @@ import 'package:hive_ce/hive.dart';
 import '../../../support/fake_app_badge_service.dart';
 import '../../../support/fake_env_values.dart';
 import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_map_services.dart';
 import '../../../support/fake_notification_service.dart';
 import '../../../support/in_memory_hydrated_storage.dart';
 
@@ -54,7 +55,14 @@ RegisterDriverParams _register(Map<DriverDocument, String> documents) =>
       vehicleType: VehicleType.businessSuv,
       vehicleMakerType: ' Mercedes ',
       vehiclePlateNumber: ' 7ABC123 ',
+      vehicleName: ' Mercedes E-Class ',
+      registrationNumber: ' ABC123 ',
       documents: documents,
+      expiries: {
+        DriverDocument.drivingLicense: DateTime(2027, 1, 31),
+        DriverDocument.insuranceImage: DateTime(2028, 2, 9),
+      },
+      hasAirportPermit: true,
     );
 
 /// The driver profile fields from the API doc (no response example yet).
@@ -87,6 +95,17 @@ const _driverJson = <String, dynamic>{
   'version': '1.0.0',
   'creationDate': '2026-12-01T10:00:00.000Z',
   'insertDate': 1764583200,
+  'rateCount': 1,
+  'rateValue': 5,
+  'isOnline': true,
+  'lastSeen': 1764583300,
+  'currentLocationUpdatedAt': 1764583400,
+  'receiveFcms': false,
+  'deletedMobile': '',
+  'deletedEmail': '',
+  'deletedAt': 0,
+  'deletedBy': '',
+  '__v': 0,
 };
 
 class _FakeAppInfo implements BaseAppInfoService {
@@ -200,7 +219,6 @@ void main() {
       const DriverVehicleEntity(
         type: VehicleType.sedan,
         name: 'Mercedes E-Class',
-        imageUrl: 'https://x.co/car.jpg',
         makerType: 'Mercedes',
         plateNumber: '7ABC123',
         registrationNumber: 'ABC123',
@@ -208,12 +226,18 @@ void main() {
         insuranceExpiry: '01-31-2027',
         drivingLicenseExpiry: '01-31-2027',
         hasAirportPermit: true,
-        airportPermitUrl: 'https://x.co/air.jpg',
       ),
     );
     expect(driver.currentLocation?.latitude, 30.7);
     expect(driver.createdAt, isNotNull);
     expect(driver.insertedAt, isNotNull);
+    expect(driver.rating, const DriverRatingEntity(count: 1, value: 5));
+    expect(driver.isOnline, isTrue);
+    expect(driver.lastSeen, isNotNull);
+    expect(driver.currentLocationUpdatedAt, isNotNull);
+    expect(driver.receiveFcms, isFalse);
+    expect(driver.deletion, const DriverDeletionEntity());
+    expect(driver.deletion.isDeleted, isFalse);
     expect(DriverModel.fromJson(driver.toJson()), driver);
   });
 
@@ -229,6 +253,8 @@ void main() {
     expect(driver.documents, isEmpty);
     expect(driver.vehicle.type, isNull);
     expect(driver.insertedAt, isNull);
+    expect(driver.rating, const DriverRatingEntity());
+    expect(driver.receiveFcms, isTrue);
   });
 
   test('startSession persists; a new service restores it on init', () async {
@@ -340,6 +366,7 @@ void main() {
           DioApiService(dio: Dio()..httpClientAdapter = adapter),
           const _FakeAppInfo(),
           FakeNotificationService(),
+          FakeLocationService(),
         );
     const params = LoginParams(email: ' dev@x.co ', password: 'Secret#1');
     const body = {'statusCode': 200, 'message': 'Success', 'data': _driverJson};
@@ -444,14 +471,59 @@ void main() {
         'vehicleType': 'businessSuv',
         'vehicleMakerType': 'Mercedes',
         'vehiclePlateNumber': '7ABC123',
+        'vehicleName': 'Mercedes E-Class',
+        'vehicleRegistrationNumber': 'ABC123',
         'profilePic': 'https://cdn/profilePic.jpg',
+        'vehicleImage': 'https://cdn/vehicleImage.jpg',
         'drivingLicense': 'https://cdn/drivingLicense.jpg',
         'vehicleRegistrationImage': 'https://cdn/vehicleRegistrationImage.jpg',
         'insuranceImage': 'https://cdn/insuranceImage.jpg',
         'tcpCertificate': 'https://cdn/tcpCertificate.jpg',
         'idCardInsurance': 'https://cdn/idCardInsurance.jpg',
         'vehicleInspection': 'https://cdn/vehicleInspection.jpg',
+        'airportImage': 'https://cdn/airportImage.jpg',
+        'drivingLicenseExpiry': '01-31-2027',
+        'insuranceExpiry': '02-09-2028',
+        'isAirportImage': true,
+        'currentLocation': {'lat': 40.75, 'lng': -73.98},
       });
+    });
+
+    test('register leaves unset optional fields out', () async {
+      final adapter = FakeHttpAdapter.fixed(200, {
+        'statusCode': 200,
+        'message': 'Success',
+        'data': 'ok',
+      });
+      await AuthRemoteDataSourceImpl(
+        DioApiService(dio: Dio()..httpClientAdapter = adapter),
+        const _FakeAppInfo(),
+        FakeNotificationService(),
+        FakeLocationService(point: null),
+      ).register(
+        RegisterDriverParams(
+          account: _signUp.withOtpToken('482913'),
+          vehicleMakerType: 'Mercedes',
+          vehiclePlateNumber: '7ABC123',
+          documents: const {
+            DriverDocument.drivingLicense: 'https://cdn/dl.jpg',
+          },
+        ),
+      );
+
+      final body = adapter.requests.single.data as Map<String, dynamic>;
+      for (final key in [
+        'vehicleType',
+        'vehicleName',
+        'vehicleRegistrationNumber',
+        'vehicleImage',
+        'drivingLicenseExpiry',
+        'airportImage',
+        'currentLocation',
+      ]) {
+        expect(body.containsKey(key), isFalse, reason: key);
+      }
+      expect(body['isAirportImage'], isFalse);
     });
 
     test('OTP create / verify for a driver profile update use DU', () async {

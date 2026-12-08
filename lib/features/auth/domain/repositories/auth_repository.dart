@@ -39,4 +39,13 @@ abstract class AuthRepository {
 
   /// The signed-in driver from the current session, or null when signed out.
   DriverEntity? get currentDriver;
+
+  /// Checks the new email / mobile in [params] is free, then sends the code.
+  Future<Either<Exception, String>> requestContactChangeOtp(
+    ResendOtpParams params,
+  );
+
+  /// Merges [driver] into the session driver and persists it. Returns the
+  /// merged driver, or null when signed out.
+  Future<DriverEntity?> updateCurrentDriver(DriverEntity driver);
 }

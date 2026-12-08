@@ -46,4 +46,14 @@ abstract final class AppElevation {
       ),
     ];
   }
+
+  /// Soft coloured glow under an icon box (design: settings row icon,
+  /// x 0 · y 4 · blur 14 · 15 %). [color] comes from the theme.
+  static List<BoxShadow> glow(Color color) => [
+    BoxShadow(
+      color: color.withValues(alpha: 0.15),
+      offset: const Offset(0, 4),
+      blurRadius: 14,
+    ),
+  ];
 }

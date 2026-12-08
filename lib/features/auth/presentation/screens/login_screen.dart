@@ -98,6 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               AppSpacing.vGapMd,
               BlocBuilder<LoginBloc, LoginState>(
+                buildWhen: (a, b) => a.apiStatus != b.apiStatus,
                 builder: (context, state) => AppButton.primary(
                   key: AuthWidgetKeys.loginButton,
                   label: l10n.kLogin,

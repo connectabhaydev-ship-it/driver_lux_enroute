@@ -8,18 +8,21 @@ import 'package:driver_lux_enroute/features/splash/presentation/screens/splash_s
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('splash: signed out → Welcome; signed in → dashboard', () {
-    expect(
-      authRedirect(location: SplashScreen.routeName, signedIn: false),
-      WelcomeScreen.routeName,
-    );
-    expect(
-      authRedirect(location: SplashScreen.routeName, signedIn: true),
-      signedInHome,
-    );
-  });
+  test(
+    'splash: signed out → Login (Welcome skipped); signed in → dashboard',
+    () {
+      expect(
+        authRedirect(location: SplashScreen.routeName, signedIn: false),
+        AuthRoutes.signedOutHome,
+      );
+      expect(
+        authRedirect(location: SplashScreen.routeName, signedIn: true),
+        signedInHome,
+      );
+    },
+  );
 
-  test('signed out: auth routes stay, anything else → Welcome', () {
+  test('signed out: auth routes stay, anything else → Login', () {
     for (final route in AuthRoutes.public) {
       expect(authRedirect(location: route, signedIn: false), isNull);
     }
@@ -32,8 +35,13 @@ void main() {
     );
     expect(
       authRedirect(location: '/anything', signedIn: false),
-      WelcomeScreen.routeName,
+      AuthRoutes.signedOutHome,
     );
+  });
+
+  test('Welcome is skipped but still registered', () {
+    expect(AuthRoutes.signedOutHome, LoginScreen.routeName);
+    expect(AuthRoutes.public, contains(WelcomeScreen.routeName));
   });
 
   test('signed in: auth routes → the signed-in home', () {

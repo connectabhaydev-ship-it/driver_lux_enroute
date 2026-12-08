@@ -22,6 +22,7 @@ Policy: use the **latest** versions. Add packages with `flutter pub add <pkg>` (
 | Alerts | `toastification` | 3.2.2 |
 | Loading UI | `skeletonizer`, `lottie` | 3.0.0, 3.8.2 |
 | SVG | `flutter_svg` | 2.5.1 |
+| Network image disk cache | `cached_network_image` (brings `flutter_cache_manager`, `sqflite`) | 4.1.1 |
 | Card network detection | `credit_card_type_detector` (pure Dart; imported only in `core/utils/card_utils.dart`) | 3.0.0 |
 | Neumorphic shadow | `flutter_neumorphism_ui` | 1.0.2 (only in `AppCircleButton`; shadows only — taps stay on `PressableContainer`) |
 | Card tokenization | `flutter_stripe` | 15.0.0 (only in `core/services/card_token_service/stripe_card_token_service.dart`; Android: `FlutterFragmentActivity`, AppCompat themes, `proguard-rules.pro`; iOS ≥ 13) |

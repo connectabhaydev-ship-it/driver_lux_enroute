@@ -16,7 +16,7 @@ Driver app of Lux Enroute. The customer app (`../customer_lux_enroute`) shares t
 - **One task per session.** Every turn re-sends the whole conversation, so long sessions are the biggest cost. Start a fresh session (or clear it) after each committed task, and compact when a session gets long. Durable facts go in the KB, not the chat.
 - Keep tool output small: scripts print only a one-line result (`ok` / counts), never echo file contents. List reference-project folders with `ls`/`grep -l`, not full dumps. Cap noisy commands with `| tail -20`.
 - Prefer `Edit` for small changes; use a script only for many mechanical edits at once.
-- **Building a design: only what it shows.** When asked to build a screen from a design, build exactly what's in it, plus the state the project rules require. Don't add pickers, sheets, validation, enable/disable logic, extra strings or constants, or refactors of other screens. Leave interactions the design doesn't show as `// TODO(<feature>): …` and list them in the reply as open.
+- **Designs are a visual reference, not the full spec.** Match a design's look, but it never holds every field: a screen backed by an API includes **every field the API offers** (required and optional), even if the design doesn't show it, with required/optional exactly as the API doc says. Don't add unrelated extras (refactors of other screens, features the API doesn't have). Leave interactions neither the design nor the API defines as `// TODO(<feature>): …` and list them in the reply as open.
 - **UI-only work: docs stay minimal.** A plan of 2–3 bullets at most; add a rule only when the screen introduced something important and reusable.
 - **Docs: small and only what matters.** Write only the docs the rules require (plan, decisions, KB updates). A plan is a few short bullets (goal, routes/files, open questions), and a decision is 1–3 lines. No essays, no repeating what the code or another doc already says.
 
@@ -172,6 +172,8 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - Don't call `Image.asset` / `Image.network` / `Image.file` / `Image.memory`, `SvgPicture.*` or the generated `.image()` / `.svg()` directly, and don't build another image widget. If `UniversalImage` lacks something, extend it.
 - Without a `semanticLabel` the image is decorative and hidden from screen readers. Pass one when the image carries meaning.
 - **Precache large images and SVGs.** Every large raster image (backgrounds, banners, full-screen artwork) and every SVG on the first screens after launch is added to `PrecacheAssets.paths` (`core/constants/precache_assets.dart`). `bootstrap.dart` precaches them at startup with `UiUtils.precacheAssets`, without waiting for it. They then appear on first frame, without a pop-in.
+- **Network images are cached on disk.** `UniversalImage` shows raster URLs with `cached_network_image`, so a photo (profile, vehicle, documents) shows on the next launch and offline without downloading again. Never bypass it with `Image.network` / `NetworkImage`. Network SVGs are not disk-cached yet.
+- **Cache wherever possible, like the customer app.** Screen data (HydratedBloc / session, see "Offline-first") and network images are both cached; a new kind of remote content gets a cache too, or a `cache: off` reason.
 
 ## Tappable items
 - Every custom tappable item (card, tile, list row, image, container, icon) is wrapped in `PressableContainer(onTap: …)`. It gives the press-scale effect, platform tap feedback, button semantics and `onLongPress`.
@@ -187,6 +189,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 ## State management
 - Never use `setState`. Screen and feature state lives in a Cubit/Bloc. Purely visual, widget-local state (password visibility, a tab index nothing else reads) uses `ValueNotifier` + `ValueListenableBuilder`.
 - `StatefulWidget` is still allowed for owning and disposing controllers, focus nodes and animations.
+- **Rebuild only what changes.** Never wrap a whole screen or form in one `BlocBuilder`. Keep the layout static and wrap each widget that reads state in its own `BlocBuilder` with a `buildWhen` on just the fields it reads (or a `BlocSelector`). Controller-driven fields need no builder.
 - `test/architecture/no_set_state_test.dart` fails the build if `setState` appears in `lib/`.
 
 ## Storage

@@ -216,6 +216,7 @@
   "kSaveChanges": "Save Changes",
   "kProfileUpdated": "Your profile has been updated.",
   "kProfilePhotoUpdated": "Your profile photo has been updated.",
+  "kVehicleDetailsUpdated": "Your vehicle details have been updated.",
   "kAddAccount": "Add Account",
   "kCardNumber": "Card Number",
   "kCardNumberHint": "xxxx-xxxx-xxxx-xxxx",
@@ -526,6 +527,24 @@
   },
   "kVehiclePlateNumber": "Vehicle Registration Plate Number",
   "kVehiclePlateNumberHint": "Enter your plate number",
+  "kVehicleName": "Vehicle Name",
+  "kVehicleNameHint": "Enter your vehicle model",
+  "@kVehicleNameHint": {
+    "description": "Vehicle Details: hint of the vehicle name field (e.g. Mercedes E-Class)."
+  },
+  "kVehicleRegistrationNumber": "Vehicle Registration Number",
+  "kVehicleRegistrationNumberHint": "Enter your registration number",
+  "kSelectExpiryDate": "Select expiry date",
+  "kDocumentExpiryDate": "{document} Expiry Date",
+  "@kDocumentExpiryDate": {
+    "description": "Vehicle Details: title of a document's expiry date field.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "kHasAirportPermit": "I have an airport permit",
   "kChooseImage": "Choose Image",
   "kTapToUpload": "Tap to upload",
   "kDocumentRequired": "Please add your {document}.",
@@ -537,6 +556,44 @@
       }
     }
   },
+  "kFieldIsRequired": "Please enter your {field}.",
+  "@kFieldIsRequired": {
+    "description": "A required text field is empty (toast on submit).",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "kVehicleMakeInvalid": "Enter a valid vehicle make (letters, numbers, spaces or hyphens).",
+  "@kVehicleMakeInvalid": {
+    "description": "Vehicle Details: the make has characters or a length the country's rules don't allow."
+  },
+  "kVehicleNameInvalid": "Enter a valid vehicle model (letters, numbers, spaces or hyphens).",
+  "@kVehicleNameInvalid": {
+    "description": "Vehicle Details: the model has characters or a length the country's rules don't allow."
+  },
+  "kVehiclePlateNumberInvalid": "Enter a valid plate number (up to {max} letters or numbers).",
+  "@kVehiclePlateNumberInvalid": {
+    "description": "Vehicle Details: the plate doesn't match the country's format.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "kVehicleRegistrationNumberInvalid": "Enter a valid registration number ({min}–{max} letters or numbers).",
+  "@kVehicleRegistrationNumberInvalid": {
+    "description": "Vehicle Details: the registration number doesn't match the country's format.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "kProfilePhoto": "Profile Photo",
   "kDrivingLicense": "Driving License",
   "kVehicleRegistration": "Vehicle Registration",
@@ -544,14 +601,16 @@
   "kTcpCertificate": "TCP Certificate",
   "kIdCardInsurance": "Insurance ID Card",
   "kVehicleInspection": "Vehicle Inspection",
+  "kVehiclePhoto": "Vehicle Photo",
+  "kAirportPermit": "Airport Permit",
   "kVehicleTypeSedan": "Sedan",
   "kVehicleTypeSuv": "SUV",
   "kVehicleTypeBusinessSuv": "Business SUV",
   "kVehicleTypeFirstClass": "First Class",
-  "kSignUpCompletedTitle": "Sign up completed successfully",
-  "kSignUpCompletedMessage": "Your profile is pending review with us. You will be notified soon.",
+  "kSignUpCompletedTitle": "Account created\nsuccessfully",
+  "kSignUpCompletedMessage": "Our team is reviewing your details.\nYou can log in once your account is approved.",
   "@kSignUpCompletedMessage": {
-    "description": "Sign-up completed: the admin reviews the driver before they can log in."
+    "description": "Sign-up completed: the account waits for admin approval; the driver logs in once it is activated."
   },
-  "kGoHome": "Go Home"
+  "kBackToLogin": "Back to login"
 }

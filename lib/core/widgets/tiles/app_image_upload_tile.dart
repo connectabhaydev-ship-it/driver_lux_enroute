@@ -9,19 +9,24 @@ import '../pressable_container.dart';
 import '../universal_image.dart';
 
 /// Image card for a document or photo (design: Vehicle Details). Empty: a
-/// dashed box with a camera, "Choose Image" and "Tap to upload". Filled: the
-/// image ([imagePath] is a local file, [imageUrl] an uploaded one). Tapping
-/// either calls [onTap] (pick or replace). The title above is a `FieldTitle`
-/// placed by the screen.
-class AppImageUploadTile extends StatelessWidget {
+/// dashed box with a camera, "Choose Image" and "Tap to upload"; tapping
+/// calls [onTap] (pick). Filled: the image ([imagePath] is a local file,
+/// [imageUrl] an uploaded one); tapping toggles a dark overlay with a bin
+/// button that calls [onDelete]. Same behaviour on every screen. The title
+/// above is a `FieldTitle` placed by the screen.
+class AppImageUploadTile extends StatefulWidget {
   const AppImageUploadTile({
     required this.onTap,
+    required this.onDelete,
     required this.semanticLabel,
     this.imagePath,
     this.imageUrl,
+    this.deleteKey,
     super.key,
   });
 
+  /// Picks an image into the empty card. Null disables the card (e.g. while
+  /// submitting), including the bin button.
   final VoidCallback? onTap;
 
   /// What the card holds ("Driving License"), for screen readers.
@@ -31,30 +36,137 @@ class AppImageUploadTile extends StatelessWidget {
   final String? imagePath;
   final String? imageUrl;
 
+  /// Removes the image (the bin button on a filled card).
+  final VoidCallback onDelete;
+
+  /// Widget key of the bin button.
+  final Key? deleteKey;
+
+  @override
+  State<AppImageUploadTile> createState() => _AppImageUploadTileState();
+}
+
+class _AppImageUploadTileState extends State<AppImageUploadTile> {
+  /// Purely visual: whether the delete overlay is open.
+  final _showDelete = ValueNotifier<bool>(false);
+
+  @override
+  void didUpdateWidget(AppImageUploadTile old) {
+    super.didUpdateWidget(old);
+    // A new or removed image closes the overlay.
+    if (old.imagePath != widget.imagePath || old.imageUrl != widget.imageUrl) {
+      _showDelete.value = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _showDelete.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final path = imagePath;
-    final url = imageUrl;
-    final Widget content;
+    final path = widget.imagePath;
+    final url = widget.imageUrl;
+    final Widget? image;
     if (path != null && path.isNotEmpty) {
-      content = UniversalImage(
+      image = UniversalImage(
         path: path,
         sourceType: ImageSourceType.file,
         fit: BoxFit.cover,
         borderRadius: AppRadius.rLg,
       );
     } else if (url != null && url.isNotEmpty) {
-      content = UniversalImage.network(url, borderRadius: AppRadius.rLg);
+      image = UniversalImage.network(url, borderRadius: AppRadius.rLg);
     } else {
-      content = const _EmptyUploadBox();
+      image = null;
     }
+    final onTap = widget.onTap;
+    final onDelete = widget.onDelete;
+    final canDelete = image != null && onTap != null;
     return PressableContainer(
-      onTap: onTap,
-      semanticLabel: semanticLabel,
+      onTap: image == null
+          ? onTap
+          : canDelete
+          ? () => _showDelete.value = !_showDelete.value
+          : null,
+      semanticLabel: widget.semanticLabel,
       child: SizedBox(
         height: AppSizes.imageUploadTileHeight,
         width: double.infinity,
-        child: content,
+        child: image == null
+            ? const _EmptyUploadBox()
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  image,
+                  if (canDelete)
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _showDelete,
+                      builder: (context, show, _) => show
+                          ? _DeleteOverlay(
+                              buttonKey: widget.deleteKey,
+                              onDelete: () {
+                                _showDelete.value = false;
+                                onDelete();
+                              },
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Darkens the image and shows a round bin button in the top-right corner.
+class _DeleteOverlay extends StatelessWidget {
+  const _DeleteOverlay({required this.onDelete, this.buttonKey});
+
+  final VoidCallback onDelete;
+  final Key? buttonKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final label = context.l10n.kRemove;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.scrim.withValues(alpha: AppOpacity.halfEmphasis),
+        borderRadius: AppRadius.rLg,
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.topEnd,
+        child: Padding(
+          padding: AppSpacing.allSm,
+          child: PressableContainer(
+            key: buttonKey,
+            onTap: onDelete,
+            tooltip: label,
+            semanticLabel: label,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface.withValues(
+                  alpha: AppOpacity.halfEmphasis,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: AppSizes.imageUploadIconBox,
+                child: Center(
+                  child: UniversalImage(
+                    path: Assets.svgs.bin.path,
+                    width: AppSizes.iconSm,
+                    height: AppSizes.iconSm,
+                    color: colors.surface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

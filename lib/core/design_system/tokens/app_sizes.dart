@@ -40,6 +40,9 @@ abstract final class AppSizes {
   /// White rounded box around a menu row's leading icon (design: profile menu).
   static const double menuIconBox = 48;
 
+  /// Leading icon box of a settings row (design: 41 × 41).
+  static const double settingsIconBox = 41;
+
   /// Gray square around a menu row's trailing chevron.
   static const double menuChevronBox = 28;
 
@@ -66,6 +69,10 @@ abstract final class AppSizes {
 
   /// LUX logo in the bottom nav (its pill is part of the image).
   static const double navLogoHeight = 40;
+
+  /// Bottom-nav tab icon: sized to sit with the [navLogoHeight] pill
+  /// (24 dp looked undersized next to it).
+  static const double navIcon = 28;
   static const double listTileHeight = 56;
   static const double listTileHeightLg = 72;
   static const double chipHeight = 40; // design: time slots

@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**109 keys** · 6 of them are key builders that end with an id (shown as `<id>`).
+**126 keys** · 8 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,13 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08 | added | `auth_signUp_photoImage` | Auth | Sign up | Profile photo (edit badge: CommonWidgetKeys.avatarEditButton) | `AppAvatar` | read | `AuthWidgetKeys.signUpPhotoImage` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_vehicleNameField` | Auth | Vehicle details (sign-up step 3) | Vehicle name (model) | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsVehicleNameField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_documentDeleteButton_<name>` | Auth | Vehicle details (sign-up step 3) | Remove button on a filled image card, shown after tapping it (same documents as the card) | `PressableContainer` | tap | `AuthWidgetKeys.vehicleDetailsDocumentDeleteButton( DriverDocument document, )` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_expiryField_<name>` | Auth | Vehicle details (sign-up step 3) | Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | `AppSelectField` | tap | `AuthWidgetKeys.vehicleDetailsExpiryField(DriverDocument document)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_airportPermitCheckbox` | Auth | Vehicle details (sign-up step 3) | "I have an airport permit" | `AppCheckbox` | tap | `AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_registrationNumberField` | Auth | Vehicle details (sign-up step 3) | Vehicle registration number | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_saveButton` | Auth | Vehicle details (sign-up step 3) | "Save Changes" (Settings → Vehicle Details) | `AppButton` | tap | `AuthWidgetKeys.vehicleDetailsSaveButton` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `dashboard_shell_page` | Dashboard | Dashboard shell | Page root | `Scaffold` | wait | `DashboardWidgetKeys.page` | `lib/features/dashboard/presentation/screens/dashboard_shell.dart` |
 | 2026-12-08 | added | `earnings_earnings_page` | Earnings | Earnings | Page root | `Scaffold` | wait | `EarningsWidgetKeys.page` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `history_history_page` | History | History | Page root | `Scaffold` | wait | `HistoryWidgetKeys.page` | `lib/features/history/presentation/screens/history_screen.dart` |
@@ -34,12 +41,22 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `settings_settings_logoutButton` | Settings | Settings | "Logout" row, opens the confirm dialog | `SettingsMenuTile` | tap | `SettingsWidgetKeys.logoutButton` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_driverDetails_page` | Settings | Driver Details | Page root (view mode) | `Scaffold` | wait | `SettingsWidgetKeys.driverDetailsPage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_driverDetails_editButton` | Settings | Driver Details | "Edit" action (view mode) | `AppTextLink` | tap | `SettingsWidgetKeys.driverDetailsEditButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
-| 2026-12-08 | added | `settings_driverDetails_photoImage` | Settings | Driver Details | Driver photo (both modes) | `DriverPhoto` | read | `SettingsWidgetKeys.driverDetailsPhotoImage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_photoImage` | Settings | Driver Details | Driver photo (both modes) | `AppAvatar` | read | `SettingsWidgetKeys.driverDetailsPhotoImage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_driverDetails_nameField` | Settings | Driver Details | Full name (both modes; editable in edit mode) | `NameField` | type | `SettingsWidgetKeys.driverDetailsNameField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_driverDetails_emailField` | Settings | Driver Details | Email (both modes) | `EmailField` | read | `SettingsWidgetKeys.driverDetailsEmailField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_driverDetails_phoneField` | Settings | Driver Details | Phone number (both modes) | `PhoneField` | read | `SettingsWidgetKeys.driverDetailsPhoneField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_editDriverDetails_page` | Settings | Driver Details | Page root (edit mode) | `Scaffold` | wait | `SettingsWidgetKeys.editDriverDetailsPage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-08 | added | `settings_editDriverDetails_saveButton` | Settings | Driver Details | "Save Changes" button (edit mode) | `AppButton` | tap | `SettingsWidgetKeys.editDriverDetailsSaveButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_editDriverDetails_emailChangeButton` | Settings | Driver Details | "Change" link in the email field (edit mode) | `FieldSuffixLink` | tap | `SettingsWidgetKeys.editDriverDetailsEmailChangeButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_editDriverDetails_phoneChangeButton` | Settings | Driver Details | "Change" link in the phone field (edit mode) | `FieldSuffixLink` | tap | `SettingsWidgetKeys.editDriverDetailsPhoneChangeButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_changeContact_dialog` | Settings | Change Contact Dialog | Dialog root (change email / phone) | `AppDialogFrame` | wait | `SettingsWidgetKeys.changeContactDialog` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_closeButton` | Settings | Change Contact Dialog | Close (✕) button | `AppCircleButton.close` | tap | `SettingsWidgetKeys.changeContactCloseButton` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_emailField` | Settings | Change Contact Dialog | New email | `EmailField` | type | `SettingsWidgetKeys.changeContactEmailField` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_phoneField` | Settings | Change Contact Dialog | New phone number | `PhoneField` | type | `SettingsWidgetKeys.changeContactPhoneField` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_sendCodeButton` | Settings | Change Contact Dialog | "Send Code" (email / phone) | `AppButton` | tap | `SettingsWidgetKeys.changeContactSendCodeButton` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_otpField` | Settings | Change Contact Dialog | Code sent to the new email / number | `OtpField` | type | `SettingsWidgetKeys.changeContactOtpField` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_verifyButton` | Settings | Change Contact Dialog | "Verify" (saves the new email / number) | `AppButton` | tap | `SettingsWidgetKeys.changeContactVerifyButton` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changeContact_editNumberLink` | Settings | Change Contact Dialog | "Edit email" / "Edit number" (back to the value step) | `AppTextLink` | tap | `SettingsWidgetKeys.changeContactEditNumberLink` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
 | 2026-12-04 | added | `auth_welcome_page` | Auth | Welcome | Page root | `Scaffold` | wait | `AuthWidgetKeys.welcomePage` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_taglineText` | Auth | Welcome | Tagline under the logo | `Text` | read | `AuthWidgetKeys.welcomeTaglineText` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_emailButton` | Auth | Welcome | "Continue with email" | `AppButton` | tap | `AuthWidgetKeys.welcomeEmailButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
@@ -75,13 +92,13 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-04 | added | `auth_vehicleDetails_vehicleTypeField` | Auth | Vehicle details (sign-up step 3) | Vehicle type | `AppSelectField` | tap | `AuthWidgetKeys.vehicleDetailsVehicleTypeField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-04 | added | `auth_vehicleDetails_vehicleTypeOption_<name>` | Auth | Vehicle details (sign-up step 3) | Vehicle type option in the sheet (sedan / suv / businessSuv / firstClass) | `AppOptionSheet row` | tap | `AuthWidgetKeys.vehicleDetailsVehicleTypeOption(VehicleType type)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-04 | added | `auth_vehicleDetails_vehicleMakeField` | Auth | Vehicle details (sign-up step 3) | Vehicle make | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsVehicleMakeField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
-| 2026-12-04 | added | `auth_vehicleDetails_documentTile_<name>` | Auth | Vehicle details (sign-up step 3) | Image card per document (profilePic / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection) | `AppImageUploadTile` | tap | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-04 | added | `auth_vehicleDetails_documentTile_<name>` | Auth | Vehicle details (sign-up step 3) | Image card per document (vehicleImage / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | `AppImageUploadTile` | tap | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-04 | added | `auth_vehicleDetails_plateNumberField` | Auth | Vehicle details (sign-up step 3) | Plate number | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsPlateNumberField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-04 | added | `auth_vehicleDetails_continueButton` | Auth | Vehicle details (sign-up step 3) | "Continue" | `AppButton` | tap | `AuthWidgetKeys.vehicleDetailsContinueButton` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-04 | added | `auth_signUpCompleted_page` | Auth | Sign-up completed | Page root | `Scaffold` | wait | `AuthWidgetKeys.signUpCompletedPage` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-04 | added | `auth_signUpCompleted_titleText` | Auth | Sign-up completed | "Sign up completed successfully" | `Text` | read | `AuthWidgetKeys.signUpCompletedTitleText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-04 | added | `auth_signUpCompleted_messageText` | Auth | Sign-up completed | Pending-review message | `Text` | read | `AuthWidgetKeys.signUpCompletedMessageText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
-| 2026-12-04 | added | `auth_signUpCompleted_goHomeButton` | Auth | Sign-up completed | "Go Home" | `AppButton` | tap | `AuthWidgetKeys.signUpCompletedGoHomeButton` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
+| 2026-12-04 | added | `auth_signUpCompleted_goHomeButton` | Auth | Sign-up completed | "Back to login" | `AppButton` | tap | `AuthWidgetKeys.signUpCompletedGoHomeButton` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-03 | added | `common_map_focusButton` | Common | Map focus button | Centre the map on my location (default) | `MapFocusButton` | tap | `CommonWidgetKeys.mapFocusButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-03 | added | `common_optionSheet_page` | Common | Option sheet | Sheet root (title + options; a screen passes each option's key) | `AppOptionSheet` | wait | `CommonWidgetKeys.optionSheet` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
 | 2026-12-03 | added | `common_optionSheet_titleText` | Common | Option sheet | Sheet title | `Text` | read | `CommonWidgetKeys.optionSheetTitle` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
@@ -329,6 +346,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
 | Page root | `Scaffold` | wait | `auth_signUp_page` | `AuthWidgetKeys.signUpPage` |
+| Profile photo (edit badge: CommonWidgetKeys.avatarEditButton) | `AppAvatar` | read | `auth_signUp_photoImage` | `AuthWidgetKeys.signUpPhotoImage` |
 | Full name | `CustomFormField` | type | `auth_signUp_fullNameField` | `AuthWidgetKeys.signUpFullNameField` |
 | Email | `EmailField` | type | `auth_signUp_emailField` | `AuthWidgetKeys.signUpEmailField` |
 | Phone number | `PhoneField` | type | `auth_signUp_phoneField` | `AuthWidgetKeys.signUpPhoneField` |
@@ -380,9 +398,15 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Vehicle type | `AppSelectField` | tap | `auth_vehicleDetails_vehicleTypeField` | `AuthWidgetKeys.vehicleDetailsVehicleTypeField` |
 | Vehicle type option in the sheet (sedan / suv / businessSuv / firstClass) | `AppOptionSheet row` | tap | `auth_vehicleDetails_vehicleTypeOption_<name>` | `AuthWidgetKeys.vehicleDetailsVehicleTypeOption(VehicleType type)` |
 | Vehicle make | `CustomFormField` | type | `auth_vehicleDetails_vehicleMakeField` | `AuthWidgetKeys.vehicleDetailsVehicleMakeField` |
-| Image card per document (profilePic / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection) | `AppImageUploadTile` | tap | `auth_vehicleDetails_documentTile_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` |
+| Vehicle name (model) | `CustomFormField` | type | `auth_vehicleDetails_vehicleNameField` | `AuthWidgetKeys.vehicleDetailsVehicleNameField` |
+| Image card per document (vehicleImage / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | `AppImageUploadTile` | tap | `auth_vehicleDetails_documentTile_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` |
+| Remove button on a filled image card, shown after tapping it (same documents as the card) | `PressableContainer` | tap | `auth_vehicleDetails_documentDeleteButton_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentDeleteButton( DriverDocument document, )` |
+| Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | `AppSelectField` | tap | `auth_vehicleDetails_expiryField_<name>` | `AuthWidgetKeys.vehicleDetailsExpiryField(DriverDocument document)` |
+| "I have an airport permit" | `AppCheckbox` | tap | `auth_vehicleDetails_airportPermitCheckbox` | `AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox` |
+| Vehicle registration number | `CustomFormField` | type | `auth_vehicleDetails_registrationNumberField` | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` |
 | Plate number | `CustomFormField` | type | `auth_vehicleDetails_plateNumberField` | `AuthWidgetKeys.vehicleDetailsPlateNumberField` |
 | "Continue" | `AppButton` | tap | `auth_vehicleDetails_continueButton` | `AuthWidgetKeys.vehicleDetailsContinueButton` |
+| "Save Changes" (Settings → Vehicle Details) | `AppButton` | tap | `auth_vehicleDetails_saveButton` | `AuthWidgetKeys.vehicleDetailsSaveButton` |
 
 ### Sign-up completed
 
@@ -393,7 +417,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Page root | `Scaffold` | wait | `auth_signUpCompleted_page` | `AuthWidgetKeys.signUpCompletedPage` |
 | "Sign up completed successfully" | `Text` | read | `auth_signUpCompleted_titleText` | `AuthWidgetKeys.signUpCompletedTitleText` |
 | Pending-review message | `Text` | read | `auth_signUpCompleted_messageText` | `AuthWidgetKeys.signUpCompletedMessageText` |
-| "Go Home" | `AppButton` | tap | `auth_signUpCompleted_goHomeButton` | `AuthWidgetKeys.signUpCompletedGoHomeButton` |
+| "Back to login" | `AppButton` | tap | `auth_signUpCompleted_goHomeButton` | `AuthWidgetKeys.signUpCompletedGoHomeButton` |
 
 ## Dashboard
 
@@ -463,12 +487,29 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 |---|---|---|---|---|
 | Page root (view mode) | `Scaffold` | wait | `settings_driverDetails_page` | `SettingsWidgetKeys.driverDetailsPage` |
 | "Edit" action (view mode) | `AppTextLink` | tap | `settings_driverDetails_editButton` | `SettingsWidgetKeys.driverDetailsEditButton` |
-| Driver photo (both modes) | `DriverPhoto` | read | `settings_driverDetails_photoImage` | `SettingsWidgetKeys.driverDetailsPhotoImage` |
+| Driver photo (both modes) | `AppAvatar` | read | `settings_driverDetails_photoImage` | `SettingsWidgetKeys.driverDetailsPhotoImage` |
 | Full name (both modes; editable in edit mode) | `NameField` | type | `settings_driverDetails_nameField` | `SettingsWidgetKeys.driverDetailsNameField` |
 | Email (both modes) | `EmailField` | read | `settings_driverDetails_emailField` | `SettingsWidgetKeys.driverDetailsEmailField` |
 | Phone number (both modes) | `PhoneField` | read | `settings_driverDetails_phoneField` | `SettingsWidgetKeys.driverDetailsPhoneField` |
 | Page root (edit mode) | `Scaffold` | wait | `settings_editDriverDetails_page` | `SettingsWidgetKeys.editDriverDetailsPage` |
 | "Save Changes" button (edit mode) | `AppButton` | tap | `settings_editDriverDetails_saveButton` | `SettingsWidgetKeys.editDriverDetailsSaveButton` |
+| "Change" link in the email field (edit mode) | `FieldSuffixLink` | tap | `settings_editDriverDetails_emailChangeButton` | `SettingsWidgetKeys.editDriverDetailsEmailChangeButton` |
+| "Change" link in the phone field (edit mode) | `FieldSuffixLink` | tap | `settings_editDriverDetails_phoneChangeButton` | `SettingsWidgetKeys.editDriverDetailsPhoneChangeButton` |
+
+### Change Contact Dialog
+
+`lib/features/settings/presentation/widgets/change_contact_dialog.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Dialog root (change email / phone) | `AppDialogFrame` | wait | `settings_changeContact_dialog` | `SettingsWidgetKeys.changeContactDialog` |
+| Close (✕) button | `AppCircleButton.close` | tap | `settings_changeContact_closeButton` | `SettingsWidgetKeys.changeContactCloseButton` |
+| New email | `EmailField` | type | `settings_changeContact_emailField` | `SettingsWidgetKeys.changeContactEmailField` |
+| New phone number | `PhoneField` | type | `settings_changeContact_phoneField` | `SettingsWidgetKeys.changeContactPhoneField` |
+| "Send Code" (email / phone) | `AppButton` | tap | `settings_changeContact_sendCodeButton` | `SettingsWidgetKeys.changeContactSendCodeButton` |
+| Code sent to the new email / number | `OtpField` | type | `settings_changeContact_otpField` | `SettingsWidgetKeys.changeContactOtpField` |
+| "Verify" (saves the new email / number) | `AppButton` | tap | `settings_changeContact_verifyButton` | `SettingsWidgetKeys.changeContactVerifyButton` |
+| "Edit email" / "Edit number" (back to the value step) | `AppTextLink` | tap | `settings_changeContact_editNumberLink` | `SettingsWidgetKeys.changeContactEditNumberLink` |
 
 ## Splash
 

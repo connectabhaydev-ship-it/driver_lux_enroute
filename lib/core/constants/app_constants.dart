@@ -27,6 +27,13 @@ abstract final class AppConstants {
   /// no Firebase config for the flavor, or the token couldn't be fetched.
   static const String placeholderDeviceToken = 'pending-fcm-token';
 
+  /// Driver document expiry dates, as the API sends and expects them
+  /// (`MM-DD-YYYY`).
+  static const String driverDocumentDatePattern = 'MM-dd-yyyy';
+
+  /// How far ahead a document expiry date can be picked.
+  static const int documentExpiryMaxYears = 20;
+
   /// iOS: tries × delay to wait for the APNs token before asking FCM.
   static const int apnsTokenAttempts = 10;
   static const Duration apnsTokenRetryDelay = Duration(milliseconds: 400);

@@ -7,10 +7,10 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
-import 'welcome_screen.dart';
+import 'login_screen.dart';
 
 /// Last sign-up screen: the account waits for admin review, so the driver
-/// is not signed in. Go Home returns to Welcome.
+/// is not signed in. Back to login opens Login.
 class SignUpCompletedScreen extends StatelessWidget {
   const SignUpCompletedScreen({super.key});
 
@@ -20,16 +20,16 @@ class SignUpCompletedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return PopScope(
-      // Back would reopen the finished sign-up; Go Home is the way out.
+      // Back would reopen the finished sign-up; Back to login is the way out.
       canPop: false,
       child: AppScaffold(
         key: AuthWidgetKeys.signUpCompletedPage,
         scrollable: true,
+        centered: true,
         body: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppSpacing.vGapXxxl,
             UniversalImage(
               path: Assets.images.authFormLogo.path,
               height: AppSizes.authLogo,
@@ -47,8 +47,8 @@ class SignUpCompletedScreen extends StatelessWidget {
             AppSpacing.vGapXl,
             AppButton.primary(
               key: AuthWidgetKeys.signUpCompletedGoHomeButton,
-              label: l10n.kGoHome,
-              onPressed: () => context.go(WelcomeScreen.routeName),
+              label: l10n.kBackToLogin,
+              onPressed: () => context.go(LoginScreen.routeName),
             ),
           ],
         ),

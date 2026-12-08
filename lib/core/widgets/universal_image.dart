@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../design_system/tokens/app_motion.dart';
 import 'pressable_container.dart';
 
 enum ImageSourceType { asset, network, file, memory }
@@ -137,18 +139,7 @@ class UniversalImage extends StatelessWidget {
                 placeholderBuilder: (_) => _placeholder(),
                 errorBuilder: _onError,
               )
-            : Image.network(
-                path,
-                width: width,
-                height: height,
-                fit: fit,
-                color: color,
-                semanticLabel: semanticLabel,
-                excludeFromSemantics: _excludeSemantics,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : _placeholder(),
-                errorBuilder: _onError,
-              );
+            : _cachedNetwork();
       case ImageSourceType.file:
         if (kIsWeb) return _error();
         return _isSvg
@@ -187,6 +178,31 @@ class UniversalImage extends StatelessWidget {
         );
     }
   }
+
+  /// Raster URL cached on disk (`cached_network_image`), so it shows on the
+  /// next launch and offline without downloading again.
+  Widget _cachedNetwork() => Builder(
+    builder: (context) {
+      final fade = MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.fast;
+      final image = CachedNetworkImage(
+        imageUrl: path,
+        width: width,
+        height: height,
+        fit: fit,
+        color: color,
+        fadeInDuration: fade,
+        fadeOutDuration: fade,
+        placeholder: (_, _) => _placeholder(),
+        errorWidget: (_, _, _) => _error(),
+      );
+      final label = semanticLabel;
+      return label == null
+          ? ExcludeSemantics(child: image)
+          : Semantics(label: label, image: true, child: image);
+    },
+  );
 
   Widget _placeholder() => Skeletonizer.zone(
     child: Bone(width: width, height: height, borderRadius: borderRadius),

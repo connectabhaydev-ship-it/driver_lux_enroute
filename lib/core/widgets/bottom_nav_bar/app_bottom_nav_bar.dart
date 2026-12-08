@@ -63,10 +63,13 @@ class AppBottomNavBar extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Same equal-width slot as each tab, so the gaps stay even.
                   if (leading != null)
-                    Padding(
-                      padding: AppSpacing.navigationSlot,
-                      child: Center(child: leading),
+                    Expanded(
+                      child: Padding(
+                        padding: AppSpacing.navigationSlot,
+                        child: Center(child: leading),
+                      ),
                     ),
                   for (final (i, item) in items.indexed)
                     Expanded(
@@ -105,8 +108,8 @@ class _Tab extends StatelessWidget {
       child: Center(
         child: UniversalImage(
           path: item.icon.path,
-          width: AppSizes.iconMd,
-          height: AppSizes.iconMd,
+          width: AppSizes.navIcon,
+          height: AppSizes.navIcon,
           color: active
               ? onBar
               : onBar.withValues(alpha: AppOpacity.inactiveNavIcon),

@@ -24,6 +24,12 @@ abstract final class DateTimeUtils {
   static String format(DateTime date, String pattern, {String? locale}) =>
       DateFormat(pattern, locale).format(date);
 
+  /// Parses [value] written in an `intl` [pattern]; null if empty or invalid.
+  static DateTime? tryParsePattern(String? value, String pattern) =>
+      value == null || value.trim().isEmpty
+      ? null
+      : DateFormat(pattern).tryParseStrict(value.trim());
+
   /// Parses an ISO-8601 string to local time; null if invalid.
   static DateTime? tryParseLocal(String? value) =>
       value == null ? null : DateTime.tryParse(value)?.toLocal();

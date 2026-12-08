@@ -5,8 +5,9 @@ import '../../../../core/services/location_service/geo_point.dart';
 import '../../../../core/utils/json_utils.dart';
 import '../../domain/entities/driver_entity.dart';
 
-/// The driver profile. Fields follow the API doc's register / profile
-/// fields; no response example yet (docs/plans/auth_plan.md, decision 5).
+/// The driver profile (`data` of the login / profile responses). Reads
+/// every response field except the duplicate `_id` (fallback for
+/// `driverId`) and `__v`.
 @immutable
 class DriverModel extends DriverEntity {
   const DriverModel({
@@ -21,6 +22,12 @@ class DriverModel extends DriverEntity {
     super.version,
     super.createdAt,
     super.insertedAt,
+    super.rating,
+    super.isOnline,
+    super.lastSeen,
+    super.currentLocationUpdatedAt,
+    super.receiveFcms,
+    super.deletion,
   });
 
   factory DriverModel.fromJson(Map<String, dynamic> json) => DriverModel(
@@ -39,7 +46,6 @@ class DriverModel extends DriverEntity {
     vehicle: DriverVehicleEntity(
       type: VehicleType.fromApi(JsonUtils.toText(json['vehicleType'])),
       name: JsonUtils.toText(json['vehicleName']),
-      imageUrl: JsonUtils.toText(json['vehicleImage']),
       makerType: JsonUtils.toText(json['vehicleMakerType']),
       plateNumber: JsonUtils.toText(json['vehiclePlateNumber']),
       registrationNumber: JsonUtils.toText(json['vehicleRegistrationNumber']),
@@ -47,12 +53,29 @@ class DriverModel extends DriverEntity {
       insuranceExpiry: JsonUtils.toText(json['insuranceExpiry']),
       drivingLicenseExpiry: JsonUtils.toText(json['drivingLicenseExpiry']),
       hasAirportPermit: JsonUtils.toBool(json['isAirportImage']),
-      airportPermitUrl: JsonUtils.toText(json['airportImage']),
     ),
     currentLocation: GeoPoint.fromLatLng(json['currentLocation']),
     version: JsonUtils.toText(json['version']),
     createdAt: JsonUtils.toDate(json['creationDate']),
     insertedAt: JsonUtils.fromEpochSeconds(json['insertDate']),
+    rating: DriverRatingEntity(
+      count: JsonUtils.toInt(json['rateCount']) ?? 0,
+      value: JsonUtils.toNum(json['rateValue'])?.toDouble() ?? 0,
+    ),
+    isOnline: JsonUtils.toBool(json['isOnline']),
+    lastSeen: JsonUtils.fromEpochSeconds(json['lastSeen']),
+    currentLocationUpdatedAt: JsonUtils.fromEpochSeconds(
+      json['currentLocationUpdatedAt'],
+    ),
+    // Missing (older cache) → on, the API's default.
+    receiveFcms:
+        json['receiveFcms'] == null || JsonUtils.toBool(json['receiveFcms']),
+    deletion: DriverDeletionEntity(
+      mobile: JsonUtils.toText(json['deletedMobile']),
+      email: JsonUtils.toText(json['deletedEmail']),
+      deletedAt: JsonUtils.fromEpochSeconds(json['deletedAt']),
+      deletedBy: JsonUtils.toText(json['deletedBy']),
+    ),
   );
 
   factory DriverModel.fromEntity(DriverEntity e) => DriverModel(
@@ -67,6 +90,12 @@ class DriverModel extends DriverEntity {
     version: e.version,
     createdAt: e.createdAt,
     insertedAt: e.insertedAt,
+    rating: e.rating,
+    isOnline: e.isOnline,
+    lastSeen: e.lastSeen,
+    currentLocationUpdatedAt: e.currentLocationUpdatedAt,
+    receiveFcms: e.receiveFcms,
+    deletion: e.deletion,
   );
 
   /// Same shape as the API, so [DriverModel.fromJson] reads it back.
@@ -75,6 +104,9 @@ class DriverModel extends DriverEntity {
     final created = createdAt;
     final inserted = insertedAt;
     final location = currentLocation;
+    final seen = lastSeen;
+    final locatedAt = currentLocationUpdatedAt;
+    final deletedAt = deletion.deletedAt;
     return {
       'driverId': id,
       'fullName': fullName,
@@ -84,7 +116,6 @@ class DriverModel extends DriverEntity {
       for (final entry in documents.entries) entry.key.apiKey: entry.value,
       'vehicleType': v.type?.apiValue,
       'vehicleName': v.name,
-      'vehicleImage': v.imageUrl,
       'vehicleMakerType': v.makerType,
       'vehiclePlateNumber': v.plateNumber,
       'vehicleRegistrationNumber': v.registrationNumber,
@@ -92,16 +123,26 @@ class DriverModel extends DriverEntity {
       'insuranceExpiry': v.insuranceExpiry,
       'drivingLicenseExpiry': v.drivingLicenseExpiry,
       'isAirportImage': v.hasAirportPermit,
-      'airportImage': v.airportPermitUrl,
-      // The API's `{lat, lng}` (what [GeoPoint.fromLatLng] reads).
-      'currentLocation': location == null
-          ? null
-          : {'lat': location.latitude, 'lng': location.longitude},
+      'currentLocation': location?.toLatLng(),
       'version': version,
       'creationDate': created?.toUtc().toIso8601String(),
       'insertDate': inserted == null
           ? null
           : JsonUtils.toEpochSeconds(inserted),
+      'rateCount': rating.count,
+      'rateValue': rating.value,
+      'isOnline': isOnline,
+      'lastSeen': seen == null ? null : JsonUtils.toEpochSeconds(seen),
+      'currentLocationUpdatedAt': locatedAt == null
+          ? null
+          : JsonUtils.toEpochSeconds(locatedAt),
+      'receiveFcms': receiveFcms,
+      'deletedMobile': deletion.mobile,
+      'deletedEmail': deletion.email,
+      'deletedAt': deletedAt == null
+          ? null
+          : JsonUtils.toEpochSeconds(deletedAt),
+      'deletedBy': deletion.deletedBy,
     };
   }
 }

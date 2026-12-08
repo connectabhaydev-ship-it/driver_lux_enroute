@@ -552,6 +552,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kProfilePhotoUpdated => 'Your profile photo has been updated.';
 
   @override
+  String get kVehicleDetailsUpdated =>
+      'Your vehicle details have been updated.';
+
+  @override
   String get kAddAccount => 'Add Account';
 
   @override
@@ -1057,6 +1061,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kVehiclePlateNumberHint => 'Enter your plate number';
 
   @override
+  String get kVehicleName => 'Vehicle Name';
+
+  @override
+  String get kVehicleNameHint => 'Enter your vehicle model';
+
+  @override
+  String get kVehicleRegistrationNumber => 'Vehicle Registration Number';
+
+  @override
+  String get kVehicleRegistrationNumberHint => 'Enter your registration number';
+
+  @override
+  String get kSelectExpiryDate => 'Select expiry date';
+
+  @override
+  String kDocumentExpiryDate(String document) {
+    return '$document Expiry Date';
+  }
+
+  @override
+  String get kHasAirportPermit => 'I have an airport permit';
+
+  @override
   String get kChooseImage => 'Choose Image';
 
   @override
@@ -1065,6 +1092,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String kDocumentRequired(String document) {
     return 'Please add your $document.';
+  }
+
+  @override
+  String kFieldIsRequired(String field) {
+    return 'Please enter your $field.';
+  }
+
+  @override
+  String get kVehicleMakeInvalid =>
+      'Enter a valid vehicle make (letters, numbers, spaces or hyphens).';
+
+  @override
+  String get kVehicleNameInvalid =>
+      'Enter a valid vehicle model (letters, numbers, spaces or hyphens).';
+
+  @override
+  String kVehiclePlateNumberInvalid(int max) {
+    return 'Enter a valid plate number (up to $max letters or numbers).';
+  }
+
+  @override
+  String kVehicleRegistrationNumberInvalid(int min, int max) {
+    return 'Enter a valid registration number ($min–$max letters or numbers).';
   }
 
   @override
@@ -1089,6 +1139,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kVehicleInspection => 'Vehicle Inspection';
 
   @override
+  String get kVehiclePhoto => 'Vehicle Photo';
+
+  @override
+  String get kAirportPermit => 'Airport Permit';
+
+  @override
   String get kVehicleTypeSedan => 'Sedan';
 
   @override
@@ -1101,12 +1157,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kVehicleTypeFirstClass => 'First Class';
 
   @override
-  String get kSignUpCompletedTitle => 'Sign up completed successfully';
+  String get kSignUpCompletedTitle => 'Account created\nsuccessfully';
 
   @override
   String get kSignUpCompletedMessage =>
-      'Your profile is pending review with us. You will be notified soon.';
+      'Our team is reviewing your details.\nYou can log in once your account is approved.';
 
   @override
-  String get kGoHome => 'Go Home';
+  String get kBackToLogin => 'Back to login';
 }

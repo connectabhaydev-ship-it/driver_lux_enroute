@@ -33,5 +33,8 @@ extension MediaQueryContextX on BuildContext {
 }
 
 extension FocusContextX on BuildContext {
-  void unfocus() => FocusScope.of(this).unfocus();
+  /// Drops focus from the focused field. Unfocuses the field itself, not the
+  /// route's scope: a scope keeps its last focused child and gives it focus
+  /// back when a sheet or dialog above it closes.
+  void unfocus() => FocusManager.instance.primaryFocus?.unfocus();
 }
