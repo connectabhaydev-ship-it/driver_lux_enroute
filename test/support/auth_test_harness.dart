@@ -22,6 +22,7 @@ import 'package:driver_lux_enroute/features/settings/domain/entities/update_vehi
 import 'package:driver_lux_enroute/features/settings/domain/repositories/profile_repository.dart';
 import 'package:driver_lux_enroute/features/settings/domain/use_cases/profile_use_case.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/change_contact/change_contact_cubit.dart';
+import 'package:driver_lux_enroute/features/settings/presentation/bloc/change_password/change_password_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/delete_account/delete_account_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/driver_details/driver_details_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/bloc/settings/settings_cubit.dart';
@@ -181,6 +182,7 @@ Future<RecordingAuthRepository> setUpAuthScreens([
         authUseCase: useCase,
       ),
     )
+    ..registerFactory(() => ChangePasswordCubit(authUseCase: useCase))
     ..registerFactory(() => DeleteAccountCubit(authUseCase: useCase))
     ..registerFactory(
       () => EarningsCubit(

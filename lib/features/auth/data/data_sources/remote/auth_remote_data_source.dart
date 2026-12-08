@@ -2,6 +2,7 @@ import '../../../../../core/enums/enums.dart';
 import '../../../../../core/localization/app_l10n.dart';
 import '../../../../../core/network/network.dart';
 import '../../../../../core/services/services.dart';
+import '../../../domain/entities/change_password_param.dart';
 import '../../../domain/entities/login_param.dart';
 import '../../../domain/entities/register_driver_param.dart';
 import '../../../domain/entities/resend_otp_param.dart';
@@ -9,6 +10,7 @@ import '../../../domain/entities/reset_password_param.dart';
 import '../../../domain/entities/user_availability_param.dart';
 import '../../../domain/entities/verify_otp_param.dart';
 import '../../models/driver_model.dart';
+import '../../models/request/change_password_request_model.dart';
 import '../../models/request/login_request_model.dart';
 import '../../models/request/register_driver_request_model.dart';
 import '../../models/request/resend_otp_request_model.dart';
@@ -27,6 +29,7 @@ abstract class AuthRemoteDataSource {
   Future<String> resendOtp(ResendOtpParams params);
   Future<String> forgotPassword(String mobile);
   Future<String> resetPassword(ResetPasswordParams params);
+  Future<String> changePassword(ChangePasswordParams params);
   Future<String> deleteAccount();
   Future<void> logout();
 }
@@ -134,6 +137,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         await _api.postApiService(
           url: ApiEndpoints.resetPassword,
           body: ResetPasswordRequestModel.fromEntity(params).toJson(),
+        ),
+      );
+
+  /// `POST /api/auth/driver/password/change` (signed-in driver).
+  @override
+  Future<String> changePassword(ChangePasswordParams params) async =>
+      ApiMessage.readable(
+        await _api.postApiService(
+          url: ApiEndpoints.changePassword,
+          body: ChangePasswordRequestModel.fromEntity(params).toJson(),
         ),
       );
 

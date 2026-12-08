@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**144 keys** · 11 of them are key builders that end with an id (shown as `<id>`).
+**153 keys** · 11 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -52,6 +52,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `settings_settings_emailText` | Settings | Settings | Driver's email | `Text` | read | `SettingsWidgetKeys.emailText` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_settings_driverDetailsTile` | Settings | Settings | "Driver Details" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.driverDetailsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_settings_vehicleDetailsTile` | Settings | Settings | "Vehicle Details" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.vehicleDetailsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_changePasswordTile` | Settings | Settings | "Change Password" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.changePasswordTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_settings_disclaimerTile` | Settings | Settings | "Disclaimer" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.disclaimerTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_settings_termsTile` | Settings | Settings | "Terms and Conditions" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.termsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-08 | added | `settings_settings_deleteAccountTile` | Settings | Settings | "Delete Account" row, opens the confirm dialog | `SettingsMenuTile` | tap | `SettingsWidgetKeys.deleteAccountTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
@@ -74,6 +75,14 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `settings_changeContact_otpField` | Settings | Change Contact Dialog | Code sent to the new email / number | `OtpField` | type | `SettingsWidgetKeys.changeContactOtpField` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
 | 2026-12-08 | added | `settings_changeContact_verifyButton` | Settings | Change Contact Dialog | "Verify" (saves the new email / number) | `AppButton` | tap | `SettingsWidgetKeys.changeContactVerifyButton` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
 | 2026-12-08 | added | `settings_changeContact_editNumberLink` | Settings | Change Contact Dialog | "Edit email" / "Edit number" (back to the value step) | `AppTextLink` | tap | `SettingsWidgetKeys.changeContactEditNumberLink` | `lib/features/settings/presentation/widgets/change_contact_dialog.dart` |
+| 2026-12-08 | added | `settings_changePassword_page` | Settings | Change Password | Page root | `Scaffold` | wait | `SettingsWidgetKeys.changePasswordPage` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_currentField` | Settings | Change Password | Current password | `PasswordField` | type | `SettingsWidgetKeys.changePasswordCurrentField` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_currentToggle` | Settings | Change Password | Current password show / hide toggle | `PressableContainer` | tap | `SettingsWidgetKeys.changePasswordCurrentToggle` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_newField` | Settings | Change Password | New password | `PasswordField` | type | `SettingsWidgetKeys.changePasswordNewField` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_newToggle` | Settings | Change Password | New password show / hide toggle | `PressableContainer` | tap | `SettingsWidgetKeys.changePasswordNewToggle` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_confirmField` | Settings | Change Password | Confirm new password | `PasswordField` | type | `SettingsWidgetKeys.changePasswordConfirmField` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_confirmToggle` | Settings | Change Password | Confirm new password show / hide toggle | `PressableContainer` | tap | `SettingsWidgetKeys.changePasswordConfirmToggle` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
+| 2026-12-08 | added | `settings_changePassword_saveButton` | Settings | Change Password | "Save Changes" | `AppButton` | tap | `SettingsWidgetKeys.changePasswordSaveButton` | `lib/features/settings/presentation/screens/change_password_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_page` | Auth | Welcome | Page root | `Scaffold` | wait | `AuthWidgetKeys.welcomePage` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_taglineText` | Auth | Welcome | Tagline under the logo | `Text` | read | `AuthWidgetKeys.welcomeTaglineText` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_emailButton` | Auth | Welcome | "Continue with email" | `AppButton` | tap | `AuthWidgetKeys.welcomeEmailButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
@@ -516,6 +525,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Driver's email | `Text` | read | `settings_settings_emailText` | `SettingsWidgetKeys.emailText` |
 | "Driver Details" row | `SettingsMenuTile` | tap | `settings_settings_driverDetailsTile` | `SettingsWidgetKeys.driverDetailsTile` |
 | "Vehicle Details" row | `SettingsMenuTile` | tap | `settings_settings_vehicleDetailsTile` | `SettingsWidgetKeys.vehicleDetailsTile` |
+| "Change Password" row | `SettingsMenuTile` | tap | `settings_settings_changePasswordTile` | `SettingsWidgetKeys.changePasswordTile` |
 | "Disclaimer" row | `SettingsMenuTile` | tap | `settings_settings_disclaimerTile` | `SettingsWidgetKeys.disclaimerTile` |
 | "Terms and Conditions" row | `SettingsMenuTile` | tap | `settings_settings_termsTile` | `SettingsWidgetKeys.termsTile` |
 | "Delete Account" row, opens the confirm dialog | `SettingsMenuTile` | tap | `settings_settings_deleteAccountTile` | `SettingsWidgetKeys.deleteAccountTile` |
@@ -552,6 +562,21 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Code sent to the new email / number | `OtpField` | type | `settings_changeContact_otpField` | `SettingsWidgetKeys.changeContactOtpField` |
 | "Verify" (saves the new email / number) | `AppButton` | tap | `settings_changeContact_verifyButton` | `SettingsWidgetKeys.changeContactVerifyButton` |
 | "Edit email" / "Edit number" (back to the value step) | `AppTextLink` | tap | `settings_changeContact_editNumberLink` | `SettingsWidgetKeys.changeContactEditNumberLink` |
+
+### Change Password
+
+`lib/features/settings/presentation/screens/change_password_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `settings_changePassword_page` | `SettingsWidgetKeys.changePasswordPage` |
+| Current password | `PasswordField` | type | `settings_changePassword_currentField` | `SettingsWidgetKeys.changePasswordCurrentField` |
+| Current password show / hide toggle | `PressableContainer` | tap | `settings_changePassword_currentToggle` | `SettingsWidgetKeys.changePasswordCurrentToggle` |
+| New password | `PasswordField` | type | `settings_changePassword_newField` | `SettingsWidgetKeys.changePasswordNewField` |
+| New password show / hide toggle | `PressableContainer` | tap | `settings_changePassword_newToggle` | `SettingsWidgetKeys.changePasswordNewToggle` |
+| Confirm new password | `PasswordField` | type | `settings_changePassword_confirmField` | `SettingsWidgetKeys.changePasswordConfirmField` |
+| Confirm new password show / hide toggle | `PressableContainer` | tap | `settings_changePassword_confirmToggle` | `SettingsWidgetKeys.changePasswordConfirmToggle` |
+| "Save Changes" | `AppButton` | tap | `settings_changePassword_saveButton` | `SettingsWidgetKeys.changePasswordSaveButton` |
 
 ## Splash
 

@@ -12,6 +12,7 @@ import 'package:driver_lux_enroute/features/auth/data/models/driver_model.dart';
 import 'package:driver_lux_enroute/features/auth/data/models/session_model.dart';
 import 'package:driver_lux_enroute/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:driver_lux_enroute/features/auth/data/services/auth_service.dart';
+import 'package:driver_lux_enroute/features/auth/domain/entities/change_password_param.dart';
 import 'package:driver_lux_enroute/features/auth/domain/entities/driver_entity.dart';
 import 'package:driver_lux_enroute/features/auth/domain/entities/login_param.dart';
 import 'package:driver_lux_enroute/features/auth/domain/entities/register_driver_param.dart';
@@ -600,6 +601,27 @@ void main() {
         'newPassword': 'Secret#1',
         'otpToken': 482913,
       });
+    });
+
+    test('change password posts old/new to the driver endpoint', () async {
+      final adapter = FakeHttpAdapter.fixed(200, {
+        'statusCode': 200,
+        'message': 'Success',
+        'data': 'Password changed',
+      });
+      final message = await remote(adapter).changePassword(
+        const ChangePasswordParams(
+          oldPassword: 'Secret#1',
+          newPassword: 'Secret#2',
+        ),
+      );
+      expect(adapter.requests.single.method, 'POST');
+      expect(adapter.requests.single.path, '/api/auth/driver/password/change');
+      expect(adapter.requests.single.data, {
+        'oldPassword': 'Secret#1',
+        'newPassword': 'Secret#2',
+      });
+      expect(message, 'Password changed');
     });
   });
 }

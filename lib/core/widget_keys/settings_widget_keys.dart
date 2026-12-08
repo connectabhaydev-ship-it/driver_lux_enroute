@@ -38,6 +38,11 @@ abstract final class SettingsWidgetKeys {
     'settings_settings_vehicleDetailsTile',
   );
 
+  /// "Change Password" row | SettingsMenuTile | tap | added 2026-12-08
+  static const changePasswordTile = ValueKey<String>(
+    'settings_settings_changePasswordTile',
+  );
+
   /// "Disclaimer" row | SettingsMenuTile | tap | added 2026-12-08
   static const disclaimerTile = ValueKey<String>(
     'settings_settings_disclaimerTile',
@@ -147,5 +152,46 @@ abstract final class SettingsWidgetKeys {
   /// "Edit email" / "Edit number" (back to the value step) | AppTextLink | tap | added 2026-12-08
   static const changeContactEditNumberLink = ValueKey<String>(
     'settings_changeContact_editNumberLink',
+  );
+
+  // ── Screen: Change Password | lib/features/settings/presentation/screens/change_password_screen.dart
+  /// Page root | Scaffold | wait | added 2026-12-08
+  static const changePasswordPage = ValueKey<String>(
+    'settings_changePassword_page',
+  );
+
+  /// Current password | PasswordField | type | added 2026-12-08
+  static const changePasswordCurrentField = ValueKey<String>(
+    'settings_changePassword_currentField',
+  );
+
+  /// Current password show / hide toggle | PressableContainer | tap | added 2026-12-08
+  static const changePasswordCurrentToggle = ValueKey<String>(
+    'settings_changePassword_currentToggle',
+  );
+
+  /// New password | PasswordField | type | added 2026-12-08
+  static const changePasswordNewField = ValueKey<String>(
+    'settings_changePassword_newField',
+  );
+
+  /// New password show / hide toggle | PressableContainer | tap | added 2026-12-08
+  static const changePasswordNewToggle = ValueKey<String>(
+    'settings_changePassword_newToggle',
+  );
+
+  /// Confirm new password | PasswordField | type | added 2026-12-08
+  static const changePasswordConfirmField = ValueKey<String>(
+    'settings_changePassword_confirmField',
+  );
+
+  /// Confirm new password show / hide toggle | PressableContainer | tap | added 2026-12-08
+  static const changePasswordConfirmToggle = ValueKey<String>(
+    'settings_changePassword_confirmToggle',
+  );
+
+  /// "Save Changes" | AppButton | tap | added 2026-12-08
+  static const changePasswordSaveButton = ValueKey<String>(
+    'settings_changePassword_saveButton',
   );
 }

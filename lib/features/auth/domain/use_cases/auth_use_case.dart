@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 
+import '../entities/change_password_param.dart';
 import '../entities/driver_entity.dart';
 import '../entities/login_param.dart';
 import '../entities/register_driver_param.dart';
@@ -36,6 +37,10 @@ class AuthUseCase {
 
   Future<Either<Exception, String>> resetPassword(ResetPasswordParams params) =>
       _repository.resetPassword(params);
+
+  Future<Either<Exception, String>> changePassword(
+    ChangePasswordParams params,
+  ) => _repository.changePassword(params);
 
   Future<Either<Exception, String>> deleteAccount() =>
       _repository.deleteAccount();

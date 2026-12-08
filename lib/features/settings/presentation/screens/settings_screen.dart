@@ -17,6 +17,7 @@ import '../bloc/delete_account/delete_account_cubit.dart';
 import '../bloc/settings/settings_cubit.dart';
 import '../widgets/settings_header.dart';
 import '../widgets/settings_menu_tile.dart';
+import 'change_password_screen.dart';
 import 'driver_details_screen.dart';
 
 /// Settings tab: dark header with the driver's photo, name and email, then
@@ -70,6 +71,12 @@ class _SettingsView extends StatelessWidget {
           // Vehicle Details saves to the session; reopening must show it.
           if (context.mounted) context.read<SettingsCubit>().syncFromSession();
         },
+      ),
+      (
+        SettingsWidgetKeys.changePasswordTile,
+        Assets.svgs.lock.path,
+        l10n.kChangePassword,
+        () => context.push(ChangePasswordScreen.routeName),
       ),
       (
         SettingsWidgetKeys.disclaimerTile,

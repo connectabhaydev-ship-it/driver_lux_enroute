@@ -44,7 +44,8 @@ class SettingsMenuTile extends StatelessWidget {
             AppIconBox(
               size: AppSizes.settingsIconBox,
               glowColor: colors.tertiary,
-              child: UniversalImage(path: iconPath),
+              // Tinted so every row matches, whatever colour the SVG ships in.
+              child: UniversalImage(path: iconPath, color: colors.tertiary),
             ),
             AppSpacing.hGapMd,
             Expanded(

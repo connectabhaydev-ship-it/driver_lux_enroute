@@ -244,6 +244,10 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 ## Git
 - Branches: `feature/YYYY-MM-DD-<name>`, `fix/YYYY-MM-DD-<name>`, branched from `main`.
 
+## Daily status report (DSR)
+- A DSR covers **every commit made that day on all branches** (`git log --all --since=<date>`), plus uncommitted work, never only the current branch.
+- Keep it brief: the number of points asked for, one line each, grouped by feature/branch. Only work done; no pending/blocked items.
+
 ## Done check
 - `flutter analyze` has no issues and `flutter test` passes.
 - After env or asset changes: `dart run build_runner build --delete-conflicting-outputs`.

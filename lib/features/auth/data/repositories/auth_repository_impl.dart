@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/services.dart';
+import '../../domain/entities/change_password_param.dart';
 import '../../domain/entities/driver_entity.dart';
 import '../../domain/entities/login_param.dart';
 import '../../domain/entities/register_driver_param.dart';
@@ -90,6 +91,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Exception, String>> resetPassword(ResetPasswordParams params) =>
       guardCall(() => _remote.resetPassword(params));
+
+  @override
+  Future<Either<Exception, String>> changePassword(
+    ChangePasswordParams params,
+  ) => guardCall(() => _remote.changePassword(params));
 
   /// Soft-deletes the driver (`PUT /api/driver/delete/my/account`); the
   /// session is cleared only once the call succeeds.

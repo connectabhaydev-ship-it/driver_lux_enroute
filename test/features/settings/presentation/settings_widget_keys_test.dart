@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
+import 'package:driver_lux_enroute/features/settings/presentation/screens/change_password_screen.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/screens/settings_screen.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,7 @@ void main() {
       SettingsWidgetKeys.emailText,
       SettingsWidgetKeys.driverDetailsTile,
       SettingsWidgetKeys.vehicleDetailsTile,
+      SettingsWidgetKeys.changePasswordTile,
       SettingsWidgetKeys.disclaimerTile,
       SettingsWidgetKeys.termsTile,
       SettingsWidgetKeys.deleteAccountTile,
@@ -49,6 +51,23 @@ void main() {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
     expect(find.text('Test Driver'), findsOneWidget);
+  });
+
+  testWidgets('Change password keys are wired', (tester) async {
+    await tester.pumpWidget(authApp(const ChangePasswordScreen()));
+    await tester.pumpAndSettle();
+    for (final key in [
+      SettingsWidgetKeys.changePasswordPage,
+      SettingsWidgetKeys.changePasswordCurrentField,
+      SettingsWidgetKeys.changePasswordCurrentToggle,
+      SettingsWidgetKeys.changePasswordNewField,
+      SettingsWidgetKeys.changePasswordNewToggle,
+      SettingsWidgetKeys.changePasswordConfirmField,
+      SettingsWidgetKeys.changePasswordConfirmToggle,
+      SettingsWidgetKeys.changePasswordSaveButton,
+    ]) {
+      expect(find.byKey(key), findsOneWidget, reason: '$key');
+    }
   });
 
   testWidgets('Logout and Delete Account confirm before calling', (
