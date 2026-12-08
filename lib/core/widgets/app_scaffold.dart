@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design_system/design_system.dart';
@@ -23,6 +24,8 @@ class AppScaffold extends StatelessWidget {
     this.scrollable = false,
     this.padded = true,
     this.safeTop = true,
+    this.background,
+    this.overlayStyle,
     super.key,
   });
 
@@ -43,6 +46,14 @@ class AppScaffold extends StatelessWidget {
   /// their own top inset (e.g. a header drawn behind the status bar).
   final bool safeTop;
 
+  /// Drawn full screen behind [body], under the status and navigation bars
+  /// (e.g. a background photo). [body] still keeps clear of the bars.
+  final Widget? background;
+
+  /// System bar icon style for this screen, e.g. [AppSystemUi.light] over a
+  /// dark [background]. Null keeps the default ([AppSystemUi.dark]).
+  final SystemUiOverlayStyle? overlayStyle;
+
   @override
   Widget build(BuildContext context) {
     Widget content = padded
@@ -54,29 +65,39 @@ class AppScaffold extends StatelessWidget {
         child: content,
       );
     }
-    return Scaffold(
-      appBar: appBar,
-      bottomNavigationBar: bottomNavigationBar,
-      body: SafeArea(
-        top: safeTop,
-        child: Column(
-          // Full width: a scrollable body must not shrink-wrap and centre.
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: content),
-            if (bottomAction != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenHorizontal,
-                  AppSpacing.md,
-                  AppSpacing.screenHorizontal,
-                  AppSpacing.md,
-                ),
-                child: bottomAction,
+    Widget safeBody = SafeArea(
+      top: safeTop,
+      child: Column(
+        // Full width: a scrollable body must not shrink-wrap and centre.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: content),
+          if (bottomAction != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontal,
+                AppSpacing.md,
+                AppSpacing.screenHorizontal,
+                AppSpacing.md,
               ),
-          ],
-        ),
+              child: bottomAction,
+            ),
+        ],
       ),
     );
+    if (background case final background?) {
+      safeBody = Stack(fit: StackFit.expand, children: [background, safeBody]);
+    }
+    final scaffold = Scaffold(
+      appBar: appBar,
+      bottomNavigationBar: bottomNavigationBar,
+      body: safeBody,
+    );
+    return overlayStyle == null
+        ? scaffold
+        : AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlayStyle!,
+            child: scaffold,
+          );
   }
 }

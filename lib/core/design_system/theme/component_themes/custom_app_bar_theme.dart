@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/app_text_styles.dart';
+import '../app_system_ui.dart';
 
 @immutable
 abstract final class CustomAppBarTheme {
@@ -15,8 +15,6 @@ abstract final class CustomAppBarTheme {
     scrolledUnderElevation: 0,
     titleTextStyle: AppTextStyles.largeText.copyWith(color: colors.onSurface),
     iconTheme: IconThemeData(color: colors.onSurface),
-    systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
-      statusBarColor: Colors.transparent,
-    ),
+    systemOverlayStyle: AppSystemUi.dark,
   );
 }

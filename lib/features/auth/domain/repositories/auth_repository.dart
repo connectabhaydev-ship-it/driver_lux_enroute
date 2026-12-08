@@ -30,6 +30,13 @@ abstract class AuthRepository {
 
   Future<Either<Exception, String>> resetPassword(ResetPasswordParams params);
 
+  /// Soft-deletes the signed-in driver, then clears the local session;
+  /// returns the readable message.
+  Future<Either<Exception, String>> deleteAccount();
+
+  /// Tells the server (best effort), then clears the local session.
+  Future<Either<Exception, void>> logout();
+
   /// The signed-in driver from the current session, or null when signed out.
   DriverEntity? get currentDriver;
 }

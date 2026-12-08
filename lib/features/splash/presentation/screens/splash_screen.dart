@@ -16,7 +16,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: AppSystemUi.light,
       child: Scaffold(
         key: SplashWidgetKeys.page,
         backgroundColor: AppColors.splashBackground,

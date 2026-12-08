@@ -1,0 +1,184 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/design_system/design_system.dart';
+import '../../../../core/extensions/extensions.dart';
+import '../../../../core/network/network.dart';
+import '../../../../core/widget_keys/widget_keys.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../../generated/assets.gen.dart';
+import '../../../../injection_container.dart';
+import '../../../auth/presentation/bloc/logout/logout_cubit.dart';
+import '../bloc/delete_account/delete_account_cubit.dart';
+import '../bloc/settings/settings_cubit.dart';
+import '../widgets/settings_header.dart';
+import '../widgets/settings_menu_tile.dart';
+import 'driver_details_screen.dart';
+
+/// Settings tab: dark header with the driver's photo, name and email, then
+/// the menu cards.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  static const String routeName = '/settings';
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => getIt<SettingsCubit>()),
+      BlocProvider(create: (_) => getIt<LogoutCubit>()),
+      BlocProvider(create: (_) => getIt<DeleteAccountCubit>()),
+    ],
+    child: const _SettingsView(),
+  );
+}
+
+class _SettingsView extends StatelessWidget {
+  const _SettingsView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    // TODO(settings): open the other screens once they're built.
+    final items = <(Key, String, String, VoidCallback?)>[
+      (
+        SettingsWidgetKeys.driverDetailsTile,
+        Assets.svgs.profileCircle.path,
+        l10n.kDriverDetails,
+        () => context.push(DriverDetailsScreen.routeName),
+      ),
+      (
+        SettingsWidgetKeys.vehicleDetailsTile,
+        Assets.svgs.vehicleDetails.path,
+        l10n.kVehicleDetails,
+        null,
+      ),
+      (
+        SettingsWidgetKeys.disclaimerTile,
+        Assets.svgs.warning.path,
+        l10n.kDisclaimer,
+        null,
+      ),
+      (
+        SettingsWidgetKeys.termsTile,
+        Assets.svgs.termsAndConditions.path,
+        l10n.kTermsAndConditions,
+        null,
+      ),
+    ];
+    return BlocListener<DeleteAccountCubit, DeleteAccountState>(
+      listenWhen: (previous, current) => previous != current,
+      listener: _onDeleteAccountStatus,
+      child: AppLoadingOverlayListener<LogoutCubit, ApiStatus>(
+        isLoading: (status) => status.isLoading,
+        child:
+            AppLoadingOverlayListener<DeleteAccountCubit, DeleteAccountState>(
+              isLoading: (state) => state.apiStatus.isLoading,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: AppSystemUi.light,
+                child: Scaffold(
+                  key: SettingsWidgetKeys.page,
+                  backgroundColor: colors.surface,
+                  body: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SettingsHeader(
+                        title: l10n.kSettings,
+                        driver: context.watch<SettingsCubit>().state,
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: SettingsWidgetKeys.scrollView,
+                          padding: AppSpacing.screenWithVertical,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (key, icon, title, onTap)
+                                  in items) ...[
+                                SettingsMenuTile(
+                                  key: key,
+                                  iconPath: icon,
+                                  title: title,
+                                  onTap: onTap,
+                                ),
+                                AppSpacing.vGapSmd,
+                              ],
+                              SettingsMenuTile(
+                                key: SettingsWidgetKeys.deleteAccountTile,
+                                iconPath: Assets.svgs.bin.path,
+                                title: l10n.kDeleteAccount,
+                                muted: false,
+                                showChevron: false,
+                                onTap: () => _confirmDeleteAccount(context),
+                              ),
+                              AppSpacing.vGapSmd,
+                              SettingsMenuTile(
+                                key: SettingsWidgetKeys.logoutButton,
+                                iconPath: Assets.svgs.logout.path,
+                                title: l10n.kLogout,
+                                muted: false,
+                                showChevron: false,
+                                onTap: () => _confirmLogout(context),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+      ),
+    );
+  }
+}
+
+Future<void> _confirmDeleteAccount(BuildContext context) async {
+  final l10n = context.l10n;
+  final deleteAccount = context.read<DeleteAccountCubit>();
+  final confirmed = await AppDialog.show(
+    context,
+    icon: UniversalImage(path: Assets.svgs.cross.path),
+    title: l10n.kDeleteAccountTitle,
+    message: l10n.kDeleteAccountMessage,
+    confirmLabel: l10n.kDeleteAccount,
+    cancelLabel: l10n.kCancel,
+    tone: AppDialogTone.neutral,
+  );
+  if (confirmed) await deleteAccount.deleteAccount();
+}
+
+/// Success clears the session (the router then shows Welcome).
+void _onDeleteAccountStatus(BuildContext context, DeleteAccountState state) {
+  if (state.apiStatus.isError) {
+    alertService.showErrorMessage(state.errorMessage ?? '');
+  }
+  if (state.apiStatus.isSuccess) {
+    final message = state.successMessage ?? '';
+    alertService.showSuccessMessage(
+      message.isEmpty ? context.l10n.kAccountDeleted : message,
+    );
+  }
+}
+
+Future<void> _confirmLogout(BuildContext context) async {
+  final l10n = context.l10n;
+  final logout = context.read<LogoutCubit>();
+  final confirmed = await AppDialog.show(
+    context,
+    // The provided icon is gold (menu row); the dialog shows it red.
+    icon: UniversalImage(
+      path: Assets.svgs.logout.path,
+      color: context.colors.error,
+    ),
+    title: l10n.kLogoutTitle,
+    message: l10n.kLogoutMessage,
+    confirmLabel: l10n.kLogout,
+    ringedIcon: false,
+  );
+  if (confirmed) await logout.logout();
+}

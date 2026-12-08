@@ -27,6 +27,8 @@ abstract class AuthRemoteDataSource {
   Future<String> resendOtp(ResendOtpParams params);
   Future<String> forgotPassword(String mobile);
   Future<String> resetPassword(ResetPasswordParams params);
+  Future<String> deleteAccount();
+  Future<void> logout();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -125,4 +127,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           body: ResetPasswordRequestModel.fromEntity(params).toJson(),
         ),
       );
+
+  @override
+  Future<String> deleteAccount() async => ApiMessage.readable(
+    await _api.putApiService(url: ApiEndpoints.deleteMyAccount, body: null),
+  );
+
+  @override
+  Future<void> logout() => _api.postApiService(url: ApiEndpoints.logout);
 }

@@ -5,4 +5,9 @@ library;
 
 export 'auth_widget_keys.dart';
 export 'common_widget_keys.dart';
+export 'dashboard_widget_keys.dart';
+export 'earnings_widget_keys.dart';
+export 'history_widget_keys.dart';
+export 'rides_widget_keys.dart';
+export 'settings_widget_keys.dart';
 export 'splash_widget_keys.dart';

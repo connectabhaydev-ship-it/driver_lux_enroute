@@ -80,6 +80,28 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Exception, String>> resetPassword(ResetPasswordParams params) =>
       guardCall(() => _remote.resetPassword(params));
 
+  /// Soft-deletes the driver (`PUT /api/driver/delete/my/account`); the
+  /// session is cleared only once the call succeeds.
+  @override
+  Future<Either<Exception, String>> deleteAccount() => guardCall(() async {
+    final message = await _remote.deleteAccount();
+    await _authService.clearSession();
+    return message;
+  });
+
+  /// Best effort on the server; always clears the local session.
+  @override
+  Future<Either<Exception, void>> logout() async {
+    try {
+      await _remote.logout();
+    } on Exception {
+      // Signing out locally must not depend on the network.
+    } finally {
+      await _authService.clearSession();
+    }
+    return const Right(null);
+  }
+
   @override
   DriverEntity? get currentDriver => _authService.session?.driver;
 }

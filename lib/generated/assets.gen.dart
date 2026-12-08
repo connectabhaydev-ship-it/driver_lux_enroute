@@ -42,6 +42,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/location_marker.png
   AssetGenImage get locationMarker => const AssetGenImage('assets/images/location_marker.png');
 
+  /// File path: assets/images/lux_logo.png
+  AssetGenImage get luxLogo => const AssetGenImage('assets/images/lux_logo.png');
+
   /// File path: assets/images/no_history.png
   AssetGenImage get noHistory => const AssetGenImage('assets/images/no_history.png');
 
@@ -58,6 +61,7 @@ class $AssetsImagesGen {
     dropOffMarker,
     earningsBanner,
     locationMarker,
+    luxLogo,
     noHistory,
     pickupMarker,
     welcomeScreenBg,

@@ -18,7 +18,7 @@ driver_lux_enroute/
 │   ├── fonts/               # one subfolder per family: poppins/ (400/500/600/700 + OFL.txt)
 │   ├── ic_launcher/          # launcher_icon.png — provided
 │   ├── splash/               # android12_logo.png (padded launcher icon for Android 12+ splash; not bundled)
-│   ├── images/               # app_logo (Lux Enroute logo), auth_form_logo, pickup_marker, drop_off_marker, location_marker, no_history — provided
+│   ├── images/               # app_logo (Lux Enroute logo), auth_form_logo, pickup_marker, drop_off_marker, location_marker, no_history, lux_logo (bottom nav) — provided
 │   ├── lottie/
 │   └── svgs/                 # provided icons + welcome_intro → Assets.svgs.<name>.svg()
 ├── docs/                    # Knowledge base (this folder); appium_keys_mapping.md/.xlsx are generated; api/ = backend Postman collection
@@ -165,7 +165,9 @@ features/<feature>/
 ```
 
 Current features:
-- `splash`: launch screen (`/splash`). Signed out → Welcome; signed in stays on splash until the dashboard exists (`signedInHome`, `TODO(dashboard)`).
+- `splash`: launch screen (`/splash`). Signed out → Welcome; signed in → `/upcoming-rides` (`signedInHome`).
+- `dashboard`: signed-in shell (`DashboardRoutes`, `StatefulShellRoute.indexedStack`) with the floating `AppBottomNavBar` (LUX logo first, not a tab); tabs `rides` (`/upcoming-rides`), `earnings` (`/earnings`), `history` (`/history`), `settings` (`/settings`), each an empty screen for now.
+- `settings`: Settings tab (`SettingsHeader`, `SettingsMenuTile`); `SettingsCubit` reads the stored driver, `DeleteAccountCubit` (`PUT /api/driver/delete/my/account`); Logout uses `LogoutCubit` from `auth`. `DriverDetailsScreen` (view + edit mode, `/settings/driver-details[/edit]`, `SettingsRoutes`), `DriverPhoto` (gold rounded-square photo, shared by the header and Driver Details). `inject_settings.dart`.
 - `auth`: Welcome, Login, Sign up → Verify code → Vehicle Details → Sign-up completed, Forgot / Reset password (`auth_routes.dart`). `AuthService` (session in secure storage) is registered as `BaseAuthService`. Vehicle Details (sign-up step 3) lives here, not in a separate `vehicle` feature.
 
-TODO: driver features from [driver_app_plan.md](../plans/driver_app_plan.md) (`dashboard`, `ride_request`, `rides`, `earnings`, `history`, `settings`).
+TODO: driver features from [driver_app_plan.md](../plans/driver_app_plan.md) (`ride_request`; screens of `rides`, `earnings`, `history`, `settings`).

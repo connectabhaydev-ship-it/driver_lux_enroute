@@ -24,6 +24,12 @@ abstract final class AppOpacity {
   /// Secondary / hint text emphasis.
   static const double mediumEmphasis = 0.60;
 
+  /// Text at half emphasis (design: white at 50% over the welcome photo).
+  static const double halfEmphasis = 0.50;
+
+  /// Inactive bottom nav tab icon (design: white at 50% on the black bar).
+  static const double inactiveNavIcon = 0.50;
+
   /// Faint tint of the text colour over a surface (circle button gradient start).
   static const double faintTint = 0.06;
 

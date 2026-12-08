@@ -22,12 +22,12 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    // TODO(icon): light-text logo for the dark background (design shows a
-    // white "Enroute"); until provided, the regular logo.
     return AppScaffold(
       key: AuthWidgetKeys.welcomePage,
       padded: false,
-      body: Stack(
+      overlayStyle: AppSystemUi.light,
+      // Full bleed, behind the status and navigation bars.
+      background: Stack(
         fit: StackFit.expand,
         children: [
           UniversalImage(
@@ -47,77 +47,77 @@ class WelcomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          CustomScrollView(
-            slivers: [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: AppSpacing.allSm,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Spacer(),
-                      UniversalImage(
-                        path: Assets.images.appLogo.path,
-                        height: AppSizes.authLogo,
-                        semanticLabel: EnvironmentConfig.instance.appName,
-                      ),
-                      AppSpacing.vGapSm,
-                      Text(
-                        l10n.kDriverWelcomeTagline,
-                        key: AuthWidgetKeys.welcomeTaglineText,
-                        textAlign: TextAlign.center,
-                        style: context.text.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(
-                            alpha: AppOpacity.mediumEmphasis,
-                          ),
-                        ),
-                      ).withPadding(AppSpacing.hXl),
-                      const Spacer(flex: 2),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: AppRadius.rLg,
-                        ),
-                        child: Padding(
-                          padding: AppSpacing.card,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              AppButton.secondary(
-                                key: AuthWidgetKeys.welcomeEmailButton,
-                                label: l10n.kContinueWithEmail,
-                                icon: UniversalImage(
-                                  path: Assets.svgs.email.path,
-                                ),
-                                height: AppSizes.socialButtonHeight,
-                                onPressed: () =>
-                                    context.push(LoginScreen.routeName),
-                              ),
-                              AppSpacing.vGapSmd,
-                              AppDividerText(text: l10n.kOr),
-                              AppSpacing.vGapSmd,
-                              const SocialSignInButtons(
-                                appleKey: AuthWidgetKeys.welcomeAppleButton,
-                                googleKey: AuthWidgetKeys.welcomeGoogleButton,
-                              ),
-                              AppSpacing.vGapMd,
-                              AppRichTextLink(
-                                key: AuthWidgetKeys.welcomeSignUpLink,
-                                text: l10n.kNewToLuxEnroute,
-                                linkText: l10n.kSignUp,
-                                onTap: () =>
-                                    context.push(SignUpScreen.routeName),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+        ],
+      ),
+      body: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Design: logo near the top, tagline under it.
+                AppSpacing.vGapXxl,
+                // TODO(icon): logo with white "Enroute" for the dark photo
+                // (design); the provided logos have dark text.
+                UniversalImage(
+                  path: Assets.images.appLogo.path,
+                  height: AppSizes.authLogo,
+                  semanticLabel: EnvironmentConfig.instance.appName,
                 ),
-              ),
-            ],
+                AppSpacing.vGapSmd,
+                Text(
+                  l10n.kDriverWelcomeTagline,
+                  key: AuthWidgetKeys.welcomeTaglineText,
+                  textAlign: TextAlign.center,
+                  // Design: 14 / 500, line height 100%, white at 50%.
+                  style: context.text.labelLarge?.copyWith(
+                    height: AppTextStyles.solidLineHeight,
+                    color: colors.onPrimary.withValues(
+                      alpha: AppOpacity.halfEmphasis,
+                    ),
+                  ),
+                ).withPadding(AppSpacing.taglineHorizontal),
+                const Spacer(),
+                // Design: inset white card with all corners rounded.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: AppRadius.welcomeCard,
+                  ),
+                  child: Padding(
+                    padding: AppSpacing.allLg,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppButton.secondary(
+                          key: AuthWidgetKeys.welcomeEmailButton,
+                          label: l10n.kContinueWithEmail,
+                          icon: UniversalImage(path: Assets.svgs.email.path),
+                          height: AppSizes.socialButtonHeight,
+                          onPressed: () => context.push(LoginScreen.routeName),
+                        ),
+                        AppSpacing.vGapMd,
+                        AppDividerText(text: l10n.kOr)
+                            .withPadding(AppSpacing.hLg),
+                        AppSpacing.vGapMd,
+                        const SocialSignInButtons(
+                          appleKey: AuthWidgetKeys.welcomeAppleButton,
+                          googleKey: AuthWidgetKeys.welcomeGoogleButton,
+                        ),
+                        AppSpacing.vGapMd,
+                        AppRichTextLink(
+                          key: AuthWidgetKeys.welcomeSignUpLink,
+                          text: l10n.kNewToLuxEnroute,
+                          linkText: l10n.kSignUp,
+                          onTap: () => context.push(SignUpScreen.routeName),
+                        ),
+                      ],
+                    ),
+                  ),
+                ).withPadding(AppSpacing.allMd),
+              ],
+            ),
           ),
         ],
       ),

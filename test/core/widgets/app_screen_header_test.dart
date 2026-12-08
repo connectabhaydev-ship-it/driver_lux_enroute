@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
-    'title uses Heading 2, subtitle is gray Body at 100% line height',
+    'title uses Heading 2, subtitle is gray Body at the font line height',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -22,7 +22,7 @@ void main() {
       expect(subtitle?.color, AppLightTheme.colorScheme.onSurfaceVariant);
       expect(subtitle?.fontSize, 14);
       expect(subtitle?.fontWeight, FontWeight.w400);
-      expect(subtitle?.height, AppTextStyles.solidLineHeight);
+      expect(subtitle?.height, AppTextStyles.body.height);
       expect(subtitle?.letterSpacing, 0);
     },
   );

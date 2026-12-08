@@ -23,4 +23,4 @@ Copied from `customer_lux_enroute` (all tracked files), then:
 
 ## Keeping them in sync
 
-A change to shared structure or conventions in one app (new `core/` folder, shared widget, flavor change, new rule) gets mirrored in the other app, and both KBs are updated. `docs/project/rules.md` stays identical in both apps apart from the app name in its first lines. Note it in [decisions.md](decisions.md).
+A change to shared structure or conventions in one app (new `core/` folder, shared widget, flavor change, new rule) gets mirrored in the other app by that app's own team. The driver project never edits the customer code: what the customer app needs goes in [customer-fixes.md](customer-fixes.md), which is handed to the customer team. `docs/project/rules.md` stays identical in both apps apart from the app name in its first lines. Note it in [decisions.md](decisions.md).

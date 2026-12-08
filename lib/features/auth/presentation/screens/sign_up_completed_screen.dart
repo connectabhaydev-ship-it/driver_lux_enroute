@@ -36,20 +36,13 @@ class SignUpCompletedScreen extends StatelessWidget {
               semanticLabel: EnvironmentConfig.instance.appName,
             ),
             AppSpacing.vGapXl,
-            Text(
-              l10n.kSignUpCompletedTitle,
-              key: AuthWidgetKeys.signUpCompletedTitleText,
+            AppScreenHeader(
+              title: l10n.kSignUpCompletedTitle,
+              subtitle: l10n.kSignUpCompletedMessage,
               textAlign: TextAlign.center,
-              style: context.text.headlineSmall,
-            ),
-            AppSpacing.vGapSmd,
-            Text(
-              l10n.kSignUpCompletedMessage,
-              key: AuthWidgetKeys.signUpCompletedMessageText,
-              textAlign: TextAlign.center,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
+              gap: AppSpacing.vGapSmd,
+              titleKey: AuthWidgetKeys.signUpCompletedTitleText,
+              subtitleKey: AuthWidgetKeys.signUpCompletedMessageText,
             ),
             AppSpacing.vGapXl,
             AppButton.primary(

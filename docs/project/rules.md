@@ -57,7 +57,14 @@ Then, in order:
 
 Never duplicate a helper, widget or value. Never fall back to a raw value (number, colour, string, URL) because looking was skipped. Mention in your reply what you reused or extended.
 
-**Driver app: copy from the customer app first.** Before building a screen, bloc, model, widget, key file or test, check `../customer_lux_enroute`. If it's already built there, copy it and adapt it (driver endpoints, driver key prefix, bug review) instead of re-creating it.
+**The customer app is the reference for all development.** `../customer_lux_enroute` is the source of truth for look and behaviour: layouts, card and panel styles, button groups, spacing, dividers, system-bar handling and flows. During any build or fix (not only new screens), open the matching customer file first and match it; never redesign something the customer app already has. A driver screen differs only where its design clearly does.
+
+**Driver app: copy from the customer app first.** Before building a screen, bloc, model, widget, key file or test, check `../customer_lux_enroute` on its **latest branch** (`git branch --sort=-committerdate`), quickly but thoroughly. If it's already built there, copy it and adapt it (driver endpoints, driver key prefix, bug review) instead of re-creating it.
+- Don't invent anything the customer app already has: reuse its widgets, sizes, paddings, tokens, strings and flows exactly (e.g. a menu row keeps the customer tile's height: `AppIconBox` default size + `AppSpacing.vMd`). Change only what the driver design clearly differs in.
+
+**Never change the customer app from this project.** `../customer_lux_enroute` is read-only here: read and copy from it, never edit, commit or run scripts that write to it.
+- If something in the customer app is wrong (a bug, a rule violation, a missing fix the driver app has), **tell the developer first** and don't copy the bug into the driver app.
+- Then add it to `docs/project/customer-fixes.md` (what, where, fix, driver reference). The developer hands that doc to the customer team, who fix it in their project.
 
 **Designs may contain mistakes** (wrong button text, copied hints, fields the API doesn't match). The API doc and these rules win. Fix obvious slips, ask about real conflicts, and list both in the reply.
 
@@ -75,7 +82,7 @@ Never duplicate a helper, widget or value. Never fall back to a raw value (numbe
 
 ## Shared structure with the driver app
 - Customer and driver use the same `lib/` layout, flavors, toolchain and rules (`docs/project/shared-structure.md`).
-- A change to shared structure or conventions here is mirrored in the customer app (and its KB), or listed as a follow-up in `docs/project/decisions.md`.
+- A change to shared structure or conventions here is listed in `docs/project/customer-fixes.md` for the customer team to mirror. Never edit the customer app from here.
 
 ## Structure
 - Follow `docs/project/folder-structure.md` exactly. Feature code lives in `lib/features/<feature>/{data,domain,presentation}` plus `inject_<feature>.dart`.

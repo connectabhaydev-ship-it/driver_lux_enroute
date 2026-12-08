@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../generated/assets.gen.dart';
@@ -14,26 +12,26 @@ import '../universal_image.dart';
 class AppNavItem {
   const AppNavItem({required this.icon, required this.label, required this.id});
 
-  /// A provided SVG (tinted by the bar).
+  /// A provided SVG (tinted by the bar; its own opacities are kept).
   final SvgGenImage icon;
+
+  /// Tooltip and screen-reader label (the bar shows icons only).
   final String label;
 
   /// Stable id for the widget key (`common_bottomNav_tab_<id>`).
   final String id;
 }
 
-/// Bottom navigation (design: Home / Trip History / Profile). Muted surface
-/// with rounded top corners and a hairline border; the active tab is yellow
-/// with an indicator bar hanging from the top edge, the others are black.
-///
-/// Height is [AppSizes.navigationBarHeight] including the system bottom
-/// inset, growing only if the inset leaves less than
-/// [AppSizes.navigationBarContentHeight] for the tabs.
+/// Floating bottom navigation (driver design): a black, fully rounded bar
+/// inset from the screen edges and lifted above the system inset. An optional
+/// [leading] logo sits first (not a tab); then the icon-only tabs, the active
+/// one white and the others dimmed.
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
     required this.items,
     required this.currentIndex,
     required this.onTap,
+    this.leading,
     super.key,
   });
 
@@ -41,40 +39,50 @@ class AppBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  /// Brand mark before the tabs (e.g. the LUX logo). Not tappable.
+  final Widget? leading;
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final side = BorderSide(color: colors.outlineVariant);
-    return SizedBox(
-      height: math.max(
-        AppSizes.navigationBarHeight,
-        bottomInset + AppSizes.navigationBarContentHeight,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: AppRadius.navigationBar,
-          border: Border(top: side, left: side, right: side),
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, item) in items.indexed)
-                Expanded(
-                  child: Semantics(
-                    selected: i == currentIndex,
-                    child: PressableContainer(
-                      key: CommonWidgetKeys.bottomNavTab(item.id),
-                      onTap: () => onTap(i),
-                      tooltip: item.label,
-                      child: _Tab(item: item, active: i == currentIndex),
+    final leading = this.leading;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Padding(
+        padding: AppSpacing.hMd,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.colors.primary,
+            borderRadius: AppRadius.navigationBar,
+          ),
+          // Intrinsic height so every tab stretches to the full bar height:
+          // the whole slot (not just the icon) is the touch target.
+          child: Padding(
+            padding: AppSpacing.navigationBar,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (leading != null)
+                    Padding(
+                      padding: AppSpacing.navigationSlot,
+                      child: Center(child: leading),
                     ),
-                  ),
-                ),
-            ],
+                  for (final (i, item) in items.indexed)
+                    Expanded(
+                      child: Semantics(
+                        selected: i == currentIndex,
+                        child: PressableContainer(
+                          key: CommonWidgetKeys.bottomNavTab(item.id),
+                          onTap: () => onTap(i),
+                          tooltip: item.label,
+                          child: _Tab(item: item, active: i == currentIndex),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -90,39 +98,19 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final color = active ? colors.tertiary : colors.onSurface;
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: AppMotion.fast,
-            width: AppSizes.navIndicatorWidth,
-            height: AppSizes.navIndicatorHeight,
-            decoration: BoxDecoration(
-              color: active ? colors.tertiary : Colors.transparent,
-              borderRadius: const BorderRadius.vertical(
-                bottom: AppRadius.radiusXs,
-              ),
-            ),
-          ),
-          AppSpacing.vGapSm,
-          UniversalImage(
-            path: item.icon.path,
-            width: AppSizes.iconMd,
-            height: AppSizes.iconMd,
-            color: color,
-          ),
-          AppSpacing.vGapXs,
-          Text(
-            item.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.labelLarge?.copyWith(color: color),
-          ),
-        ],
+    final onBar = context.colors.onPrimary;
+    // Same square box for every icon, centred in an equal-width slot.
+    return Padding(
+      padding: AppSpacing.navigationSlot,
+      child: Center(
+        child: UniversalImage(
+          path: item.icon.path,
+          width: AppSizes.iconMd,
+          height: AppSizes.iconMd,
+          color: active
+              ? onBar
+              : onBar.withValues(alpha: AppOpacity.inactiveNavIcon),
+        ),
       ),
     );
   }

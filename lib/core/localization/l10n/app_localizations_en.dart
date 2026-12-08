@@ -360,6 +360,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kTripHistory => 'Trip History';
 
   @override
+  String get kUpcomingRides => 'Upcoming Rides';
+
+  @override
+  String get kEarnings => 'Earnings';
+
+  @override
+  String get kSettings => 'Settings';
+
+  @override
+  String get kHistory => 'History';
+
+  @override
   String get kUpcoming => 'Upcoming';
 
   @override
@@ -697,6 +709,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kLogoutMessage =>
       'Are you sure you want to log out of your account?';
+
+  @override
+  String get kDriverDetails => 'Driver Details';
+
+  @override
+  String get kDisclaimer => 'Disclaimer';
+
+  @override
+  String get kTermsAndConditions => 'Terms and Conditions';
 
   @override
   String get kGoodMorning => 'Good Morning';

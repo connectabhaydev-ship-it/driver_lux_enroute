@@ -733,6 +733,30 @@ abstract class AppLocalizations {
   /// **'Trip History'**
   String get kTripHistory;
 
+  /// No description provided for @kUpcomingRides.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Rides'**
+  String get kUpcomingRides;
+
+  /// No description provided for @kEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get kEarnings;
+
+  /// No description provided for @kSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get kSettings;
+
+  /// No description provided for @kHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get kHistory;
+
   /// No description provided for @kUpcoming.
   ///
   /// In en, this message translates to:
@@ -1380,6 +1404,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to log out of your account?'**
   String get kLogoutMessage;
+
+  /// No description provided for @kDriverDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Details'**
+  String get kDriverDetails;
+
+  /// No description provided for @kDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get kDisclaimer;
+
+  /// No description provided for @kTermsAndConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and Conditions'**
+  String get kTermsAndConditions;
 
   /// No description provided for @kGoodMorning.
   ///

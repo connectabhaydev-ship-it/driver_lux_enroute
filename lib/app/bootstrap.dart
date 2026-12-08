@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../config/env/env.dart';
 import '../core/constants/constants.dart';
+import '../core/design_system/design_system.dart';
 import '../core/global/global.dart';
 import '../core/services/logger_service/logger_service.dart';
 import '../core/services/notification_service/notification_service.dart';
@@ -25,6 +26,8 @@ Future<void> bootstrap(AppEnvironment environment, EnvValues values) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Decodes while the init below runs; never awaited, so launch isn't delayed.
   unawaited(UiUtils.precacheAssets(PrecacheAssets.paths));
+  // Edge to edge: transparent status and navigation bars app-wide.
+  unawaited(AppSystemUi.apply());
   _ensureNativeFlavorMatches(environment);
   EnvironmentConfig.initialize(environment: environment, values: values);
   _registerGlobalErrorHandlers();

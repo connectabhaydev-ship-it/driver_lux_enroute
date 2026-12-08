@@ -51,6 +51,12 @@ abstract final class AppRadius {
   static const BorderRadius tripCard = BorderRadius.all(
     Radius.circular(lgXl),
   ); // design: trip history cards
+  static const BorderRadius welcomeCard = BorderRadius.all(
+    Radius.circular(lgXl),
+  ); // design: welcome sign-in card
+  static const BorderRadius driverPhotoLg = BorderRadius.all(
+    Radius.circular(lgXl),
+  ); // design: Driver Details photo
   static const BorderRadius checkbox = rSm; // design: checkbox outline
   static const BorderRadius checkboxFill = rXs; // design: checkbox inner fill
 
@@ -62,8 +68,6 @@ abstract final class AppRadius {
     bottom: Radius.circular(lgXl),
   );
 
-  /// Bottom nav bar rounds only the top corners (design).
-  static const BorderRadius navigationBar = BorderRadius.vertical(
-    top: radiusLg,
-  );
+  /// Floating bottom nav bar, rounded on every corner (design).
+  static const BorderRadius navigationBar = rXl;
 }

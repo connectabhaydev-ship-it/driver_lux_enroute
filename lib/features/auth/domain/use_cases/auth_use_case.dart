@@ -37,5 +37,10 @@ class AuthUseCase {
   Future<Either<Exception, String>> resetPassword(ResetPasswordParams params) =>
       _repository.resetPassword(params);
 
+  Future<Either<Exception, String>> deleteAccount() =>
+      _repository.deleteAccount();
+
+  Future<Either<Exception, void>> logout() => _repository.logout();
+
   DriverEntity? get currentDriver => _repository.currentDriver;
 }

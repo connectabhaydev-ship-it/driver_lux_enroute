@@ -18,6 +18,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | [project/shared-structure.md](project/shared-structure.md) | How this app and the customer app stay in sync |
 | [project/components.md](project/components.md) | Catalog of shared UI components (check before building UI) |
 | [project/widget-keys.md](project/widget-keys.md) | Appium widget keys: naming, file format, mapping generator |
+| [project/customer-fixes.md](project/customer-fixes.md) | Customer app issues found here, handed to the customer team to fix (never fixed from this project) |
 | [project/manual-todo.md](project/manual-todo.md) | Manual setup steps the developer still has to do (Firebase, keys, signing, icons …) |
 | [project/decisions.md](project/decisions.md) | Decision log (why things are the way they are) |
 | [api/lux_livery.postman_collection.json](api/lux_livery.postman_collection.json) | Backend API reference (Postman, with docs per request): import into Postman and set `baseUrl` |
@@ -34,9 +35,10 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
 | Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
-| Splash | Done (signed out → Welcome; signed in stays until the dashboard exists) |
+| Splash | Done (signed out → Welcome; signed in → dashboard) |
 | Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
-| Driver features (dashboard, ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Dashboard shell + floating bottom nav | Done (tab screens empty) |
+| Driver features (ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

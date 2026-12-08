@@ -82,7 +82,7 @@ abstract final class CommonWidgetKeys {
   );
 
   // ── Screen: Bottom navigation | lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart
-  /// Tab by id ("home", "tripHistory", "profile") | AppBottomNavBar | tap
+  /// Tab by id (the `AppNavItem.id`) | AppBottomNavBar | tap
   static ValueKey<String> bottomNavTab(String id) =>
       ValueKey<String>('common_bottomNav_tab_$id');
 

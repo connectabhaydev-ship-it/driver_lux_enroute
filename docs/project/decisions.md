@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, date.
 
+
+## 2026-12-08 — Customer app is read-only from here
+The driver project no longer edits `customer_lux_enroute`. Issues found there are reported to the developer first, then listed in `customer-fixes.md` for the customer team; older "customer follow-ups" below are collected there.
+## 2026-12-08 — Edge to edge, transparent system bars
+- `AppSystemUi.apply()` (bootstrap) sets edge-to-edge with transparent status and navigation bars app-wide; screens pick `AppSystemUi.light`/`dark`, never `SystemUiOverlayStyle.light/dark` (they paint the Android nav bar black).
+- Welcome: photo is an `AppScaffold.background` behind both bars; the sign-in card stays inset above it (design). Follow-up: mirror `AppSystemUi` in the customer app.
 ## 2026-12-04 — Driver auth implemented
 - Copied from the customer `auth` feature and switched to the driver API: `ApiEndpoints` keep their names with driver paths (`/api/auth/driver/login`, `/api/driver`, `/api/driver/verify`, driver reset / change password, `/api/driver/profile`, `/api/driver/delete/my/account`), and `OtpPurpose` uses `DR` / `DU` / `DFP`.
 - Register (`POST /api/driver`) starts no session: Verify code → Vehicle Details (form + `otpToken` as args) → upload all images in parallel (`BaseFileUploadService`), then register → Sign-up completed. A failed register re-uploads on retry; uploads aren't cached.
@@ -529,3 +535,6 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 - **2026-12-04 — Env edits force env codegen.** build_runner does not track `env/.env.*`, so `run_codegen` (`tool/flavor_common.sh`) deletes `env_<flavor>.g.dart` when the env file is newer, forcing envied to regenerate. Follow-up: mirror in the customer app.
 - **2026-12-04 — Press aborted when a screen opens on top.** `PressableContainer` drops an unfinished press as soon as its route is covered (route `secondaryAnimation`) or its tickers are muted (a shell tab under a root route), so it never finishes or replays on coming back. Mirrored in both apps.
 - **2026-12-08 — Precache at app start.** `bootstrap.dart` starts `UiUtils.precacheAssets(PrecacheAssets.paths)` right after binding init, unawaited, so decoding overlaps storage/Firebase/DI. It needs no `BuildContext`: the image configuration comes from `PlatformDispatcher` with `rootBundle`, matching the widgets' cache key. Follow-up: mirror in the customer app.
+- **2026-12-08 — Driver bottom nav is a floating bar.** `AppBottomNavBar` restyled to the driver design (black, fully rounded, inset, icon-only, LUX logo first as `leading`, not a tab; `lux_logo.png` includes its pill); tab icons are tinted like the customer bar (active `onPrimary`, others dimmed to `mediumEmphasis`), keeping each SVG's own opacities. Signed-in landing tab: Upcoming Rides. The design's home-indicator handle is a design slip and is not built. Differs from the customer bar on purpose (driver-only design).
+- **2026-12-08 — Settings tab.** Ported Logout / Delete Account from the customer app (data layer → `AuthUseCase`, cubits, confirm dialogs). Fixed: `LogoutCubit` no longer emits after the redirect closed it; `logout()` clears the session in `finally`, so a non-`Exception` failure can't leave it signed in. The design's gray (nav rows) vs white (Delete/Logout) cards are kept (`SettingsMenuTile.muted`). The gold logout SVG is tinted `error` in the dialog. Follow-up: mirror both fixes in the customer app.
+- **2026-12-08 — Driver Details.** Ported from the customer `PersonalDetailsScreen` (one screen, `editing` flag); it reads the stored driver through `SettingsCubit` (no API call). The photo is the driver's gold rounded square (`DriverPhoto`, taken out of `SettingsHeader`), not the customer's round `AppAvatar`. Email and phone are read-only in edit mode, as in the customer app. Save Changes is pinned at the bottom, as in the customer app. Saving (`PUT /api/driver`) is still TODO.

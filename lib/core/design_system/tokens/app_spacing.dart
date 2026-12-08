@@ -78,6 +78,18 @@ abstract final class AppSpacing {
   );
   static const EdgeInsets card = EdgeInsets.all(cardPadding);
 
+  /// Welcome tagline side inset (design: wraps to two centred lines).
+  static const EdgeInsets taglineHorizontal = EdgeInsets.symmetric(
+    horizontal: xxxl,
+  );
+
+  /// Floating bottom nav bar: inside the black bar, beside the logo and tabs.
+  static const EdgeInsets navigationBar = EdgeInsets.symmetric(horizontal: sm);
+
+  /// One bottom nav slot (logo or tab): above and below its content. Tabs fill
+  /// the bar's full height, so the whole slot is tappable.
+  static const EdgeInsets navigationSlot = EdgeInsets.symmetric(vertical: mlg);
+
   /// Compact toast content (the small ✕ sits close to the end edge).
   static const EdgeInsetsDirectional toast = EdgeInsetsDirectional.fromSTEB(
     smd,

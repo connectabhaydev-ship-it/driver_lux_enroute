@@ -8,14 +8,14 @@ import 'package:driver_lux_enroute/features/splash/presentation/screens/splash_s
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('splash: signed out → Welcome; signed in stays (dashboard TODO)', () {
+  test('splash: signed out → Welcome; signed in → dashboard', () {
     expect(
       authRedirect(location: SplashScreen.routeName, signedIn: false),
       WelcomeScreen.routeName,
     );
     expect(
       authRedirect(location: SplashScreen.routeName, signedIn: true),
-      isNull,
+      signedInHome,
     );
   });
 

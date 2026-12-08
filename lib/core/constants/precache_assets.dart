@@ -15,5 +15,7 @@ abstract final class PrecacheAssets {
     Assets.svgs.email.path,
     Assets.svgs.apple.path,
     Assets.svgs.google.path,
+    // Dashboard bottom nav
+    Assets.images.luxLogo.path,
   ];
 }

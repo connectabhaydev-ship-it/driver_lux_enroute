@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-04 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-08 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**86 keys** · 6 of them are key builders that end with an id (shown as `<id>`).
+**109 keys** · 6 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,29 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08 | added | `dashboard_shell_page` | Dashboard | Dashboard shell | Page root | `Scaffold` | wait | `DashboardWidgetKeys.page` | `lib/features/dashboard/presentation/screens/dashboard_shell.dart` |
+| 2026-12-08 | added | `earnings_earnings_page` | Earnings | Earnings | Page root | `Scaffold` | wait | `EarningsWidgetKeys.page` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `history_history_page` | History | History | Page root | `Scaffold` | wait | `HistoryWidgetKeys.page` | `lib/features/history/presentation/screens/history_screen.dart` |
+| 2026-12-08 | added | `rides_upcomingRides_page` | Rides | Upcoming Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.page` | `lib/features/rides/presentation/screens/upcoming_rides_screen.dart` |
+| 2026-12-08 | added | `settings_settings_page` | Settings | Settings | Page root | `Scaffold` | wait | `SettingsWidgetKeys.page` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_scrollView` | Settings | Settings | Scrollable menu | `SingleChildScrollView` | swipe | `SettingsWidgetKeys.scrollView` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_avatarImage` | Settings | Settings | Driver photo | `SettingsHeader` | read | `SettingsWidgetKeys.avatarImage` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_nameText` | Settings | Settings | Driver's full name | `Text` | read | `SettingsWidgetKeys.nameText` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_emailText` | Settings | Settings | Driver's email | `Text` | read | `SettingsWidgetKeys.emailText` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_driverDetailsTile` | Settings | Settings | "Driver Details" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.driverDetailsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_vehicleDetailsTile` | Settings | Settings | "Vehicle Details" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.vehicleDetailsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_disclaimerTile` | Settings | Settings | "Disclaimer" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.disclaimerTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_termsTile` | Settings | Settings | "Terms and Conditions" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.termsTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_deleteAccountTile` | Settings | Settings | "Delete Account" row, opens the confirm dialog | `SettingsMenuTile` | tap | `SettingsWidgetKeys.deleteAccountTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_settings_logoutButton` | Settings | Settings | "Logout" row, opens the confirm dialog | `SettingsMenuTile` | tap | `SettingsWidgetKeys.logoutButton` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_page` | Settings | Driver Details | Page root (view mode) | `Scaffold` | wait | `SettingsWidgetKeys.driverDetailsPage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_editButton` | Settings | Driver Details | "Edit" action (view mode) | `AppTextLink` | tap | `SettingsWidgetKeys.driverDetailsEditButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_photoImage` | Settings | Driver Details | Driver photo (both modes) | `DriverPhoto` | read | `SettingsWidgetKeys.driverDetailsPhotoImage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_nameField` | Settings | Driver Details | Full name (both modes; editable in edit mode) | `NameField` | type | `SettingsWidgetKeys.driverDetailsNameField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_emailField` | Settings | Driver Details | Email (both modes) | `EmailField` | read | `SettingsWidgetKeys.driverDetailsEmailField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_driverDetails_phoneField` | Settings | Driver Details | Phone number (both modes) | `PhoneField` | read | `SettingsWidgetKeys.driverDetailsPhoneField` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_editDriverDetails_page` | Settings | Driver Details | Page root (edit mode) | `Scaffold` | wait | `SettingsWidgetKeys.editDriverDetailsPage` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
+| 2026-12-08 | added | `settings_editDriverDetails_saveButton` | Settings | Driver Details | "Save Changes" button (edit mode) | `AppButton` | tap | `SettingsWidgetKeys.editDriverDetailsSaveButton` | `lib/features/settings/presentation/screens/driver_details_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_page` | Auth | Welcome | Page root | `Scaffold` | wait | `AuthWidgetKeys.welcomePage` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_taglineText` | Auth | Welcome | Tagline under the logo | `Text` | read | `AuthWidgetKeys.welcomeTaglineText` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
 | 2026-12-04 | added | `auth_welcome_emailButton` | Auth | Welcome | "Continue with email" | `AppButton` | tap | `AuthWidgetKeys.welcomeEmailButton` | `lib/features/auth/presentation/screens/welcome_screen.dart` |
@@ -169,7 +192,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
-| Tab by id ("home", "tripHistory", "profile") | `AppBottomNavBar` | tap | `common_bottomNav_tab_<id>` | `CommonWidgetKeys.bottomNavTab(String id)` |
+| Tab by id (the `AppNavItem.id`) | `AppBottomNavBar` | tap | `common_bottomNav_tab_<id>` | `CommonWidgetKeys.bottomNavTab(String id)` |
 
 ### Segmented control
 
@@ -371,6 +394,81 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | "Sign up completed successfully" | `Text` | read | `auth_signUpCompleted_titleText` | `AuthWidgetKeys.signUpCompletedTitleText` |
 | Pending-review message | `Text` | read | `auth_signUpCompleted_messageText` | `AuthWidgetKeys.signUpCompletedMessageText` |
 | "Go Home" | `AppButton` | tap | `auth_signUpCompleted_goHomeButton` | `AuthWidgetKeys.signUpCompletedGoHomeButton` |
+
+## Dashboard
+
+### Dashboard shell
+
+`lib/features/dashboard/presentation/screens/dashboard_shell.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `dashboard_shell_page` | `DashboardWidgetKeys.page` |
+
+## Earnings
+
+### Earnings
+
+`lib/features/earnings/presentation/screens/earnings_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `earnings_earnings_page` | `EarningsWidgetKeys.page` |
+
+## History
+
+### History
+
+`lib/features/history/presentation/screens/history_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `history_history_page` | `HistoryWidgetKeys.page` |
+
+## Rides
+
+### Upcoming Rides
+
+`lib/features/rides/presentation/screens/upcoming_rides_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `rides_upcomingRides_page` | `RidesWidgetKeys.page` |
+
+## Settings
+
+### Settings
+
+`lib/features/settings/presentation/screens/settings_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `settings_settings_page` | `SettingsWidgetKeys.page` |
+| Scrollable menu | `SingleChildScrollView` | swipe | `settings_settings_scrollView` | `SettingsWidgetKeys.scrollView` |
+| Driver photo | `SettingsHeader` | read | `settings_settings_avatarImage` | `SettingsWidgetKeys.avatarImage` |
+| Driver's full name | `Text` | read | `settings_settings_nameText` | `SettingsWidgetKeys.nameText` |
+| Driver's email | `Text` | read | `settings_settings_emailText` | `SettingsWidgetKeys.emailText` |
+| "Driver Details" row | `SettingsMenuTile` | tap | `settings_settings_driverDetailsTile` | `SettingsWidgetKeys.driverDetailsTile` |
+| "Vehicle Details" row | `SettingsMenuTile` | tap | `settings_settings_vehicleDetailsTile` | `SettingsWidgetKeys.vehicleDetailsTile` |
+| "Disclaimer" row | `SettingsMenuTile` | tap | `settings_settings_disclaimerTile` | `SettingsWidgetKeys.disclaimerTile` |
+| "Terms and Conditions" row | `SettingsMenuTile` | tap | `settings_settings_termsTile` | `SettingsWidgetKeys.termsTile` |
+| "Delete Account" row, opens the confirm dialog | `SettingsMenuTile` | tap | `settings_settings_deleteAccountTile` | `SettingsWidgetKeys.deleteAccountTile` |
+| "Logout" row, opens the confirm dialog | `SettingsMenuTile` | tap | `settings_settings_logoutButton` | `SettingsWidgetKeys.logoutButton` |
+
+### Driver Details
+
+`lib/features/settings/presentation/screens/driver_details_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root (view mode) | `Scaffold` | wait | `settings_driverDetails_page` | `SettingsWidgetKeys.driverDetailsPage` |
+| "Edit" action (view mode) | `AppTextLink` | tap | `settings_driverDetails_editButton` | `SettingsWidgetKeys.driverDetailsEditButton` |
+| Driver photo (both modes) | `DriverPhoto` | read | `settings_driverDetails_photoImage` | `SettingsWidgetKeys.driverDetailsPhotoImage` |
+| Full name (both modes; editable in edit mode) | `NameField` | type | `settings_driverDetails_nameField` | `SettingsWidgetKeys.driverDetailsNameField` |
+| Email (both modes) | `EmailField` | read | `settings_driverDetails_emailField` | `SettingsWidgetKeys.driverDetailsEmailField` |
+| Phone number (both modes) | `PhoneField` | read | `settings_driverDetails_phoneField` | `SettingsWidgetKeys.driverDetailsPhoneField` |
+| Page root (edit mode) | `Scaffold` | wait | `settings_editDriverDetails_page` | `SettingsWidgetKeys.editDriverDetailsPage` |
+| "Save Changes" button (edit mode) | `AppButton` | tap | `settings_editDriverDetails_saveButton` | `SettingsWidgetKeys.editDriverDetailsSaveButton` |
 
 ## Splash
 
