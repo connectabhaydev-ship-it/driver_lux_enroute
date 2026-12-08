@@ -14,6 +14,7 @@ import '../core/constants/constants.dart';
 import '../core/global/global.dart';
 import '../core/services/logger_service/logger_service.dart';
 import '../core/services/notification_service/notification_service.dart';
+import '../core/utils/utils.dart';
 import '../injection_container.dart';
 import 'app.dart';
 
@@ -22,6 +23,8 @@ import 'app.dart';
 Future<void> bootstrap(AppEnvironment environment, EnvValues values) async {
   final startup = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  // Decodes while the init below runs; never awaited, so launch isn't delayed.
+  unawaited(UiUtils.precacheAssets(PrecacheAssets.paths));
   _ensureNativeFlavorMatches(environment);
   EnvironmentConfig.initialize(environment: environment, values: values);
   _registerGlobalErrorHandlers();

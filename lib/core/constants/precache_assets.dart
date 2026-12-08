@@ -1,0 +1,19 @@
+import 'package:meta/meta.dart';
+
+import '../../generated/assets.gen.dart';
+
+/// Large images and SVGs precached at app start (`bootstrap.dart`), so they
+/// show on first frame without a pop-in. Rule: "Precache large images and
+/// SVGs" in `docs/project/rules.md`.
+@immutable
+abstract final class PrecacheAssets {
+  const PrecacheAssets._();
+
+  static final List<String> paths = [
+    // Welcome
+    Assets.images.welcomeScreenBg.path,
+    Assets.svgs.email.path,
+    Assets.svgs.apple.path,
+    Assets.svgs.google.path,
+  ];
+}

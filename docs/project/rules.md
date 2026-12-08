@@ -164,6 +164,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - Every image (PNG or SVG; asset, network, file or memory) is shown with `UniversalImage` (`core/widgets/universal_image.dart`). For assets, pass the generated path: `UniversalImage(path: Assets.images.x.path)`.
 - Don't call `Image.asset` / `Image.network` / `Image.file` / `Image.memory`, `SvgPicture.*` or the generated `.image()` / `.svg()` directly, and don't build another image widget. If `UniversalImage` lacks something, extend it.
 - Without a `semanticLabel` the image is decorative and hidden from screen readers. Pass one when the image carries meaning.
+- **Precache large images and SVGs.** Every large raster image (backgrounds, banners, full-screen artwork) and every SVG on the first screens after launch is added to `PrecacheAssets.paths` (`core/constants/precache_assets.dart`). `bootstrap.dart` precaches them at startup with `UiUtils.precacheAssets`, without waiting for it. They then appear on first frame, without a pop-in.
 
 ## Tappable items
 - Every custom tappable item (card, tile, list row, image, container, icon) is wrapped in `PressableContainer(onTap: …)`. It gives the press-scale effect, platform tap feedback, button semantics and `onLongPress`.

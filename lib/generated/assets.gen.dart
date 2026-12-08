@@ -48,6 +48,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/pickup_marker.png
   AssetGenImage get pickupMarker => const AssetGenImage('assets/images/pickup_marker.png');
 
+  /// File path: assets/images/welcome_screen_bg.png
+  AssetGenImage get welcomeScreenBg => const AssetGenImage('assets/images/welcome_screen_bg.png');
+
   /// List of all assets
   List<AssetGenImage> get values => [
     appLogo,
@@ -57,6 +60,7 @@ class $AssetsImagesGen {
     locationMarker,
     noHistory,
     pickupMarker,
+    welcomeScreenBg,
   ];
 }
 
