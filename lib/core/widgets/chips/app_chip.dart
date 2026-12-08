@@ -29,7 +29,6 @@ class AppChip extends StatelessWidget {
           duration: AppMotion.fast,
           height: AppSizes.chipHeight,
           padding: AppSpacing.hMd,
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? colors.tertiary : colors.surface,
             borderRadius: AppRadius.chip,
@@ -38,10 +37,16 @@ class AppChip extends StatelessWidget {
               width: AppSizes.borderThin,
             ),
           ),
-          child: Text(
-            label,
-            style: context.text.labelLarge?.copyWith(
-              color: selected ? colors.onTertiary : colors.onSurface,
+          // Centred, but as wide as its label in any parent (an `alignment`
+          // would make it fill the width a Wrap or Column offers).
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: context.text.labelLarge?.copyWith(
+                color: selected ? colors.onTertiary : colors.onSurface,
+              ),
             ),
           ),
         ),

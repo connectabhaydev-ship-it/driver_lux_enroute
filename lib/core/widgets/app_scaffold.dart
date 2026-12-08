@@ -25,6 +25,8 @@ class AppScaffold extends StatelessWidget {
     this.centered = false,
     this.padded = true,
     this.safeTop = true,
+    this.safeBottom = true,
+    this.extendBody = false,
     this.background,
     this.overlayStyle,
     super.key,
@@ -51,6 +53,14 @@ class AppScaffold extends StatelessWidget {
   /// Keeps [body] below the status bar. Off for a shell whose pages handle
   /// their own top inset (e.g. a header drawn behind the status bar).
   final bool safeTop;
+
+  /// Keeps [body] above the bottom inset. Off for a screen whose scroll view
+  /// pads by `context.bottomInset` itself, so content can scroll under a
+  /// translucent bottom nav.
+  final bool safeBottom;
+
+  /// Draws [body] behind [bottomNavigationBar] (frosted floating nav).
+  final bool extendBody;
 
   /// Drawn full screen behind [body], under the status and navigation bars
   /// (e.g. a background photo). [body] still keeps clear of the bars.
@@ -82,6 +92,7 @@ class AppScaffold extends StatelessWidget {
     }
     Widget safeBody = SafeArea(
       top: safeTop,
+      bottom: safeBottom,
       child: Column(
         // Full width: a scrollable body must not shrink-wrap and centre.
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,6 +115,7 @@ class AppScaffold extends StatelessWidget {
       safeBody = Stack(fit: StackFit.expand, children: [background, safeBody]);
     }
     final scaffold = Scaffold(
+      extendBody: extendBody,
       appBar: appBar,
       bottomNavigationBar: bottomNavigationBar,
       body: safeBody,

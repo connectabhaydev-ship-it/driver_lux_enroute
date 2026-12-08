@@ -63,19 +63,29 @@ class AppOptionSheet<T> extends StatelessWidget {
             style: text.titleMedium,
           ).withPadding(AppSpacing.screen),
           AppSpacing.vGapSm,
-          for (final option in options)
-            PressableContainer(
-              key: option.key,
-              onTap: () => Navigator.of(context).pop(option.value),
-              child: Text(
-                option.label,
-                style: text.bodyLarge?.copyWith(
-                  fontWeight: option.value == selected
-                      ? AppFonts.semiBold
-                      : null,
-                ),
-              ).withPadding(AppSpacing.screen.add(AppSpacing.vMd)),
+          // Scrolls when the options outgrow the sheet (e.g. payout weeks).
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final option in options)
+                    PressableContainer(
+                      key: option.key,
+                      onTap: () => Navigator.of(context).pop(option.value),
+                      child: Text(
+                        option.label,
+                        style: text.bodyLarge?.copyWith(
+                          fontWeight: option.value == selected
+                              ? AppFonts.semiBold
+                              : null,
+                        ),
+                      ).withPadding(AppSpacing.screen.add(AppSpacing.vMd)),
+                    ),
+                ],
+              ),
             ),
+          ),
           AppSpacing.vGapLg,
         ],
       ),

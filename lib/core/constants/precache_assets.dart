@@ -18,5 +18,7 @@ abstract final class PrecacheAssets {
     // Assets.svgs.google.path,
     // Dashboard bottom nav
     Assets.images.luxLogo.path,
+    // Earnings tab banner artwork
+    Assets.images.earningsBanner.path,
   ];
 }

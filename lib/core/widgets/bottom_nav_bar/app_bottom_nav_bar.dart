@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../generated/assets.gen.dart';
@@ -25,7 +27,9 @@ class AppNavItem {
 /// Floating bottom navigation (driver design): a black, fully rounded bar
 /// inset from the screen edges and lifted above the system inset. An optional
 /// [leading] logo sits first (not a tab); then the icon-only tabs, the active
-/// one white and the others dimmed.
+/// one white and the others dimmed. The strip around the bar is frosted
+/// (blurred, translucent surface) so content scrolling underneath shows
+/// through; the host scaffold sets `extendBody`.
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
     required this.items,
@@ -45,6 +49,23 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = this.leading;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: AppSizes.backdropBlur,
+          sigmaY: AppSizes.backdropBlur,
+        ),
+        child: ColoredBox(
+          color: context.colors.surface.withValues(
+            alpha: AppOpacity.frostedSurface,
+          ),
+          child: _bar(context, leading),
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(BuildContext context, Widget? leading) {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: AppSpacing.md),

@@ -122,6 +122,13 @@ abstract final class AppSizes {
   static const double vehicleThumbWidth = 120; // design: trip card car image
   static const double vehicleThumbHeight = 80;
 
+  /// Earnings banner: black card height, and the artwork that sits on its
+  /// bottom-right and rises a little above it (design: 120 card; art cut to
+  /// 132 so the gap under the title stays small; image 651 × 504).
+  static const double earningsBannerHeight = 120;
+  static const double earningsBannerArtHeight = 132;
+  static const double earningsBannerArtAspectRatio = 651 / 504;
+
   /// Narrow screens: the car image and the fare each take at most this share
   /// of the vehicle row, so the vehicle name keeps room.
   static const double vehicleRowSideFactor = 0.3;
@@ -187,6 +194,7 @@ abstract final class AppSizes {
   static const double maxContentWidth = 600;
   static const double maxDialogWidth = 560;
 
-  /// Blur sigma behind blocking overlays ([AppLoadingOverlay]).
+  /// Blur sigma behind blocking overlays ([AppLoadingOverlay]) and the
+  /// frosted strip behind [AppBottomNavBar].
   static const double backdropBlur = 6;
 }

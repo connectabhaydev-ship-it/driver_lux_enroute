@@ -30,6 +30,9 @@ abstract final class AppOpacity {
   /// Inactive bottom nav tab icon (design: white at 50% on the black bar).
   static const double inactiveNavIcon = 0.50;
 
+  /// Frosted surface behind the floating bottom nav (content blurs through).
+  static const double frostedSurface = 0.60;
+
   /// Faint tint of the text colour over a surface (circle button gradient start).
   static const double faintTint = 0.06;
 

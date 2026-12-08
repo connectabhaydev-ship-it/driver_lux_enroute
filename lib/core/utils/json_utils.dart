@@ -40,6 +40,13 @@ abstract final class JsonUtils {
   static int toEpochSeconds(DateTime at) =>
       at.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
 
+  /// [toEpochSeconds], or null without a time.
+  static int? toEpochSecondsOrNull(DateTime? at) =>
+      at == null ? null : toEpochSeconds(at);
+
+  /// Local time → the API's ISO-8601 (UTC) string, or null without a time.
+  static String? toIsoOrNull(DateTime? at) => at?.toUtc().toIso8601String();
+
   /// An ISO-8601 string → local time; null otherwise.
   static DateTime? toDate(Object? value) =>
       value is String ? DateTimeUtils.tryParseLocal(value) : null;

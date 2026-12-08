@@ -26,6 +26,10 @@ extension MediaQueryContextX on BuildContext {
   double get screenWidth => MediaQuery.sizeOf(this).width;
   double get screenHeight => MediaQuery.sizeOf(this).height;
   EdgeInsets get viewPadding => MediaQuery.viewPaddingOf(this);
+
+  /// Bottom inset a scroll view pads by so its end clears whatever covers
+  /// it (home indicator, or the bottom nav when the shell extends its body).
+  double get bottomInset => MediaQuery.paddingOf(this).bottom;
   bool get isKeyboardOpen => MediaQuery.viewInsetsOf(this).bottom > 0;
 
   /// Material 3 window size class for responsive layouts.

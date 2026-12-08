@@ -107,7 +107,10 @@ class _SettingsView extends StatelessWidget {
                       Expanded(
                         child: SingleChildScrollView(
                           key: SettingsWidgetKeys.scrollView,
-                          padding: AppSpacing.screenWithVertical,
+                          // Last tile clears the frosted nav bar.
+                          padding: AppSpacing.screenWithVertical.add(
+                            EdgeInsets.only(bottom: context.bottomInset),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [

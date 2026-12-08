@@ -366,6 +366,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kEarnings => 'Earnings';
 
   @override
+  String get kTotalEarnings => 'Total Earnings';
+
+  @override
+  String get kLatestTransactions => 'Latest Transactions';
+
+  @override
+  String get kAll => 'All';
+
+  @override
+  String get kPending => 'Pending';
+
+  @override
+  String get kPaid => 'Paid';
+
+  @override
+  String get kFilter => 'Filter';
+
+  @override
+  String get kClearFilters => 'Clear filters';
+
+  @override
+  String get kApplyFilters => 'Apply filters';
+
+  @override
+  String get kStatus => 'Status';
+
+  @override
+  String get kWeek => 'Week';
+
+  @override
+  String kFilterValue(String value) {
+    return 'Filter: $value';
+  }
+
+  @override
+  String get kNoWeeks => 'No weeks yet';
+
+  @override
+  String get kNoTransactions => 'No transactions yet';
+
+  @override
+  String get kNoTransactionsMessage =>
+      'Your completed rides and what you earned on them will appear here.';
+
+  @override
   String get kSettings => 'Settings';
 
   @override

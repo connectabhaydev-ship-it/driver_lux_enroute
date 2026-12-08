@@ -6,6 +6,12 @@ Newest first. One entry per decision: what, why, date.
 - There is no driver vehicle endpoint (`PUT /api/vehicle` is admin-only vehicle categories), so Settings → Vehicle Details saves through the profile update, sending only the changed fields and the newly picked images (uploaded first). Nothing changed → the screen just closes.
 - The sign-up `VehicleDetailsBloc` (auth) gets `ProfileUseCase` (settings) for this, so one screen and one bloc serve both modes. The API doc doesn't say whether a vehicle change needs admin re-approval; the response driver is merged into the session as is.
 
+## 2026-12-08 — Earnings: latest week, response models
+- Total Earnings = the selected week's details `totalDriverAmount` (then the summary's `totalAmount`, then the sum of its rides' `driverAmount`), not an all-time sum: payouts are weekly and no all-time endpoint exists.
+- The summary arrives **oldest first**; `EarningsWeekModel.listFromJson` (API and cache) sorts weeks newest first by the start day parsed from `weekString` (`MMM dd yyyy to MMM dd yyyy`, `AppConstants.payoutWeek…`), so "latest" = first.
+- The filter sheet opens on the root navigator so it covers the dashboard's bottom nav bar.
+- Models follow real responses: summary items read every field (`totalAmount`, `paidAmount`, `pendingAmount`, `totalBookings`, `transferDate`, `status`, `weekString`); `bookingList` items are full booking documents, parsed in full and grouped (`RideFare`, `RidePayment`, `RideCancellation`, `RideDispatch`, `RideVehicle`). Not read: `_id` (= `bookingId`), the GeoJSON `…LocationPoint` copies and `__v`.
+
 ## 2026-12-08 — Welcome skipped; signed-out drivers land on Login
 - The API has social login for customers only (`/api/auth/social/login`: OTP type `UR`, referral code, no driver documents), so the Welcome screen's Google/Apple buttons have nothing to call. Signed-out drivers go to `AuthRoutes.signedOutHome` (Login); Welcome's code and route stay registered (`TODO(welcome)`).
 

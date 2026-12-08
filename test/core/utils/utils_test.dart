@@ -25,6 +25,22 @@ void main() {
   });
 
   group('DateTimeUtils', () {
+    test('formatDayRange: one year once, both when they differ', () {
+      expect(
+        DateTimeUtils.formatDayRange(
+          DateTime(2026, 9, 28),
+          DateTime(2026, 10, 4),
+        ),
+        'Sep 28 – Oct 4, 2026',
+      );
+      expect(
+        DateTimeUtils.formatDayRange(
+          DateTime(2026, 12, 28),
+          DateTime(2027, 1, 3),
+        ),
+        'Dec 28, 2026 – Jan 3, 2027',
+      );
+    });
     test('formatSeconds / formatDuration', () {
       expect(DateTimeUtils.formatSeconds(65), '01:05');
       expect(

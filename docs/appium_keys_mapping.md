@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**126 keys** · 8 of them are key builders that end with an id (shown as `<id>`).
+**144 keys** · 11 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -26,6 +26,23 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `auth_vehicleDetails_saveButton` | Auth | Vehicle details (sign-up step 3) | "Save Changes" (Settings → Vehicle Details) | `AppButton` | tap | `AuthWidgetKeys.vehicleDetailsSaveButton` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `dashboard_shell_page` | Dashboard | Dashboard shell | Page root | `Scaffold` | wait | `DashboardWidgetKeys.page` | `lib/features/dashboard/presentation/screens/dashboard_shell.dart` |
 | 2026-12-08 | added | `earnings_earnings_page` | Earnings | Earnings | Page root | `Scaffold` | wait | `EarningsWidgetKeys.page` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_filterButton` | Earnings | Earnings | Filter action (opens the filter sheet) | `AppTextLink` | tap | `EarningsWidgetKeys.filterButton` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_scrollView` | Earnings | Earnings | Scrollable content | `CustomScrollView` | scroll | `EarningsWidgetKeys.scrollView` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_totalEarningsText` | Earnings | Earnings | Total earnings amount | `Text` | read | `EarningsWidgetKeys.totalEarningsText` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_latestTransactionsTitle` | Earnings | Earnings | "Latest Transactions" title (latest week with rides only) | `Text` | read | `EarningsWidgetKeys.latestTransactionsTitle` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_weekSummary` | Earnings | Earnings | Selected week and filter (opens the filter sheet) | `EarningsWeekSummary` | tap | `EarningsWidgetKeys.weekSummary` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_selectedWeekText` | Earnings | Earnings | Selected week's dates | `Text` | read | `EarningsWidgetKeys.selectedWeekText` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_selectedFilterText` | Earnings | Earnings | Applied status filter ("Filter: All") | `Text` | read | `EarningsWidgetKeys.selectedFilterText` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_weekStatusBadge` | Earnings | Earnings | Selected week's payout status (Paid / Pending) | `AppToneBadge` | read | `EarningsWidgetKeys.weekStatusBadge` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_emptyState` | Earnings | Earnings | No transactions yet | `AppEmptyState` | read | `EarningsWidgetKeys.emptyState` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_transactionCard_<id>` | Earnings | Earnings | Transaction card by booking id | `EarningsTransactionCard` | read | `EarningsWidgetKeys.transactionCard(String id)` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_transactionAmountText_<id>` | Earnings | Earnings | Transaction amount by booking id | `Text` | read | `EarningsWidgetKeys.transactionAmountText(String id)` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_sheet` | Earnings | Filter sheet | Sheet root | `EarningsFilterSheet` | wait | `EarningsWidgetKeys.filterSheet` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_clearFiltersButton` | Earnings | Filter sheet | "Clear filters" (only when a filter is applied) | `AppTextLink` | tap | `EarningsWidgetKeys.clearFiltersButton` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_weekList` | Earnings | Filter sheet | Week chips row (scrolls horizontally) | `SingleChildScrollView` | scroll | `EarningsWidgetKeys.weekList` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_weekChip_<week>` | Earnings | Filter sheet | Week chip by weekString | `AppChip` | tap | `EarningsWidgetKeys.weekChip(String week)` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_applyFiltersButton` | Earnings | Filter sheet | "Apply filters" | `AppButton` | tap | `EarningsWidgetKeys.applyFiltersButton` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
+| 2026-12-08 | added | `earnings_filterSheet_noWeeksText` | Earnings | Filter sheet | "No weeks yet" | `Text` | read | `EarningsWidgetKeys.noWeeksText` | `lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart` |
 | 2026-12-08 | added | `history_history_page` | History | History | Page root | `Scaffold` | wait | `HistoryWidgetKeys.page` | `lib/features/history/presentation/screens/history_screen.dart` |
 | 2026-12-08 | added | `rides_upcomingRides_page` | Rides | Upcoming Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.page` | `lib/features/rides/presentation/screens/upcoming_rides_screen.dart` |
 | 2026-12-08 | added | `settings_settings_page` | Settings | Settings | Page root | `Scaffold` | wait | `SettingsWidgetKeys.page` | `lib/features/settings/presentation/screens/settings_screen.dart` |
@@ -438,6 +455,31 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
 | Page root | `Scaffold` | wait | `earnings_earnings_page` | `EarningsWidgetKeys.page` |
+| Filter action (opens the filter sheet) | `AppTextLink` | tap | `earnings_earnings_filterButton` | `EarningsWidgetKeys.filterButton` |
+| Scrollable content | `CustomScrollView` | scroll | `earnings_earnings_scrollView` | `EarningsWidgetKeys.scrollView` |
+| Total earnings amount | `Text` | read | `earnings_earnings_totalEarningsText` | `EarningsWidgetKeys.totalEarningsText` |
+| "Latest Transactions" title (latest week with rides only) | `Text` | read | `earnings_earnings_latestTransactionsTitle` | `EarningsWidgetKeys.latestTransactionsTitle` |
+| Selected week and filter (opens the filter sheet) | `EarningsWeekSummary` | tap | `earnings_earnings_weekSummary` | `EarningsWidgetKeys.weekSummary` |
+| Selected week's dates | `Text` | read | `earnings_earnings_selectedWeekText` | `EarningsWidgetKeys.selectedWeekText` |
+| Applied status filter ("Filter: All") | `Text` | read | `earnings_earnings_selectedFilterText` | `EarningsWidgetKeys.selectedFilterText` |
+| Selected week's payout status (Paid / Pending) | `AppToneBadge` | read | `earnings_earnings_weekStatusBadge` | `EarningsWidgetKeys.weekStatusBadge` |
+| No transactions yet | `AppEmptyState` | read | `earnings_earnings_emptyState` | `EarningsWidgetKeys.emptyState` |
+| Transaction card by booking id | `EarningsTransactionCard` | read | `earnings_earnings_transactionCard_<id>` | `EarningsWidgetKeys.transactionCard(String id)` |
+| Transaction amount by booking id | `Text` | read | `earnings_earnings_transactionAmountText_<id>` | `EarningsWidgetKeys.transactionAmountText(String id)` |
+
+### Filter sheet
+
+`lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Sheet root | `EarningsFilterSheet` | wait | `earnings_filterSheet_sheet` | `EarningsWidgetKeys.filterSheet` |
+| "Clear filters" (only when a filter is applied) | `AppTextLink` | tap | `earnings_filterSheet_clearFiltersButton` | `EarningsWidgetKeys.clearFiltersButton` |
+| All / Pending / Paid status (options: `common_segmentedControl_option_<all | `pending` | paid>`) | AppSegmentedControl | tap | added 2026-12-08 | `earnings_filterSheet_statusSegmented` | `EarningsWidgetKeys.statusSegmented` |
+| Week chips row (scrolls horizontally) | `SingleChildScrollView` | scroll | `earnings_filterSheet_weekList` | `EarningsWidgetKeys.weekList` |
+| Week chip by weekString | `AppChip` | tap | `earnings_filterSheet_weekChip_<week>` | `EarningsWidgetKeys.weekChip(String week)` |
+| "Apply filters" | `AppButton` | tap | `earnings_filterSheet_applyFiltersButton` | `EarningsWidgetKeys.applyFiltersButton` |
+| "No weeks yet" | `Text` | read | `earnings_filterSheet_noWeeksText` | `EarningsWidgetKeys.noWeeksText` |
 
 ## History
 

@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
 
+import '../constants/constants.dart';
+
 @immutable
 abstract final class DateTimeUtils {
   const DateTimeUtils._();
@@ -23,6 +25,16 @@ abstract final class DateTimeUtils {
   /// Formats [date] with an `intl` [pattern] in [locale] (default: current Intl locale).
   static String format(DateTime date, String pattern, {String? locale}) =>
       DateFormat(pattern, locale).format(date);
+
+  /// A day range: `Sep 28 – Oct 4, 2026`, with both years when they differ
+  /// (`Dec 28, 2026 – Jan 3, 2027`).
+  static String formatDayRange(DateTime start, DateTime end) {
+    final startPattern = start.year == end.year
+        ? AppConstants.shortDayPattern
+        : AppConstants.shortDayYearPattern;
+    return '${format(start, startPattern)}${AppStrings.rangeSeparator}'
+        '${format(end, AppConstants.shortDayYearPattern)}';
+  }
 
   /// Parses [value] written in an `intl` [pattern]; null if empty or invalid.
   static DateTime? tryParsePattern(String? value, String pattern) =>

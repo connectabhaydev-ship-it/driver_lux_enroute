@@ -21,7 +21,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `OtpField` | One-time code boxes |
 | `ResendCodeTimer` | "Resend code in 00:30" countdown → "Resend code" link |
 | `AppSegmentedControl<T>` | Equal-width options, one selected (Upcoming/Past, Pickup ↔ Hourly) |
-| `AppChip` | Selectable small option (time slots); selected = yellow |
+| `AppChip` | Selectable small option (time slots, earnings weeks); as wide as its label; selected = yellow. Several in a horizontal `SingleChildScrollView` row (`hGapSmd` between) |
 | `AppCheckbox` | Checkbox with optional label (`captionRelaxed` 12/400/18; no press-scale) |
 | `AppTextLink`, `AppRichTextLink` | Text links ("Forgot password?"); text + link ("Don't have an account? Sign Up"); `trailing:` for an arrow ("View trip details ›") |
 | `AppMap` + `AppMapMarker` (`core/widgets/maps`) | Every map (Google Maps): pickup/drop-off pins (yellow/black marker images), black route line, fits them in view; `padding:` for overlays; `onCameraIdle` for a centre-pin picker; `onFocus:` adds `MapFocusButton` (bottom-right, centres on the customer). Takes `GeoPoint`s, never package types |
@@ -54,11 +54,12 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppRadio` (`core/widgets/radio_buttons`) | Display-only radio circle (black dot when selected) for a selectable row's trailing; the row handles the tap |
 | `AppOptionSheet.show<T>` + `AppOption` (`core/widgets/bottom_sheets`) | Short list of options in a modal sheet (title, selected bold); returns the value. Used by the hours picker |
 | `CountryPickerSheet.show` (`core/widgets/bottom_sheets`) | Searchable country list from `CountryPhones` (`core/constants`); opened by `PhoneField` |
-| `AppScaffold` | Screen shell: padding, optional scroll, pinned bottom action, bottom nav; `background` (full bleed behind the bars), `overlayStyle`, `safeTop`, `centered` (body centred vertically, still scrolls) |
+| `AppScaffold` | Screen shell: padding, optional scroll, pinned bottom action, bottom nav; `background` (full bleed behind the bars), `overlayStyle`, `safeTop`, `safeBottom` + `extendBody` (content under a frosted nav), `centered` (body centred vertically, still scrolls) |
 | `AppSystemUi` | System bar styles (`light`/`dark`, transparent status + navigation bars); use instead of `SystemUiOverlayStyle.light/dark` |
-| `AppBottomNavBar` | Floating black bottom bar: optional `leading` logo (LUX image, pill included), icon-only tabs (active white, others dimmed) |
+| `AppBottomNavBar` | Floating black bottom bar: optional `leading` logo (LUX image, pill included), icon-only tabs (active white, others dimmed); frosted (blurred, translucent) strip around it, host sets `extendBody` |
 | `AppAppBar` | Screen app bar: back circle, title, actions (⋮, +, "Edit"); `centerTitle` for tab screens |
 | `AppScreenHeader` | Screen title + gray subtitle ("Welcome back" / "Sign in to …"). The only place title/subtitle styles live: never restyle them per screen. `textAlign: center`, `gap`, `titleKey` / `subtitleKey` for success screens |
 | `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides") |
 | `AppDividerText` | "OR" / "or continue with" separators (with or without lines) |
+| `AppSectionCard` | Light-gray rounded box with a hairline border grouping card content (earnings transaction card; customer `TripSection` look) |
 | `UniversalImage`, `CommonDivider` | Images from any source; divider |

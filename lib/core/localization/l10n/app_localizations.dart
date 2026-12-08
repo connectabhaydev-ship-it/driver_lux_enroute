@@ -745,6 +745,90 @@ abstract class AppLocalizations {
   /// **'Earnings'**
   String get kEarnings;
 
+  /// No description provided for @kTotalEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Earnings'**
+  String get kTotalEarnings;
+
+  /// No description provided for @kLatestTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Transactions'**
+  String get kLatestTransactions;
+
+  /// No description provided for @kAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get kAll;
+
+  /// No description provided for @kPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get kPending;
+
+  /// No description provided for @kPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get kPaid;
+
+  /// No description provided for @kFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get kFilter;
+
+  /// No description provided for @kClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get kClearFilters;
+
+  /// No description provided for @kApplyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get kApplyFilters;
+
+  /// No description provided for @kStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get kStatus;
+
+  /// No description provided for @kWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get kWeek;
+
+  /// Under the selected week on Earnings: the applied status filter (All / Pending / Paid).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter: {value}'**
+  String kFilterValue(String value);
+
+  /// No description provided for @kNoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'No weeks yet'**
+  String get kNoWeeks;
+
+  /// No description provided for @kNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get kNoTransactions;
+
+  /// No description provided for @kNoTransactionsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your completed rides and what you earned on them will appear here.'**
+  String get kNoTransactionsMessage;
+
   /// No description provided for @kSettings.
   ///
   /// In en, this message translates to:

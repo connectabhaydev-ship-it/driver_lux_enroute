@@ -28,6 +28,10 @@ class DashboardShell extends StatelessWidget {
       padded: false,
       // Tabs own their top inset.
       safeTop: false,
+      // Tab content scrolls under the frosted nav bar; each tab's scroll
+      // view pads by `context.bottomInset`.
+      safeBottom: false,
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: AppBottomNavBar(
         leading: UniversalImage(

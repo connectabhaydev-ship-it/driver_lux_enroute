@@ -12,7 +12,7 @@ Build the driver screens from the design (screenshots in `assets/design_referenc
 - [x] **dashboard** (`plans/dashboard_plan.md`, shell done 2026-12-08): floating bottom nav shell (LUX logo, then Rides, Earnings, History, Settings tabs), driver-styled `AppBottomNavBar`. Tab screens are empty until their designs.
 - [ ] **ride_request**: Pick & Drop Ride (map, pickup / drop-off, note, kids booster seat, Accept / Cancel). API: Accept / reject / cancel assignment.
 - [ ] **rides**: Upcoming Rides list (route card, date, Cancel). API: Booking list.
-- [ ] **earnings**: total earnings banner + latest transactions. API: Driver Payments weekly summary.
+- [x] **earnings** (`plans/earnings_plan.md`, integrated 2026-12-08; response models provisional): latest week's total + its rides. API: Driver Payments weekly summary → details.
 - [ ] **history**: Ongoing / Completed / Cancelled tabs (`AppSegmentedControl`), route card + price + status. API: Booking list.
 - [ ] **settings**: Settings header (avatar, name, email), menu (Driver Details, Vehicle Details, Disclaimer, Terms and Conditions, Delete Account, Logout), Delete Account and Logout dialogs. Driver Details view/edit (UI done 2026-12-08, ported from the customer `PersonalDetailsScreen`; save TODO) and Vehicle Details view/edit (replace document images). API: Get / Update driver profile, Delete my account, Logout.
 

@@ -17,6 +17,9 @@ abstract final class AppStrings {
   /// Cut-off mark for text drawn on a canvas (map labels).
   static const String ellipsis = '…';
 
+  /// Between the two ends of a date range (`Sep 28 – Oct 4, 2026`).
+  static const String rangeSeparator = ' – ';
+
   /// Masked card number before the last four digits.
   static const String maskedCardPrefix = 'xxxx-xxxx-xxxx-';
 

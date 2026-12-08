@@ -31,6 +31,14 @@ abstract final class AppConstants {
   /// (`MM-DD-YYYY`).
   static const String driverDocumentDatePattern = 'MM-dd-yyyy';
 
+  /// Driver payout weeks (`weekString`): `Sep 28 2026 to Oct 04 2026`.
+  static const String payoutWeekDatePattern = 'MMM dd yyyy';
+  static const String payoutWeekSeparator = ' to ';
+
+  /// Short dates shown in the UI: `Sep 28` and `Sep 28, 2026`.
+  static const String shortDayPattern = 'MMM d';
+  static const String shortDayYearPattern = 'MMM d, yyyy';
+
   /// How far ahead a document expiry date can be picked.
   static const int documentExpiryMaxYears = 20;
 

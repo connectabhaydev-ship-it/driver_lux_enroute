@@ -1,14 +1,18 @@
 import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
 
+import '../constants/app_constants.dart';
+
 @immutable
 abstract final class CurrencyUtils {
   const CurrencyUtils._();
 
-  /// `format(80, currencyCode: 'USD')` → `$80`; `80.5` → `$80.50`.
+  /// `format(80)` → `$80`; `80.5` → `$80.50`. The currency defaults to the
+  /// app's single [AppConstants.currencyCode]; pass [currencyCode] only when
+  /// the API sends one for that amount.
   static String format(
     num amount, {
-    required String currencyCode,
+    String currencyCode = AppConstants.currencyCode,
     String? locale,
   }) => NumberFormat.simpleCurrency(
     name: currencyCode,

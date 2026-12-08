@@ -15,4 +15,82 @@ abstract final class EarningsWidgetKeys {
   // ── Screen: Earnings | lib/features/earnings/presentation/screens/earnings_screen.dart
   /// Page root | Scaffold | wait | added 2026-12-08
   static const page = ValueKey<String>('earnings_earnings_page');
+
+  /// Filter action (opens the filter sheet) | AppTextLink | tap | added 2026-12-08
+  static const filterButton = ValueKey<String>(
+    'earnings_earnings_filterButton',
+  );
+
+  /// Scrollable content | CustomScrollView | scroll | added 2026-12-08
+  static const scrollView = ValueKey<String>('earnings_earnings_scrollView');
+
+  /// Total earnings amount | Text | read | added 2026-12-08
+  static const totalEarningsText = ValueKey<String>(
+    'earnings_earnings_totalEarningsText',
+  );
+
+  /// "Latest Transactions" title (latest week with rides only) | Text | read | added 2026-12-08
+  static const latestTransactionsTitle = ValueKey<String>(
+    'earnings_earnings_latestTransactionsTitle',
+  );
+
+  /// Selected week and filter (opens the filter sheet) | EarningsWeekSummary | tap | added 2026-12-08
+  static const weekSummary = ValueKey<String>('earnings_earnings_weekSummary');
+
+  /// Selected week's dates | Text | read | added 2026-12-08
+  static const selectedWeekText = ValueKey<String>(
+    'earnings_earnings_selectedWeekText',
+  );
+
+  /// Applied status filter ("Filter: All") | Text | read | added 2026-12-08
+  static const selectedFilterText = ValueKey<String>(
+    'earnings_earnings_selectedFilterText',
+  );
+
+  /// Selected week's payout status (Paid / Pending) | AppToneBadge | read | added 2026-12-08
+  static const weekStatusBadge = ValueKey<String>(
+    'earnings_earnings_weekStatusBadge',
+  );
+
+  /// No transactions yet | AppEmptyState | read | added 2026-12-08
+  static const emptyState = ValueKey<String>('earnings_earnings_emptyState');
+
+  /// Transaction card by booking id | EarningsTransactionCard | read | added 2026-12-08
+  static ValueKey<String> transactionCard(String id) =>
+      ValueKey<String>('earnings_earnings_transactionCard_$id');
+
+  /// Transaction amount by booking id | Text | read | added 2026-12-08
+  static ValueKey<String> transactionAmountText(String id) =>
+      ValueKey<String>('earnings_earnings_transactionAmountText_$id');
+
+  // ── Screen: Filter sheet | lib/features/earnings/presentation/widgets/earnings_filter_sheet.dart
+  /// Sheet root | EarningsFilterSheet | wait | added 2026-12-08
+  static const filterSheet = ValueKey<String>('earnings_filterSheet_sheet');
+
+  /// "Clear filters" (only when a filter is applied) | AppTextLink | tap | added 2026-12-08
+  static const clearFiltersButton = ValueKey<String>(
+    'earnings_filterSheet_clearFiltersButton',
+  );
+
+  /// All / Pending / Paid status (options: `common_segmentedControl_option_<all|pending|paid>`) | AppSegmentedControl | tap | added 2026-12-08
+  static const statusSegmented = ValueKey<String>(
+    'earnings_filterSheet_statusSegmented',
+  );
+
+  /// Week chips row (scrolls horizontally) | SingleChildScrollView | scroll | added 2026-12-08
+  static const weekList = ValueKey<String>('earnings_filterSheet_weekList');
+
+  /// Week chip by weekString | AppChip | tap | added 2026-12-08
+  static ValueKey<String> weekChip(String week) =>
+      ValueKey<String>('earnings_filterSheet_weekChip_$week');
+
+  /// "Apply filters" | AppButton | tap | added 2026-12-08
+  static const applyFiltersButton = ValueKey<String>(
+    'earnings_filterSheet_applyFiltersButton',
+  );
+
+  /// "No weeks yet" | Text | read | added 2026-12-08
+  static const noWeeksText = ValueKey<String>(
+    'earnings_filterSheet_noWeeksText',
+  );
 }

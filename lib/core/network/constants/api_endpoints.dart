@@ -61,6 +61,15 @@ abstract final class ApiEndpoints {
   /// `GET` previews the cancellation charges, `POST` cancels.
   static const String cancelBooking = '/api/booking/cancel';
 
+  // ── Driver payments ──
+  /// `GET`: the driver's totals per week (`status` filter optional).
+  static const String driverWeeklySummary =
+      '/api/driver/payment/weekly/summary';
+
+  /// `GET`: the rides in one week (`weekString` from the summary).
+  static const String driverWeeklyDetails =
+      '/api/driver/payment/weekly/details';
+
   // ── File upload (public) ──
   static const String imageUpload = '/api/s3upload/image-upload';
 
