@@ -131,6 +131,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             pageKey: AuthWidgetKeys.signUpPage,
             title: l10n.kCreateYourAccount,
             subtitle: l10n.kCreateAccountSubtitle,
+            showBack: false,
             children: [
               Center(
                 child: ValueListenableBuilder<String?>(
