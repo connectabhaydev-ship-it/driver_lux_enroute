@@ -3,6 +3,7 @@ import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/screens/history_screen.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride_fare.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +28,7 @@ void main() {
     dropOff: 'Drop-off',
     scheduledAt: DateTime(2024, 5, 28, 17, 30),
     status: BookingStatus.completed,
-    driverAmount: 80,
+    fare: const RideFare(estimatedAmount: 80),
   );
 
   testWidgets('HistoryWidgetKeys are wired', (tester) async {

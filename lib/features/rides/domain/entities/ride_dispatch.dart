@@ -20,6 +20,7 @@ class RideDispatch extends Equatable {
     this.rejectedDriverIds = const [],
     this.round = 0,
     this.nextRoundAt,
+    this.releaseHistory = const [],
   });
 
   final String? driverId;
@@ -44,6 +45,10 @@ class RideDispatch extends Equatable {
   final int round;
   final DateTime? nextRoundAt;
 
+  /// `driverReleaseHistory`: drivers who gave the ride back. Raw maps (no
+  /// example of an entry yet).
+  final List<Map<String, dynamic>> releaseHistory;
+
   /// This dispatch with the driver's answer set to [status].
   RideDispatch withDriverStatus(DriverStatus status) => RideDispatch(
     driverId: driverId,
@@ -58,6 +63,7 @@ class RideDispatch extends Equatable {
     rejectedDriverIds: rejectedDriverIds,
     round: round,
     nextRoundAt: nextRoundAt,
+    releaseHistory: releaseHistory,
   );
 
   @override
@@ -74,5 +80,6 @@ class RideDispatch extends Equatable {
     rejectedDriverIds,
     round,
     nextRoundAt,
+    releaseHistory,
   ];
 }

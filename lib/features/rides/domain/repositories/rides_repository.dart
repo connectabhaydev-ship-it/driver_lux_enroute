@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/enums/enums.dart';
+import '../../../../core/services/location_service/geo_point.dart';
 import '../entities/ride_assignment_result.dart';
 import '../entities/ride_page.dart';
 
@@ -19,5 +20,21 @@ abstract class RidesRepository {
   Future<Either<Exception, RideAssignmentResult>> updateAssignment({
     required String rideId,
     required DriverStatus status,
+  });
+
+  /// Moves [rideId] to [status] ([trail] with `completed`); the updated
+  /// booking and the server's readable message.
+  Future<Either<Exception, RideAssignmentResult>> updateRideStatus({
+    required String rideId,
+    required BookingStatus status,
+    List<GeoPoint>? trail,
+  });
+
+  /// Rates the rider of [rideId], or skips it when [rating] is null; the
+  /// server's readable message.
+  Future<Either<Exception, String>> rateRider({
+    required String rideId,
+    int? rating,
+    String? remarks,
   });
 }

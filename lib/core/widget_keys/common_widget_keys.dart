@@ -190,4 +190,9 @@ abstract final class CommonWidgetKeys {
   static const updateAvailableUpdateLaterButton = ValueKey<String>(
     'common_updateAvailable_updateLaterButton',
   );
+
+  // ── Screen: Rating bar | lib/core/widgets/rating/app_rating_bar.dart
+  /// Star by its number (1–5) | PressableContainer | tap | added 2026-12-09
+  static ValueKey<String> ratingStar(int star) =>
+      ValueKey<String>('common_ratingBar_starButton_$star');
 }

@@ -11,6 +11,18 @@ abstract final class AppConstants {
   static const int defaultPage = 1;
   static const int defaultPageSize = 20;
 
+  // Active ride
+  /// Metres the driver moves before the next GPS point of a trip's trail
+  /// (sent on `completed` to compute the miles).
+  static const double rideTrailDistanceFilter = 20;
+
+  // Rating
+  /// Stars on a rating bar (the API takes 0–5).
+  static const int ratingMaxStars = 5;
+
+  /// Lines of the rating remarks field.
+  static const int ratingRemarksLines = 4;
+
   /// Distance from the bottom (px) at which the next page is requested.
   static const double scrollOffset = 100;
 

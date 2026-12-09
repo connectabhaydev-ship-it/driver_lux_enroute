@@ -14,6 +14,11 @@ abstract interface class BaseLocationService {
   /// when none was read yet. Lets a map open straight on it.
   GeoPoint? get cachedLocation;
 
+  /// The device's position as it moves, at least [distanceFilter] metres
+  /// apart (foreground only). Asks for the permission first; ends at once
+  /// when it is refused. Cancel the subscription to stop.
+  Stream<GeoPoint> positions({required double distanceFilter});
+
   /// Asks to turn location on and for the permission when needed (settings
   /// dialog if permanently denied); true when location can be read.
   /// Concurrent callers share one request, so dialogs never stack.

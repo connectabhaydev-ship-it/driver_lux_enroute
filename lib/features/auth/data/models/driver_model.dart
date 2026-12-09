@@ -17,6 +17,7 @@ class DriverModel extends DriverEntity {
     super.mobile,
     super.status,
     super.documents,
+    super.clearedDocuments,
     super.vehicle,
     super.currentLocation,
     super.version,
@@ -42,6 +43,12 @@ class DriverModel extends DriverEntity {
     documents: {
       for (final document in DriverDocument.values)
         document: ?JsonUtils.toText(json[document.apiKey]),
+    },
+    clearedDocuments: {
+      for (final document in DriverDocument.values)
+        if (json[document.apiKey] case final String value
+            when value.trim().isEmpty)
+          document,
     },
     vehicle: DriverVehicleEntity(
       type: VehicleType.fromApi(JsonUtils.toText(json['vehicleType'])),

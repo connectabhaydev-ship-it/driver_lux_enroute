@@ -1,6 +1,7 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
+import 'package:driver_lux_enroute/core/services/location_service/base_location_service.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
@@ -13,9 +14,14 @@ import 'package:driver_lux_enroute/features/rides/domain/entities/ride_rider.dar
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_vehicle.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/args/ride_args.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/rate_rider/rate_rider_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_progress/ride_progress_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_route/ride_route_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_tracking/ride_tracking_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/rate_rider_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_details_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/upcoming_rides_screen.dart';
@@ -32,19 +38,42 @@ void main() {
   setUp(setUpAuthScreens);
   tearDown(getIt.reset);
 
-  void useRepository(FakeRidesRepository repo) => getIt
-    ..unregister<UpcomingRidesCubit>()
-    ..unregister<RideAssignmentCubit>()
-    ..registerFactory(
-      () => UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo)),
-    )
-    ..registerFactory(
-      () => RideAssignmentCubit(ridesUseCase: RidesUseCase(repo)),
-    )
-    ..registerLazySingleton<BaseMapsService>(FakeMapsService.new)
-    ..registerFactoryParam<RideRouteCubit, String, void>(
-      (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
-    );
+  void useRepository(FakeRidesRepository repo) {
+    // Registered by the app's DI only; the test harness may not have them.
+    void drop<T extends Object>() {
+      if (getIt.isRegistered<T>()) getIt.unregister<T>();
+    }
+
+    drop<UpcomingRidesCubit>();
+    drop<RideAssignmentCubit>();
+    drop<RideProgressCubit>();
+    drop<RideTrackingCubit>();
+    drop<RateRiderCubit>();
+    drop<BaseLocationService>();
+    getIt
+      ..registerFactory(
+        () => UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo)),
+      )
+      ..registerFactory(
+        () => RideAssignmentCubit(ridesUseCase: RidesUseCase(repo)),
+      )
+      ..registerLazySingleton<BaseMapsService>(FakeMapsService.new)
+      ..registerFactoryParam<RideRouteCubit, String, void>(
+        (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
+      )
+      ..registerLazySingleton<BaseLocationService>(FakeLocationService.new)
+      ..registerFactoryParam<RideProgressCubit, Ride, void>(
+        (ride, _) =>
+            RideProgressCubit(ride: ride, ridesUseCase: RidesUseCase(repo)),
+      )
+      ..registerFactoryParam<RideTrackingCubit, String, void>(
+        (id, _) => RideTrackingCubit(rideId: id, locationService: getIt()),
+      )
+      ..registerFactoryParam<RateRiderCubit, Ride, void>(
+        (ride, _) =>
+            RateRiderCubit(ride: ride, ridesUseCase: RidesUseCase(repo)),
+      );
+  }
 
   const id = 'b1';
   final ride = Ride(
@@ -293,5 +322,173 @@ void main() {
     expect(find.byKey(RidesWidgetKeys.requestPage), findsNothing);
     expect(find.byKey(RidesWidgetKeys.detailsPage), findsOneWidget);
     expect(find.byKey(RidesWidgetKeys.detailsCancelRideButton), findsNothing);
+  });
+
+  testWidgets('RidesWidgetKeys are wired (Active Ride → Rate Rider)', (
+    tester,
+  ) async {
+    final repo = FakeRidesRepository();
+    useRepository(repo);
+    final accepted = Ride(
+      id: id,
+      ticketId: 'PK1JCFZJ',
+      type: BookingType.pointToPoint,
+      status: BookingStatus.arrived,
+      pickup: 'Pickup',
+      pickupLocation: const GeoPoint(40.75, -73.98),
+      dropOff: 'Drop-off',
+      dropOffLocation: const GeoPoint(40.76, -73.97),
+      scheduledAt: DateTime(2026, 12, 28, 17, 30),
+      createdAt: DateTime(2026, 12, 20, 9),
+      rider: const RideRider(
+        firstName: 'Sam Rider',
+        mobile: '+15550100',
+        avgRating: 4.5,
+      ),
+      dispatch: const RideDispatch(driverStatus: DriverStatus.accept),
+    );
+    final steps = <Ride>[];
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) =>
+                  ActiveRideScreen(ride: accepted, onProgress: steps.add),
+            ),
+            GoRoute(
+              path: RateRiderScreen.routeName,
+              builder: (_, state) =>
+                  RateRiderScreen(ride: (state.extra! as RideArgs).ride),
+            ),
+            GoRoute(
+              path: UpcomingRidesScreen.routeName,
+              builder: (_, _) => const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final key in [
+      RidesWidgetKeys.activePage,
+      RidesWidgetKeys.activeMap,
+      RidesWidgetKeys.activeTitleText,
+      RidesWidgetKeys.activeRiderHeader,
+      RidesWidgetKeys.activeCallButton,
+      RidesWidgetKeys.activeBookingIdText,
+      RidesWidgetKeys.activeBookedOnText,
+      RidesWidgetKeys.activePickupTimeRow,
+      RidesWidgetKeys.activeRouteBox,
+      RidesWidgetKeys.activeStepButton,
+      RidesWidgetKeys.activeCancelLink,
+    ]) {
+      expect(find.byKey(key), findsOneWidget, reason: '$key');
+    }
+
+    // Start Trip: the step reaches the list; no Cancel once on the trip.
+    final step = find.byKey(RidesWidgetKeys.activeStepButton);
+    await tester.ensureVisible(step);
+    await tester.tap(step);
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['status:onTrip:$id']);
+    expect(steps.single.status, BookingStatus.onTrip);
+    expect(find.byKey(RidesWidgetKeys.activeCancelLink), findsNothing);
+
+    // Complete Trip asks first, then Rate Rider replaces Active Ride.
+    await tester.ensureVisible(step);
+    await tester.tap(step);
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.completeTripDialog), findsOneWidget);
+    await tester.tap(find.byKey(RidesWidgetKeys.completeTripConfirmButton));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last, 'status:completed:$id');
+    expect(find.byKey(RidesWidgetKeys.activePage), findsNothing);
+    for (final key in [
+      RidesWidgetKeys.ratePage,
+      RidesWidgetKeys.rateSkipLink,
+      RidesWidgetKeys.rateTitleText,
+      RidesWidgetKeys.rateBookedOnText,
+      RidesWidgetKeys.rateRatingBar,
+      RidesWidgetKeys.rateRiderHeader,
+      RidesWidgetKeys.rateRemarksField,
+      RidesWidgetKeys.rateSubmitButton,
+      CommonWidgetKeys.ratingStar(4),
+    ]) {
+      expect(find.byKey(key), findsOneWidget, reason: '$key');
+    }
+
+    // Four stars and a remark → Submit sends the rating.
+    await tester.tap(find.byKey(CommonWidgetKeys.ratingStar(4)));
+    await tester.enterText(
+      find.byKey(RidesWidgetKeys.rateRemarksField),
+      'Polite',
+    );
+    await tester.tap(find.byKey(RidesWidgetKeys.rateSubmitButton));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last, 'rate:4:$id');
+    expect(find.byKey(RidesWidgetKeys.ratePage), findsNothing);
+  });
+
+  testWidgets('Ride Details shows Go to Ride for an accepted ride', (
+    tester,
+  ) async {
+    useRepository(FakeRidesRepository());
+    await tester.pumpWidget(
+      authApp(
+        RideDetailsScreen(
+          ride: Ride(
+            id: id,
+            status: BookingStatus.scheduled,
+            pickup: 'Pickup',
+            scheduledAt: DateTime(2026, 12, 28, 17, 30),
+            dispatch: const RideDispatch(driverStatus: DriverStatus.accept),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.detailsGoToRideButton), findsOneWidget);
+  });
+
+  testWidgets('Upcoming Rides resumes a ride under way, once', (tester) async {
+    final repo = FakeRidesRepository(
+      rides: [
+        Ride(
+          id: id,
+          status: BookingStatus.enRoute,
+          pickup: 'Pickup',
+          scheduledAt: DateTime(2026, 12, 28, 17, 30),
+          dispatch: const RideDispatch(driverStatus: DriverStatus.accept),
+        ),
+      ],
+    );
+    useRepository(repo);
+    final opened = <String>[];
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const UpcomingRidesScreen()),
+            GoRoute(
+              path: ActiveRideScreen.routeName,
+              builder: (_, state) {
+                opened.add((state.extra! as RideArgs).ride.id);
+                return const SizedBox.shrink();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(opened, [id]);
   });
 }

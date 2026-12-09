@@ -4,6 +4,8 @@ import 'package:meta/meta.dart';
 import '../../../core/services/navigation_service/router.dart';
 import '../../../injection_container.dart';
 import 'args/ride_args.dart';
+import 'screens/active_ride_screen.dart';
+import 'screens/rate_rider_screen.dart';
 import 'screens/ride_details_screen.dart';
 import 'screens/ride_request_screen.dart';
 import 'screens/upcoming_rides_screen.dart';
@@ -21,7 +23,11 @@ abstract final class RidesRoutes {
       redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
       builder: (_, state) {
         final args = state.extra! as RideArgs;
-        return RideDetailsScreen(ride: args.ride, onAnswer: args.onAnswer);
+        return RideDetailsScreen(
+          ride: args.ride,
+          onAnswer: args.onAnswer,
+          onProgress: args.onProgress,
+        );
       },
     ),
     appRoute(
@@ -30,8 +36,32 @@ abstract final class RidesRoutes {
       redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
       builder: (_, state) {
         final args = state.extra! as RideArgs;
-        return RideRequestScreen(ride: args.ride, onAnswer: args.onAnswer);
+        return RideRequestScreen(
+          ride: args.ride,
+          onAnswer: args.onAnswer,
+          onProgress: args.onProgress,
+        );
       },
+    ),
+    appRoute(
+      path: ActiveRideScreen.path,
+      parentNavigatorKey: navigationService.navigatorStateKey,
+      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      builder: (_, state) {
+        final args = state.extra! as RideArgs;
+        return ActiveRideScreen(
+          ride: args.ride,
+          onProgress: args.onProgress,
+          onAnswer: args.onAnswer,
+        );
+      },
+    ),
+    appRoute(
+      path: RateRiderScreen.path,
+      parentNavigatorKey: navigationService.navigatorStateKey,
+      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      builder: (_, state) =>
+          RateRiderScreen(ride: (state.extra! as RideArgs).ride),
     ),
   ];
 }

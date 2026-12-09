@@ -66,7 +66,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_cancelledByRow',
   );
 
-  /// Cancelled on | AppDetailRow | read | added 2026-12-09
+  /// Cancelled on / Rejected on | AppDetailRow | read | added 2026-12-09
   static const detailsCancelledAtRow = ValueKey<String>(
     'rides_rideDetails_cancelledAtRow',
   );
@@ -146,6 +146,11 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> detailsFareRow(String key) =>
       ValueKey<String>('rides_rideDetails_fareRow_$key');
 
+  /// Go to Ride (opens Active Ride) | AppButton | tap | added 2026-12-09
+  static const detailsGoToRideButton = ValueKey<String>(
+    'rides_rideDetails_goToRideButton',
+  );
+
   // ── Screen: Cancel ride dialog | lib/features/rides/presentation/widgets/cancel_ride_dialog.dart
   /// Dialog root | AppDialog | wait | added 2026-12-09
   static const cancelDialog = ValueKey<String>('rides_cancelRide_dialog');
@@ -210,5 +215,97 @@ abstract final class RidesWidgetKeys {
   /// Reject | AppTextLink | tap | added 2026-12-09
   static const requestRejectLink = ValueKey<String>(
     'rides_rideRequest_rejectLink',
+  );
+
+  // ── Screen: Active Ride | lib/features/rides/presentation/screens/active_ride_screen.dart
+  /// Page root | Scaffold | wait | added 2026-12-09
+  static const activePage = ValueKey<String>('rides_activeRide_page');
+
+  /// Map with route and driver position | AppMap | read | added 2026-12-09
+  static const activeMap = ValueKey<String>('rides_activeRide_map');
+
+  /// Ride type title | Text | read | added 2026-12-09
+  static const activeTitleText = ValueKey<String>('rides_activeRide_titleText');
+
+  /// Rider photo, name and rating | RideRiderHeader | read | added 2026-12-09
+  static const activeRiderHeader = ValueKey<String>(
+    'rides_activeRide_riderHeader',
+  );
+
+  /// Call rider | AppCircleButton | tap | added 2026-12-09
+  static const activeCallButton = ValueKey<String>(
+    'rides_activeRide_callButton',
+  );
+
+  /// Booking ID | Text | read | added 2026-12-09
+  static const activeBookingIdText = ValueKey<String>(
+    'rides_activeRide_bookingIdText',
+  );
+
+  /// Booked on | Text | read | added 2026-12-09
+  static const activeBookedOnText = ValueKey<String>(
+    'rides_activeRide_bookedOnText',
+  );
+
+  /// Pickup time | AppDetailRow | read | added 2026-12-09
+  static const activePickupTimeRow = ValueKey<String>(
+    'rides_activeRide_pickupTimeRow',
+  );
+
+  /// Pickup and drop-off | RouteCard | read | added 2026-12-09
+  static const activeRouteBox = ValueKey<String>('rides_activeRide_routeBox');
+
+  /// Next step (Enroute / Arrived / Start Trip / Complete Trip) | AppButton | tap, read | added 2026-12-09
+  static const activeStepButton = ValueKey<String>(
+    'rides_activeRide_stepButton',
+  );
+
+  /// Cancel ride | AppTextLink | tap | added 2026-12-09
+  static const activeCancelLink = ValueKey<String>(
+    'rides_activeRide_cancelLink',
+  );
+
+  // ── Screen: Complete trip dialog | lib/features/rides/presentation/screens/active_ride_screen.dart
+  /// Dialog root | AppDialog | wait | added 2026-12-09
+  static const completeTripDialog = ValueKey<String>(
+    'rides_completeTrip_dialog',
+  );
+
+  /// Yes, Complete | AppButton | tap | added 2026-12-09
+  static const completeTripConfirmButton = ValueKey<String>(
+    'rides_completeTrip_confirmButton',
+  );
+
+  // ── Screen: Rate Rider | lib/features/rides/presentation/screens/rate_rider_screen.dart
+  /// Page root | Scaffold | wait | added 2026-12-09
+  static const ratePage = ValueKey<String>('rides_rateRider_page');
+
+  /// Skip | AppTextLink | tap | added 2026-12-09
+  static const rateSkipLink = ValueKey<String>('rides_rateRider_skipLink');
+
+  /// Your ride is complete! | Text | read | added 2026-12-09
+  static const rateTitleText = ValueKey<String>('rides_rateRider_titleText');
+
+  /// Booked on | Text | read | added 2026-12-09
+  static const rateBookedOnText = ValueKey<String>(
+    'rides_rateRider_bookedOnText',
+  );
+
+  /// Stars | AppRatingBar | tap | added 2026-12-09
+  static const rateRatingBar = ValueKey<String>('rides_rateRider_ratingBar');
+
+  /// Rider photo, name and rating | RideRiderHeader | read | added 2026-12-09
+  static const rateRiderHeader = ValueKey<String>(
+    'rides_rateRider_riderHeader',
+  );
+
+  /// Feedback | CustomFormField | type | added 2026-12-09
+  static const rateRemarksField = ValueKey<String>(
+    'rides_rateRider_remarksField',
+  );
+
+  /// Submit | AppButton | tap | added 2026-12-09
+  static const rateSubmitButton = ValueKey<String>(
+    'rides_rateRider_submitButton',
   );
 }

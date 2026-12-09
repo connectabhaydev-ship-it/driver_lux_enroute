@@ -29,37 +29,39 @@ class RideRouteMap extends StatelessWidget {
               getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
           child: BlocBuilder<RideRouteCubit, List<GeoPoint>>(
             builder: (context, route) =>
-                AppMap(markers: _markers(context), route: route),
+                AppMap(markers: rideMarkers(context, ride), route: route),
           ),
         ),
       ),
     );
   }
+}
 
-  List<AppMapMarker> _markers(BuildContext context) {
-    final l10n = context.l10n;
-    final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
-    if (pickup == null || dropOff == null) {
-      return [
-        if (pickup ?? dropOff case final point?)
-          AppMapMarker(
-            point: point,
-            type: AppMapMarkerType.location,
-            label: pickup != null ? l10n.kPickupCaption : l10n.kDropOffCaption,
-          ),
-      ];
-    }
+/// The pickup ring and drop-off dot of [ride], each with its caption chip,
+/// or the location pin when only one end is known. Shared by every ride map.
+List<AppMapMarker> rideMarkers(BuildContext context, Ride ride) {
+  final l10n = context.l10n;
+  final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
+  if (pickup == null || dropOff == null) {
     return [
-      AppMapMarker(
-        point: pickup,
-        type: AppMapMarkerType.pickup,
-        label: l10n.kPickupCaption,
-      ),
-      AppMapMarker(
-        point: dropOff,
-        type: AppMapMarkerType.dropOff,
-        label: l10n.kDropOffCaption,
-      ),
+      if (pickup ?? dropOff case final point?)
+        AppMapMarker(
+          point: point,
+          type: AppMapMarkerType.location,
+          label: pickup != null ? l10n.kPickupCaption : l10n.kDropOffCaption,
+        ),
     ];
   }
+  return [
+    AppMapMarker(
+      point: pickup,
+      type: AppMapMarkerType.pickup,
+      label: l10n.kPickupCaption,
+    ),
+    AppMapMarker(
+      point: dropOff,
+      type: AppMapMarkerType.dropOff,
+      label: l10n.kDropOffCaption,
+    ),
+  ];
 }

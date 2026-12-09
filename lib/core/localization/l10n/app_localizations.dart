@@ -913,29 +913,29 @@ abstract class AppLocalizations {
   /// **'View ride details'**
   String get kViewTripDetails;
 
-  /// No description provided for @kDriverPending.
+  /// No description provided for @kTripAccepted.
   ///
   /// In en, this message translates to:
-  /// **'Driver pending'**
-  String get kDriverPending;
+  /// **'Accepted'**
+  String get kTripAccepted;
 
-  /// No description provided for @kDriverAssigned.
+  /// No description provided for @kTripEnRoute.
   ///
   /// In en, this message translates to:
-  /// **'Driver assigned'**
-  String get kDriverAssigned;
+  /// **'On the way to pickup'**
+  String get kTripEnRoute;
 
-  /// No description provided for @kDriverEnRoute.
+  /// No description provided for @kTripArrived.
   ///
   /// In en, this message translates to:
-  /// **'Driver on the way'**
-  String get kDriverEnRoute;
+  /// **'At pickup'**
+  String get kTripArrived;
 
-  /// No description provided for @kDriverArrived.
+  /// No description provided for @kTripRejected.
   ///
   /// In en, this message translates to:
-  /// **'Driver arrived'**
-  String get kDriverArrived;
+  /// **'Rejected'**
+  String get kTripRejected;
 
   /// No description provided for @kTripOnTrip.
   ///
@@ -2413,6 +2413,12 @@ abstract class AppLocalizations {
   /// **'Cancelled on'**
   String get kCancelledOn;
 
+  /// Ride Details: when the driver rejected the ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected on'**
+  String get kRejectedOn;
+
   /// Ride Details: Reason.
   ///
   /// In en, this message translates to:
@@ -2484,6 +2490,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ride request rejected'**
   String get kRideRejected;
+
+  /// Active Ride: button that tells the rider the driver is on the way.
+  ///
+  /// In en, this message translates to:
+  /// **'Enroute'**
+  String get kEnroute;
+
+  /// Active Ride: button pressed on reaching the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get kArrived;
+
+  /// Active Ride: button that starts the trip once the rider is on board.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Trip'**
+  String get kStartTrip;
+
+  /// Active Ride: button (and confirm dialog title) that ends the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Trip'**
+  String get kCompleteTrip;
+
+  /// Active Ride: Complete Trip confirmation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to complete this trip? The rider will be charged the final fare.'**
+  String get kCompleteTripMessage;
+
+  /// Active Ride: confirms completing the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Complete'**
+  String get kYesComplete;
+
+  /// Active Ride: toast after Enroute, when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on your way'**
+  String get kRideEnRouteDone;
+
+  /// Active Ride: toast after Arrived, when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as arrived'**
+  String get kRideArrivedDone;
+
+  /// Active Ride: toast after Start Trip, when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started'**
+  String get kRideStartedDone;
+
+  /// Active Ride: toast after Complete Trip, when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip completed'**
+  String get kRideCompletedDone;
+
+  /// Active Ride: fallback toast after a ride status change.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride updated'**
+  String get kRideUpdated;
+
+  /// Active Ride: call button tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Call rider'**
+  String get kCallRider;
+
+  /// Active Ride: toast when the phone app could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the call'**
+  String get kCouldNotCall;
+
+  /// Active Ride: label of the date the ride was booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked On'**
+  String get kBookedOn;
+
+  /// Active Ride: label of the scheduled pickup time.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup time'**
+  String get kPickupTime;
+
+  /// Ride Details: opens Active Ride for an accepted ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Ride'**
+  String get kGoToRide;
+
+  /// Rate Rider: card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ride is complete!'**
+  String get kRideComplete;
+
+  /// Rate Rider: when the ride was booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked on: {date}'**
+  String kBookedOnDate(String date);
+
+  /// Rate Rider: card message.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the rider based on your experience on this ride.'**
+  String get kRateRiderMessage;
+
+  /// Rating bar: star tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String kRateStars(int count);
+
+  /// Rate Rider: remarks field title.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Feedback and Suggestion'**
+  String get kFeedbackTitle;
+
+  /// Rate Rider: skips rating the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get kSkip;
+
+  /// Rate Rider: sends the rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get kSubmit;
+
+  /// Rate Rider: toast after the rating is sent, when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your feedback'**
+  String get kRatingSubmitted;
 }
 
 class _AppLocalizationsDelegate

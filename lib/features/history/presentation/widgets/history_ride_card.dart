@@ -9,22 +9,25 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../rides/domain/entities/ride.dart';
 
 /// A ride on a History tab: route, pickup time, the ride's status (when
-/// [showStatus]; design: Completed / Cancelled tabs only) and the driver's
-/// amount (hidden until the server sets one).
+/// [showStatus]; design: Completed / Cancelled tabs only) and the ride's
+/// total from the fare breakdown (else the estimate; hidden without either). Tapping it calls [onTap]
+/// (the History screen opens Ride Details).
 class HistoryRideCard extends StatelessWidget {
   const HistoryRideCard({
     required this.ride,
     this.showStatus = true,
+    this.onTap,
     super.key,
   });
 
   final Ride ride;
   final bool showStatus;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final status = ride.status?.tripStatus;
-    final amount = ride.driverAmount;
+    final status = ride.tripStatus;
+    final total = ride.fareTotal;
     return RideSummaryCard(
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,
@@ -37,15 +40,14 @@ class HistoryRideCard extends StatelessWidget {
         ),
         _ => null,
       },
-      trailing: switch (amount) {
-        final amount? => RideAmountText(
-          CurrencyUtils.format(amount),
+      trailing: switch (total) {
+        final total? => RideAmountText(
+          CurrencyUtils.format(total, currencyCode: ride.currencyCode),
           key: HistoryWidgetKeys.amountText(ride.id),
         ),
         null => null,
       },
-      // TODO(history): open the ride's details on tap (not in the design;
-      // Ride Details is nested under the Upcoming Rides tab).
+      onTap: onTap,
     );
   }
 }

@@ -256,6 +256,21 @@ void main() {
     expect(driver.insertedAt, isNull);
     expect(driver.rating, const DriverRatingEntity());
     expect(driver.receiveFcms, isTrue);
+    expect(driver.clearedDocuments, {DriverDocument.profilePic});
+  });
+
+  test('merge: a document sent empty is removed, a missing one is kept', () {
+    final stored = DriverModel.fromJson(const {
+      'driverId': 'd-1',
+      'vehicleImage': 'https://cdn/vehicle.png',
+      'profilePic': 'https://cdn/me.png',
+    });
+    final merged = stored.mergedWith(
+      DriverModel.fromJson(const {'driverId': 'd-1', 'vehicleImage': ''}),
+    );
+    expect(merged.documents[DriverDocument.vehicleImage], isNull);
+    expect(merged.profilePic, 'https://cdn/me.png');
+    expect(merged.clearedDocuments, isEmpty);
   });
 
   test('startSession persists; a new service restores it on init', () async {

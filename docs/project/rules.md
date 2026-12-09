@@ -62,6 +62,10 @@ Never duplicate a helper, widget or value. Never fall back to a raw value (numbe
 **Driver app: copy from the customer app first.** Before building a screen, bloc, model, widget, key file or test, check `../customer_lux_enroute` on its **latest branch** (`git branch --sort=-committerdate`), quickly but thoroughly. If it's already built there, copy it and adapt it (driver endpoints, driver key prefix, bug review) instead of re-creating it.
 - Don't invent anything the customer app already has: reuse its widgets, sizes, paddings, tokens, strings and flows exactly (e.g. a menu row keeps the customer tile's height: `AppIconBox` default size + `AppSpacing.vMd`). Change only what the driver design clearly differs in.
 
+**Driver's point of view.** This is the driver app: every label, status and message speaks to the driver about their own rides ("Accepted", "On the way to pickup", "Rejected"), never the rider's wording copied from the customer app ("Driver assigned", "Driver on the way"). Copy the customer's layout and flow, then reword it for the driver. Ride statuses come from `Ride.tripStatus` (the driver's own answer first, then the booking status).
+
+**Rider privacy.** The rider's personal details (name, phone, photo) show only while the ride is ongoing for the driver: accepted, en route, arrived or on trip (`TripStatus.showsRiderDetails`). Completed, cancelled, rejected and history rides never show them. Exceptions: an open offer shows the name only (no phone), and the rate-rider screen right after the trip shows the name and photo.
+
 **Never change the customer app from this project.** `../customer_lux_enroute` is read-only here: read and copy from it, never edit, commit or run scripts that write to it.
 - If something in the customer app is wrong (a bug, a rule violation, a missing fix the driver app has), **tell the developer first** and don't copy the bug into the driver app.
 - Then add it to `docs/project/customer-fixes.md` (what, where, fix, driver reference). The developer hands that doc to the customer team, who fix it in their project.

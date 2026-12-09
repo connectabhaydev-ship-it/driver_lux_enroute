@@ -65,6 +65,13 @@ abstract final class ApiEndpoints {
   static const String driverAssignmentStatus =
       '/api/booking/driver/assignment/status';
 
+  /// `PUT` (driver): moves a ride to its next status (`enRoute` → `arrived`
+  /// → `onTrip` → `completed`).
+  static const String rideCurrentStatus = '/api/booking/ride/current/status';
+
+  /// `POST` (driver): rates the rider of a completed ride, or skips it.
+  static const String rateRider = '/api/rating/driver';
+
   // ── Driver payments ──
   /// `GET`: the driver's totals per week (`status` filter optional).
   static const String driverWeeklySummary =

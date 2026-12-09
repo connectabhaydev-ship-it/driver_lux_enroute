@@ -23,6 +23,11 @@ class FakeLocationService implements BaseLocationService {
 
   @override
   Future<bool> requestPermission() async => point != null;
+
+  /// One fix at [point] (none when it is null).
+  @override
+  Stream<GeoPoint> positions({required double distanceFilter}) =>
+      Stream.fromIterable([?point]);
 }
 
 /// Answers instantly with one address, one suggestion and a 2-point route.

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
@@ -9,6 +10,9 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../../rides/domain/entities/ride.dart';
+import '../../../rides/domain/entities/ride_fare.dart';
+import '../../../rides/presentation/args/ride_args.dart';
+import '../../../rides/presentation/screens/ride_details_screen.dart';
 import '../../../rides/presentation/widgets/ride_list_view.dart';
 import '../bloc/history_rides_cubit.dart';
 import '../widgets/history_ride_card.dart';
@@ -112,13 +116,19 @@ class _HistoryTabList extends StatelessWidget {
             dropOff: AppStrings.emptyValue,
             scheduledAt: DateTime.fromMillisecondsSinceEpoch(0),
             status: tab.status,
-            driverAmount: 0,
+            fare: const RideFare(estimatedAmount: 0),
           ),
         ),
-        itemBuilder: (_, ride) => HistoryRideCard(
+        // Same Ride Details as Upcoming Rides; a cancel or status step
+        // from there updates this tab without a refetch.
+        itemBuilder: (context, ride) => HistoryRideCard(
           key: HistoryWidgetKeys.rideCard(ride.id),
           ride: ride,
           showStatus: showStatus,
+          onTap: () => context.push(
+            RideDetailsScreen.routeName,
+            extra: RideArgs.fromList(ride, context.read<HistoryRidesCubit>()),
+          ),
         ),
       ),
     );

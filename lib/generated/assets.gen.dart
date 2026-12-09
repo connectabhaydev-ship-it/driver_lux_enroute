@@ -111,6 +111,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/calendar.svg
   SvgGenImage get calendar => const SvgGenImage('assets/svgs/calendar.svg');
 
+  /// File path: assets/svgs/call.svg
+  SvgGenImage get call => const SvgGenImage('assets/svgs/call.svg');
+
   /// File path: assets/svgs/camera.svg
   SvgGenImage get camera => const SvgGenImage('assets/svgs/camera.svg');
 
@@ -195,6 +198,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/settings.svg
   SvgGenImage get settings => const SvgGenImage('assets/svgs/settings.svg');
 
+  /// File path: assets/svgs/star.svg
+  SvgGenImage get star => const SvgGenImage('assets/svgs/star.svg');
+
   /// File path: assets/svgs/terms_and_conditions.svg
   SvgGenImage get termsAndConditions => const SvgGenImage('assets/svgs/terms_and_conditions.svg');
 
@@ -219,6 +225,7 @@ class $AssetsSvgsGen {
     bin,
     bookRide,
     calendar,
+    call,
     camera,
     clock,
     cross,
@@ -247,6 +254,7 @@ class $AssetsSvgsGen {
     profileCircle,
     profileDummy,
     settings,
+    star,
     termsAndConditions,
     vehicleDetails,
     warning,

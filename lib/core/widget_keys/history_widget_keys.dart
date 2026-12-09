@@ -37,7 +37,7 @@ abstract final class HistoryWidgetKeys {
   static ValueKey<String> statusLabel(String id) =>
       ValueKey<String>('history_history_statusLabel_$id');
 
-  /// Driver's amount by booking id | Text | read | added 2026-12-09
+  /// Ride's fare total by booking id | Text | read | added 2026-12-09
   static ValueKey<String> amountText(String id) =>
       ValueKey<String>('history_history_amountText_$id');
 }

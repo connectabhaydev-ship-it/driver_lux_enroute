@@ -412,6 +412,7 @@ class RideModel extends Ride {
     ),
     round: JsonUtils.toInt(json['dispatchRound']) ?? 0,
     nextRoundAt: JsonUtils.fromEpochSeconds(json['dispatchNextRoundAt']),
+    releaseHistory: JsonUtils.toMapList(json['driverReleaseHistory']),
   );
 
   static Map<String, dynamic> _dispatchJson(RideDispatch d) => {
@@ -429,6 +430,7 @@ class RideModel extends Ride {
     'dispatchRejectedDriverIds': d.rejectedDriverIds,
     'dispatchRound': d.round,
     'dispatchNextRoundAt': JsonUtils.toEpochSecondsOrNull(d.nextRoundAt),
+    'driverReleaseHistory': d.releaseHistory,
   };
 
   static RideRider? _rider(Map<String, dynamic>? json) => json == null

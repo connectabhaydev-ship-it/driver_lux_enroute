@@ -14,6 +14,7 @@ class DriverEntity extends Equatable {
     this.mobile,
     this.status,
     this.documents = const {},
+    this.clearedDocuments = const {},
     this.vehicle = const DriverVehicleEntity(),
     this.currentLocation,
     this.version,
@@ -42,6 +43,10 @@ class DriverEntity extends Equatable {
   /// Uploaded image URLs (profile photo, vehicle photo, documents, airport
   /// permit); missing = none.
   final Map<DriverDocument, String> documents;
+
+  /// Documents the response sent as an empty string (removed by the
+  /// driver). Only used by [mergedWith] to drop the stored URL; never cached.
+  final Set<DriverDocument> clearedDocuments;
   final DriverVehicleEntity vehicle;
   final GeoPoint? currentLocation;
 
@@ -67,7 +72,7 @@ class DriverEntity extends Equatable {
 
   /// [newer] (a profile / update response) over this driver: an empty or
   /// missing value in [newer] keeps the current one, and document URLs are
-  /// merged. Login and update responses merge this way, so the session keeps
+  /// merged (a document [newer] sent as empty is removed). Login and update responses merge this way, so the session keeps
   /// one driver record.
   DriverEntity mergedWith(DriverEntity newer) {
     String pick(String current, String next) =>
@@ -80,7 +85,12 @@ class DriverEntity extends Equatable {
       email: pick(email, newer.email),
       mobile: pickOptional(mobile, newer.mobile),
       status: pickOptional(status, newer.status),
-      documents: {...documents, ...newer.documents},
+      documents: {
+        for (final entry in documents.entries)
+          if (!newer.clearedDocuments.contains(entry.key))
+            entry.key: entry.value,
+        ...newer.documents,
+      },
       vehicle: newer.vehicle == const DriverVehicleEntity()
           ? vehicle
           : newer.vehicle,
@@ -110,6 +120,7 @@ class DriverEntity extends Equatable {
     mobile,
     status,
     documents,
+    clearedDocuments,
     vehicle,
     currentLocation,
     version,

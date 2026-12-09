@@ -150,7 +150,11 @@
   "kFilterValue": "Filter: {value}",
   "@kFilterValue": {
     "description": "Under the selected week on Earnings: the applied status filter (All / Pending / Paid).",
-    "placeholders": {"value": {"type": "String"}}
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "kNoWeeks": "No weeks yet",
   "kNoTransactions": "No transactions yet",
@@ -169,10 +173,10 @@
   "kPickupCaption": "PICKUP",
   "kDropOffCaption": "DROP-OFF",
   "kViewTripDetails": "View ride details",
-  "kDriverPending": "Driver pending",
-  "kDriverAssigned": "Driver assigned",
-  "kDriverEnRoute": "Driver on the way",
-  "kDriverArrived": "Driver arrived",
+  "kTripAccepted": "Accepted",
+  "kTripEnRoute": "On the way to pickup",
+  "kTripArrived": "At pickup",
+  "kTripRejected": "Rejected",
   "kTripOnTrip": "On trip",
   "kTripCompleted": "Completed",
   "kTripCancelled": "Cancelled",
@@ -671,6 +675,10 @@
   "@kCancelledOn": {
     "description": "Ride Details: Cancelled on."
   },
+  "kRejectedOn": "Rejected on",
+  "@kRejectedOn": {
+    "description": "Ride Details: when the driver rejected the ride."
+  },
   "kCancellationReason": "Reason",
   "@kCancellationReason": {
     "description": "Ride Details: Reason."
@@ -718,5 +726,111 @@
   "kRideRejected": "Ride request rejected",
   "@kRideRejected": {
     "description": "Toast after the driver rejects a ride request, when the server sends only Success."
+  },
+  "kEnroute": "Enroute",
+  "@kEnroute": {
+    "description": "Active Ride: button that tells the rider the driver is on the way."
+  },
+  "kArrived": "Arrived",
+  "@kArrived": {
+    "description": "Active Ride: button pressed on reaching the pickup."
+  },
+  "kStartTrip": "Start Trip",
+  "@kStartTrip": {
+    "description": "Active Ride: button that starts the trip once the rider is on board."
+  },
+  "kCompleteTrip": "Complete Trip",
+  "@kCompleteTrip": {
+    "description": "Active Ride: button (and confirm dialog title) that ends the trip."
+  },
+  "kCompleteTripMessage": "Are you sure you want to complete this trip? The rider will be charged the final fare.",
+  "@kCompleteTripMessage": {
+    "description": "Active Ride: Complete Trip confirmation message."
+  },
+  "kYesComplete": "Yes, Complete",
+  "@kYesComplete": {
+    "description": "Active Ride: confirms completing the trip."
+  },
+  "kRideEnRouteDone": "You're on your way",
+  "@kRideEnRouteDone": {
+    "description": "Active Ride: toast after Enroute, when the server sends only Success."
+  },
+  "kRideArrivedDone": "Marked as arrived",
+  "@kRideArrivedDone": {
+    "description": "Active Ride: toast after Arrived, when the server sends only Success."
+  },
+  "kRideStartedDone": "Trip started",
+  "@kRideStartedDone": {
+    "description": "Active Ride: toast after Start Trip, when the server sends only Success."
+  },
+  "kRideCompletedDone": "Trip completed",
+  "@kRideCompletedDone": {
+    "description": "Active Ride: toast after Complete Trip, when the server sends only Success."
+  },
+  "kRideUpdated": "Ride updated",
+  "@kRideUpdated": {
+    "description": "Active Ride: fallback toast after a ride status change."
+  },
+  "kCallRider": "Call rider",
+  "@kCallRider": {
+    "description": "Active Ride: call button tooltip and screen-reader label."
+  },
+  "kCouldNotCall": "Couldn't start the call",
+  "@kCouldNotCall": {
+    "description": "Active Ride: toast when the phone app could not be opened."
+  },
+  "kBookedOn": "Booked On",
+  "@kBookedOn": {
+    "description": "Active Ride: label of the date the ride was booked."
+  },
+  "kPickupTime": "Pickup time",
+  "@kPickupTime": {
+    "description": "Active Ride: label of the scheduled pickup time."
+  },
+  "kGoToRide": "Go to Ride",
+  "@kGoToRide": {
+    "description": "Ride Details: opens Active Ride for an accepted ride."
+  },
+  "kRideComplete": "Your ride is complete!",
+  "@kRideComplete": {
+    "description": "Rate Rider: card title."
+  },
+  "kBookedOnDate": "Booked on: {date}",
+  "@kBookedOnDate": {
+    "description": "Rate Rider: when the ride was booked.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "kRateRiderMessage": "Rate the rider based on your experience on this ride.",
+  "@kRateRiderMessage": {
+    "description": "Rate Rider: card message."
+  },
+  "kRateStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@kRateStars": {
+    "description": "Rating bar: star tooltip and screen-reader label.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kFeedbackTitle": "Give Feedback and Suggestion",
+  "@kFeedbackTitle": {
+    "description": "Rate Rider: remarks field title."
+  },
+  "kSkip": "Skip",
+  "@kSkip": {
+    "description": "Rate Rider: skips rating the rider."
+  },
+  "kSubmit": "Submit",
+  "@kSubmit": {
+    "description": "Rate Rider: sends the rating."
+  },
+  "kRatingSubmitted": "Thanks for your feedback",
+  "@kRatingSubmitted": {
+    "description": "Rate Rider: toast after the rating is sent, when the server sends only Success."
   }
 }

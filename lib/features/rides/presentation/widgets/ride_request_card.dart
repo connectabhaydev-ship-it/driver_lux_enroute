@@ -44,7 +44,7 @@ class RideRequestCard extends StatelessWidget {
       footer: Row(
         children: [
           Expanded(
-            child: AppButton.secondary(
+            child: AppButton.destructive(
               key: RidesWidgetKeys.rejectButton(ride.id),
               label: l10n.kReject,
               height: AppSizes.buttonHeight,

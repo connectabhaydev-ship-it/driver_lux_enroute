@@ -49,6 +49,24 @@ class DeviceLocationService implements BaseLocationService {
   GeoPoint? get cachedLocation => _last;
 
   @override
+  Stream<GeoPoint> positions({required double distanceFilter}) async* {
+    if (!await requestPermission()) return;
+    try {
+      await _location.changeSettings(distanceFilter: distanceFilter);
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Location settings failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+    }
+    yield* _location.onLocationChanged.map(
+      (data) => _last = GeoPoint(data.latitude, data.longitude),
+    );
+  }
+
+  @override
   Future<bool> requestPermission() => _permissionRequest ??= _requestAccess()
       .whenComplete(() => _permissionRequest = null);
 

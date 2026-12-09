@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
+import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_assignment_result.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_page.dart';
@@ -43,5 +44,31 @@ class FakeRidesRepository implements RidesRepository {
     return error == null
         ? Right(RideAssignmentResult(message: message))
         : Left(error!);
+  }
+
+  /// The last trail sent with a status update.
+  List<GeoPoint>? lastTrail;
+
+  @override
+  Future<Either<Exception, RideAssignmentResult>> updateRideStatus({
+    required String rideId,
+    required BookingStatus status,
+    List<GeoPoint>? trail,
+  }) async {
+    calls.add('status:${status.name}:$rideId');
+    lastTrail = trail;
+    return error == null
+        ? Right(RideAssignmentResult(message: message))
+        : Left(error!);
+  }
+
+  @override
+  Future<Either<Exception, String>> rateRider({
+    required String rideId,
+    int? rating,
+    String? remarks,
+  }) async {
+    calls.add('rate:${rating ?? 'skip'}:$rideId');
+    return error == null ? Right(message) : Left(error!);
   }
 }

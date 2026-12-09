@@ -28,6 +28,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `RouteDot`, `RouteDashedLine` | Pickup (yellow) / drop-off (black) dot and the dashed yellow connector (used by `RouteStops` and the Choose Locations fields) |
 | `RouteStops` | Pickup → drop-off timeline (yellow → black dots, dashed yellow connector), `onDark` for dark screens; `accentCaptions` + `divided` for trip cards |
 | `RouteCard` | Bordered card around `RouteStops` with PICKUP / DROP-OFF (pickup only when no drop-off); `onCard: true` = white inside another card, else light gray. Used by `TripRouteBox` and Choose Ride |
+| `AppRatingBar` (`core/widgets/rating`) | Row of tappable stars (`value`, `onChanged`, `max` 5); keys `common_ratingBar_starButton_<n>`. Tinted `star.svg` (tertiary filled, outlineVariant empty). Rate Rider |
 | `RideSummaryCard` | A ride in a list: `RouteCard`, pickup time, optional status line, `trailing` and full-width `footer` (e.g. Reject / Accept); tappable with `onTap`. Upcoming Rides, Earnings, History |
 | `RideAmountText` | A ride card's bold amount (`RideSummaryCard` trailing) |
 | `AppStatusLabel` + `AppTone` | Small dot + Caption Medium (12/500) status text: trip statuses via `TripStatusX.tone`: pending = `warning` (yellow), assigned = `neutral` (gray), completed = `success` (green), cancelled = `error` (red), `warning` (yellow) = needs attention; `style:` for a larger label (trip details) |
@@ -50,7 +51,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `TypewriterText` (`core/motion`) | Text typed in once, character by character, no layout jump (Home greeting) |
 | `CountUpText` (`core/motion`) | Number counts up to its value, then animates between values (Choose Vehicle fares) |
 | `VerticalTextCycler` (`core/motion`) | Texts that slide up one after another on a loop (rotating hints); pauses offstage, static with reduce motion |
-| `AppToneBadge` | Small fully rounded tone-tinted label (light tone fill + border, `labelSmall` text in `tone.textColor`, dark on yellow; `filled: true` → solid tone fill, text in `tone.onColor`): "Default" on the default payment card (filled) |
+| `AppToneBadge` | Small fully rounded tone-tinted label (light tone fill + border, `labelSmall` text in `tone.textColor`, dark on yellow; `filled: true` → solid tone fill, text in `tone.onColor`); optional `leading` glyph (rider rating star): "Default" on the default payment card (filled) |
 | `AppDraggableSheet` (`core/widgets/bottom_sheets`) | Sheet over a map: large handle (`AppSheetHandle`, 134 × 4), snaps to `AppSizes.draggableSheetInitial`, opens only to its content, `onExtentChanged` to float buttons above it. Pass the content below the handle |
 | `AppSheetHandle` (`core/widgets/bottom_sheets`) | The large handle of `AppDraggableSheet` only. Modal sheets use the theme's small handle (32 × 4) |
 | `AppRadio` (`core/widgets/radio_buttons`) | Display-only radio circle (black dot when selected) for a selectable row's trailing; the row handles the tap |

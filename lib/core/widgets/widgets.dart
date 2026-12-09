@@ -23,6 +23,7 @@ export 'measure_size.dart';
 export 'otp_fields/otp_fields.dart';
 export 'pressable_container.dart';
 export 'radio_buttons/radio_buttons.dart';
+export 'rating/rating.dart';
 export 'route/route.dart';
 export 'segmented/segmented.dart';
 export 'sliver_empty_fill.dart';

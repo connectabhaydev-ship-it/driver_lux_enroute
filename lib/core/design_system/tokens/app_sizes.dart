@@ -13,6 +13,8 @@ abstract final class AppSizes {
   static const Size minTouchTargetSize = Size.square(minTouchTarget);
 
   // ── Icons ──
+  /// Glyph inside a small badge (design: rating star, 12).
+  static const double iconXxs = 12;
   static const double iconXs = 16;
 
   /// Chevron glyph height inside an [iconXs] frame ("View trip details ›").
@@ -33,6 +35,9 @@ abstract final class AppSizes {
 
   /// Profile header photo (design: 124, white ring of [borderThick]).
   static const double avatarProfile = 124;
+
+  /// A star on the rating bar (Rate Rider).
+  static const double ratingStar = 36;
 
   /// Part of the profile photo that sits over the dark header.
   static const double profileAvatarOverlap = 76;

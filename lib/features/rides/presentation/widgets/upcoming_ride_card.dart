@@ -9,13 +9,20 @@ import '../../../../generated/assets.gen.dart';
 import '../../domain/entities/ride.dart';
 
 /// An upcoming ride: route, pickup time and a "View ride details ›" link
-/// (same link as the customer's trip card). Tapping the card or the link
-/// opens Ride Details ([onViewDetails]), where the ride can be cancelled.
+/// (same link as the customer's trip card). The link opens Ride Details
+/// ([onViewDetails]); the card runs [onTap] (Active Ride for an accepted
+/// ride), else the link's action.
 class UpcomingRideCard extends StatelessWidget {
-  const UpcomingRideCard({required this.ride, this.onViewDetails, super.key});
+  const UpcomingRideCard({
+    required this.ride,
+    this.onViewDetails,
+    this.onTap,
+    super.key,
+  });
 
   final Ride ride;
   final VoidCallback? onViewDetails;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +31,7 @@ class UpcomingRideCard extends StatelessWidget {
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,
       at: ride.scheduledAt,
-      onTap: onViewDetails,
+      onTap: onTap ?? onViewDetails,
       // The link takes its own width and sits on the card's end edge.
       trailing: Flexible(
         child: Align(

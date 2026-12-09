@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
 import '../widgets/ride_assignment_listener.dart';
@@ -18,6 +20,7 @@ import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
+import 'active_ride_screen.dart';
 import 'upcoming_rides_screen.dart';
 
 /// Ride Details (no driver design yet; built after the customer's Trip
@@ -25,12 +28,20 @@ import 'upcoming_rides_screen.dart';
 /// the rider, vehicle and route, the booking choices, notes, fare breakdown
 /// and "Cancel Ride" while the ride can still be given up (not once the
 /// driver rejected or cancelled it). A cancelled ride hands the answer to
-/// [onAnswer] (the list removes it without a refetch), then pops.
+/// [onAnswer] (the list removes it without a refetch), then pops. An
+/// accepted ride that can still move on has "Go to Ride", which replaces
+/// this screen with Active Ride (its steps reach the list via [onProgress]).
 class RideDetailsScreen extends StatelessWidget {
-  const RideDetailsScreen({required this.ride, this.onAnswer, super.key});
+  const RideDetailsScreen({
+    required this.ride,
+    this.onAnswer,
+    this.onProgress,
+    super.key,
+  });
 
   final Ride ride;
   final ValueChanged<RideAssignmentState>? onAnswer;
+  final ValueChanged<Ride>? onProgress;
 
   static const String path = 'details';
   static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
@@ -43,15 +54,20 @@ class RideDetailsScreen extends StatelessWidget {
         onAnswer?.call(answer);
         Navigator.maybePop(context);
       },
-      child: _RideDetailsView(ride: ride),
+      child: _RideDetailsView(
+        args: RideArgs(ride: ride, onAnswer: onAnswer, onProgress: onProgress),
+      ),
     ),
   );
 }
 
 class _RideDetailsView extends StatelessWidget {
-  const _RideDetailsView({required this.ride});
+  const _RideDetailsView({required this.args});
 
-  final Ride ride;
+  /// The ride, and the list callbacks handed on to Active Ride.
+  final RideArgs args;
+
+  Ride get ride => args.ride;
 
   Future<void> _cancel(BuildContext context) async {
     final cubit = context.read<RideAssignmentCubit>();
@@ -63,11 +79,15 @@ class _RideDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = context.text;
-    final status = ride.status?.tripStatus;
+    final status = ride.tripStatus;
+    final isRejected = status == TripStatus.rejected;
+    // When the driver rejected (their own answer), else when it was cancelled.
+    final endedAt = isRejected
+        ? ride.dispatch.driverStatusModifiedAt ?? ride.cancellation.cancelledAt
+        : ride.cancellation.cancelledAt;
     final cancellation = ride.cancellation;
     final fareDetails = ride.fareDetails;
-    final currencyCode =
-        fareDetails?.currency?.toUpperCase() ?? AppConstants.currencyCode;
+    final currencyCode = ride.currencyCode;
     return AppScaffold(
       key: RidesWidgetKeys.detailsPage,
       appBar: AppAppBar(title: l10n.kTripDetails),
@@ -99,20 +119,22 @@ class _RideDetailsView extends StatelessWidget {
                     style: text.titleMedium,
                   ),
                 ],
-                if (ride.status?.isCancelled ?? false) ...[
-                  if (cancellation.cancelledBy case final by?) ...[
-                    AppSpacing.vGapSmd,
-                    AppDetailRow(
-                      key: RidesWidgetKeys.detailsCancelledByRow,
-                      label: l10n.kCancelledBy,
-                      value: by.label(l10n),
-                    ),
-                  ],
-                  if (cancellation.cancelledAt case final at?) ...[
+                if (isRejected || (ride.status?.isCancelled ?? false)) ...[
+                  // A rejected ride is the driver's own answer: no "by" row.
+                  if (!isRejected)
+                    if (cancellation.cancelledBy case final by?) ...[
+                      AppSpacing.vGapSmd,
+                      AppDetailRow(
+                        key: RidesWidgetKeys.detailsCancelledByRow,
+                        label: l10n.kCancelledBy,
+                        value: by.label(l10n),
+                      ),
+                    ],
+                  if (endedAt case final at?) ...[
                     AppSpacing.vGapSmd,
                     AppDetailRow(
                       key: RidesWidgetKeys.detailsCancelledAtRow,
-                      label: l10n.kCancelledOn,
+                      label: isRejected ? l10n.kRejectedOn : l10n.kCancelledOn,
                       value: context.pickupDateTime(at),
                     ),
                   ],
@@ -129,7 +151,8 @@ class _RideDetailsView extends StatelessWidget {
               ],
             ),
           ),
-          if (ride.rider case final rider?) ...[
+          if (ride.rider case final rider?
+              when status?.showsRiderDetails ?? false) ...[
             AppSpacing.vGapLg,
             Text(l10n.kCustomerDetails, style: text.titleMedium),
             AppSpacing.vGapMd,
@@ -142,7 +165,7 @@ class _RideDetailsView extends StatelessWidget {
                 key: RidesWidgetKeys.detailsVehicleRow,
                 name: vehicle.name ?? AppStrings.emptyValue,
                 imageUrl: vehicle.imageUrl,
-                fare: fareDetails?.total ?? ride.fare.estimatedAmount,
+                fare: ride.fareTotal,
                 currencyCode: currencyCode,
                 minutes: ride.tripMinutes,
                 miles: ride.tripMiles,
@@ -174,9 +197,20 @@ class _RideDetailsView extends StatelessWidget {
             AppSpacing.vGapMd,
             RideFareBreakdown(fare: fareDetails, currencyCode: currencyCode),
           ],
-          if ((status?.canCancel ?? false) &&
-              !(ride.dispatch.driverStatus?.isGivenUp ?? false)) ...[
+          if (ride.canProgress) ...[
             AppSpacing.vGapLg,
+            AppButton.primary(
+              key: RidesWidgetKeys.detailsGoToRideButton,
+              label: l10n.kGoToRide,
+              onPressed: () => context.pushReplacement(
+                ActiveRideScreen.routeName,
+                extra: args,
+              ),
+            ),
+          ],
+          if (status?.canCancel ?? false) ...[
+            // Stacked buttons sit closer than sections (customer Cancel Trip).
+            if (ride.canProgress) AppSpacing.vGapMd else AppSpacing.vGapLg,
             BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
               selector: (state) => state.apiStatus.isLoading,
               builder: (context, cancelling) => AppButton.destructive(

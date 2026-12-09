@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/services/location_service/geo_point.dart';
 import 'cancellation_breakdown.dart';
@@ -182,12 +183,41 @@ class Ride extends Equatable {
   /// unknown.
   num get tripMiles => fare.milesCovered ?? fare.estimatedMilesCovered ?? 0;
 
+  /// The ride's total: the fare breakdown's total, else the estimate.
+  num? get fareTotal => fareDetails?.total ?? fare.estimatedAmount;
+
+  /// The fare's ISO currency code (upper case), else the app default.
+  String get currencyCode =>
+      fareDetails?.currency?.toUpperCase() ?? AppConstants.currencyCode;
+
   /// An open dispatch offer the driver can still accept or reject.
   bool get isRequest => dispatch.driverStatus?.isOffer ?? false;
+
+  /// The driver accepted this ride and can still move it on (Active Ride):
+  /// scheduled, on the way, arrived or on the trip.
+  bool get canProgress =>
+      dispatch.driverStatus == DriverStatus.accept && status?.next != null;
+
+  /// The driver is on the way, waiting at the pickup or on the trip.
+  bool get isInProgress =>
+      dispatch.driverStatus == DriverStatus.accept &&
+      (status?.isActive ?? false);
+
+  /// Where the ride stands for this driver: their own answer first (an open
+  /// offer, rejected, or given up → cancelled), else the booking's status.
+  TripStatus? get tripStatus => switch (dispatch.driverStatus) {
+    DriverStatus.assigned => TripStatus.request,
+    DriverStatus.reject => TripStatus.rejected,
+    DriverStatus.cancel => TripStatus.cancelled,
+    _ => status?.tripStatus,
+  };
 
   /// This ride with [dispatch] in place of its own (e.g. after the driver
   /// accepts it).
   Ride withDispatch(RideDispatch dispatch) => _copy(dispatch: dispatch);
+
+  /// This ride moved to [status] (when the server sends no booking back).
+  Ride withStatus(BookingStatus status) => _copy(status: status);
 
   /// This ride (an update answer, e.g. accept) with the list-only parts it
   /// lacks taken from [listed]: driver details, payout, ratings, chat and the
@@ -206,6 +236,7 @@ class Ride extends Equatable {
   );
 
   Ride _copy({
+    BookingStatus? status,
     RideDispatch? dispatch,
     DriverPayoutStatus? driverPaymentStatus,
     DateTime? paidOutAt,
@@ -221,7 +252,7 @@ class Ride extends Equatable {
     ticketId: ticketId,
     userId: userId,
     type: type,
-    status: status,
+    status: status ?? this.status,
     note: note,
     scheduledAt: scheduledAt,
     rideStartAt: rideStartAt,

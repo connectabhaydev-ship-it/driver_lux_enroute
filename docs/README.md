@@ -38,7 +38,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Splash | Done (signed out → Welcome; signed in → dashboard) |
 | Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
 | Dashboard shell + floating bottom nav | Done (tab screens empty) |
-| Driver features | Upcoming rides, earnings, history, settings integrated; ride request TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Driver features | Upcoming rides, ride request, active ride (Enroute → Complete Trip) + rate rider, earnings, history, settings integrated (MQTT and chat pending) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

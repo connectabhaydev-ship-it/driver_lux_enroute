@@ -2,7 +2,8 @@ import 'package:meta/meta.dart';
 
 import 'ride.dart';
 
-/// The answer to an accept / reject / cancel: the booking as the server now
+/// The answer to a ride update (accept / reject / cancel, or a status step):
+/// the booking as the server now
 /// holds it (null if it sent none) and its readable message (`''` when it
 /// only says "Success").
 @immutable

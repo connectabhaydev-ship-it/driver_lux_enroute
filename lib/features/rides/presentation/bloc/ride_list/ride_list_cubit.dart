@@ -4,10 +4,12 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:meta/meta.dart';
 
 import '../../../../../core/constants/constants.dart';
+import '../../../../../core/enums/enums.dart';
 import '../../../../../core/network/network.dart';
 import '../../../data/models/ride_model.dart';
 import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_page.dart';
+import '../ride_assignment/ride_assignment_cubit.dart';
 
 part 'ride_list_state.dart';
 
@@ -112,6 +114,25 @@ abstract class RideListCubit extends HydratedCubit<RideListState> {
       ),
     );
   }
+
+  /// Shows the driver's answer from Ride Request / Ride Details without a
+  /// refetch: an accepted offer stays (updated); a rejected offer or a
+  /// cancelled ride leaves the list.
+  void applyAnswer(RideAssignmentState answer) {
+    final ride = answer.ride;
+    if (ride == null || !answer.apiStatus.isSuccess) return;
+    switch (answer.answeredRide) {
+      case final accepted?:
+        replace(accepted);
+      case null:
+        remove(ride.id);
+    }
+  }
+
+  /// Shows a status step from Active Ride without a refetch: a completed
+  /// ride leaves the list, any other step replaces the ride.
+  void applyProgress(Ride ride) =>
+      ride.status == BookingStatus.completed ? remove(ride.id) : replace(ride);
 
   static String? _message(Exception e) =>
       e is RequestCancelledException ? null : e.toString();

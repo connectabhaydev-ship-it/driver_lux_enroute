@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../design_system/design_system.dart';
 import '../../extensions/context_extensions.dart';
 
-/// Dot + short status text (design: "Driver assigned", "Driver pending",
-/// "Completed", "Cancelled").
+/// Dot + short status text (e.g. "Accepted", "New request", "Completed",
+/// "Cancelled").
 class AppStatusLabel extends StatelessWidget {
   const AppStatusLabel({
     required this.text,

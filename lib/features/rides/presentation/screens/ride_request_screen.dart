@@ -32,10 +32,18 @@ import 'upcoming_rides_screen.dart';
 /// updates without a refetch) and is replaced by Ride Details for the
 /// answered ride, so back returns to the list.
 class RideRequestScreen extends StatelessWidget {
-  const RideRequestScreen({required this.ride, this.onAnswer, super.key});
+  const RideRequestScreen({
+    required this.ride,
+    this.onAnswer,
+    this.onProgress,
+    super.key,
+  });
 
   final Ride ride;
   final ValueChanged<RideAssignmentState>? onAnswer;
+
+  /// Handed on to Ride Details (and from there to Active Ride).
+  final ValueChanged<Ride>? onProgress;
 
   static const String path = 'request';
   static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
@@ -48,7 +56,11 @@ class RideRequestScreen extends StatelessWidget {
         onAnswer?.call(answer);
         context.pushReplacement(
           RideDetailsScreen.routeName,
-          extra: RideArgs(ride: answer.updatedRide ?? ride, onAnswer: onAnswer),
+          extra: RideArgs(
+            ride: answer.updatedRide ?? ride,
+            onAnswer: onAnswer,
+            onProgress: onProgress,
+          ),
         );
       },
       child: _RideRequestView(ride: ride),
@@ -75,8 +87,7 @@ class _RideRequestView extends StatelessWidget {
     final note = ride.note;
     final hasNote = note != null && note.isNotEmpty;
     final fareDetails = ride.fareDetails;
-    final currencyCode =
-        fareDetails?.currency?.toUpperCase() ?? AppConstants.currencyCode;
+    final currencyCode = ride.currencyCode;
     final earning = ride.driverAmount;
     return AppScaffold(
       key: RidesWidgetKeys.requestPage,
@@ -158,7 +169,7 @@ class _RideRequestView extends StatelessWidget {
                 key: RidesWidgetKeys.requestVehicleRow,
                 name: vehicle.name ?? AppStrings.emptyValue,
                 imageUrl: vehicle.imageUrl,
-                fare: fareDetails?.total ?? ride.fare.estimatedAmount,
+                fare: ride.fareTotal,
                 currencyCode: currencyCode,
                 minutes: ride.tripMinutes,
                 miles: ride.tripMiles,

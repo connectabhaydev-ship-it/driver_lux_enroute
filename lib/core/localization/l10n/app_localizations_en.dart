@@ -457,16 +457,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kViewTripDetails => 'View ride details';
 
   @override
-  String get kDriverPending => 'Driver pending';
+  String get kTripAccepted => 'Accepted';
 
   @override
-  String get kDriverAssigned => 'Driver assigned';
+  String get kTripEnRoute => 'On the way to pickup';
 
   @override
-  String get kDriverEnRoute => 'Driver on the way';
+  String get kTripArrived => 'At pickup';
 
   @override
-  String get kDriverArrived => 'Driver arrived';
+  String get kTripRejected => 'Rejected';
 
   @override
   String get kTripOnTrip => 'On trip';
@@ -1263,6 +1263,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kCancelledOn => 'Cancelled on';
 
   @override
+  String get kRejectedOn => 'Rejected on';
+
+  @override
   String get kCancellationReason => 'Reason';
 
   @override
@@ -1298,4 +1301,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kRideRejected => 'Ride request rejected';
+
+  @override
+  String get kEnroute => 'Enroute';
+
+  @override
+  String get kArrived => 'Arrived';
+
+  @override
+  String get kStartTrip => 'Start Trip';
+
+  @override
+  String get kCompleteTrip => 'Complete Trip';
+
+  @override
+  String get kCompleteTripMessage =>
+      'Are you sure you want to complete this trip? The rider will be charged the final fare.';
+
+  @override
+  String get kYesComplete => 'Yes, Complete';
+
+  @override
+  String get kRideEnRouteDone => 'You\'re on your way';
+
+  @override
+  String get kRideArrivedDone => 'Marked as arrived';
+
+  @override
+  String get kRideStartedDone => 'Trip started';
+
+  @override
+  String get kRideCompletedDone => 'Trip completed';
+
+  @override
+  String get kRideUpdated => 'Ride updated';
+
+  @override
+  String get kCallRider => 'Call rider';
+
+  @override
+  String get kCouldNotCall => 'Couldn\'t start the call';
+
+  @override
+  String get kBookedOn => 'Booked On';
+
+  @override
+  String get kPickupTime => 'Pickup time';
+
+  @override
+  String get kGoToRide => 'Go to Ride';
+
+  @override
+  String get kRideComplete => 'Your ride is complete!';
+
+  @override
+  String kBookedOnDate(String date) {
+    return 'Booked on: $date';
+  }
+
+  @override
+  String get kRateRiderMessage =>
+      'Rate the rider based on your experience on this ride.';
+
+  @override
+  String kRateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kFeedbackTitle => 'Give Feedback and Suggestion';
+
+  @override
+  String get kSkip => 'Skip';
+
+  @override
+  String get kSubmit => 'Submit';
+
+  @override
+  String get kRatingSubmitted => 'Thanks for your feedback';
 }

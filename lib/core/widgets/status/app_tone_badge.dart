@@ -11,6 +11,7 @@ class AppToneBadge extends StatelessWidget {
     required this.label,
     required this.tone,
     this.filled = false,
+    this.leading,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class AppToneBadge extends StatelessWidget {
 
   /// Solid tone background instead of the light tint.
   final bool filled;
+
+  /// Small glyph before the label (e.g. a star before a rating).
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +42,17 @@ class AppToneBadge extends StatelessWidget {
           width: AppSizes.borderThin,
         ),
       ),
-      child: Text(
-        label,
-        style: context.text.labelSmall?.copyWith(
-          color: filled ? tone.onColor(colors) : tone.textColor(colors),
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leading case final leading?) ...[leading, AppSpacing.hGapXxs],
+          Text(
+            label,
+            style: context.text.labelSmall?.copyWith(
+              color: filled ? tone.onColor(colors) : tone.textColor(colors),
+            ),
+          ),
+        ],
       ),
     );
   }
