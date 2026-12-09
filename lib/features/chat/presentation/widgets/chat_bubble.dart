@@ -37,7 +37,7 @@ class ChatBubble extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: own ? colors.primary : colors.surface,
-          borderRadius: AppRadius.rLg,
+          borderRadius: own ? AppRadius.chatBubbleOwn : AppRadius.chatBubble,
           border: own
               ? null
               : Border.all(
@@ -46,7 +46,7 @@ class ChatBubble extends StatelessWidget {
                 ),
         ),
         child: Padding(
-          padding: message.isImage ? AppSpacing.allXs : AppSpacing.allSmd,
+          padding: message.isImage ? AppSpacing.allXs : AppSpacing.chatBubble,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,25 +68,36 @@ class ChatBubble extends StatelessWidget {
       ),
     );
     final footer = _Footer(message: message, onRetry: onRetry);
+    // Design: their photo sits level with the bubble's bottom edge, and the
+    // time lines up under the bubble (not under the photo).
     return Padding(
       padding: AppSpacing.vXs,
-      child: Row(
-        mainAxisAlignment: own
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: own
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
-          if (!own) ...[
-            AppAvatar(imageUrl: avatarUrl, size: AppSizes.avatarSm),
-            AppSpacing.hGapSm,
-          ],
-          Flexible(
-            child: Column(
-              crossAxisAlignment: own
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [bubble, AppSpacing.vGapXxs, footer],
-            ),
+          Row(
+            mainAxisAlignment: own
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (!own) ...[
+                AppAvatar(imageUrl: avatarUrl, size: AppSizes.avatarSm),
+                AppSpacing.hGapSm,
+              ],
+              Flexible(child: bubble),
+            ],
+          ),
+          AppSpacing.vGapXs,
+          Padding(
+            padding: own
+                ? EdgeInsets.zero
+                : const EdgeInsetsDirectional.only(
+                    start: AppSizes.avatarSm + AppSpacing.sm,
+                  ),
+            child: footer,
           ),
         ],
       ),

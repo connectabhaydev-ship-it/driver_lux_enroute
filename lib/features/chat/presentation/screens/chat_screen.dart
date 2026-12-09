@@ -11,13 +11,13 @@ import '../../../../core/services/services.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/chat_message.dart';
 import '../args/chat_args.dart';
 import '../bloc/chat/chat_cubit.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/chat_composer.dart';
+import '../widgets/chat_empty_state.dart';
 
 /// Chat with one person (Chat design): their name (and car / "Online") in
 /// the app bar, messages newest at the bottom with day dividers, the
@@ -173,17 +173,7 @@ class _Messages extends StatelessWidget {
       final messages = state.messages;
       if (messages == null) return const _Skeleton();
       if (messages.isEmpty) {
-        return AppEmptyState(
-          key: ChatWidgetKeys.emptyState,
-          image: AppSoftCircle(
-            child: UniversalImage(
-              path: Assets.svgs.emptyChat.path,
-              width: AppSizes.emptyChatIcon,
-              height: AppSizes.emptyChatIcon,
-            ),
-          ),
-          title: context.l10n.kNoConversationsYet,
-        );
+        return const ChatEmptyState(key: ChatWidgetKeys.emptyState);
       }
       final rows = _rows(messages);
       final cubit = context.read<ChatCubit>();

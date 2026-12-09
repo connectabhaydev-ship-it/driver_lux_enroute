@@ -23,11 +23,19 @@ class AppEmptyState extends StatelessWidget {
     this.message,
     this.action,
     this.physics,
+    this.imageSize = AppSizes.emptyStateImage,
+    this.imageGap = AppSpacing.xs,
     super.key,
   });
 
-  /// A provided illustration (sized to [AppSizes.emptyStateImage]).
+  /// A provided illustration (sized to [imageSize]).
   final Widget? image;
+
+  /// Side of the square box the [image] is laid out in.
+  final double imageSize;
+
+  /// Gap between the [image] and the title.
+  final double imageGap;
   final String title;
   final String? message;
 
@@ -64,8 +72,8 @@ class AppEmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (image != null) ...[
-          SizedBox.square(dimension: AppSizes.emptyStateImage, child: image),
-          AppSpacing.vGapXs,
+          SizedBox.square(dimension: imageSize, child: image),
+          SizedBox(height: imageGap),
         ],
         Text(
           title,

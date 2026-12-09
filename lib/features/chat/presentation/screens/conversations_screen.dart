@@ -17,6 +17,7 @@ import '../../domain/entities/chat_conversation.dart';
 import '../../domain/entities/chat_participant.dart';
 import '../args/chat_args.dart';
 import '../bloc/conversations/conversations_cubit.dart';
+import '../widgets/chat_empty_state.dart';
 import '../widgets/conversation_tile.dart';
 import 'chat_screen.dart';
 
@@ -180,16 +181,8 @@ class _List extends StatelessWidget {
               if (list.isEmpty) {
                 return SliverEmptyFill(
                   bottom: context.bottomInset,
-                  child: AppEmptyState(
+                  child: const ChatEmptyState(
                     key: ChatWidgetKeys.conversationsEmptyState,
-                    image: AppSoftCircle(
-                      child: UniversalImage(
-                        path: Assets.svgs.emptyChat.path,
-                        width: AppSizes.emptyChatIcon,
-                        height: AppSizes.emptyChatIcon,
-                      ),
-                    ),
-                    title: context.l10n.kNoConversationsYet,
                   ),
                 );
               }

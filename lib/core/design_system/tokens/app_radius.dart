@@ -73,4 +73,17 @@ abstract final class AppRadius {
 
   /// Floating bottom nav bar, rounded on every corner (design).
   static const BorderRadius navigationBar = rXl;
+
+  /// The other person's chat bubble: round on every corner (design: Chat).
+  static const BorderRadius chatBubble = BorderRadius.all(
+    Radius.circular(lgXl),
+  );
+
+  /// Our own chat bubble: a near-square bottom-end "tail" corner (design).
+  static const BorderRadius chatBubbleOwn = BorderRadius.only(
+    topLeft: radiusMd,
+    topRight: radiusMd,
+    bottomLeft: radiusMd,
+    bottomRight: radiusXs,
+  );
 }

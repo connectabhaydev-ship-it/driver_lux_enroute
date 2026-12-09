@@ -111,6 +111,12 @@ abstract final class AppSpacing {
     vertical: (AppSizes.listTileHeightLg - AppSizes.inputTextLine) / 2,
   );
 
+  /// Chat text bubble: 16 start/end, 12 top/bottom (design: Chat).
+  static const EdgeInsets chatBubble = EdgeInsets.symmetric(
+    horizontal: md,
+    vertical: smd,
+  );
+
   // ── Gaps: vertical (between children of a Column) ──
   static const SizedBox vGapXxs = SizedBox(height: xxs);
   static const SizedBox vGapXs = SizedBox(height: xs);
