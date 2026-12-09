@@ -12,7 +12,7 @@ Flutter driver app for Lux Enroute. Clean Architecture + BLoC, offline-first, th
 | Tool | Version |
 |---|---|
 | Flutter | 3.47.5 (stable) — Dart 3.13.4 |
-| Android | Android SDK 37 (compile + target), AGP 9.2.1, Gradle 9.8.1 (wrapper), Kotlin 2.4.0, JDK 17+ |
+| Android | Android SDK 37 (compile + target), AGP 9.2.1, Gradle 9.8.1 (wrapper), Kotlin 2.4.0, JDK 17+ (Gradle daemon: Adoptium JDK 25, auto-downloaded) |
 | iOS | Xcode with an iOS SDK supported by Flutter 3.47; plugins via Swift Package Manager (no CocoaPods / Podfile) |
 | Python 3 | Only for `tool/generate_key_mapping.py` (standard library only) |
 

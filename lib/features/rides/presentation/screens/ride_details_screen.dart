@@ -23,13 +23,14 @@ import 'upcoming_rides_screen.dart';
 /// Ride Details (no driver design yet; built after the customer's Trip
 /// Details): route map, pickup time and status (who cancelled, under it),
 /// the rider, vehicle and route, the booking choices, notes, fare breakdown
-/// and "Cancel Ride" while the ride can still be given up. A cancelled ride
-/// pops with the [RideAssignmentState], so the list removes it without a
-/// refetch.
+/// and "Cancel Ride" while the ride can still be given up (not once the
+/// driver rejected or cancelled it). A cancelled ride hands the answer to
+/// [onAnswer] (the list removes it without a refetch), then pops.
 class RideDetailsScreen extends StatelessWidget {
-  const RideDetailsScreen({required this.ride, super.key});
+  const RideDetailsScreen({required this.ride, this.onAnswer, super.key});
 
   final Ride ride;
+  final ValueChanged<RideAssignmentState>? onAnswer;
 
   static const String path = 'details';
   static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
@@ -38,8 +39,10 @@ class RideDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<RideAssignmentCubit>(),
     child: RideAssignmentListener(
-      // The list applies the answer (removes the ride) without a refetch.
-      onSuccess: (answer) => Navigator.maybePop(context, answer),
+      onSuccess: (answer) {
+        onAnswer?.call(answer);
+        Navigator.maybePop(context);
+      },
       child: _RideDetailsView(ride: ride),
     ),
   );
@@ -171,7 +174,8 @@ class _RideDetailsView extends StatelessWidget {
             AppSpacing.vGapMd,
             RideFareBreakdown(fare: fareDetails, currencyCode: currencyCode),
           ],
-          if (status?.canCancel ?? false) ...[
+          if ((status?.canCancel ?? false) &&
+              !(ride.dispatch.driverStatus?.isGivenUp ?? false)) ...[
             AppSpacing.vGapLg,
             BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
               selector: (state) => state.apiStatus.isLoading,

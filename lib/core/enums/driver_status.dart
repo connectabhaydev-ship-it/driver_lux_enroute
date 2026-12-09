@@ -12,6 +12,9 @@ enum DriverStatus {
   /// An open offer: the driver hasn't accepted or rejected it yet.
   bool get isOffer => this == assigned;
 
+  /// The driver has given the ride up (rejected or cancelled it).
+  bool get isGivenUp => this == reject || this == cancel;
+
   /// The API value, or null when unknown.
   static DriverStatus? fromApi(String? value) =>
       EnumUtils.fromBackendKey(values, value, (s) => s.name);

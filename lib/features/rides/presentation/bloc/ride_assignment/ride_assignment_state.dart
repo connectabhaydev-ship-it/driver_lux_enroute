@@ -26,18 +26,19 @@ class RideAssignmentState extends Equatable {
   DriverStatus? sendingFor(String rideId) =>
       apiStatus.isLoading && ride?.id == rideId ? action : null;
 
-  /// The ride as it stands after a successful [action]: accepted → the
-  /// ride marked `accept` (already so when the server returned it); rejected
-  /// or cancelled → null (it leaves the list).
-  Ride? get answeredRide => switch ((ride, action)) {
-    (final ride?, DriverStatus.accept) =>
-      ride.dispatch.driverStatus == DriverStatus.accept
+  /// The ride as it stands after a successful [action]: its `driverStatus`
+  /// set to the answer (already so when the server returned it).
+  Ride? get updatedRide => switch ((ride, action)) {
+    (final ride?, final action?) =>
+      ride.dispatch.driverStatus == action
           ? ride
-          : ride.withDispatch(
-              ride.dispatch.withDriverStatus(DriverStatus.accept),
-            ),
+          : ride.withDispatch(ride.dispatch.withDriverStatus(action)),
     _ => null,
   };
+
+  /// The ride to keep in the list after a successful [action]: accepted →
+  /// [updatedRide]; rejected or cancelled → null (it leaves the list).
+  Ride? get answeredRide => action == DriverStatus.accept ? updatedRide : null;
 
   @override
   List<Object?> get props => [

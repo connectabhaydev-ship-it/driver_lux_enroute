@@ -10,6 +10,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
@@ -78,16 +79,15 @@ class _UpcomingRidesView extends StatelessWidget {
   }
 }
 
-/// Opens [routeName] for [ride] and applies the answer it pops with (an
-/// accepted, rejected or cancelled ride), without a refetch.
-Future<void> _open(BuildContext context, String routeName, Ride ride) async {
-  final rides = context.read<UpcomingRidesCubit>();
-  final answer = await context.push<RideAssignmentState>(
-    routeName,
-    extra: ride,
-  );
-  if (answer != null) rides.applyAnswer(answer);
-}
+/// Opens [routeName] for [ride]; the screen hands back the driver's answer
+/// (an accepted, rejected or cancelled ride), applied without a refetch.
+void _open(BuildContext context, String routeName, Ride ride) => context.push(
+  routeName,
+  extra: RideArgs(
+    ride: ride,
+    onAnswer: context.read<UpcomingRidesCubit>().applyAnswer,
+  ),
+);
 
 /// An accepted ride; the card opens Ride Details.
 class _RideItem extends StatelessWidget {

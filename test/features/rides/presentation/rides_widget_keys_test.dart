@@ -1,4 +1,6 @@
+import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
+import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
@@ -10,6 +12,7 @@ import 'package:driver_lux_enroute/features/rides/domain/entities/ride_fare.dart
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_rider.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_vehicle.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/args/ride_args.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
@@ -18,6 +21,8 @@ import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_requ
 import 'package:driver_lux_enroute/features/rides/presentation/screens/upcoming_rides_screen.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
 import '../../../support/fake_map_services.dart';
@@ -230,7 +235,33 @@ void main() {
       vehicle: RideVehicle(id: 'v1', name: 'Sedan'),
       dispatch: RideDispatch(driverStatus: DriverStatus.assigned),
     );
-    await tester.pumpWidget(authApp(const RideRequestScreen(ride: request)));
+    final answers = <RideAssignmentState>[];
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) =>
+                  RideRequestScreen(ride: request, onAnswer: answers.add),
+            ),
+            GoRoute(
+              path: RideDetailsScreen.routeName,
+              builder: (_, state) {
+                final args = state.extra! as RideArgs;
+                return RideDetailsScreen(
+                  ride: args.ride,
+                  onAnswer: args.onAnswer,
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     for (final key in [
       RidesWidgetKeys.requestPage,
@@ -255,5 +286,12 @@ void main() {
     await tester.tap(find.byKey(RidesWidgetKeys.rejectConfirmButton));
     await tester.pumpAndSettle();
     expect(repo.calls, ['reject:$id']);
+
+    // The answer reaches the list, and Ride Details replaces the request,
+    // with no Cancel Ride for a rejected ride.
+    expect(answers.single.action, DriverStatus.reject);
+    expect(find.byKey(RidesWidgetKeys.requestPage), findsNothing);
+    expect(find.byKey(RidesWidgetKeys.detailsPage), findsOneWidget);
+    expect(find.byKey(RidesWidgetKeys.detailsCancelRideButton), findsNothing);
   });
 }

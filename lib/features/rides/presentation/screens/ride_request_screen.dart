@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
 import '../widgets/ride_assignment_listener.dart';
@@ -18,6 +20,7 @@ import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
+import 'ride_details_screen.dart';
 import 'upcoming_rides_screen.dart';
 
 /// Ride Request (design: Ride Request): route map, then everything the
@@ -25,12 +28,14 @@ import 'upcoming_rides_screen.dart';
 /// (no contact until accepted), vehicle with trip time, distance and fare,
 /// the pickup / drop-off card with the rider's note and booster seat, the
 /// booking choices and the fare breakdown. Then "Accept" and "Reject" (after
-/// a confirm). Pops with the [RideAssignmentState] on success, so Upcoming
-/// Rides updates without a refetch.
+/// a confirm). On success it hands the answer to [onAnswer] (Upcoming Rides
+/// updates without a refetch) and is replaced by Ride Details for the
+/// answered ride, so back returns to the list.
 class RideRequestScreen extends StatelessWidget {
-  const RideRequestScreen({required this.ride, super.key});
+  const RideRequestScreen({required this.ride, this.onAnswer, super.key});
 
   final Ride ride;
+  final ValueChanged<RideAssignmentState>? onAnswer;
 
   static const String path = 'request';
   static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
@@ -39,7 +44,13 @@ class RideRequestScreen extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<RideAssignmentCubit>(),
     child: RideAssignmentListener(
-      onSuccess: (answer) => Navigator.maybePop(context, answer),
+      onSuccess: (answer) {
+        onAnswer?.call(answer);
+        context.pushReplacement(
+          RideDetailsScreen.routeName,
+          extra: RideArgs(ride: answer.updatedRide ?? ride, onAnswer: onAnswer),
+        );
+      },
       child: _RideRequestView(ride: ride),
     ),
   );
