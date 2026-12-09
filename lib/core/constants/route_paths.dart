@@ -9,6 +9,9 @@ abstract final class RoutePaths {
   /// Chat with one person: `ChatArgs` as `extra`, or [chatPeerIdQuery] /
   /// [chatNameQuery] in the query (a notification tap).
   static const String chat = '/chat';
+
+  /// The Upcoming Rides tab (ride pushes open it).
+  static const String upcomingRides = '/upcoming-rides';
   static const String chatPeerIdQuery = 'peerId';
   static const String chatNameQuery = 'name';
 

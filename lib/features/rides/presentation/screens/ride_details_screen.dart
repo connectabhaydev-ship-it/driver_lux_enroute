@@ -20,6 +20,7 @@ import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
+import '../widgets/ride_watch.dart';
 import 'active_ride_screen.dart';
 import 'upcoming_rides_screen.dart';
 
@@ -54,8 +55,16 @@ class RideDetailsScreen extends StatelessWidget {
         onAnswer?.call(answer);
         Navigator.maybePop(context);
       },
-      child: _RideDetailsView(
-        args: RideArgs(ride: ride, onAnswer: onAnswer, onProgress: onProgress),
+      // A push may change the ride, or take it away (closes the screen).
+      child: RideWatch(
+        ride: ride,
+        builder: (_, ride) => _RideDetailsView(
+          args: RideArgs(
+            ride: ride,
+            onAnswer: onAnswer,
+            onProgress: onProgress,
+          ),
+        ),
       ),
     ),
   );

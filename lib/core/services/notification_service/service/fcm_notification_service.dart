@@ -8,6 +8,8 @@ import '../../../constants/app_constants.dart';
 import '../../../constants/key_constants.dart';
 import '../../../enums/push_notification_type.dart';
 import '../../../localization/app_l10n.dart';
+import '../../../network/constants/api_endpoints.dart';
+import '../../../network/dio/api_service.dart';
 import '../../logger_service/logger_service.dart';
 import '../../storage_service/base_storage_service.dart';
 import '../model/push_notification_model.dart';
@@ -25,11 +27,22 @@ import 'local_notification_service.dart';
 ///
 /// Data-only pushes in the background: `firebaseMessagingBackgroundHandler`.
 class FcmNotificationService implements BaseNotificationService {
-  FcmNotificationService(this._local, this._navigator, this._storage);
+  FcmNotificationService(
+    this._local,
+    this._navigator,
+    this._storage,
+    this._api,
+    this._isSignedIn,
+  );
 
   final LocalNotificationService _local;
   final NotificationNavigator _navigator;
   final BaseStorageService _storage;
+  final ApiService _api;
+
+  /// Whether a session is active: a refreshed token is sent only then
+  /// (login sends it otherwise).
+  final bool Function() _isSignedIn;
 
   static const String _tag = 'Notifications';
 
@@ -43,7 +56,8 @@ class FcmNotificationService implements BaseNotificationService {
   StreamSubscription<RemoteMessage>? _onOpenedSub;
   StreamSubscription<String>? _tokenRefreshSub;
 
-  /// Pushes already shown in the foreground, so a repeat isn't shown twice.
+  /// Pushes already published, so a repeat (FCM resend, or the tap on a
+  /// push received in the foreground) is handled once.
   final Set<String> _shownIds = {};
 
   final StreamController<PushNotificationModel> _pushes =
@@ -243,8 +257,7 @@ class FcmNotificationService implements BaseNotificationService {
       (token) {
         _token = token;
         _logToken('🔄 FCM token refreshed');
-        // TODO(api): send the new token once the API has an endpoint for
-        // it; today it's sent only on login / sign-up (`deviceToken`).
+        unawaited(_sendToken(token));
       },
       onError: (Object error, StackTrace stackTrace) => AppLogger.warning(
         '❌ Token refresh error',
@@ -253,6 +266,36 @@ class FcmNotificationService implements BaseNotificationService {
         stackTrace: stackTrace,
       ),
     );
+  }
+
+  /// `PUT /api/driver` with the new `deviceToken`, so pushes keep reaching
+  /// this phone. Signed out: login sends it. A failure is retried by the
+  /// next refresh or login.
+  Future<void> _sendToken(String token) async {
+    if (!_isSignedIn()) return;
+    try {
+      await _api.putApiService(
+        url: ApiEndpoints.updateProfile,
+        body: {'deviceToken': token},
+      );
+      AppLogger.debug('🔄 Device token sent', tag: _tag);
+    } on Object catch (e) {
+      AppLogger.warning('❌ Device token not sent', tag: _tag, error: e);
+    }
+  }
+
+  /// Adds [push] to [pushes] once; false when it was already published.
+  bool _publish(PushNotificationModel push) {
+    if (!_shownIds.add(push.dedupeId)) return false;
+    _pushes.add(push);
+    return true;
+  }
+
+  /// A tapped push: published (screens update the data it's about, unless
+  /// it already arrived in the foreground), then its screen opens.
+  void _openTapped(PushNotificationModel push) {
+    _publish(push);
+    _navigator.open(push);
   }
 
   /// ==============================================================
@@ -273,8 +316,7 @@ class FcmNotificationService implements BaseNotificationService {
         final push = PushNotificationModel.fromRemoteMessage(message);
 
         // 🔁 FCM can deliver the same message twice: show it once.
-        if (!_shownIds.add(push.dedupeId)) return;
-        _pushes.add(push);
+        if (!_publish(push)) return;
 
         // The chat it's about is open: the message is already on screen.
         final inOpenChat =
@@ -307,7 +349,7 @@ class FcmNotificationService implements BaseNotificationService {
         '📬 Notification tapped (background): ${message.logSummary}',
         tag: _tag,
       );
-      _navigator.open(PushNotificationModel.fromRemoteMessage(message));
+      _openTapped(PushNotificationModel.fromRemoteMessage(message));
     });
   }
 
@@ -323,7 +365,7 @@ class FcmNotificationService implements BaseNotificationService {
         '📬 App opened via notification (FCM): ${message.logSummary}',
         tag: _tag,
       );
-      _navigator.open(PushNotificationModel.fromRemoteMessage(message));
+      _openTapped(PushNotificationModel.fromRemoteMessage(message));
       return; // Done, no need to check local notifications.
     }
 
@@ -365,6 +407,6 @@ class FcmNotificationService implements BaseNotificationService {
       AppLogger.debug('📬 No payload, skipping navigation', tag: _tag);
       return;
     }
-    _navigator.open(push);
+    _openTapped(push);
   }
 }

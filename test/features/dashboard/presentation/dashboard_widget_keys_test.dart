@@ -10,12 +10,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
+import '../../../support/fake_map_services.dart';
+import '../../../support/fake_notification_service.dart';
 
 void main() {
   setUp(() async {
     await setUpAuthScreens();
     // Settings sub-routes open on the app's root navigator.
-    getIt.registerLazySingleton<BaseNavigationService>(NavigationService.new);
+    getIt
+      ..registerLazySingleton<BaseNavigationService>(NavigationService.new)
+      // The dashboard asks for location, then notification permission.
+      ..registerLazySingleton<BaseLocationService>(FakeLocationService.new)
+      ..registerLazySingleton<BaseNotificationService>(
+        FakeNotificationService.new,
+      );
   });
   tearDown(getIt.reset);
 

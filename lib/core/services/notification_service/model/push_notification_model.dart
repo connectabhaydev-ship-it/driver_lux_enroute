@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:meta/meta.dart';
 
+import '../../../enums/driver_status.dart';
 import '../../../enums/notification_channel_kind.dart';
 import '../../../enums/push_notification_type.dart';
 import '../../../utils/json_utils.dart';
@@ -22,16 +23,17 @@ class PushNotificationModel {
     this.body,
     this.type = PushNotificationType.other,
     this.bookingId,
-    this.driverName,
     this.ticketId,
+    this.receiverId,
     this.conversationId,
     this.senderId,
     this.senderName,
     this.chatMessageId,
-    this.freeWaitingMins,
-    this.waitingTimeStartAt,
+    this.offerExpiresAt,
     this.extendedHours,
-    this.amount,
+    this.changedBy,
+    this.destName,
+    this.assigned,
     this.data = const <String, dynamic>{},
   });
 
@@ -65,18 +67,17 @@ class PushNotificationModel {
           _text(flat[_Keys.message]) ?? _text(flat[_Keys.body]) ?? _text(body),
       type: PushNotificationType.fromName(_text(flat[_Keys.type])),
       bookingId: _text(flat[_Keys.bookingId]),
-      driverName: _text(flat[_Keys.driverName]),
       ticketId: _text(flat[_Keys.ticketId]),
+      receiverId: _text(flat[_Keys.receiverId]),
       conversationId: _text(flat[_Keys.conversationId]),
       senderId: _text(flat[_Keys.senderId]),
       senderName: _text(flat[_Keys.senderName]),
       chatMessageId: _text(flat[_Keys.messageId]),
-      freeWaitingMins: JsonUtils.toInt(flat[_Keys.freeWaitingMins]),
-      waitingTimeStartAt:
-          JsonUtils.fromEpochSeconds(flat[_Keys.waitingTimeStartAt]) ??
-          JsonUtils.toDate(flat[_Keys.waitingTimeStartAt]),
+      offerExpiresAt: JsonUtils.fromEpochSeconds(flat[_Keys.offerExpiresAt]),
       extendedHours: JsonUtils.toNum(flat[_Keys.extendedHours]),
-      amount: JsonUtils.toNum(flat[_Keys.amount]),
+      changedBy: _text(flat[_Keys.changedBy]),
+      destName: _text(flat[_Keys.destName]),
+      assigned: DriverStatus.fromApi(_text(flat[_Keys.assigned])),
       data: flat,
     );
   }
@@ -102,12 +103,12 @@ class PushNotificationModel {
   /// The ride this push is about, when it is about one.
   final String? bookingId;
 
-  /// The driver's name on ride pushes (e.g. `driverArrived`).
-  final String? driverName;
-
-  /// The ride's ticket number shown to the user. Missing on
-  /// `rideHoursExtended`, `rideDestUpdated` and `referralRedeemed`.
+  /// The ride's ticket number. Missing on `rideHoursExtended` and
+  /// `rideDestUpdated`.
   final String? ticketId;
+
+  /// The account the push was sent to (this driver).
+  final String? receiverId;
 
   /// Chat pushes (`newMessage`): the conversation and who wrote.
   final String? conversationId;
@@ -117,15 +118,25 @@ class PushNotificationModel {
   /// The chat message's own id (`messageId`, not FCM's message id).
   final String? chatMessageId;
 
-  /// `waitingStart`: free waiting minutes and when waiting began.
-  final int? freeWaitingMins;
-  final DateTime? waitingTimeStartAt;
+  /// `driverAssigned` on a dispatch offer: when the offer ends (none on an
+  /// admin assignment).
+  final DateTime? offerExpiresAt;
 
   /// `rideHoursExtended`: hours added.
   final num? extendedHours;
 
-  /// Payment pushes: the amount charged / due.
-  final num? amount;
+  /// `rideHoursExtended` / `rideDestUpdated`: who changed it (`User`).
+  final String? changedBy;
+
+  /// `rideDestUpdated`: the new destination's name.
+  final String? destName;
+
+  /// `rideCancelledToAdmin`: this driver's answer before the ride moved.
+  final DriverStatus? assigned;
+
+  /// A dispatch offer rather than an admin assignment.
+  bool get isOffer =>
+      type == PushNotificationType.driverAssigned && offerExpiresAt != null;
 
   /// Every `data` field, nested JSON decoded and flattened.
   final Map<String, dynamic> data;
@@ -203,16 +214,17 @@ abstract final class _Keys {
   static const String body = 'body';
   static const String type = 'type';
   static const String bookingId = 'bookingId';
-  static const String driverName = 'driverName';
   static const String ticketId = 'ticketId';
+  static const String receiverId = 'receiverId';
   static const String conversationId = 'conversationId';
   static const String senderId = 'senderId';
   static const String senderName = 'senderName';
   static const String messageId = 'messageId';
-  static const String freeWaitingMins = 'freeWaitingMins';
-  static const String waitingTimeStartAt = 'waitingTimeStartAt';
+  static const String offerExpiresAt = 'offerExpiresAt';
   static const String extendedHours = 'extendedHours';
-  static const String amount = 'amount';
+  static const String changedBy = 'changedBy';
+  static const String destName = 'destName';
+  static const String assigned = 'assigned';
   static const String data = 'data';
 }
 

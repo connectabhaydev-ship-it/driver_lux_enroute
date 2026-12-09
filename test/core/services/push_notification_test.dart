@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/services/notification_service/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,15 +11,15 @@ void main() {
       final push = PushNotificationModel.fromData(const {
         'notificationId': 'n-1',
         'bookingId': 'b-9',
-        'type': 'driver_arrived',
-        'title': 'Driver assigned',
-        'message': 'Your driver is on the way',
+        'type': 'driver_assigned',
+        'title': 'New ride',
+        'message': 'A new ride is waiting',
       }, messageId: 'fcm-1');
       expect(push.id, 'n-1');
       expect(push.bookingId, 'b-9');
-      expect(push.type, PushNotificationType.driverArrived);
-      expect(push.title, 'Driver assigned');
-      expect(push.body, 'Your driver is on the way');
+      expect(push.type, PushNotificationType.driverAssigned);
+      expect(push.title, 'New ride');
+      expect(push.body, 'A new ride is waiting');
       expect(push.channel, NotificationChannelKind.bookings);
     });
 
@@ -26,82 +27,100 @@ void main() {
       final push = PushNotificationModel.fromData(
         {
           'data': jsonEncode({'bookingId': 'b-1', 'type': 'nested'}),
-          'type': 'driverArrived',
+          'type': 'rideDestUpdated',
         },
         title: 'T',
         body: 'B',
         messageId: 'fcm-2',
       );
       expect(push.bookingId, 'b-1');
-      expect(push.type, PushNotificationType.driverArrived);
+      expect(push.type, PushNotificationType.rideDestUpdated);
       expect(push.id, 'fcm-2');
       expect((push.title, push.body), ('T', 'B'));
     });
 
-    test('reads the real driverArrived push from the backend', () {
-      final push = PushNotificationModel.fromData(const {
-        'receiverId': 'r-1',
-        'driverName': 'Test Driver',
-        'body': 'Test Driver has reached the pickup location.',
-        'type': 'driverArrived',
-        'title': 'Your ride has arrived!',
+    test('a driverAssigned offer has offerExpiresAt; an assignment none', () {
+      final offer = PushNotificationModel.fromData(const {
+        'type': 'driverAssigned',
+        'title': 'New ride request',
+        'body': 'Accept before it expires.',
         'click_action': 'FLUTTER_NOTIFICATION_CLICK',
-        'ticketId': 'TEST123',
-        'bookingId': 'test-booking',
+        'receiverId': 'd-1',
+        'bookingId': 'b-1',
+        'ticketId': 'T1',
+        'offerExpiresAt': '1767225600',
       }, messageId: 'fcm-3');
-      expect(push.id, 'fcm-3');
-      expect(push.type, PushNotificationType.driverArrived);
-      expect(push.driverName, 'Test Driver');
-      expect(push.ticketId, 'TEST123');
-      expect(push.body, 'Test Driver has reached the pickup location.');
-      expect(push.channel, NotificationChannelKind.bookings);
+      expect(offer.isOffer, isTrue);
+      expect(offer.offerExpiresAt?.toUtc(), DateTime.utc(2026));
+      expect((offer.receiverId, offer.ticketId), ('d-1', 'T1'));
+      final assignment = PushNotificationModel.fromData(const {
+        'type': 'driverAssigned',
+        'bookingId': 'b-1',
+      });
+      expect(assignment.isOffer, isFalse);
       expect(
         PushNotificationType.fromName('unknownType'),
         PushNotificationType.other,
       );
     });
 
-    test('every customer type parses; only ride types update a booking', () {
+    test('reads change and reassign fields as types', () {
+      final extended = PushNotificationModel.fromData(const {
+        'type': 'rideHoursExtended',
+        'bookingId': 'b-1',
+        'extendedHours': '2',
+        'changedBy': 'User',
+      });
+      expect(extended.extendedHours, 2);
+      expect(extended.changedBy, 'User');
+      final moved = PushNotificationModel.fromData(const {
+        'type': 'rideDestUpdated',
+        'destName': 'Airport',
+      });
+      expect(moved.destName, 'Airport');
+      final reassigned = PushNotificationModel.fromData(const {
+        'type': 'rideCancelledToAdmin',
+        'assigned': 'accept',
+      });
+      expect(reassigned.assigned, DriverStatus.accept);
+      final chat = PushNotificationModel.fromData(const {
+        'type': 'newMessage',
+        'conversationId': 'c-1',
+        'senderId': 's-1',
+      });
+      expect((chat.conversationId, chat.senderId), ('c-1', 's-1'));
+    });
+
+    test('every driver type parses; changes reload, cancels remove', () {
       for (final type in PushNotificationType.values) {
         expect(PushNotificationType.fromName(type.name), type);
       }
       expect(
-        PushNotificationType.fromName('RIDE_STARTED'),
-        PushNotificationType.rideStarted,
+        PushNotificationType.fromName('RIDE_CANCELLED_TO_DRIVER'),
+        PushNotificationType.rideCancelledToDriver,
       );
-      final notBooking = {
-        PushNotificationType.referralUsed,
-        PushNotificationType.referralRedeemed,
-        PushNotificationType.newMessage,
-        PushNotificationType.other,
-      };
-      for (final type in PushNotificationType.values) {
-        expect(
-          type.isBookingUpdate,
-          !notBooking.contains(type),
-          reason: '$type',
-        );
-      }
-    });
-
-    test('reads chat, waiting, extension and amount fields as types', () {
-      final push = PushNotificationModel.fromData(const {
-        'type': 'waitingStart',
-        'bookingId': 'b-1',
-        'conversationId': 'c-1',
-        'senderId': 's-1',
-        'freeWaitingMins': '15',
-        'waitingTimeStartAt': '1767225600',
-        'extendedHours': '2',
-        'amount': '42.5',
-      });
-      expect(push.type, PushNotificationType.waitingStart);
-      expect(push.conversationId, 'c-1');
-      expect(push.senderId, 's-1');
-      expect(push.freeWaitingMins, 15);
-      expect(push.waitingTimeStartAt?.toUtc(), DateTime.utc(2026));
-      expect(push.extendedHours, 2);
-      expect(push.amount, 42.5);
+      expect(
+        {
+          for (final t in PushNotificationType.values)
+            if (t.isRideChange) t,
+        },
+        {
+          PushNotificationType.driverAssigned,
+          PushNotificationType.rideHoursExtended,
+          PushNotificationType.rideDestUpdated,
+        },
+      );
+      expect(
+        {
+          for (final t in PushNotificationType.values)
+            if (t.isRideRemoval) t,
+        },
+        {
+          PushNotificationType.rideCancelledToDriver,
+          PushNotificationType.rideCancelledToAdmin,
+        },
+      );
+      expect(PushNotificationType.newMessage.isRideUpdate, isFalse);
     });
 
     test('payload round-trips', () {
@@ -155,16 +174,19 @@ void main() {
       );
     });
 
-    test('other pushes have no driver destination yet', () {
+    test('ride pushes open Upcoming Rides; others open nothing', () {
       for (final type in PushNotificationType.values) {
         if (type == PushNotificationType.newMessage) continue;
-        expect(
-          resolveNotificationRoute(
-            PushNotificationModel(id: '1', type: type, bookingId: 'b-1'),
-          ),
-          isNull,
-          reason: '$type',
+        final route = resolveNotificationRoute(
+          PushNotificationModel(id: '1', type: type, bookingId: 'b-1'),
         );
+        if (type.isRideUpdate) {
+          expect(route, isA<RidesNotificationRoute>(), reason: '$type');
+          expect(route!.location, RoutePaths.upcomingRides);
+          expect(route.push, isFalse);
+        } else {
+          expect(route, isNull, reason: '$type');
+        }
       }
     });
 

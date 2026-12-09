@@ -1,26 +1,31 @@
-/// The `type` of a customer push (FCM `data.type`); anything else is
-/// [other].
+/// The `type` of a driver push (FCM `data.type`); anything else is
+/// [other]. The driver gets no push for its own actions (accept, reject,
+/// steps); those update from the API answer.
 enum PushNotificationType {
-  newDriverAssignedYourRide,
-  driverAccepted,
-  driverCancelled,
-  driverDeparted,
-  driverArrived,
-  waitingStart,
-  rideStarted,
+  /// A ride offer (`offerExpiresAt` set) or an admin assignment (none).
+  driverAssigned,
+
+  /// The customer, admin or system cancelled a ride this driver held.
+  rideCancelledToDriver,
+
+  /// Despite the name: the admin gave this driver's ride to another driver
+  /// (`assigned` = this driver's previous answer). Treated as a cancel.
+  rideCancelledToAdmin,
+
+  /// The customer extended an hourly ride (`extendedHours`).
   rideHoursExtended,
+
+  /// The customer changed the destination (`destName`).
   rideDestUpdated,
-  rideCompletedPaymentSuccess,
-  rideCompletedPaymentFailed,
-  rideCancelledToUser,
-  referralUsed,
-  referralRedeemed,
+
+  /// The customer sent a chat message.
   newMessage,
 
-  /// A type the app doesn't know yet, or none.
+  /// A type the app doesn't know yet, or none: title and body only.
   other;
 
-  /// Parses `driverArrived` / `driver_arrived` (any case); unknown → [other].
+  /// Parses `driverAssigned` / `driver_assigned` (any case); unknown →
+  /// [other].
   static PushNotificationType fromName(String? value) {
     final key = (value ?? '').toLowerCase().replaceAll('_', '');
     return _byKey[key] ?? other;
@@ -30,24 +35,16 @@ enum PushNotificationType {
     for (final type in values) type.name.toLowerCase(): type,
   };
 
-  /// The push says a booking changed (status, driver, time, route, payment):
-  /// screens showing that booking reload it.
-  bool get isBookingUpdate => switch (this) {
-    referralUsed || referralRedeemed || newMessage || other => false,
-    _ => true,
-  };
-
-  /// While the ride is live: tapping it opens the ride (tracking).
-  bool get isRideProgress => switch (this) {
-    newDriverAssignedYourRide ||
-    driverAccepted ||
-    driverCancelled ||
-    driverDeparted ||
-    driverArrived ||
-    waitingStart ||
-    rideStarted ||
-    rideHoursExtended ||
-    rideDestUpdated => true,
+  /// The ride changed or is new: screens showing it reload it.
+  bool get isRideChange => switch (this) {
+    driverAssigned || rideHoursExtended || rideDestUpdated => true,
     _ => false,
   };
+
+  /// The ride is no longer this driver's: screens drop it, no reload.
+  bool get isRideRemoval =>
+      this == rideCancelledToDriver || this == rideCancelledToAdmin;
+
+  /// Any push about one of the driver's rides.
+  bool get isRideUpdate => isRideChange || isRideRemoval;
 }

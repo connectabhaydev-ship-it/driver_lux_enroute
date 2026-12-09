@@ -22,6 +22,13 @@ class FakeRidesRepository implements RidesRepository {
   (BookingSortBy?, SortOrder?)? lastSort;
 
   @override
+  Future<Either<Exception, Ride?>> getRide(String rideId) async {
+    calls.add('get:$rideId');
+    if (error case final e?) return Left(e);
+    return Right(rides.where((r) => r.id == rideId).firstOrNull);
+  }
+
+  @override
   Future<Either<Exception, RidePage>> getRides({
     BookingTimeFilter? time,
     required int offset,

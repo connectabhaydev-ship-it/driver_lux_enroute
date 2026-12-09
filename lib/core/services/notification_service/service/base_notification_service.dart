@@ -17,9 +17,10 @@ abstract class BaseNotificationService {
   /// push notifications are unavailable (no Firebase config, no network).
   Future<String?> deviceToken();
 
-  /// Pushes received while the app is open (foreground), once each. Screens
-  /// use it to update the data a push is about. Taps and background pushes
-  /// aren't on it: a tap opens its screen, which loads what it shows.
+  /// Pushes received while the app is open (foreground) and tapped pushes
+  /// (background / launch), once each. Screens and repositories use it to
+  /// update the data a push is about. A push that arrives in the background
+  /// and isn't tapped never reaches it.
   Stream<PushNotificationModel> get pushes;
 
   /// The chat on screen (`conversationId`), or null. Its `newMessage`

@@ -9,6 +9,7 @@ import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rid
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
+import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 import '../../../support/in_memory_hydrated_storage.dart';
 
@@ -26,13 +27,19 @@ void main() {
 
   test('load fetches time=future once, then reads the cache', () async {
     final repo = FakeRidesRepository(rides: rides);
-    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.load();
     expect(repo.calls, ['list:future:0']);
     expect(cubit.state.rides, rides);
     await cubit.close();
 
-    final restored = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    final restored = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     expect(restored.state.rides?.map((r) => r.id), ['b1', 'b2']);
     expect(restored.state.apiStatus, ApiStatus.initial);
     await restored.load();
@@ -42,6 +49,7 @@ void main() {
   test('a failed refresh keeps the shown rides and reports once', () async {
     final ok = UpcomingRidesCubit(
       ridesUseCase: RidesUseCase(FakeRidesRepository(rides: rides)),
+      rideUpdates: fakeRideUpdates(),
     );
     await ok.load();
     await ok.close();
@@ -49,6 +57,7 @@ void main() {
       ridesUseCase: RidesUseCase(
         FakeRidesRepository(error: const FetchDataException('offline')),
       ),
+      rideUpdates: fakeRideUpdates(),
     );
     await failing.refresh();
     expect(failing.state.rides?.length, 2);
@@ -81,7 +90,10 @@ void main() {
     'applyAnswer keeps an accepted offer and drops a rejected one',
     () async {
       final repo = FakeRidesRepository(rides: rides);
-      final list = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+      final list = UpcomingRidesCubit(
+        ridesUseCase: RidesUseCase(repo),
+        rideUpdates: fakeRideUpdates(),
+      );
       final answers = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
       await list.load();
       expect(list.state.rides?.last.isRequest, isTrue);
@@ -99,7 +111,10 @@ void main() {
 
   test('remove drops a cancelled ride without a refetch', () async {
     final repo = FakeRidesRepository(rides: rides);
-    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.load();
     cubit.remove('b1');
     expect(cubit.state.rides?.map((r) => r.id), ['b2']);
@@ -112,7 +127,10 @@ void main() {
         Ride(id: 'r$i'),
     ];
     final repo = FakeRidesRepository(rides: all);
-    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.load();
     expect(cubit.state.rides?.length, AppConstants.defaultPageSize);
     expect(cubit.state.hasMore, isTrue);

@@ -32,6 +32,7 @@ export 'payment_status.dart';
 export 'push_notification_type.dart';
 export 'realtime_qos.dart';
 export 'refund_status.dart';
+export 'ride_removal_reason.dart';
 export 'ride_support_topic.dart';
 export 'sort_order.dart';
 export 'tip_status.dart';

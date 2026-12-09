@@ -28,6 +28,7 @@ import '../widgets/cancel_ride_dialog.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_rider_header.dart';
 import '../widgets/ride_route_map.dart';
+import '../widgets/ride_watch.dart';
 import 'rate_rider_screen.dart';
 import 'upcoming_rides_screen.dart';
 
@@ -63,10 +64,18 @@ class ActiveRideScreen extends StatelessWidget {
       ),
       BlocProvider(create: (_) => getIt<RideAssignmentCubit>()),
     ],
-    child: _ActiveRideListeners(
-      onProgress: onProgress,
-      onAnswer: onAnswer,
-      child: const _ActiveRideView(),
+    // A push may change the ride (hours, destination: synced into the
+    // progress cubit), or take it away (closes the screen).
+    child: Builder(
+      builder: (context) => RideWatch(
+        ride: ride,
+        onChanged: context.read<RideProgressCubit>().sync,
+        builder: (_, _) => _ActiveRideListeners(
+          onProgress: onProgress,
+          onAnswer: onAnswer,
+          child: const _ActiveRideView(),
+        ),
+      ),
     ),
   );
 }
@@ -205,7 +214,7 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
 
 /// The route with its pins and the driver's position, kept clear of the
 /// resting sheet. The route is the cached pickup → drop-off one (no
-/// directions call per position).
+/// directions call per position), fetched again when a push moves an end.
 class _ActiveRideMap extends StatelessWidget {
   const _ActiveRideMap({required this.mapKey});
 
@@ -218,41 +227,58 @@ class _ActiveRideMap extends StatelessWidget {
       create: (_) =>
           getIt<RideRouteCubit>(param1: ride.id)
             ..load(ride.pickupLocation, ride.dropOffLocation),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final top = MediaQuery.paddingOf(context).top;
-          final padding = EdgeInsets.only(
-            top: top,
-            bottom:
-                (constraints.maxHeight - top) * AppSizes.draggableSheetInitial,
-          );
-          return BlocBuilder<RideRouteCubit, List<GeoPoint>>(
-            builder: (context, route) =>
-                BlocSelector<RideTrackingCubit, RideTrackingState, GeoPoint?>(
-                  selector: (state) => state.position,
-                  builder: (context, position) => KeyedSubtree(
-                    key: RidesWidgetKeys.activeMap,
-                    child: AppMap(
-                      key: mapKey,
-                      initialTarget: position,
-                      markers: [
-                        ...rideMarkers(context, ride),
-                        if (position != null)
-                          AppMapMarker(
-                            point: position,
-                            type: AppMapMarkerType.location,
-                          ),
-                      ],
-                      route: route,
-                      padding: padding,
-                    ),
-                  ),
-                ),
-          );
-        },
+      child: BlocListener<RideProgressCubit, RideProgressState>(
+        listenWhen: (a, b) =>
+            a.ride.pickupLocation != b.ride.pickupLocation ||
+            a.ride.dropOffLocation != b.ride.dropOffLocation,
+        listener: (context, state) => unawaited(
+          context.read<RideRouteCubit>().load(
+            state.ride.pickupLocation,
+            state.ride.dropOffLocation,
+          ),
+        ),
+        child: _mapLayout(),
       ),
     );
   }
+
+  /// The map: rebuilt when the route or the driver's position changes; the
+  /// pins follow the ride (a new route comes with every moved end).
+  Widget _mapLayout() => LayoutBuilder(
+    builder: (context, constraints) {
+      final top = MediaQuery.paddingOf(context).top;
+      final padding = EdgeInsets.only(
+        top: top,
+        bottom: (constraints.maxHeight - top) * AppSizes.draggableSheetInitial,
+      );
+      return BlocBuilder<RideRouteCubit, RideRouteState>(
+        builder: (context, route) =>
+            BlocSelector<RideTrackingCubit, RideTrackingState, GeoPoint?>(
+              selector: (state) => state.position,
+              builder: (context, position) => KeyedSubtree(
+                key: RidesWidgetKeys.activeMap,
+                child: AppMap(
+                  key: mapKey,
+                  initialTarget: position,
+                  markers: [
+                    ...rideMarkers(
+                      context,
+                      context.read<RideProgressCubit>().state.ride,
+                    ),
+                    if (position != null)
+                      AppMapMarker(
+                        point: position,
+                        type: AppMapMarkerType.location,
+                      ),
+                  ],
+                  route: route.points,
+                  padding: padding,
+                ),
+              ),
+            ),
+      );
+    },
+  );
 }
 
 /// The ride in the sheet: title, rider, booking details, route, the next

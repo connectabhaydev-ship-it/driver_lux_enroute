@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/enums/enums.dart';
 import '../../../../core/services/location_service/geo_point.dart';
+import '../entities/ride.dart';
 import '../entities/ride_assignment_result.dart';
 import '../entities/ride_page.dart';
 
@@ -17,6 +18,9 @@ abstract class RidesRepository {
     BookingSortBy? sortBy,
     SortOrder? sortOrder,
   });
+
+  /// One ride by id; null when the driver can no longer see it.
+  Future<Either<Exception, Ride?>> getRide(String rideId);
 
   /// Accepts, rejects or cancels [rideId]; the updated booking and the server's
   /// readable message.

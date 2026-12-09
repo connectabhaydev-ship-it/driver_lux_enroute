@@ -28,25 +28,28 @@ class _NoAlerts implements BaseAlertService {
 }
 
 void main() {
-  test('a Wi-Fi → mobile switch is reported; the same network is not', () async {
-    final changes = StreamController<List<ConnectivityResult>>.broadcast();
-    final connectivity = _FakeConnectivity(changes);
-    final service = await InternetService(
-      _NoAlerts(),
-      connectivity: connectivity,
-    ).init();
-    var switches = 0;
-    final sub = service.onNetworkChanged.listen((_) => switches++);
+  test(
+    'a Wi-Fi → mobile switch is reported; the same network is not',
+    () async {
+      final changes = StreamController<List<ConnectivityResult>>.broadcast();
+      final connectivity = _FakeConnectivity(changes);
+      final service = await InternetService(
+        _NoAlerts(),
+        connectivity: connectivity,
+      ).init();
+      var switches = 0;
+      final sub = service.onNetworkChanged.listen((_) => switches++);
 
-    changes
-      ..add([ConnectivityResult.mobile])
-      ..add([ConnectivityResult.mobile]);
-    await pumpEventQueue();
+      changes
+        ..add([ConnectivityResult.mobile])
+        ..add([ConnectivityResult.mobile]);
+      await pumpEventQueue();
 
-    expect(switches, 1);
-    expect(service.isConnected, isTrue);
-    await sub.cancel();
-    await service.dispose();
-    await changes.close();
-  });
+      expect(switches, 1);
+      expect(service.isConnected, isTrue);
+      await sub.cancel();
+      await service.dispose();
+      await changes.close();
+    },
+  );
 }

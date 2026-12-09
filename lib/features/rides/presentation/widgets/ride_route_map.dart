@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
-import '../../../../core/services/location_service/geo_point.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
@@ -24,12 +23,17 @@ class RideRouteMap extends StatelessWidget {
       aspectRatio: AppSizes.tripMapAspectRatio,
       child: ClipRRect(
         borderRadius: AppRadius.tripCard,
+        // A new pickup or drop-off (push) makes a new cubit, which fetches
+        // the route for the new ends.
         child: BlocProvider(
+          key: ValueKey((pickup, dropOff)),
           create: (_) =>
               getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
-          child: BlocBuilder<RideRouteCubit, List<GeoPoint>>(
-            builder: (context, route) =>
-                AppMap(markers: rideMarkers(context, ride), route: route),
+          child: BlocBuilder<RideRouteCubit, RideRouteState>(
+            builder: (context, route) => AppMap(
+              markers: rideMarkers(context, ride),
+              route: route.points,
+            ),
           ),
         ),
       ),

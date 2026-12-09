@@ -93,7 +93,13 @@ class ServiceLocator {
       )
       ..registerLazySingleton<BaseAppBadgeService>(AppBadgePlusService.new)
       ..registerLazySingleton<BaseNotificationService>(
-        () => FcmNotificationService(getIt(), getIt(), getIt()),
+        () => FcmNotificationService(
+          getIt(),
+          getIt(),
+          getIt(),
+          getIt(),
+          () => _authServiceOrNull?.isAuthenticated ?? false,
+        ),
         dispose: (service) => (service as FcmNotificationService).dispose(),
       )
       ..registerLazySingleton<BaseFilePickerService>(

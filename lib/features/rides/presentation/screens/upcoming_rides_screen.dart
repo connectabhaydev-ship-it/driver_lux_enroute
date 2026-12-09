@@ -31,7 +31,7 @@ import 'ride_request_screen.dart';
 class UpcomingRidesScreen extends StatelessWidget {
   const UpcomingRidesScreen({super.key});
 
-  static const String routeName = '/upcoming-rides';
+  static const String routeName = RoutePaths.upcomingRides;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(

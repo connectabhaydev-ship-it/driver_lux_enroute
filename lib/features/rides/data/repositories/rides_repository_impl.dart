@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/location_service/geo_point.dart';
+import '../../domain/entities/ride.dart';
 import '../../domain/entities/ride_assignment_result.dart';
 import '../../domain/entities/ride_page.dart';
 import '../../domain/repositories/rides_repository.dart';
@@ -31,6 +32,10 @@ class RidesRepositoryImpl implements RidesRepository {
       sortOrder: sortOrder,
     ),
   );
+
+  @override
+  Future<Either<Exception, Ride?>> getRide(String rideId) =>
+      guardCall(() => _remote.getRide(rideId));
 
   @override
   Future<Either<Exception, RideAssignmentResult>> updateAssignment({

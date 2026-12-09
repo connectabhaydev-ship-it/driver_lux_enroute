@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -9,6 +11,7 @@ import '../../../../../core/network/network.dart';
 import '../../../data/models/ride_model.dart';
 import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_page.dart';
+import '../../../domain/entities/ride_update.dart';
 import '../ride_assignment/ride_assignment_cubit.dart';
 
 part 'ride_list_state.dart';
@@ -133,6 +136,22 @@ abstract class RideListCubit extends HydratedCubit<RideListState> {
   /// ride leaves the list, any other step replaces the ride.
   void applyProgress(Ride ride) =>
       ride.status == BookingStatus.completed ? remove(ride.id) : replace(ride);
+
+  /// Shows a change from a push: a removed ride leaves; a changed ride
+  /// replaces its row, and a ride not listed yet (a new offer) reloads the
+  /// first page silently so it lands in its place.
+  void applyUpdate(RideUpdate update) {
+    switch (update) {
+      case RideRemoved(:final rideId):
+        remove(rideId);
+      case RideChanged(:final ride):
+        if (state.rides?.any((r) => r.id == ride.id) ?? false) {
+          replace(ride);
+        } else if (state.rides != null) {
+          unawaited(refresh());
+        }
+    }
+  }
 
   static String? _message(Exception e) =>
       e is RequestCancelledException ? null : e.toString();

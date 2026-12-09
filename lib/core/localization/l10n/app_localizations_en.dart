@@ -1252,6 +1252,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kRideCancelled => 'Ride cancelled';
 
   @override
+  String get kRideCancelledNotice => 'This ride was cancelled.';
+
+  @override
+  String get kRideReassignedNotice => 'This ride was given to another driver.';
+
+  @override
+  String get kRideUnavailableNotice => 'This ride is no longer available.';
+
+  @override
   String get kBookingId => 'Booking ID';
 
   @override

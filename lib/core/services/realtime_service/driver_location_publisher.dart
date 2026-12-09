@@ -25,7 +25,12 @@ import 'base_realtime_service.dart';
 /// Started and stopped by `RealtimeConnectionManager` with the session.
 /// Never logs coordinates.
 class DriverLocationPublisher {
-  DriverLocationPublisher(this._realtime, this._location, this._auth, this._api);
+  DriverLocationPublisher(
+    this._realtime,
+    this._location,
+    this._auth,
+    this._api,
+  );
 
   final BaseRealtimeService _realtime;
   final BaseLocationService _location;

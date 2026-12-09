@@ -39,6 +39,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_chat_repository.dart';
 import 'fake_earnings_repository.dart';
 import 'fake_env_values.dart';
+import 'fake_ride_updates_repository.dart';
 import 'fake_rides_repository.dart';
 import 'in_memory_hydrated_storage.dart';
 
@@ -203,8 +204,10 @@ Future<RecordingAuthRepository> setUpAuthScreens([
       ),
     )
     ..registerFactory(
-      () =>
-          UpcomingRidesCubit(ridesUseCase: RidesUseCase(FakeRidesRepository())),
+      () => UpcomingRidesCubit(
+        ridesUseCase: RidesUseCase(FakeRidesRepository()),
+        rideUpdates: fakeRideUpdates(),
+      ),
     )
     ..registerFactory(
       () => RideAssignmentCubit(

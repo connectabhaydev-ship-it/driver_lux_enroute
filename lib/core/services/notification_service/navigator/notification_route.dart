@@ -34,17 +34,26 @@ final class ChatNotificationRoute extends NotificationRoute {
   bool get push => true;
 }
 
+/// A ride push: the Upcoming Rides tab, where the ride (or the offer) is
+/// listed. The list itself is refreshed by the push
+/// (`RideUpdatesRepository`), so it shows the change.
+final class RidesNotificationRoute extends NotificationRoute {
+  const RidesNotificationRoute();
+
+  @override
+  String get location => RoutePaths.upcomingRides;
+}
+
 /// =============================================================
 /// 🧭 Decide Where A Push Goes
 /// =============================================================
-/// From the push's `type` and `bookingId`, never guessed. Null = no screen
-/// to open (the app just comes to the front).
-// TODO(notifications): driver destinations (ride request, ride details,
-// earnings) once those screens exist; map the driver push types then.
+/// From the push's `type`, never guessed. Null = no screen to open (the
+/// app just comes to the front).
 NotificationRoute? resolveNotificationRoute(PushNotificationModel push) =>
     switch (push.type) {
       PushNotificationType.newMessage when push.senderId != null =>
         ChatNotificationRoute(peerId: push.senderId!, name: push.senderName),
+      final type when type.isRideUpdate => const RidesNotificationRoute(),
       _ => null,
     };
 

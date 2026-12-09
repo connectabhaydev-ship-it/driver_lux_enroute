@@ -650,6 +650,18 @@
   "@kRideCancelled": {
     "description": "Upcoming Rides: toast after the driver gives a ride up, when the server sends only Success."
   },
+  "kRideCancelledNotice": "This ride was cancelled.",
+  "@kRideCancelledNotice": {
+    "description": "Toast when a ride the driver has open is cancelled by the customer, admin or system (push)."
+  },
+  "kRideReassignedNotice": "This ride was given to another driver.",
+  "@kRideReassignedNotice": {
+    "description": "Toast when the admin moves a ride the driver has open to another driver (push)."
+  },
+  "kRideUnavailableNotice": "This ride is no longer available.",
+  "@kRideUnavailableNotice": {
+    "description": "Toast when a ride the driver has open can no longer be seen (an offer another driver took)."
+  },
   "kBookingId": "Booking ID",
   "@kBookingId": {
     "description": "Ride Details: Booking ID."

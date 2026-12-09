@@ -20,6 +20,7 @@ import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
+import '../widgets/ride_watch.dart';
 import 'ride_details_screen.dart';
 import 'upcoming_rides_screen.dart';
 
@@ -63,7 +64,11 @@ class RideRequestScreen extends StatelessWidget {
           ),
         );
       },
-      child: _RideRequestView(ride: ride),
+      // A push may change the offer, or take it away (closes the screen).
+      child: RideWatch(
+        ride: ride,
+        builder: (_, ride) => _RideRequestView(ride: ride),
+      ),
     ),
   );
 }

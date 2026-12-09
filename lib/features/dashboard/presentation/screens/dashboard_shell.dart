@@ -1,18 +1,47 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/services.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
+import '../../../../injection_container.dart';
 
 /// Signed-in shell: hosts the tab pages ([navigationShell], kept alive by
 /// `StatefulShellRoute.indexedStack`) above the floating [AppBottomNavBar].
-class DashboardShell extends StatelessWidget {
+class DashboardShell extends StatefulWidget {
   const DashboardShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
+
+  @override
+  State<DashboardShell> createState() => _DashboardShellState();
+}
+
+class _DashboardShellState extends State<DashboardShell> {
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ask once the driver reaches the dashboard, after the first frame so
+    // the dialogs show over it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_requestPermissions()),
+    );
+  }
+
+  /// One after another so system dialogs never stack: location (shares the
+  /// location publisher's open request), then notifications (ride offers
+  /// and updates). The OS shows each dialog only until it's answered.
+  Future<void> _requestPermissions() async {
+    await getIt<BaseLocationService>().requestPermission();
+    await getIt<BaseNotificationService>().requestPermission();
+  }
 
   void _onTap(int index) => navigationShell.goBranch(
     index,

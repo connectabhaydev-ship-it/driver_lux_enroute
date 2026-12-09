@@ -3,6 +3,7 @@ import '../../../../../core/localization/app_l10n.dart';
 import '../../../../../core/network/network.dart';
 import '../../../../../core/services/location_service/geo_point.dart';
 import '../../../../../core/utils/json_utils.dart';
+import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_assignment_result.dart';
 import '../../../domain/entities/ride_page.dart';
 import '../../models/ride_model.dart';
@@ -16,6 +17,10 @@ abstract class RidesRemoteDataSource {
     BookingSortBy? sortBy,
     SortOrder? sortOrder,
   });
+
+  /// One ride by id; null when the driver can no longer see it (an offer
+  /// another driver took, or a ride moved away).
+  Future<Ride?> getRide(String rideId);
 
   /// The updated booking and the server's readable message.
   Future<RideAssignmentResult> updateAssignment({
@@ -76,6 +81,23 @@ class RidesRemoteDataSourceImpl implements RidesRemoteDataSource {
       rides: rides,
       totalCount: JsonUtils.toInt(data['totalCount']) ?? rides.length,
     );
+  }
+
+  /// `GET /api/booking?bookingId=` → `data.bookingList` with the one ride
+  /// (same shape as the list); empty when it isn't the driver's any more.
+  @override
+  Future<Ride?> getRide(String rideId) async {
+    final json = await _api.getApiService(
+      url: ApiEndpoints.bookings,
+      queryParams: {'bookingId': rideId},
+    );
+    final data = json is Map<String, dynamic> ? json['data'] : null;
+    if (data is! Map<String, dynamic>) {
+      throw DataFormatException(appL10n.kSomethingWentWrong);
+    }
+    return RideModel.listFromJson(data['bookingList'])
+        .where((r) => r.id == rideId)
+        .firstOrNull;
   }
 
   /// `PUT /api/booking/driver/assignment/status` with

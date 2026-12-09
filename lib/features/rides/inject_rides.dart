@@ -1,19 +1,24 @@
 import '../../injection_container.dart';
 import 'data/data_sources/remote/rides_remote_data_source.dart';
+import 'data/repositories/ride_updates_repository_impl.dart';
 import 'data/repositories/rides_repository_impl.dart';
 import 'domain/entities/ride.dart';
+import 'domain/repositories/ride_updates_repository.dart';
 import 'domain/repositories/rides_repository.dart';
+import 'domain/use_cases/ride_updates_use_case.dart';
 import 'domain/use_cases/rides_use_case.dart';
 import 'presentation/bloc/rate_rider/rate_rider_cubit.dart';
 import 'presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'presentation/bloc/ride_progress/ride_progress_cubit.dart';
 import 'presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'presentation/bloc/ride_tracking/ride_tracking_cubit.dart';
+import 'presentation/bloc/ride_watch/ride_watch_cubit.dart';
 import 'presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 
 /// Rides feature: booking list data layer, then the cubits as factories
-/// (the route and tracking cubits per ride id; progress and rating per
-/// ride).
+/// (the route and tracking cubits per ride id; progress, watch and rating
+/// per ride). Ride updates from pushes are created at once, not lazily, so
+/// they also see the push that launched the app.
 void injectRides() {
   getIt
     ..registerLazySingleton<RidesRemoteDataSource>(
@@ -21,13 +26,23 @@ void injectRides() {
     )
     ..registerLazySingleton<RidesRepository>(() => RidesRepositoryImpl(getIt()))
     ..registerLazySingleton(() => RidesUseCase(getIt()))
-    ..registerFactory(() => UpcomingRidesCubit(ridesUseCase: getIt()))
+    ..registerSingleton<RideUpdatesRepository>(
+      RideUpdatesRepositoryImpl(getIt(), getIt()),
+      dispose: (repo) => (repo as RideUpdatesRepositoryImpl).dispose(),
+    )
+    ..registerLazySingleton(() => RideUpdatesUseCase(getIt()))
+    ..registerFactory(
+      () => UpcomingRidesCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
+    )
     ..registerFactory(() => RideAssignmentCubit(ridesUseCase: getIt()))
     ..registerFactoryParam<RideRouteCubit, String, void>(
       (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
     )
     ..registerFactoryParam<RideProgressCubit, Ride, void>(
       (ride, _) => RideProgressCubit(ride: ride, ridesUseCase: getIt()),
+    )
+    ..registerFactoryParam<RideWatchCubit, Ride, void>(
+      (ride, _) => RideWatchCubit(ride: ride, rideUpdates: getIt()),
     )
     ..registerFactoryParam<RideTrackingCubit, String, void>(
       (id, _) => RideTrackingCubit(rideId: id, locationService: getIt()),

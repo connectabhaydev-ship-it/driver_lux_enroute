@@ -22,6 +22,22 @@ class RideProgressCubit extends Cubit<RideProgressState> {
 
   final RidesUseCase _rides;
 
+  /// Shows [ride] as the server now holds it (a push: extended hours, new
+  /// destination), keeping the step and its answer so nothing re-toasts.
+  /// Ignored while a step is being sent: its answer brings the ride.
+  void sync(Ride ride) {
+    if (state.apiStatus.isLoading) return;
+    emit(
+      RideProgressState(
+        ride: ride.withListDetailsFrom(state.ride),
+        step: state.step,
+        apiStatus: state.apiStatus,
+        errorMessage: state.errorMessage,
+        successMessage: state.successMessage,
+      ),
+    );
+  }
+
   /// Sends the ride's next step; `completed` carries the trip's [trail].
   Future<void> advance({List<GeoPoint> trail = const []}) async {
     final next = state.ride.status?.next;

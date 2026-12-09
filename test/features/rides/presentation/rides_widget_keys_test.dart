@@ -19,6 +19,7 @@ import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignm
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_progress/ride_progress_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_tracking/ride_tracking_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_watch/ride_watch_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/rate_rider_screen.dart';
@@ -32,6 +33,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
 import '../../../support/fake_map_services.dart';
+import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
 void main() {
@@ -49,10 +51,14 @@ void main() {
     drop<RideProgressCubit>();
     drop<RideTrackingCubit>();
     drop<RateRiderCubit>();
+    drop<RideWatchCubit>();
     drop<BaseLocationService>();
     getIt
       ..registerFactory(
-        () => UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo)),
+        () => UpcomingRidesCubit(
+          ridesUseCase: RidesUseCase(repo),
+          rideUpdates: fakeRideUpdates(),
+        ),
       )
       ..registerFactory(
         () => RideAssignmentCubit(ridesUseCase: RidesUseCase(repo)),
@@ -68,6 +74,9 @@ void main() {
       )
       ..registerFactoryParam<RideTrackingCubit, String, void>(
         (id, _) => RideTrackingCubit(rideId: id, locationService: getIt()),
+      )
+      ..registerFactoryParam<RideWatchCubit, Ride, void>(
+        (ride, _) => RideWatchCubit(ride: ride, rideUpdates: fakeRideUpdates()),
       )
       ..registerFactoryParam<RateRiderCubit, Ride, void>(
         (ride, _) =>

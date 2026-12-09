@@ -2389,6 +2389,24 @@ abstract class AppLocalizations {
   /// **'Ride cancelled'**
   String get kRideCancelled;
 
+  /// Toast when a ride the driver has open is cancelled by the customer, admin or system (push).
+  ///
+  /// In en, this message translates to:
+  /// **'This ride was cancelled.'**
+  String get kRideCancelledNotice;
+
+  /// Toast when the admin moves a ride the driver has open to another driver (push).
+  ///
+  /// In en, this message translates to:
+  /// **'This ride was given to another driver.'**
+  String get kRideReassignedNotice;
+
+  /// Toast when a ride the driver has open can no longer be seen (an offer another driver took).
+  ///
+  /// In en, this message translates to:
+  /// **'This ride is no longer available.'**
+  String get kRideUnavailableNotice;
+
   /// Ride Details: Booking ID.
   ///
   /// In en, this message translates to:
