@@ -39,6 +39,9 @@ abstract final class AppOpacity {
   /// Tone-tinted container fill (toast background over the surface).
   static const double toneContainer = 0.08;
 
+  /// Soft tint behind a badge icon (design: avatar edit badge).
+  static const double badgeTint = 0.16;
+
   /// Soft tone border around a tone-tinted container.
   static const double toneBorder = 0.24;
 

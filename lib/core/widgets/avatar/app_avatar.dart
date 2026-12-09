@@ -7,8 +7,8 @@ import '../pressable_container.dart';
 import '../universal_image.dart';
 import 'avatar_edit_badge.dart';
 
-/// Circular profile photo (design: profile header, personal details) with a
-/// person icon when there's no photo, and an optional [badge] at the
+/// Rounded-square profile photo (design: profile header, personal details)
+/// with the provided `default_avatar` on the yellow tone when there's no photo, and an optional [badge] at the
 /// bottom-right (e.g. the edit-photo button).
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
@@ -31,7 +31,7 @@ class AppAvatar extends StatelessWidget {
   final Widget? badge;
   final VoidCallback? onTap;
 
-  /// Shows the edit-photo badge (provided `profile_image_edit` icon) and
+  /// Shows the edit-photo badge (provided `edit_avatar` icon) and
   /// calls this on tap. Ignored when [badge] is given.
   final VoidCallback? onEdit;
 
@@ -40,7 +40,8 @@ class AppAvatar extends StatelessWidget {
     final colors = context.colors;
     final url = imageUrl;
     final filePath = this.filePath;
-    final photo = ClipOval(
+    final photo = ClipRRect(
+      borderRadius: BorderRadius.circular(size * AppRadius.avatarRatio),
       child: SizedBox.square(
         dimension: size,
         child: filePath != null && filePath.isNotEmpty
@@ -53,16 +54,12 @@ class AppAvatar extends StatelessWidget {
               )
             : url == null || url.isEmpty
             ? ColoredBox(
-                color: colors.surfaceContainerHighest,
+                color: colors.tertiary,
                 child: Center(
-                  child: SizedBox.square(
-                    dimension: size / 2,
-                    child: Assets.svgs.person.svg(
-                      colorFilter: ColorFilter.mode(
-                        colors.onSurfaceVariant,
-                        BlendMode.srcIn,
-                      ),
-                    ),
+                  child: UniversalImage(
+                    path: Assets.svgs.defaultAvatar.path,
+                    width: size / 2,
+                    height: size / 2,
                   ),
                 ),
               )
@@ -79,8 +76,8 @@ class AppAvatar extends StatelessWidget {
             children: [
               photo,
               PositionedDirectional(
-                bottom: AppSpacing.none,
-                end: AppSpacing.none,
+                bottom: -AppSpacing.smd,
+                end: -AppSpacing.sm,
                 child: effectiveBadge,
               ),
             ],

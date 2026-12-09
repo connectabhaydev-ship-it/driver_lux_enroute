@@ -21,6 +21,9 @@ abstract final class AppRadius {
   /// Stadium / circle. Larger than any widget so the ends are fully round.
   static const double full = 1000;
 
+  /// Avatar corner radius as a share of its size (design: rounded-square avatar).
+  static const double avatarRatio = 0.24;
+
   // ── Radius ──
   static const Radius radiusXs = Radius.circular(xs);
   static const Radius radiusSm = Radius.circular(sm);

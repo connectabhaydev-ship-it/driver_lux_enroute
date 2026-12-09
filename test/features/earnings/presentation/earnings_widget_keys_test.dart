@@ -44,6 +44,7 @@ void main() {
                 dropOff: 'Drop-off',
                 scheduledAt: DateTime(2024, 5, 28, 17, 30),
                 driverAmount: 80,
+                driverPaymentStatus: DriverPayoutStatus.paid,
               ),
             ],
           ),
@@ -69,7 +70,9 @@ void main() {
     }
     expect(find.text(r'$600'), findsOneWidget);
     expect(find.text(r'$80'), findsOneWidget);
-    expect(find.text('Completed'), findsOneWidget);
+    // The ride's payout status, not its trip status.
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('Completed'), findsNothing);
     expect(find.text('Filter: All'), findsOneWidget);
     expect(
       find.descendant(

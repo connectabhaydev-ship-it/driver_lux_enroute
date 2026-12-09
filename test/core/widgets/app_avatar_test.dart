@@ -2,6 +2,7 @@ import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:driver_lux_enroute/generated/assets.gen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,9 +27,10 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(UniversalImage), findsNothing);
+    final fallback = tester.widget<UniversalImage>(find.byType(UniversalImage));
+    expect(fallback.path, Assets.svgs.defaultAvatar.path);
     expect(find.byKey(const ValueKey<String>('badge')), findsOneWidget);
-    expect(tester.getSize(find.byType(ClipOval)).width, AppSizes.avatarXl);
+    expect(tester.getSize(find.byType(ClipRRect)).width, AppSizes.avatarXl);
     await tester.tap(find.byType(AppAvatar));
     await tester.pumpAndSettle();
     expect(taps, 1);

@@ -120,8 +120,14 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/cross.svg
   SvgGenImage get cross => const SvgGenImage('assets/svgs/cross.svg');
 
+  /// File path: assets/svgs/default_avatar.svg
+  SvgGenImage get defaultAvatar => const SvgGenImage('assets/svgs/default_avatar.svg');
+
   /// File path: assets/svgs/earnings.svg
   SvgGenImage get earnings => const SvgGenImage('assets/svgs/earnings.svg');
+
+  /// File path: assets/svgs/edit_avatar.svg
+  SvgGenImage get editAvatar => const SvgGenImage('assets/svgs/edit_avatar.svg');
 
   /// File path: assets/svgs/email.svg
   SvgGenImage get email => const SvgGenImage('assets/svgs/email.svg');
@@ -186,9 +192,6 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/profile_dummy.svg
   SvgGenImage get profileDummy => const SvgGenImage('assets/svgs/profile_dummy.svg');
 
-  /// File path: assets/svgs/profile_image_edit.svg
-  SvgGenImage get profileImageEdit => const SvgGenImage('assets/svgs/profile_image_edit.svg');
-
   /// File path: assets/svgs/settings.svg
   SvgGenImage get settings => const SvgGenImage('assets/svgs/settings.svg');
 
@@ -219,7 +222,9 @@ class $AssetsSvgsGen {
     camera,
     clock,
     cross,
+    defaultAvatar,
     earnings,
+    editAvatar,
     email,
     emailChange,
     eye,
@@ -241,7 +246,6 @@ class $AssetsSvgsGen {
     profile1,
     profileCircle,
     profileDummy,
-    profileImageEdit,
     settings,
     termsAndConditions,
     vehicleDetails,

@@ -29,7 +29,7 @@ abstract final class AppSizes {
   static const double avatarXl = 96;
 
   /// Edit-photo badge on an avatar.
-  static const double avatarBadge = 28;
+  static const double avatarBadge = 40;
 
   /// Profile header photo (design: 124, white ring of [borderThick]).
   static const double avatarProfile = 124;

@@ -183,7 +183,7 @@ class _EarningsView extends StatelessWidget {
     dropOff: ride.dropOff,
     at: ride.shownAt,
     amount: _money(ride.driverAmount ?? 0),
-    status: ride.status?.tripStatus ?? TripStatus.completed,
+    status: ride.driverPaymentStatus,
   );
 }
 
@@ -204,7 +204,7 @@ class _Skeleton extends StatelessWidget {
         dropOff: AppStrings.emptyValue,
         at: DateTime.fromMillisecondsSinceEpoch(0),
         amount: amount,
-        status: TripStatus.completed,
+        status: DriverPayoutStatus.pending,
       ).skeletonize(),
     );
   }

@@ -6,14 +6,14 @@ import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// One ride in Latest Transactions: route, pickup time, status and the
+/// One ride in Latest Transactions: route, pickup time, payout status and the
 /// driver's amount (design: Earnings card; same shape as the customer trip
 /// card).
 class EarningsTransactionCard extends StatelessWidget {
   const EarningsTransactionCard({
     required this.pickup,
     required this.amount,
-    required this.status,
+    this.status,
     this.dropOff,
     this.at,
     this.amountKey,
@@ -30,7 +30,8 @@ class EarningsTransactionCard extends StatelessWidget {
 
   /// The formatted amount, e.g. `$80`.
   final String amount;
-  final TripStatus status;
+  /// The ride's payout (`driverPaymentStatus`); null hides the label.
+  final DriverPayoutStatus? status;
   final Key? amountKey;
 
   @override
@@ -62,11 +63,13 @@ class EarningsTransactionCard extends StatelessWidget {
                       },
                       style: text.labelMedium?.copyWith(color: colors.outline),
                     ),
-                    AppSpacing.vGapXxs,
-                    AppStatusLabel(
-                      text: status.label(context.l10n),
-                      tone: status.tone,
-                    ),
+                    if (status case final status?) ...[
+                      AppSpacing.vGapXxs,
+                      AppStatusLabel(
+                        text: status.label(context.l10n),
+                        tone: status.tone,
+                      ),
+                    ],
                   ],
                 ),
               ),

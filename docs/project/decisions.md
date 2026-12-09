@@ -207,7 +207,7 @@ iOS plugins build through Swift Package Manager, so `permission_handler` turns p
 ## 2026-12-01 — Logo, edit icon, backend images
 
 - **Logo:** the transparent launcher icon is the Lux Enroute logo, so it was moved and renamed to `assets/images/app_logo.png` (`Assets.images.appLogo`). The launcher icon stays in `ic_launcher/`.
-- **Edit icon:** `profile_image_edit.svg` (provided) powers `AppAvatar`'s edit badge.
+- **Edit icon:** `edit_avatar.svg` (provided, replaced `profile_image_edit.svg` 2026-12-09) powers `AppAvatar`'s edit badge.
 - **Car images and bank/card logos come from the backend.** Show them with `UniversalImage.network(url)`, never as bundled assets.
 
 ## 2026-12-01 — No hard-coded text (rule + test)
@@ -565,3 +565,6 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 - **2026-12-08 — Network images cached on disk.** `UniversalImage` renders raster URLs with `cached_network_image` (developer-approved), instead of `Image.network`, which only kept them in memory, so the profile photo downloaded again on every launch and was blank offline. Fades use `AppMotion.fast` (none with reduce motion); semantics as before. Network SVGs still use `SvgPicture.network` (no disk cache). Follow-up: mirror in the customer app (customer-fixes #15).
 - **2026-12-08 — Settings → Vehicle Details.** The sign-up `VehicleDetailsScreen` is reused at `/settings/vehicle-details` with `VehicleDetailsArgs.edit(driver)`: fields, type, expiries (parsed from `MM-DD-YYYY`), airport permit and uploaded images (`documentUrls`, shown via `AppImageUploadTile.imageUrl`) prefill from the stored driver, no API call. Open: saving edits (`PUT /api/driver`); Continue only validates in this mode.
 - **2026-12-08 — Screen body gets a top and bottom gap.** `AppScaffold` pads a padded body with `AppSpacing.screenWithVertical` (was horizontal only), so content no longer sits flush under the app bar on every screen. Mirror in the customer app (customer-fixes #16).
+
+## 2026-12-09 — Avatar restyle
+- `AppAvatar` is a rounded square (`size × AppRadius.avatarRatio`); with no photo it shows the provided `default_avatar.svg` on the yellow tone (`colors.tertiary`). The edit badge is `edit_avatar.svg` on a soft yellow circle (`AppOpacity.badgeTint`), overlapping the bottom-right corner.

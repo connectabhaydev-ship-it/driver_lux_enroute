@@ -18,6 +18,9 @@ abstract final class PrecacheAssets {
     // Assets.svgs.google.path,
     // Dashboard bottom nav
     Assets.images.luxLogo.path,
+    // Default avatar + edit badge (settings, sign up, driver details)
+    Assets.svgs.defaultAvatar.path,
+    Assets.svgs.editAvatar.path,
     // Earnings tab banner artwork
     Assets.images.earningsBanner.path,
   ];

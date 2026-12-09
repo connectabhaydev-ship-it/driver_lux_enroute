@@ -31,8 +31,8 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppStatusLabel` + `AppTone` | Small dot + Caption Medium (12/500) status text: trip statuses via `TripStatusX.tone`: pending = `warning` (yellow), assigned = `neutral` (gray), completed = `success` (green), cancelled = `error` (red), `warning` (yellow) = needs attention; `style:` for a larger label (trip details) |
 | `AppMoreMenu` + `AppMenuItem` | ⋮ button opening a small menu (`MenuAnchor`);  hovered/focused row is a black pill. Default key `common_moreMenu_moreButton` |
 | `AppInfoBanner` | Tinted notice box with title + message ("Driver assignment pending") |
-| `AppAvatar` | Circular profile photo (`imageUrl` or local `filePath`), person-icon fallback, `onEdit` → edit badge (or custom `badge`) |
-| `AvatarEditBadge` | Edit-photo badge (`profile_image_edit`, tooltip, `common_avatar_editButton`) used by `AppAvatar` |
+| `AppAvatar` | Rounded-square profile photo (`imageUrl` or local `filePath`), `default_avatar` on yellow fallback, `onEdit` → edit badge (or custom `badge`) |
+| `AvatarEditBadge` | Edit-photo badge (`edit_avatar` on a soft yellow circle, tooltip, `common_avatar_editButton`) used by `AppAvatar` |
 | `AppTile` (pill = places, 14/500 title + 14/400 gray subtitle / card; `leadingSize:` for a bigger leading box; `minHeight:` → `listTileHeightLg` 72 on Home; `onLongPress:`; `titleBadge:` small badge after the title ("Default" card); `footer:` widget under the subtitle) | Places, menu rows, payment methods, help options |
 | `AppDetailRow` (`label` grey start · `value` end, wraps) | Read-only "label · value" lines (Ride Summary trip details) |
 | `AppImageUploadTile` (`core/widgets/tiles`) | Document / photo card: dashed "Choose Image · Tap to upload" box when empty, the image (`imagePath` local or `imageUrl`) when set; tap = pick (empty). Tapping a filled card toggles a dark overlay with a bin button (`onDelete` required, `deleteKey`), the same on every screen. Title is a `FieldTitle` above it (Vehicle Details) |

@@ -7,7 +7,7 @@ import '../../widget_keys/widget_keys.dart';
 import '../pressable_container.dart';
 import '../universal_image.dart';
 
-/// The edit-photo button (provided `profile_image_edit` icon) shown over the
+/// The edit-photo button (provided `edit_avatar` icon on a soft yellow circle) shown over the
 /// bottom-right edge of [AppAvatar].
 class AvatarEditBadge extends StatelessWidget {
   const AvatarEditBadge({
@@ -21,9 +21,22 @@ class AvatarEditBadge extends StatelessWidget {
   Widget build(BuildContext context) => PressableContainer(
     onTap: onTap,
     tooltip: context.l10n.kEditPhoto,
-    child: SizedBox.square(
-      dimension: AppSizes.avatarBadge,
-      child: UniversalImage(path: Assets.svgs.profileImageEdit.path),
+    child: Container(
+      width: AppSizes.avatarBadge,
+      height: AppSizes.avatarBadge,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color.alphaBlend(
+          context.colors.tertiary.withValues(alpha: AppOpacity.badgeTint),
+          context.colors.surface,
+        ),
+      ),
+      child: UniversalImage(
+        path: Assets.svgs.editAvatar.path,
+        width: AppSizes.iconSm,
+        height: AppSizes.iconSm,
+      ),
     ),
   );
 }
