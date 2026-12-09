@@ -138,6 +138,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/email_change.svg
   SvgGenImage get emailChange => const SvgGenImage('assets/svgs/email_change.svg');
 
+  /// File path: assets/svgs/empty_chat.svg
+  SvgGenImage get emptyChat => const SvgGenImage('assets/svgs/empty_chat.svg');
+
   /// File path: assets/svgs/eye.svg
   SvgGenImage get eye => const SvgGenImage('assets/svgs/eye.svg');
 
@@ -168,6 +171,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/logout.svg
   SvgGenImage get logout => const SvgGenImage('assets/svgs/logout.svg');
 
+  /// File path: assets/svgs/message.svg
+  SvgGenImage get message => const SvgGenImage('assets/svgs/message.svg');
+
   /// File path: assets/svgs/moneys.svg
   SvgGenImage get moneys => const SvgGenImage('assets/svgs/moneys.svg');
 
@@ -194,6 +200,9 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/profile_dummy.svg
   SvgGenImage get profileDummy => const SvgGenImage('assets/svgs/profile_dummy.svg');
+
+  /// File path: assets/svgs/send.svg
+  SvgGenImage get send => const SvgGenImage('assets/svgs/send.svg');
 
   /// File path: assets/svgs/settings.svg
   SvgGenImage get settings => const SvgGenImage('assets/svgs/settings.svg');
@@ -234,6 +243,7 @@ class $AssetsSvgsGen {
     editAvatar,
     email,
     emailChange,
+    emptyChat,
     eye,
     eyeSlash,
     gallery,
@@ -244,6 +254,7 @@ class $AssetsSvgsGen {
     lock,
     lock1,
     logout,
+    message,
     moneys,
     more,
     person,
@@ -253,6 +264,7 @@ class $AssetsSvgsGen {
     profile1,
     profileCircle,
     profileDummy,
+    send,
     settings,
     star,
     termsAndConditions,

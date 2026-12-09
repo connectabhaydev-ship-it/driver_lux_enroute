@@ -4,6 +4,7 @@
 library;
 
 export 'auth_widget_keys.dart';
+export 'chat_widget_keys.dart';
 export 'common_widget_keys.dart';
 export 'dashboard_widget_keys.dart';
 export 'earnings_widget_keys.dart';

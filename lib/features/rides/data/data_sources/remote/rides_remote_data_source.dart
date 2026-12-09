@@ -13,6 +13,8 @@ abstract class RidesRemoteDataSource {
     required int offset,
     required int limit,
     BookingStatus? status,
+    BookingSortBy? sortBy,
+    SortOrder? sortOrder,
   });
 
   /// The updated booking and the server's readable message.
@@ -43,7 +45,7 @@ class RidesRemoteDataSourceImpl implements RidesRemoteDataSource {
 
   final ApiService _api;
 
-  /// `GET /api/booking?[time=][&status=]&offset=&limit=` →
+  /// `GET /api/booking?[time=][&status=][&sortBy=&sortOrder=]&offset=&limit=` →
   /// `data.{ totalCount, bookingList }`.
   @override
   Future<RidePage> getRides({
@@ -51,6 +53,8 @@ class RidesRemoteDataSourceImpl implements RidesRemoteDataSource {
     required int offset,
     required int limit,
     BookingStatus? status,
+    BookingSortBy? sortBy,
+    SortOrder? sortOrder,
   }) async {
     final json = await _api.getApiService(
       url: ApiEndpoints.bookings,
@@ -59,6 +63,8 @@ class RidesRemoteDataSourceImpl implements RidesRemoteDataSource {
         'offset': offset,
         'limit': limit,
         if (status != null) 'status': status.name,
+        if (sortBy != null) 'sortBy': sortBy.apiKey,
+        if (sortOrder != null) 'sortOrder': sortOrder.apiKey,
       },
     );
     final data = json is Map<String, dynamic> ? json['data'] : null;

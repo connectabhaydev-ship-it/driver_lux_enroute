@@ -50,10 +50,12 @@ require_env_file() {
 run_codegen() {
   echo "▸ Code generation (env, assets)…"
   # build_runner doesn't track env/.env.* as inputs, so an edited env file
-  # alone never regenerates. Drop the stale generated class to force it.
+  # alone never regenerates. Drop the stale generated class and its cached
+  # builder part (else the class is rebuilt from the old part) to force it.
   local generated="lib/config/env/env_${FLAVOR}.g.dart"
+  local part=".dart_tool/build/generated/$(grep -m1 '^name:' pubspec.yaml | awk '{print $2}')/lib/config/env/env_${FLAVOR}.envied.g.part"
   if [ -f "$generated" ] && [ "$ENV_FILE" -nt "$generated" ]; then
-    rm -f "$generated"
+    rm -f "$generated" "$part"
   fi
   dart run build_runner build --delete-conflicting-outputs >/dev/null
 }

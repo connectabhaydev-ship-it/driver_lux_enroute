@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart';
 
 /// In-memory [BaseAuthService] with controllable refresh behaviour.
 class FakeAuthService implements BaseAuthService {
-  FakeAuthService({this.token, this.refreshedToken});
+  FakeAuthService({this.token, this.refreshedToken, this.userId});
+
+  @override
+  String? userId;
 
   @override
   String? token;

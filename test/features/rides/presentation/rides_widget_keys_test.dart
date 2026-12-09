@@ -341,6 +341,7 @@ void main() {
       scheduledAt: DateTime(2026, 12, 28, 17, 30),
       createdAt: DateTime(2026, 12, 20, 9),
       rider: const RideRider(
+        id: 'r1',
         firstName: 'Sam Rider',
         mobile: '+15550100',
         avgRating: 4.5,
@@ -379,6 +380,7 @@ void main() {
       RidesWidgetKeys.activeMap,
       RidesWidgetKeys.activeTitleText,
       RidesWidgetKeys.activeRiderHeader,
+      RidesWidgetKeys.activeChatButton,
       RidesWidgetKeys.activeCallButton,
       RidesWidgetKeys.activeBookingIdText,
       RidesWidgetKeys.activeBookedOnText,

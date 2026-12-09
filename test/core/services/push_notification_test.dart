@@ -130,8 +130,34 @@ void main() {
   });
 
   group('notification routing', () {
-    test('no driver destinations yet: every push opens nothing', () {
+    test('a chat push opens the chat with its sender, pushed', () {
+      final route = resolveNotificationRoute(
+        PushNotificationModel.fromData(const {
+          'type': 'newMessage',
+          'senderId': 'u1',
+          'senderName': 'Sam Rider',
+          'conversationId': 'd1.u1',
+          'messageId': 'm1',
+        }),
+      );
+      expect(route, isA<ChatNotificationRoute>());
+      expect(route!.push, isTrue);
+      expect(route.location, '/chat?peerId=u1&name=Sam+Rider');
+      expect(
+        resolveNotificationRoute(
+          const PushNotificationModel(
+            id: '1',
+            type: PushNotificationType.newMessage,
+          ),
+        ),
+        isNull,
+        reason: 'no sender',
+      );
+    });
+
+    test('other pushes have no driver destination yet', () {
       for (final type in PushNotificationType.values) {
+        if (type == PushNotificationType.newMessage) continue;
         expect(
           resolveNotificationRoute(
             PushNotificationModel(id: '1', type: type, bookingId: 'b-1'),

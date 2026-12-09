@@ -14,10 +14,12 @@ class RidesUseCase {
   final RidesRepository _repository;
 
   /// A page of upcoming rides from [offset]: `time=future` (scheduled and
-  /// active rides plus open dispatch offers, sorted by time).
+  /// active rides plus open dispatch offers), soonest pickup first.
   Future<Either<Exception, RidePage>> getUpcoming({int offset = 0}) =>
       _repository.getRides(
         time: BookingTimeFilter.future,
+        sortBy: BookingSortBy.scheduledDate,
+        sortOrder: SortOrder.asc,
         offset: offset,
         limit: AppConstants.defaultPageSize,
       );
@@ -29,6 +31,8 @@ class RidesUseCase {
   }) => _repository.getRides(
     time: tab.time,
     status: tab.status,
+    sortBy: tab.sortBy,
+    sortOrder: tab.sortOrder,
     offset: offset,
     limit: AppConstants.defaultPageSize,
   );

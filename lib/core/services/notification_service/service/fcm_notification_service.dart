@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../constants/app_constants.dart';
 import '../../../constants/key_constants.dart';
+import '../../../enums/push_notification_type.dart';
 import '../../../localization/app_l10n.dart';
 import '../../logger_service/logger_service.dart';
 import '../../storage_service/base_storage_service.dart';
@@ -50,6 +51,12 @@ class FcmNotificationService implements BaseNotificationService {
 
   @override
   Stream<PushNotificationModel> get pushes => _pushes.stream;
+
+  String? _openConversationId;
+
+  @override
+  void setOpenConversation(String? conversationId) =>
+      _openConversationId = conversationId;
 
   /// Firebase is initialized in `bootstrap.dart`; without a config file for
   /// the flavor it isn't, and push notifications stay off.
@@ -269,7 +276,12 @@ class FcmNotificationService implements BaseNotificationService {
         if (!_shownIds.add(push.dedupeId)) return;
         _pushes.add(push);
 
-        if (defaultTargetPlatform == TargetPlatform.android) {
+        // The chat it's about is open: the message is already on screen.
+        final inOpenChat =
+            push.type == PushNotificationType.newMessage &&
+            push.conversationId != null &&
+            push.conversationId == _openConversationId;
+        if (defaultTargetPlatform == TargetPlatform.android && !inOpenChat) {
           await _local.show(push);
         }
       },

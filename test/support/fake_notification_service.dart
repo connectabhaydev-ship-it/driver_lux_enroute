@@ -7,6 +7,12 @@ class FakeNotificationService implements BaseNotificationService {
   FakeNotificationService({this.token = 'fcm-token'});
 
   final String? token;
+
+  String? openConversationId;
+
+  @override
+  void setOpenConversation(String? conversationId) =>
+      openConversationId = conversationId;
   int permissionRequests = 0;
 
   /// Add a push here to deliver it as if it arrived in the foreground.

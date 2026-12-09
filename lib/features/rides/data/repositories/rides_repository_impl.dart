@@ -19,12 +19,16 @@ class RidesRepositoryImpl implements RidesRepository {
     required int offset,
     required int limit,
     BookingStatus? status,
+    BookingSortBy? sortBy,
+    SortOrder? sortOrder,
   }) => guardCall(
     () => _remote.getRides(
       time: time,
       offset: offset,
       limit: limit,
       status: status,
+      sortBy: sortBy,
+      sortOrder: sortOrder,
     ),
   );
 

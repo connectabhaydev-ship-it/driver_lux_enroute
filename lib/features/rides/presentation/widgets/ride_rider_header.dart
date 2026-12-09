@@ -24,15 +24,17 @@ class RideRiderHeader extends StatelessWidget {
     final rating = rider.avgRating;
     return Row(
       children: [
-        AppAvatar(imageUrl: rider.profilePicUrl, size: AppSizes.avatarLg),
-        AppSpacing.hGapSmd,
+        AppAvatar(imageUrl: rider.profilePicUrl, size: AppSizes.avatarRider),
+        AppSpacing.hGapXs,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 rider.firstName ?? AppStrings.emptyValue,
-                style: context.text.titleSmall,
+                style: context.text.labelLarge?.copyWith(
+                  fontWeight: AppFonts.semiBold,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -40,13 +42,13 @@ class RideRiderHeader extends StatelessWidget {
                 AppSpacing.vGapXs,
                 AppToneBadge(
                   label: rating.toStringAsFixed(1),
-                  tone: AppTone.neutral,
+                  tone: AppTone.inverse,
                   filled: true,
                   leading: UniversalImage(
                     path: Assets.svgs.star.path,
                     width: AppSizes.iconXxs,
                     height: AppSizes.iconXxs,
-                    color: AppTone.neutral.onColor(context.colors),
+                    color: AppTone.inverse.onColor(context.colors),
                   ),
                 ),
               ],

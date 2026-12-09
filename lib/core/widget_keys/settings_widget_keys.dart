@@ -38,6 +38,16 @@ abstract final class SettingsWidgetKeys {
     'settings_settings_vehicleDetailsTile',
   );
 
+  /// "Messages" row | SettingsMenuTile | tap | added 2026-12-09
+  static const messagesTile = ValueKey<String>(
+    'settings_settings_messagesTile',
+  );
+
+  /// Unread chats count on "Messages" | ChatUnreadBadge | read | added 2026-12-09
+  static const messagesUnreadBadge = ValueKey<String>(
+    'settings_settings_messagesUnreadBadge',
+  );
+
   /// "Change Password" row | SettingsMenuTile | tap | added 2026-12-08
   static const changePasswordTile = ValueKey<String>(
     'settings_settings_changePasswordTile',

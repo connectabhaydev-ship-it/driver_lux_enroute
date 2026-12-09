@@ -2634,6 +2634,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for your feedback'**
   String get kRatingSubmitted;
+
+  /// Active Ride: chat button tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with rider'**
+  String get kChatWithRider;
+
+  /// Chat: empty state title when there are no messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No Conversations Yet!'**
+  String get kNoConversationsYet;
+
+  /// Chat: composer hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message…'**
+  String get kTypeMessage;
+
+  /// Chat: send button tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get kSendMessage;
+
+  /// Chat: day divider for today (shown in capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get kToday;
+
+  /// Chat: day divider for yesterday (shown in capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get kYesterday;
+
+  /// Chat: time under a message sent less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get kNow;
+
+  /// Chat: under our message until the broker confirms it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get kSending;
+
+  /// Chat: under our message when it could not be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to retry'**
+  String get kMessageNotSent;
+
+  /// Chat: app bar subtitle while the other person has the chat open.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get kOnline;
+
+  /// Chat: screen-reader label of a photo message, and the inbox preview of one.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get kChatPhoto;
+
+  /// Chat: attach button tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo'**
+  String get kSendPhoto;
+
+  /// Settings row and Conversations screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get kMessages;
+
+  /// Conversations: search field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get kSearchByName;
+
+  /// Conversations: delete confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat?'**
+  String get kDeleteConversationTitle;
+
+  /// Conversations: delete confirmation message.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat will be removed from your list.'**
+  String get kDeleteConversationMessage;
+
+  /// Conversations: confirm delete button.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Delete'**
+  String get kYesDelete;
+
+  /// Conversations: toast after a delete when the server sends only Success.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat deleted'**
+  String get kConversationDeleted;
+
+  /// Screen-reader label of an unread badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String kUnreadCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,8 @@
 import 'package:meta/meta.dart';
 
+import '../../../constants/route_paths.dart';
 import '../../../enums/notification_navigation_readiness.dart';
+import '../../../enums/push_notification_type.dart';
 import '../model/push_notification_model.dart';
 
 /// Where tapping a notification takes the user. Decided by
@@ -12,6 +14,24 @@ sealed class NotificationRoute {
 
   /// The app location this route opens.
   String get location;
+
+  /// Pushed over the current screen (back returns there) instead of
+  /// replacing the stack.
+  bool get push => false;
+}
+
+/// A chat message: the conversation with its sender.
+final class ChatNotificationRoute extends NotificationRoute {
+  const ChatNotificationRoute({required this.peerId, this.name});
+
+  final String peerId;
+  final String? name;
+
+  @override
+  String get location => RoutePaths.chatLink(peerId, name: name);
+
+  @override
+  bool get push => true;
 }
 
 /// =============================================================
@@ -21,7 +41,12 @@ sealed class NotificationRoute {
 /// to open (the app just comes to the front).
 // TODO(notifications): driver destinations (ride request, ride details,
 // earnings) once those screens exist; map the driver push types then.
-NotificationRoute? resolveNotificationRoute(PushNotificationModel push) => null;
+NotificationRoute? resolveNotificationRoute(PushNotificationModel push) =>
+    switch (push.type) {
+      PushNotificationType.newMessage when push.senderId != null =>
+        ChatNotificationRoute(peerId: push.senderId!, name: push.senderName),
+      _ => null,
+    };
 
 /// =============================================================
 /// 🚦 Can It Open Now?

@@ -11,6 +11,9 @@ abstract final class AppConstants {
   static const int defaultPage = 1;
   static const int defaultPageSize = 20;
 
+  /// Chat history page (`limit`; the API's default is 100).
+  static const int chatPageSize = 50;
+
   // Active ride
   /// Metres the driver moves before the next GPS point of a trip's trail
   /// (sent on `completed` to compute the miles).

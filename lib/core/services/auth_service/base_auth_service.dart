@@ -15,6 +15,10 @@ abstract class BaseAuthService {
 
   bool get isAuthenticated;
 
+  /// The signed-in account's id (realtime client id, chat sender); null
+  /// when signed out.
+  String? get userId;
+
   /// Token added to every request by `AuthTokenInterceptor`, if not null.
   String? get token;
 

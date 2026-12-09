@@ -27,6 +27,9 @@ abstract final class AppSizes {
   // ── Avatars ──
   static const double avatarSm = 32;
   static const double avatarMd = 40;
+
+  /// Rider photo beside name and rating (design: 51, hugs the text column).
+  static const double avatarRider = 51;
   static const double avatarLg = 56;
   static const double avatarXl = 96;
 
@@ -114,6 +117,19 @@ abstract final class AppSizes {
 
   /// Empty-state illustration box.
   static const double emptyStateImage = 240;
+
+  /// Soft yellow circle behind badge artwork (Rate Rider, chat empty state).
+  static const double softCircle = 116;
+
+  /// Chat empty-state icon inside [softCircle].
+  static const double emptyChatIcon = 55;
+
+  /// A chat bubble is at most this share of the screen width.
+  static const double chatBubbleWidthFactor = 0.75;
+
+  /// A chat image's width; its height follows the image (portrait default).
+  static const double chatImageWidth = 220;
+  static const double chatImageDefaultAspectRatio = 3 / 4;
 
   /// Document image card (design: Vehicle Details "Choose Image" box).
   static const double imageUploadTileHeight = 112;

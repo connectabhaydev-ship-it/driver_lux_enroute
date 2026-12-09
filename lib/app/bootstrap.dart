@@ -15,6 +15,7 @@ import '../core/design_system/design_system.dart';
 import '../core/global/global.dart';
 import '../core/services/logger_service/logger_service.dart';
 import '../core/services/notification_service/notification_service.dart';
+import '../core/services/realtime_service/realtime_service.dart';
 import '../core/utils/utils.dart';
 import '../injection_container.dart';
 import 'app.dart';
@@ -48,6 +49,9 @@ Future<void> bootstrap(AppEnvironment environment, EnvValues values) async {
   // After runApp: it may open the screen of the notification that launched
   // the app. Permission is asked on the dashboard, not here. Never throws.
   unawaited(getIt<BaseNotificationService>().init());
+
+  // Realtime (chat): connects while signed in, follows the app lifecycle.
+  getIt<RealtimeConnectionManager>().start();
 }
 
 /// =============================================================

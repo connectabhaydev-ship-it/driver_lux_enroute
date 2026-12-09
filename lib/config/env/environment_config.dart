@@ -55,4 +55,24 @@ final class EnvironmentConfig {
   /// Stripe publishable key (`pk_…`): tokenizes cards on the device before
   /// they are saved (`POST /api/card`).
   String get stripePublishableKey => values.stripePublishableKey;
+
+  /// MQTT broker for realtime chat (`MQTT_HOST`); empty turns realtime off.
+  String get mqttHost => values.mqttHost.trim();
+
+  /// `MQTT_PORT`; 1883 when empty or invalid.
+  int get mqttPort => int.tryParse(values.mqttPort.trim()) ?? _defaultMqttPort;
+
+  /// `MQTT_USE_TLS`: `mqtts://` when `true`.
+  bool get mqttUseTls => values.mqttUseTls.trim().toLowerCase() == 'true';
+
+  /// The broker login shared by every client (`MQTT_USERNAME` /
+  /// `MQTT_PASSWORD`); never logged.
+  String get mqttUsername => values.mqttUsername;
+  String get mqttPassword => values.mqttPassword;
+
+  /// The server's `environment` (`MQTT_TOPIC_ENV`, e.g. `dev`): every topic
+  /// starts with `lux/{env}/`; empty turns realtime off.
+  String get mqttTopicEnv => values.mqttTopicEnv.trim();
+
+  static const int _defaultMqttPort = 1883;
 }

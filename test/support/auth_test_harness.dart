@@ -14,6 +14,8 @@ import 'package:driver_lux_enroute/features/auth/presentation/bloc/reset_passwor
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/sign_up/sign_up_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/vehicle_details/vehicle_details_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
+import 'package:driver_lux_enroute/features/chat/domain/use_cases/chat_use_case.dart';
+import 'package:driver_lux_enroute/features/chat/presentation/bloc/unread_chats/unread_chats_cubit.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
@@ -34,6 +36,7 @@ import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_chat_repository.dart';
 import 'fake_earnings_repository.dart';
 import 'fake_env_values.dart';
 import 'fake_rides_repository.dart';
@@ -189,6 +192,11 @@ Future<RecordingAuthRepository> setUpAuthScreens([
     )
     ..registerFactory(() => ChangePasswordCubit(authUseCase: useCase))
     ..registerFactory(() => DeleteAccountCubit(authUseCase: useCase))
+    ..registerFactory(
+      () => UnreadChatsCubit(
+        chatUseCase: ChatUseCase(FakeChatRepository()..unreadCount = 2),
+      ),
+    )
     ..registerFactory(
       () => EarningsCubit(
         earningsUseCase: EarningsUseCase(FakeEarningsRepository()),

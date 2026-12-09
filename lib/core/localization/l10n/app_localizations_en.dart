@@ -1385,4 +1385,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kRatingSubmitted => 'Thanks for your feedback';
+
+  @override
+  String get kChatWithRider => 'Chat with rider';
+
+  @override
+  String get kNoConversationsYet => 'No Conversations Yet!';
+
+  @override
+  String get kTypeMessage => 'Type a message…';
+
+  @override
+  String get kSendMessage => 'Send message';
+
+  @override
+  String get kToday => 'Today';
+
+  @override
+  String get kYesterday => 'Yesterday';
+
+  @override
+  String get kNow => 'Now';
+
+  @override
+  String get kSending => 'Sending…';
+
+  @override
+  String get kMessageNotSent => 'Not sent. Tap to retry';
+
+  @override
+  String get kOnline => 'Online';
+
+  @override
+  String get kChatPhoto => 'Photo';
+
+  @override
+  String get kSendPhoto => 'Send a photo';
+
+  @override
+  String get kMessages => 'Messages';
+
+  @override
+  String get kSearchByName => 'Search by name';
+
+  @override
+  String get kDeleteConversationTitle => 'Delete chat?';
+
+  @override
+  String get kDeleteConversationMessage =>
+      'This chat will be removed from your list.';
+
+  @override
+  String get kYesDelete => 'Yes, Delete';
+
+  @override
+  String get kConversationDeleted => 'Chat deleted';
+
+  @override
+  String kUnreadCount(int count) {
+    return '$count unread';
+  }
 }

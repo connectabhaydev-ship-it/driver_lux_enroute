@@ -13,6 +13,7 @@ import '../buttons/app_circle_button.dart';
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     this.title,
+    this.subtitle,
     this.actions = const [],
     this.showBack,
     this.onBack,
@@ -21,6 +22,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   final String? title;
+
+  /// A small line under [title] (e.g. the chat's car or "Online").
+  final String? subtitle;
 
   /// Right-side widgets, e.g. `AppCircleButton(icon: …)`, `AppTextLink(…)`.
   final List<Widget> actions;
@@ -53,13 +57,30 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
           if (title != null)
             Flexible(
               fit: centerTitle ? FlexFit.loose : FlexFit.tight,
-              child: Text(
-                title!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.titleMedium?.copyWith(
-                  color: context.colors.onSurface,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: centerTitle
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.titleMedium?.copyWith(
+                      color: context.colors.onSurface,
+                    ),
+                  ),
+                  if (subtitle case final line?)
+                    Text(
+                      line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurface,
+                      ),
+                    ),
+                ],
               ),
             ),
         ],

@@ -101,7 +101,11 @@ class _StopRow extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(
-                bottom: isLast ? AppSpacing.none : AppSpacing.md,
+                // Divided: the same gap below the divider as above it, so it sits
+                // centred between the two stops.
+                bottom: isLast
+                    ? AppSpacing.none
+                    : (divided ? AppSpacing.sm : AppSpacing.md),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

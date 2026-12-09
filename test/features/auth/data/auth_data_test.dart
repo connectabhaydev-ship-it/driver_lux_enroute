@@ -147,6 +147,7 @@ class _FakeUpload implements BaseFileUploadService {
   @override
   Future<String> uploadImage(
     String filePath, {
+    bool waitForStorage = false,
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {

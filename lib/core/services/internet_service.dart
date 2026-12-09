@@ -15,6 +15,11 @@ class InternetService {
   final BaseAlertService _alertService;
   final Connectivity _connectivity;
   StreamSubscription<List<ConnectivityResult>>? _subscription;
+  final StreamController<bool> _changes = StreamController.broadcast();
+
+  /// Each change of [isConnected] (e.g. the realtime connection retries as
+  /// soon as the network returns).
+  Stream<bool> get onStatusChanged => _changes.stream;
 
   /// Starts true so a slow first check never blocks requests.
   bool isConnected = true;
@@ -29,6 +34,7 @@ class InternetService {
     final connected = _hasConnection(results);
     if (connected == isConnected) return;
     isConnected = connected;
+    _changes.add(connected);
 
     if (connected) {
       _alertService.showSuccessMessage(appL10n.kYouAreOnline);
@@ -43,5 +49,8 @@ class InternetService {
   bool _hasConnection(List<ConnectivityResult> results) =>
       results.isNotEmpty && !results.contains(ConnectivityResult.none);
 
-  Future<void> dispose() async => _subscription?.cancel();
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+    await _changes.close();
+  }
 }

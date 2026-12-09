@@ -17,19 +17,23 @@ enum AppTone {
   warning,
 
   /// Red: cancelled, failed.
-  error;
+  error,
+
+  /// Black: solid dark chips on light surfaces (rider rating pill).
+  inverse;
 
   Color color(ColorScheme colors) => switch (this) {
     AppTone.neutral || AppTone.info => colors.onSurfaceVariant,
     AppTone.success => colors.secondary,
     AppTone.warning => colors.tertiary,
     AppTone.error => colors.error,
+    AppTone.inverse => colors.inverseSurface,
   };
 
   /// Readable text on a light tint of [color] (badges): yellow text is too
   /// faint there, so warning uses the normal text colour.
   Color textColor(ColorScheme colors) => switch (this) {
-    AppTone.warning => colors.onSurface,
+    AppTone.warning || AppTone.inverse => colors.onSurface,
     _ => color(colors),
   };
 
@@ -39,5 +43,6 @@ enum AppTone {
     AppTone.success => colors.onSecondary,
     AppTone.warning => colors.onTertiary,
     AppTone.error => colors.onError,
+    AppTone.inverse => colors.onInverseSurface,
   };
 }

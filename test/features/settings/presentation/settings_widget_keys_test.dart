@@ -42,6 +42,8 @@ void main() {
       SettingsWidgetKeys.emailText,
       SettingsWidgetKeys.driverDetailsTile,
       SettingsWidgetKeys.vehicleDetailsTile,
+      SettingsWidgetKeys.messagesTile,
+      SettingsWidgetKeys.messagesUnreadBadge,
       SettingsWidgetKeys.changePasswordTile,
       SettingsWidgetKeys.disclaimerTile,
       SettingsWidgetKeys.termsTile,

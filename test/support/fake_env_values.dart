@@ -12,6 +12,12 @@ class FakeEnvValues implements EnvValues {
     this.googleMapsApiKeyAndroid = '',
     this.googleMapsApiKeyIos = '',
     this.stripePublishableKey = '',
+    this.mqttHost = '',
+    this.mqttPort = '',
+    this.mqttUseTls = '',
+    this.mqttUsername = '',
+    this.mqttPassword = '',
+    this.mqttTopicEnv = '',
   });
 
   @override
@@ -40,4 +46,22 @@ class FakeEnvValues implements EnvValues {
 
   @override
   final String stripePublishableKey;
+
+  @override
+  final String mqttHost;
+
+  @override
+  final String mqttPort;
+
+  @override
+  final String mqttUseTls;
+
+  @override
+  final String mqttUsername;
+
+  @override
+  final String mqttPassword;
+
+  @override
+  final String mqttTopicEnv;
 }

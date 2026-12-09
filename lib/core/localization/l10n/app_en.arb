@@ -832,5 +832,86 @@
   "kRatingSubmitted": "Thanks for your feedback",
   "@kRatingSubmitted": {
     "description": "Rate Rider: toast after the rating is sent, when the server sends only Success."
+  },
+  "kChatWithRider": "Chat with rider",
+  "@kChatWithRider": {
+    "description": "Active Ride: chat button tooltip and screen-reader label."
+  },
+  "kNoConversationsYet": "No Conversations Yet!",
+  "@kNoConversationsYet": {
+    "description": "Chat: empty state title when there are no messages."
+  },
+  "kTypeMessage": "Type a message…",
+  "@kTypeMessage": {
+    "description": "Chat: composer hint."
+  },
+  "kSendMessage": "Send message",
+  "@kSendMessage": {
+    "description": "Chat: send button tooltip and screen-reader label."
+  },
+  "kToday": "Today",
+  "@kToday": {
+    "description": "Chat: day divider for today (shown in capitals)."
+  },
+  "kYesterday": "Yesterday",
+  "@kYesterday": {
+    "description": "Chat: day divider for yesterday (shown in capitals)."
+  },
+  "kNow": "Now",
+  "@kNow": {
+    "description": "Chat: time under a message sent less than a minute ago."
+  },
+  "kSending": "Sending…",
+  "@kSending": {
+    "description": "Chat: under our message until the broker confirms it."
+  },
+  "kMessageNotSent": "Not sent. Tap to retry",
+  "@kMessageNotSent": {
+    "description": "Chat: under our message when it could not be sent."
+  },
+  "kOnline": "Online",
+  "@kOnline": {
+    "description": "Chat: app bar subtitle while the other person has the chat open."
+  },
+  "kChatPhoto": "Photo",
+  "@kChatPhoto": {
+    "description": "Chat: screen-reader label of a photo message, and the inbox preview of one."
+  },
+  "kSendPhoto": "Send a photo",
+  "@kSendPhoto": {
+    "description": "Chat: attach button tooltip and screen-reader label."
+  },
+  "kMessages": "Messages",
+  "@kMessages": {
+    "description": "Settings row and Conversations screen title."
+  },
+  "kSearchByName": "Search by name",
+  "@kSearchByName": {
+    "description": "Conversations: search field hint."
+  },
+  "kDeleteConversationTitle": "Delete chat?",
+  "@kDeleteConversationTitle": {
+    "description": "Conversations: delete confirmation title."
+  },
+  "kDeleteConversationMessage": "This chat will be removed from your list.",
+  "@kDeleteConversationMessage": {
+    "description": "Conversations: delete confirmation message."
+  },
+  "kYesDelete": "Yes, Delete",
+  "@kYesDelete": {
+    "description": "Conversations: confirm delete button."
+  },
+  "kConversationDeleted": "Chat deleted",
+  "@kConversationDeleted": {
+    "description": "Conversations: toast after a delete when the server sends only Success."
+  },
+  "kUnreadCount": "{count} unread",
+  "@kUnreadCount": {
+    "description": "Screen-reader label of an unread badge.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

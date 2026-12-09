@@ -156,18 +156,7 @@ class _CompleteCard extends StatelessWidget {
         children: [
           // TODO(icon): rating badge artwork (star with speed lines) in the
           // soft yellow circle.
-          SizedBox.square(
-            dimension: AppSizes.avatarXl,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.alphaBlend(
-                  colors.tertiary.withValues(alpha: AppOpacity.badgeTint),
-                  colors.surface,
-                ),
-              ),
-            ),
-          ),
+          const AppSoftCircle(size: AppSizes.avatarXl),
           AppSpacing.vGapLg,
           Text(
             l10n.kRideComplete,

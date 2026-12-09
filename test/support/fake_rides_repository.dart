@@ -18,14 +18,20 @@ class FakeRidesRepository implements RidesRepository {
   final String message;
   final List<String> calls = [];
 
+  /// The `sortBy` / `sortOrder` of the last list call.
+  (BookingSortBy?, SortOrder?)? lastSort;
+
   @override
   Future<Either<Exception, RidePage>> getRides({
     BookingTimeFilter? time,
     required int offset,
     required int limit,
     BookingStatus? status,
+    BookingSortBy? sortBy,
+    SortOrder? sortOrder,
   }) async {
     calls.add(['list', ?time?.name, ?status?.name, '$offset'].join(':'));
+    lastSort = (sortBy, sortOrder);
     if (error case final e?) return Left(e);
     return Right(
       RidePage(

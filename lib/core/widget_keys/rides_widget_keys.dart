@@ -232,6 +232,11 @@ abstract final class RidesWidgetKeys {
     'rides_activeRide_riderHeader',
   );
 
+  /// Chat with rider | AppCircleButton | tap | added 2026-12-09
+  static const activeChatButton = ValueKey<String>(
+    'rides_activeRide_chatButton',
+  );
+
   /// Call rider | AppCircleButton | tap | added 2026-12-09
   static const activeCallButton = ValueKey<String>(
     'rides_activeRide_callButton',

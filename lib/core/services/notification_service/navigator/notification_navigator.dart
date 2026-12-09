@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../features/splash/presentation/screens/splash_screen.dart';
@@ -53,7 +55,11 @@ class NotificationNavigator {
         // Already there: going again would only rebuild the same screen.
         if (location == _currentLocation) return;
         AppLogger.debug('🧭 Opening $location from a notification', tag: _tag);
-        _router.go(location);
+        if (route.push) {
+          unawaited(_router.push(location));
+        } else {
+          _router.go(location);
+        }
     }
   }
 

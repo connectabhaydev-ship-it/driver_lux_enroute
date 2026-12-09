@@ -17,6 +17,7 @@ class S3FileUploadService implements BaseFileUploadService {
   @override
   Future<String> uploadImage(
     String filePath, {
+    bool waitForStorage = false,
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
@@ -26,7 +27,9 @@ class S3FileUploadService implements BaseFileUploadService {
     });
     final body = await _api.multipartApiService(
       method: NetworkConstants.methodPost,
-      url: ApiEndpoints.imageUpload,
+      url: waitForStorage
+          ? ApiEndpoints.imageUploadSync
+          : ApiEndpoints.imageUpload,
       data: data,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,

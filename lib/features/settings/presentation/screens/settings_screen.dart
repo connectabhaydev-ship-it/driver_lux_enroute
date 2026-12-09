@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,9 @@ import '../../../../injection_container.dart';
 import '../../../auth/presentation/args/vehicle_details_args.dart';
 import '../../../auth/presentation/bloc/logout/logout_cubit.dart';
 import '../../../auth/presentation/screens/vehicle_details_screen.dart';
+import '../../../chat/presentation/bloc/unread_chats/unread_chats_cubit.dart';
+import '../../../chat/presentation/screens/conversations_screen.dart';
+import '../../../chat/presentation/widgets/chat_unread_badge.dart';
 import '../bloc/delete_account/delete_account_cubit.dart';
 import '../bloc/settings/settings_cubit.dart';
 import '../widgets/settings_header.dart';
@@ -33,6 +38,13 @@ class SettingsScreen extends StatelessWidget {
       BlocProvider(create: (_) => getIt<SettingsCubit>()),
       BlocProvider(create: (_) => getIt<LogoutCubit>()),
       BlocProvider(create: (_) => getIt<DeleteAccountCubit>()),
+      BlocProvider(
+        create: (_) {
+          final cubit = getIt<UnreadChatsCubit>();
+          unawaited(cubit.load());
+          return cubit;
+        },
+      ),
     ],
     child: const _SettingsView(),
   );
@@ -121,6 +133,8 @@ class _SettingsView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              const _MessagesTile(),
+                              AppSpacing.vGapSmd,
                               for (final (key, icon, title, onTap)
                                   in items) ...[
                                 SettingsMenuTile(
@@ -206,4 +220,30 @@ Future<void> _confirmLogout(BuildContext context) async {
     ringedIcon: false,
   );
   if (confirmed) await logout.logout();
+}
+
+/// Messages, with the count of chats holding unread messages. The count is
+/// refreshed after the inbox is left.
+class _MessagesTile extends StatelessWidget {
+  const _MessagesTile();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocSelector<UnreadChatsCubit, int, int>(
+        selector: (count) => count,
+        builder: (context, count) => SettingsMenuTile(
+          key: SettingsWidgetKeys.messagesTile,
+          iconPath: Assets.svgs.message.path,
+          title: context.l10n.kMessages,
+          trailing: ChatUnreadBadge(
+            key: SettingsWidgetKeys.messagesUnreadBadge,
+            count: count,
+          ),
+          onTap: () async {
+            final unread = context.read<UnreadChatsCubit>();
+            await context.push(ConversationsScreen.routeName);
+            await unread.refresh();
+          },
+        ),
+      );
 }

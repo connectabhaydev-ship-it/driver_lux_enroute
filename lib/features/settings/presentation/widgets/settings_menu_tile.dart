@@ -14,6 +14,7 @@ class SettingsMenuTile extends StatelessWidget {
     required this.onTap,
     this.showChevron = true,
     this.muted = true,
+    this.trailing,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class SettingsMenuTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showChevron;
   final bool muted;
+
+  /// Shown before the chevron (e.g. the Messages unread count).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class SettingsMenuTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (trailing case final widget?) ...[widget, AppSpacing.hGapSm],
             if (showChevron) UniversalImage(path: Assets.svgs.arrowRight.path),
           ],
         ),

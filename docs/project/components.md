@@ -9,7 +9,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppLoadingIndicator` (`.page`) | Every spinner: `small` / `medium` / `large` / `extraLarge` (overlay ring); optional `trackColor` |
 | `MeasureSize` | Reading a child's laid-out size (`onChange`), e.g. to cap a `DraggableScrollableSheet` at its content height |
 | `PressableContainer` | Making any custom item tappable (press effect; `pressedScale: PressableContainer.noScale` to turn the shrink off; `tooltip:` for icon-only items) |
-| `CustomFormField` | Base text field (no built-in title); `hint:` takes a widget instead of `hintText`; `suffix:` takes a widget (e.g. a "Change" link) — use `readOnly` (not `enabled: false`) so it stays tappable; `EmailField` / `PhoneField` pass `readOnly` / `suffix` through |
+| `CustomFormField` | Base text field (no built-in title); `hint:` takes a widget instead of `hintText`; `suffix:` takes a widget (e.g. a "Change" link or the chat send button); `fillColor:` overrides the gray fill (white chat composer) — use `readOnly` (not `enabled: false`) so it stays tappable; `EmailField` / `PhoneField` pass `readOnly` / `suffix` through |
 | `AnimatedHintField` | Search-style field whose placeholder rotates (slide up + fade); cycles only while empty and unfocused; `contentPadding: AppSpacing.inputLg` for a 72 dp field; `readOnly` + `onTap` for a tap-to-open field (Home drop-off) |
 | `FieldTitle` | Title above a field, with the gap below (fields never carry titles) |
 | `FieldIcon` (`.leading` / `.trailing`) | Icon inside a field from an asset path: 20px, grey, 24 from the edge, 8 to the text; `onTap` for a tappable icon |
@@ -60,7 +60,9 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppScaffold` | Screen shell: padding, optional scroll, pinned bottom action, bottom nav; `background` (full bleed behind the bars), `overlayStyle`, `safeTop`, `safeBottom` + `extendBody` (content under a frosted nav), `centered` (body centred vertically, still scrolls) |
 | `AppSystemUi` | System bar styles (`light`/`dark`, transparent status + navigation bars); use instead of `SystemUiOverlayStyle.light/dark` |
 | `AppBottomNavBar` | Floating black bottom bar: optional `leading` logo (LUX image, pill included), icon-only tabs (active white, others dimmed); frosted (blurred, translucent) strip around it, host sets `extendBody` |
-| `AppAppBar` | Screen app bar: back circle, title, actions (⋮, +, "Edit"); `centerTitle` for tab screens |
+| `AppAppBar` | Screen app bar: back circle, title (+ optional `subtitle` line, e.g. Chat), actions (⋮, +, "Edit"); `centerTitle` for tab screens |
+| `ChatUnreadBadge` (chat feature) | Solid yellow unread count; nothing at 0 (inbox rows, Settings "Messages") |
+| `AppSoftCircle` | Soft yellow circle (accent at badge tint) behind badge artwork / an icon: Rate Rider, chat empty state |
 | `AppScreenHeader` | Screen title + gray subtitle ("Welcome back" / "Sign in to …"). The only place title/subtitle styles live: never restyle them per screen. `textAlign: center`, `gap`, `titleKey` / `subtitleKey` for success screens |
 | `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides"); centred in the space left (rules → "Empty states") |
 | `SliverEmptyFill` | Puts an `AppEmptyState` in a `CustomScrollView`, filling the space left (`bottom:` keeps the nav bar clear) so it's centred |

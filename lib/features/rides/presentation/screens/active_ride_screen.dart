@@ -16,6 +16,8 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
+import '../../../chat/presentation/args/chat_args.dart';
+import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../domain/entities/ride.dart';
 import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
@@ -281,8 +283,20 @@ class _RideSheet extends StatelessWidget {
                 key: RidesWidgetKeys.activeRiderHeader,
                 rider: rider,
                 actions: [
-                  // TODO(chat): chat button (message icon provided, not added
-                  // yet) once the Chat screen exists.
+                  if (rider.id case final riderId?)
+                    AppCircleButton(
+                      key: RidesWidgetKeys.activeChatButton,
+                      icon: UniversalImage(path: Assets.svgs.message.path),
+                      semanticLabel: l10n.kChatWithRider,
+                      onTap: () => context.push(
+                        ChatScreen.routeName,
+                        extra: ChatArgs(
+                          peerId: riderId,
+                          name: rider.firstName,
+                          imageUrl: rider.profilePicUrl,
+                        ),
+                      ),
+                    ),
                   if (rider.mobile case final mobile? when mobile.isNotEmpty)
                     AppCircleButton(
                       key: RidesWidgetKeys.activeCallButton,

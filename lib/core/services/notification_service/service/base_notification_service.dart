@@ -21,4 +21,9 @@ abstract class BaseNotificationService {
   /// use it to update the data a push is about. Taps and background pushes
   /// aren't on it: a tap opens its screen, which loads what it shows.
   Stream<PushNotificationModel> get pushes;
+
+  /// The chat on screen (`conversationId`), or null. Its `newMessage`
+  /// pushes still reach [pushes] but show no banner on Android (iOS shows
+  /// its own foreground banner).
+  void setOpenConversation(String? conversationId);
 }

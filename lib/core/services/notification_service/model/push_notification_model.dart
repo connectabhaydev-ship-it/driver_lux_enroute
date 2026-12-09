@@ -26,6 +26,8 @@ class PushNotificationModel {
     this.ticketId,
     this.conversationId,
     this.senderId,
+    this.senderName,
+    this.chatMessageId,
     this.freeWaitingMins,
     this.waitingTimeStartAt,
     this.extendedHours,
@@ -67,6 +69,8 @@ class PushNotificationModel {
       ticketId: _text(flat[_Keys.ticketId]),
       conversationId: _text(flat[_Keys.conversationId]),
       senderId: _text(flat[_Keys.senderId]),
+      senderName: _text(flat[_Keys.senderName]),
+      chatMessageId: _text(flat[_Keys.messageId]),
       freeWaitingMins: JsonUtils.toInt(flat[_Keys.freeWaitingMins]),
       waitingTimeStartAt:
           JsonUtils.fromEpochSeconds(flat[_Keys.waitingTimeStartAt]) ??
@@ -108,6 +112,10 @@ class PushNotificationModel {
   /// Chat pushes (`newMessage`): the conversation and who wrote.
   final String? conversationId;
   final String? senderId;
+  final String? senderName;
+
+  /// The chat message's own id (`messageId`, not FCM's message id).
+  final String? chatMessageId;
 
   /// `waitingStart`: free waiting minutes and when waiting began.
   final int? freeWaitingMins;
@@ -199,6 +207,8 @@ abstract final class _Keys {
   static const String ticketId = 'ticketId';
   static const String conversationId = 'conversationId';
   static const String senderId = 'senderId';
+  static const String senderName = 'senderName';
+  static const String messageId = 'messageId';
   static const String freeWaitingMins = 'freeWaitingMins';
   static const String waitingTimeStartAt = 'waitingTimeStartAt';
   static const String extendedHours = 'extendedHours';

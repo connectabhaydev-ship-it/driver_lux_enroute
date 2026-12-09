@@ -39,6 +39,24 @@ final class EnvProduction implements EnvValues {
   static final String _stripePublishableKey =
       _EnvProduction._stripePublishableKey;
 
+  @EnviedField(varName: EnvKeys.mqttHost)
+  static final String _mqttHost = _EnvProduction._mqttHost;
+
+  @EnviedField(varName: EnvKeys.mqttPort)
+  static final String _mqttPort = _EnvProduction._mqttPort;
+
+  @EnviedField(varName: EnvKeys.mqttUseTls)
+  static final String _mqttUseTls = _EnvProduction._mqttUseTls;
+
+  @EnviedField(varName: EnvKeys.mqttUsername)
+  static final String _mqttUsername = _EnvProduction._mqttUsername;
+
+  @EnviedField(varName: EnvKeys.mqttPassword)
+  static final String _mqttPassword = _EnvProduction._mqttPassword;
+
+  @EnviedField(varName: EnvKeys.mqttTopicEnv)
+  static final String _mqttTopicEnv = _EnvProduction._mqttTopicEnv;
+
   @override
   String get appName => _appName;
 
@@ -65,4 +83,22 @@ final class EnvProduction implements EnvValues {
 
   @override
   String get stripePublishableKey => _stripePublishableKey;
+
+  @override
+  String get mqttHost => _mqttHost;
+
+  @override
+  String get mqttPort => _mqttPort;
+
+  @override
+  String get mqttUseTls => _mqttUseTls;
+
+  @override
+  String get mqttUsername => _mqttUsername;
+
+  @override
+  String get mqttPassword => _mqttPassword;
+
+  @override
+  String get mqttTopicEnv => _mqttTopicEnv;
 }

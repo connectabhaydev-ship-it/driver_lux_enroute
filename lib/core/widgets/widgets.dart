@@ -6,6 +6,7 @@ export 'app_loading_indicator.dart';
 export 'app_scaffold.dart';
 export 'app_screen_header.dart';
 export 'app_section_card.dart';
+export 'app_soft_circle.dart';
 export 'avatar/avatar.dart';
 export 'bottom_nav_bar/bottom_nav_bar.dart';
 export 'bottom_sheets/bottom_sheets.dart';

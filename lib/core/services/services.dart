@@ -18,4 +18,5 @@ export 'navigation_service/navigation_service.dart';
 export 'navigation_service/route_logger.dart';
 export 'notification_service/notification_service.dart';
 export 'permission_service.dart';
+export 'realtime_service/realtime_service.dart';
 export 'storage_service/storage_service.dart';

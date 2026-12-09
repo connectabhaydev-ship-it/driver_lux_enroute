@@ -14,4 +14,10 @@ abstract final class EnvKeys {
   static const googleMapsApiKeyAndroid = 'GOOGLE_MAPS_API_KEY_ANDROID';
   static const googleMapsApiKeyIos = 'GOOGLE_MAPS_API_KEY_IOS';
   static const stripePublishableKey = 'STRIPE_PUBLISHABLE_KEY';
+  static const mqttHost = 'MQTT_HOST';
+  static const mqttPort = 'MQTT_PORT';
+  static const mqttUseTls = 'MQTT_USE_TLS';
+  static const mqttUsername = 'MQTT_USERNAME';
+  static const mqttPassword = 'MQTT_PASSWORD';
+  static const mqttTopicEnv = 'MQTT_TOPIC_ENV';
 }

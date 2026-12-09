@@ -40,6 +40,7 @@ class CustomFormField extends StatelessWidget {
     this.greyOutWhenLocked = true,
     this.maxLines = 1,
     this.maxLength,
+    this.fillColor,
     super.key,
   });
 
@@ -71,6 +72,9 @@ class CustomFormField extends StatelessWidget {
   /// [suffixIcon]. Use [readOnly] (not `enabled: false`) to keep it tappable
   /// on a locked field.
   final Widget? suffix;
+
+  /// Overrides the theme's light-gray fill (e.g. the white chat composer).
+  final Color? fillColor;
 
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -132,7 +136,7 @@ class CustomFormField extends StatelessWidget {
             ? theme.colorScheme.onSurface.withValues(
                 alpha: AppOpacity.disabledContainer,
               )
-            : null,
+            : fillColor,
         contentPadding: contentPadding,
         hint: hint == null
             ? null

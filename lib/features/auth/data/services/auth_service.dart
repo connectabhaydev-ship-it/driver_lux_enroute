@@ -44,6 +44,9 @@ class AuthService implements BaseAuthService {
   String? get token => _session?.accessToken;
 
   @override
+  String? get userId => _session?.driver.id;
+
+  @override
   Future<void> init() async {
     _session = await _local.readSession();
     _authState.value = _session != null;

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/auth/presentation/auth_routes.dart';
+import '../../../features/chat/presentation/chat_routes.dart';
 import '../../../features/dashboard/presentation/dashboard_routes.dart';
 import '../../../features/rides/presentation/screens/upcoming_rides_screen.dart';
 import '../../../features/splash/presentation/screens/splash_screen.dart';
@@ -30,6 +31,7 @@ final GoRouter router = RouteLogger.attach(
       ),
       ...AuthRoutes.routes,
       DashboardRoutes.shell,
+      ...ChatRoutes.routes,
     ],
   ),
 );

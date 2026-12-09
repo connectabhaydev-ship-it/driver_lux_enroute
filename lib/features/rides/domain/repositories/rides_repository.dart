@@ -6,13 +6,16 @@ import '../entities/ride_assignment_result.dart';
 import '../entities/ride_page.dart';
 
 abstract class RidesRepository {
-  /// One page of the driver's rides, filtered by [time] and/or [status]
-  /// (each only when given).
+  /// One page of the driver's rides, filtered by [time] and/or [status] and
+  /// ordered by [sortBy] / [sortOrder] (each only when given). Keep the sort
+  /// the same across pages of one list, or rows repeat or go missing.
   Future<Either<Exception, RidePage>> getRides({
     BookingTimeFilter? time,
     required int offset,
     required int limit,
     BookingStatus? status,
+    BookingSortBy? sortBy,
+    SortOrder? sortOrder,
   });
 
   /// Accepts, rejects or cancels [rideId]; the updated booking and the server's

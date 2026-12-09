@@ -1,6 +1,8 @@
 import '../localization/l10n/app_localizations.dart';
+import 'booking_sort_by.dart';
 import 'booking_status.dart';
 import 'booking_time_filter.dart';
+import 'sort_order.dart';
 
 /// The Ongoing / Completed / Cancelled tabs of History, and which bookings
 /// each lists (`GET /api/booking?time=&status=`). UI text: [TripHistoryTabX].
@@ -22,6 +24,20 @@ enum TripHistoryTab {
     TripHistoryTab.ongoing => null,
     TripHistoryTab.completed => BookingStatus.completed,
     TripHistoryTab.cancelled => BookingStatus.cancelled,
+  };
+
+  /// `sortBy`: ongoing and completed by pickup time, cancelled by when it was
+  /// cancelled (last change).
+  BookingSortBy get sortBy => switch (this) {
+    TripHistoryTab.ongoing ||
+    TripHistoryTab.completed => BookingSortBy.scheduledDate,
+    TripHistoryTab.cancelled => BookingSortBy.updatedDate,
+  };
+
+  /// `sortOrder`: ongoing soonest pickup first, the others newest first.
+  SortOrder get sortOrder => switch (this) {
+    TripHistoryTab.ongoing => SortOrder.asc,
+    TripHistoryTab.completed || TripHistoryTab.cancelled => SortOrder.desc,
   };
 
   /// The tab named [name] (e.g. the `tab` query parameter), or null.
