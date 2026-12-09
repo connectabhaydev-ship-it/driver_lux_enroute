@@ -1,11 +1,11 @@
 import 'package:driver_lux_enroute/core/enums/enums.dart';
-import 'package:driver_lux_enroute/features/earnings/data/models/earnings_ride_model.dart';
 import 'package:driver_lux_enroute/features/earnings/data/models/earnings_week_model.dart';
-import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_ride.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_week.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_week_details.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/data/models/ride_model.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
@@ -29,7 +29,7 @@ void main() {
         weekString: 'w2',
         totalDriverAmount: 600,
         rides: [
-          EarningsRide(
+          Ride(
             id: 'b1',
             status: BookingStatus.completed,
             pickup: 'A',
@@ -149,7 +149,7 @@ void main() {
       ]),
       isEmpty,
     );
-    final ride = EarningsRideModel.fromJson({
+    final ride = RideModel.fromJson({
       '_id': 'b9',
       'status': 'completed',
       'sourceName': 'JFK',
@@ -160,6 +160,6 @@ void main() {
     expect(ride?.id, 'b9');
     expect(ride?.driverAmount, 80);
     expect(ride?.status?.tripStatus, TripStatus.completed);
-    expect(EarningsRideModel.fromJson({'sourceName': 'JFK'}), isNull);
+    expect(RideModel.fromJson({'sourceName': 'JFK'}), isNull);
   });
 }

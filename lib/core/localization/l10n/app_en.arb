@@ -107,13 +107,13 @@
   "kComingSoon": "Coming soon",
   "kCouldNotOpenLink": "Couldn't open the link",
   "kWelcomeBack": "Welcome back",
-  "kSignInSubtitle": "Sign in to plan your next ride.",
+  "kSignInSubtitle": "Sign in to start your next ride.",
   "kForgotPassword": "Forgot password?",
   "kLogin": "Login",
   "kTermsOfService": "Terms of Service",
   "kPrivacyPolicy": "Privacy Policy",
   "kCreateYourAccount": "Create your account",
-  "kCreateAccountSubtitle": "A few details, then you're ready to ride.",
+  "kCreateAccountSubtitle": "A few details, then you're ready to drive.",
   "kFullName": "Full name",
   "kEnterFullName": "Enter your full name",
   "kAgreeToTerms": "I agree to the Terms of Service and Privacy Policy.",
@@ -134,7 +134,7 @@
   "kPasswordResetDone": "Your password has been reset. Please sign in.",
   "kPasswordChanged": "Your password has been changed.",
   "kHome": "Home",
-  "kTripHistory": "Trip History",
+  "kTripHistory": "Ride History",
   "kUpcomingRides": "Upcoming Rides",
   "kEarnings": "Earnings",
   "kTotalEarnings": "Total Earnings",
@@ -157,15 +157,18 @@
   "kNoTransactionsMessage": "Your completed rides and what you earned on them will appear here.",
   "kSettings": "Settings",
   "kHistory": "History",
-  "kUpcoming": "Upcoming",
-  "kPast": "Past",
+  "kOngoing": "Ongoing",
   "kNoUpcomingRides": "No upcoming rides",
-  "kNoUpcomingRidesMessage": "Plan your next trip at least 2 hours ahead. Your scheduled rides will appear here.",
-  "kNoPastRides": "No past rides",
-  "kNoPastRidesMessage": "Your completed trips will appear here.",
+  "kNoUpcomingRidesMessage": "Rides assigned to you will appear here.",
+  "kNoOngoingRides": "No ongoing rides",
+  "kNoOngoingRidesMessage": "A ride you're on right now will appear here.",
+  "kNoCompletedRides": "No completed rides",
+  "kNoCompletedRidesMessage": "Your completed rides will appear here.",
+  "kNoCancelledRides": "No cancelled rides",
+  "kNoCancelledRidesMessage": "Rides that were cancelled will appear here.",
   "kPickupCaption": "PICKUP",
   "kDropOffCaption": "DROP-OFF",
-  "kViewTripDetails": "View trip details",
+  "kViewTripDetails": "View ride details",
   "kDriverPending": "Driver pending",
   "kDriverAssigned": "Driver assigned",
   "kDriverEnRoute": "Driver on the way",
@@ -173,7 +176,7 @@
   "kTripOnTrip": "On trip",
   "kTripCompleted": "Completed",
   "kTripCancelled": "Cancelled",
-  "kTripDetails": "Trip Details",
+  "kTripDetails": "Ride Details",
   "kCancelRide": "Cancel Ride",
   "kCancelRideMessage": "Are you sure you want to cancel this ride?",
   "kYesCancel": "Yes, Cancel",
@@ -191,7 +194,7 @@
   "kTripCaption": "TRIP",
   "kRideFare": "Ride fare",
   "kTotalPaid": "Total paid",
-  "kReceiptHelp": "Need help with this charge? Contact support from your trip details.",
+  "kReceiptHelp": "Need help with this charge? Contact support from your ride details.",
   "kBookRouteAgain": "Book this route again",
   "kDriverAssignmentPending": "Driver assignment pending",
   "kDriverAssignmentPendingMessage": "Your request is received. We will notify you when a driver is assigned.",
@@ -202,7 +205,7 @@
   "kSupportPickupOrDriverHint": "Get help with your scheduled ride.",
   "kSupportFarePayment": "Fare, payment or cancellation",
   "kSupportFarePaymentHint": "Include the booking reference with your support request.",
-  "kBackToTripDetails": "Back to trip details",
+  "kBackToTripDetails": "Back to ride details",
   "kMoreOptions": "More options",
   "kTripDurationDistance": "{minutes} min - {distance} Km",
   "@kTripDurationDistance": {
@@ -215,6 +218,7 @@
       }
     }
   },
+  "kYourEarning": "Your earning",
   "kTripDateTime": "{date} · {time}",
   "@kTripDateTime": {
     "placeholders": {
@@ -426,7 +430,7 @@
   "@kNotificationChannelBookings": {
     "description": "System notification settings: name of the channel for ride updates."
   },
-  "kNotificationChannelBookingsDescription": "Driver assigned, arrival and trip status updates.",
+  "kNotificationChannelBookingsDescription": "New ride assignments and ride status updates.",
   "@kNotificationChannelBookingsDescription": {
     "description": "System notification settings: description of the ride updates channel."
   },
@@ -630,5 +634,89 @@
   "@kSignUpCompletedMessage": {
     "description": "Sign-up completed: the account waits for admin approval; the driver logs in once it is activated."
   },
-  "kBackToLogin": "Back to login"
+  "kBackToLogin": "Back to login",
+  "kCancelledByRider": "Rider",
+  "kCancelledByYou": "You",
+  "kCancelledBySupport": "Lux Enroute support",
+  "kCancelledBySystem": "Automatically (no driver available)",
+  "kRideCancelled": "Ride cancelled",
+  "@kRideCancelled": {
+    "description": "Upcoming Rides: toast after the driver gives a ride up, when the server sends only Success."
+  },
+  "kBookingId": "Booking ID",
+  "@kBookingId": {
+    "description": "Ride Details: Booking ID."
+  },
+  "kNotesTitle": "Notes",
+  "@kNotesTitle": {
+    "description": "Ride Details: Notes."
+  },
+  "kFareBreakdown": "Fare Breakdown",
+  "@kFareBreakdown": {
+    "description": "Ride Details: Fare Breakdown."
+  },
+  "kSubtotal": "Subtotal",
+  "@kSubtotal": {
+    "description": "Ride Details: Subtotal."
+  },
+  "kTotal": "Total",
+  "@kTotal": {
+    "description": "Ride Details: Total."
+  },
+  "kCancelledBy": "Cancelled by",
+  "@kCancelledBy": {
+    "description": "Ride Details: Cancelled by."
+  },
+  "kCancelledOn": "Cancelled on",
+  "@kCancelledOn": {
+    "description": "Ride Details: Cancelled on."
+  },
+  "kCancellationReason": "Reason",
+  "@kCancellationReason": {
+    "description": "Ride Details: Reason."
+  },
+  "kRideRequestPointToPoint": "Pick & Drop Ride",
+  "@kRideRequestPointToPoint": {
+    "description": "Ride Request: title for a pickup / drop-off ride."
+  },
+  "kRideRequestHourly": "Hourly Ride",
+  "@kRideRequestHourly": {
+    "description": "Ride Request: title for an hourly ride."
+  },
+  "kNoteLabel": "Note:",
+  "@kNoteLabel": {
+    "description": "Ride Request: heading above the rider's note."
+  },
+  "kAccept": "Accept",
+  "@kAccept": {
+    "description": "Ride Request: accept the ride."
+  },
+  "kReject": "Reject",
+  "@kReject": {
+    "description": "Upcoming Rides: reject a ride request (open dispatch offer)."
+  },
+  "kNewRideRequest": "New request",
+  "@kNewRideRequest": {
+    "description": "Upcoming Rides: badge on a ride request the driver hasn't answered yet."
+  },
+  "kRejectRide": "Reject Ride",
+  "@kRejectRide": {
+    "description": "Reject ride request dialog: title."
+  },
+  "kRejectRideMessage": "Are you sure you want to reject this ride request?",
+  "@kRejectRideMessage": {
+    "description": "Reject ride request dialog: message."
+  },
+  "kYesReject": "Yes, Reject",
+  "@kYesReject": {
+    "description": "Reject ride request dialog: confirm button."
+  },
+  "kRideAccepted": "Ride accepted",
+  "@kRideAccepted": {
+    "description": "Toast after the driver accepts a ride request, when the server sends only Success."
+  },
+  "kRideRejected": "Ride request rejected",
+  "@kRideRejected": {
+    "description": "Toast after the driver rejects a ride request, when the server sends only Success."
+  }
 }

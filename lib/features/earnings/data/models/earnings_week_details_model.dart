@@ -1,8 +1,8 @@
 import 'package:meta/meta.dart';
 
 import '../../../../core/utils/json_utils.dart';
+import '../../../rides/data/models/ride_model.dart';
 import '../../domain/entities/earnings_week_details.dart';
-import 'earnings_ride_model.dart';
 
 /// Weekly details `data` (`{ totalDriverAmount, bookingList[] }`) for
 /// [weekString], also the cache shape.
@@ -20,7 +20,7 @@ class EarningsWeekDetailsModel extends EarningsWeekDetails {
   }) => EarningsWeekDetailsModel(
     weekString: weekString,
     totalDriverAmount: JsonUtils.toNum(json['totalDriverAmount']),
-    rides: EarningsRideModel.listFromJson(json['bookingList']),
+    rides: RideModel.listFromJson(json['bookingList']),
   );
 
   factory EarningsWeekDetailsModel.fromEntity(EarningsWeekDetails e) =>
@@ -35,7 +35,7 @@ class EarningsWeekDetailsModel extends EarningsWeekDetails {
     'weekString': weekString,
     'totalDriverAmount': totalDriverAmount,
     'bookingList': [
-      for (final ride in rides) EarningsRideModel.fromEntity(ride).toJson(),
+      for (final ride in rides) RideModel.fromEntity(ride).toJson(),
     ],
   };
 }

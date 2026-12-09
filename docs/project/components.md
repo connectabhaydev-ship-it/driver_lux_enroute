@@ -4,7 +4,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 
 | Component | Use for |
 |---|---|
-| `AppButton` (`.primary` / `.destructive` / `.secondary`) | All buttons: pill, 72 dp default (`height:` → 42 for social sign-in), label 16/500 (`AppTextStyles.button`), 20 dp icon, loading, disabled |
+| `AppButton` (`.primary` / `.destructive` / `.secondary` / `.success`) | All buttons: pill, 72 dp default (`height:` → 42 for social sign-in), label 16/500 (`AppTextStyles.button`), 20 dp icon, loading, disabled |
 | `AppCircleButton` (`.close` / `.back`) | Round icon buttons (44 dp, gradient + neumorphic shadow): dialog ✕, back; `semanticLabel` doubles as the tooltip |
 | `AppLoadingIndicator` (`.page`) | Every spinner: `small` / `medium` / `large` / `extraLarge` (overlay ring); optional `trackColor` |
 | `MeasureSize` | Reading a child's laid-out size (`onChange`), e.g. to cap a `DraggableScrollableSheet` at its content height |
@@ -28,6 +28,8 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `RouteDot`, `RouteDashedLine` | Pickup (yellow) / drop-off (black) dot and the dashed yellow connector (used by `RouteStops` and the Choose Locations fields) |
 | `RouteStops` | Pickup → drop-off timeline (yellow → black dots, dashed yellow connector), `onDark` for dark screens; `accentCaptions` + `divided` for trip cards |
 | `RouteCard` | Bordered card around `RouteStops` with PICKUP / DROP-OFF (pickup only when no drop-off); `onCard: true` = white inside another card, else light gray. Used by `TripRouteBox` and Choose Ride |
+| `RideSummaryCard` | A ride in a list: `RouteCard`, pickup time, optional status line, `trailing` and full-width `footer` (e.g. Reject / Accept); tappable with `onTap`. Upcoming Rides, Earnings, History |
+| `RideAmountText` | A ride card's bold amount (`RideSummaryCard` trailing) |
 | `AppStatusLabel` + `AppTone` | Small dot + Caption Medium (12/500) status text: trip statuses via `TripStatusX.tone`: pending = `warning` (yellow), assigned = `neutral` (gray), completed = `success` (green), cancelled = `error` (red), `warning` (yellow) = needs attention; `style:` for a larger label (trip details) |
 | `AppMoreMenu` + `AppMenuItem` | ⋮ button opening a small menu (`MenuAnchor`);  hovered/focused row is a black pill. Default key `common_moreMenu_moreButton` |
 | `AppInfoBanner` | Tinted notice box with title + message ("Driver assignment pending") |
@@ -59,7 +61,8 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppBottomNavBar` | Floating black bottom bar: optional `leading` logo (LUX image, pill included), icon-only tabs (active white, others dimmed); frosted (blurred, translucent) strip around it, host sets `extendBody` |
 | `AppAppBar` | Screen app bar: back circle, title, actions (⋮, +, "Edit"); `centerTitle` for tab screens |
 | `AppScreenHeader` | Screen title + gray subtitle ("Welcome back" / "Sign in to …"). The only place title/subtitle styles live: never restyle them per screen. `textAlign: center`, `gap`, `titleKey` / `subtitleKey` for success screens |
-| `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides") |
+| `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides"); centred in the space left (rules → "Empty states") |
+| `SliverEmptyFill` | Puts an `AppEmptyState` in a `CustomScrollView`, filling the space left (`bottom:` keeps the nav bar clear) so it's centred |
 | `AppDividerText` | "OR" / "or continue with" separators (with or without lines) |
 | `AppSectionCard` | Light-gray rounded box with a hairline border grouping card content (earnings transaction card; customer `TripSection` look) |
 | `UniversalImage`, `CommonDivider` | Images from any source; divider |

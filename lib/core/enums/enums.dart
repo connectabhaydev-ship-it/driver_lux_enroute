@@ -3,6 +3,7 @@
 export 'booking_status.dart';
 export 'booking_time_filter.dart';
 export 'booking_type.dart';
+export 'cancelled_by.dart';
 export 'card_funding.dart';
 export 'card_scheme.dart';
 export 'contact_change_step.dart';
@@ -11,6 +12,7 @@ export 'driver_document.dart';
 export 'driver_payout_status.dart';
 export 'driver_status.dart';
 export 'earnings_filter.dart';
+export 'fare_charge_key.dart';
 export 'fare_component_type.dart';
 export 'greeting_period.dart';
 export 'image_crop_shape.dart';

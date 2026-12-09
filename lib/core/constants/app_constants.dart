@@ -103,4 +103,7 @@ abstract final class AppConstants {
 
   /// Kilometres in a mile (the API meters trips in miles; the app shows km).
   static const double kmPerMile = 1.609344;
+
+  /// `intl` pattern of a trip distance (`1,204.6`).
+  static const String distancePattern = '#,##0.#';
 }

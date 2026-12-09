@@ -11,7 +11,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
-import '../../domain/entities/earnings_ride.dart';
+import '../../../rides/domain/entities/ride.dart';
 import '../../domain/entities/earnings_week.dart';
 import '../bloc/earnings_cubit.dart';
 import '../bloc/earnings_state.dart';
@@ -138,11 +138,14 @@ class _EarningsView extends StatelessWidget {
                     a.overview?.shown != b.overview?.shown ||
                     a.showSkeleton != b.showSkeleton,
                 builder: (_, state) {
-                  if (state.showSkeleton) return const _Skeleton();
+                  if (state.showSkeleton) {
+                    return const _WithBottomInset(_Skeleton());
+                  }
                   final rides = state.overview?.shown?.rides ?? const [];
                   if (rides.isEmpty) {
-                    // Content height (AppEmptyState handles unbounded height).
-                    return SliverToBoxAdapter(
+                    // Centred in the space left above the nav bar.
+                    return SliverEmptyFill(
+                      bottom: context.bottomInset,
                       child: AppEmptyState(
                         key: EarningsWidgetKeys.emptyState,
                         physics: const NeverScrollableScrollPhysics(),
@@ -154,21 +157,21 @@ class _EarningsView extends StatelessWidget {
                       ),
                     );
                   }
-                  return SliverPadding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    sliver: SliverList.separated(
-                      itemCount: rides.length,
-                      separatorBuilder: (_, _) => AppSpacing.vGapMd,
-                      itemBuilder: (_, i) => EntranceAnimation(
-                        delay: AppMotion.stagger(i),
-                        child: _card(rides[i]),
+                  return _WithBottomInset(
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      sliver: SliverList.separated(
+                        itemCount: rides.length,
+                        separatorBuilder: (_, _) => AppSpacing.vGapMd,
+                        itemBuilder: (_, i) => EntranceAnimation(
+                          delay: AppMotion.stagger(i),
+                          child: _card(rides[i]),
+                        ),
                       ),
                     ),
                   );
                 },
               ),
-              // Last card clears the nav bar / home indicator.
-              SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
             ],
           ).withPullToRefresh(
             onRefresh: () => context.read<EarningsCubit>().refresh(),
@@ -176,7 +179,7 @@ class _EarningsView extends StatelessWidget {
     );
   }
 
-  Widget _card(EarningsRide ride) => EarningsTransactionCard(
+  Widget _card(Ride ride) => EarningsTransactionCard(
     key: EarningsWidgetKeys.transactionCard(ride.id),
     amountKey: EarningsWidgetKeys.transactionAmountText(ride.id),
     pickup: ride.pickup ?? AppStrings.emptyValue,
@@ -184,6 +187,22 @@ class _EarningsView extends StatelessWidget {
     at: ride.shownAt,
     amount: _money(ride.driverAmount ?? 0),
     status: ride.driverPaymentStatus,
+  );
+}
+
+/// [sliver], then a gap so the last card clears the nav bar / home
+/// indicator (not after the empty state, which reserves it itself).
+class _WithBottomInset extends StatelessWidget {
+  const _WithBottomInset(this.sliver);
+
+  final Widget sliver;
+
+  @override
+  Widget build(BuildContext context) => SliverMainAxisGroup(
+    slivers: [
+      sliver,
+      SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
+    ],
   );
 }
 

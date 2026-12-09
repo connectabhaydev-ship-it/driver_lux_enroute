@@ -5,6 +5,7 @@ import '../../../core/services/navigation_service/focus_reset_observer.dart';
 import '../../../core/services/navigation_service/router.dart';
 import '../../earnings/presentation/screens/earnings_screen.dart';
 import '../../history/presentation/screens/history_screen.dart';
+import '../../rides/presentation/rides_routes.dart';
 import '../../rides/presentation/screens/upcoming_rides_screen.dart';
 import '../../settings/presentation/screens/settings_screen.dart';
 import '../../settings/presentation/settings_routes.dart';
@@ -20,7 +21,11 @@ abstract final class DashboardRoutes {
     builder: (_, _, navigationShell) =>
         DashboardShell(navigationShell: navigationShell),
     branches: [
-      _branch(UpcomingRidesScreen.routeName, const UpcomingRidesScreen()),
+      _branch(
+        UpcomingRidesScreen.routeName,
+        const UpcomingRidesScreen(),
+        routes: RidesRoutes.routes,
+      ),
       _branch(EarningsScreen.routeName, const EarningsScreen()),
       _branch(HistoryScreen.routeName, const HistoryScreen()),
       _branch(

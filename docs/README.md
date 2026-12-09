@@ -1,6 +1,6 @@
 # Lux Enroute Driver App — Knowledge Base
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
 
@@ -38,7 +38,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Splash | Done (signed out → Welcome; signed in → dashboard) |
 | Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
 | Dashboard shell + floating bottom nav | Done (tab screens empty) |
-| Driver features (ride request, upcoming rides, earnings, history, settings) | TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Driver features | Upcoming rides, earnings, history, settings integrated; ride request TODO — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

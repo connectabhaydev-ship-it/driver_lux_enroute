@@ -49,7 +49,7 @@ abstract final class ApiEndpoints {
   static const String vehicleSummary = '/api/vehicle/summary';
 
   // ── Bookings ──
-  /// `POST` creates a booking; `GET` lists the rider's bookings (`time`).
+  /// `GET` lists the driver's bookings (`time`, `offset`, `limit`).
   static const String bookings = '/api/booking';
 
   /// `POST`: estimated amount for a trip on one vehicle (create-booking body).
@@ -60,6 +60,10 @@ abstract final class ApiEndpoints {
 
   /// `GET` previews the cancellation charges, `POST` cancels.
   static const String cancelBooking = '/api/booking/cancel';
+
+  /// `PUT` (driver): accept, reject or cancel an assigned ride.
+  static const String driverAssignmentStatus =
+      '/api/booking/driver/assignment/status';
 
   // ── Driver payments ──
   /// `GET`: the driver's totals per week (`status` filter optional).

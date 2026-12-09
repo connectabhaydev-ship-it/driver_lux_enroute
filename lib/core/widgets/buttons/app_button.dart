@@ -16,6 +16,9 @@ enum AppButtonVariant {
   /// Light-gray pill with a thin border and dark label: alternative
   /// actions, social sign-in ("Continue with Google").
   secondary,
+
+  /// Green pill, white label: positive action ("Accept" a ride request).
+  success,
 }
 
 /// The app's button. Pill-shaped, 72 dp tall by default, full width by default, with
@@ -74,6 +77,16 @@ class AppButton extends StatelessWidget {
     super.key,
   }) : variant = AppButtonVariant.secondary;
 
+  const AppButton.success({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.expand = true,
+    this.height = AppSizes.buttonHeightLg,
+    super.key,
+  }) : variant = AppButtonVariant.success;
+
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
@@ -98,6 +111,7 @@ class AppButton extends StatelessWidget {
     final (background, foreground, border) = switch (variant) {
       AppButtonVariant.primary => (colors.primary, colors.onPrimary, null),
       AppButtonVariant.destructive => (colors.error, colors.onError, null),
+      AppButtonVariant.success => (colors.secondary, colors.onSecondary, null),
       AppButtonVariant.secondary => (
         colors.surfaceContainerHighest,
         colors.onSurface,

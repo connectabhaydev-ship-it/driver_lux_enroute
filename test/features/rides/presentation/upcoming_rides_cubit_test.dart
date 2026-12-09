@@ -1,0 +1,134 @@
+import 'package:driver_lux_enroute/core/constants/constants.dart';
+import 'package:driver_lux_enroute/core/enums/enums.dart';
+import 'package:driver_lux_enroute/core/network/network.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.dart';
+import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+
+import '../../../support/fake_rides_repository.dart';
+import '../../../support/in_memory_hydrated_storage.dart';
+
+void main() {
+  setUp(() => HydratedBloc.storage = InMemoryHydratedStorage());
+
+  final rides = [
+    Ride(id: 'b1', pickup: 'A', scheduledAt: DateTime(2026, 12, 28, 17, 30)),
+    const Ride(
+      id: 'b2',
+      pickup: 'B',
+      dispatch: RideDispatch(driverStatus: DriverStatus.assigned),
+    ),
+  ];
+
+  test('load fetches time=future once, then reads the cache', () async {
+    final repo = FakeRidesRepository(rides: rides);
+    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.load();
+    expect(repo.calls, ['list:future:0']);
+    expect(cubit.state.rides, rides);
+    await cubit.close();
+
+    final restored = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    expect(restored.state.rides?.map((r) => r.id), ['b1', 'b2']);
+    expect(restored.state.apiStatus, ApiStatus.initial);
+    await restored.load();
+    expect(repo.calls, ['list:future:0']);
+  });
+
+  test('a failed refresh keeps the shown rides and reports once', () async {
+    final ok = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(FakeRidesRepository(rides: rides)),
+    );
+    await ok.load();
+    await ok.close();
+    final failing = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(
+        FakeRidesRepository(error: const FetchDataException('offline')),
+      ),
+    );
+    await failing.refresh();
+    expect(failing.state.rides?.length, 2);
+    expect(failing.state.errorMessage, 'offline');
+  });
+
+  test('cancel rejects an open offer and cancels an accepted ride', () async {
+    final repo = FakeRidesRepository();
+    final cubit = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.cancel(rides[0]);
+    await cubit.cancel(rides[1]);
+    expect(repo.calls, ['cancel:b1', 'reject:b2']);
+    expect(cubit.state.apiStatus, ApiStatus.success);
+    expect(cubit.state.ride?.id, 'b2');
+    expect(cubit.state.action, DriverStatus.reject);
+  });
+
+  test('accept and reject send the answer for an open offer', () async {
+    final repo = FakeRidesRepository();
+    final cubit = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.accept(rides[1]);
+    expect(cubit.state.action, DriverStatus.accept);
+    expect(cubit.state.answeredRide?.isRequest, isFalse);
+    await cubit.reject(rides[1]);
+    expect(cubit.state.answeredRide, isNull);
+    expect(repo.calls, ['accept:b2', 'reject:b2']);
+  });
+
+  test(
+    'applyAnswer keeps an accepted offer and drops a rejected one',
+    () async {
+      final repo = FakeRidesRepository(rides: rides);
+      final list = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+      final answers = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+      await list.load();
+      expect(list.state.rides?.last.isRequest, isTrue);
+
+      await answers.accept(rides[1]);
+      list.applyAnswer(answers.state);
+      expect(list.state.rides?.map((r) => r.isRequest), [false, false]);
+
+      await answers.reject(rides[1]);
+      list.applyAnswer(answers.state);
+      expect(list.state.rides?.map((r) => r.id), ['b1']);
+      expect(repo.calls.where((c) => c.startsWith('list')), ['list:future:0']);
+    },
+  );
+
+  test('remove drops a cancelled ride without a refetch', () async {
+    final repo = FakeRidesRepository(rides: rides);
+    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.load();
+    cubit.remove('b1');
+    expect(cubit.state.rides?.map((r) => r.id), ['b2']);
+    expect(repo.calls, ['list:future:0']);
+  });
+
+  test('loadMore appends the next page until all are loaded', () async {
+    final all = [
+      for (var i = 0; i < AppConstants.defaultPageSize + 5; i++)
+        Ride(id: 'r$i'),
+    ];
+    final repo = FakeRidesRepository(rides: all);
+    final cubit = UpcomingRidesCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.load();
+    expect(cubit.state.rides?.length, AppConstants.defaultPageSize);
+    expect(cubit.state.hasMore, isTrue);
+
+    await cubit.loadMore();
+    expect(cubit.state.rides?.length, all.length);
+    expect(cubit.state.hasMore, isFalse);
+    await cubit.loadMore();
+    expect(repo.calls, [
+      'list:future:0',
+      'list:future:${AppConstants.defaultPageSize}',
+    ]);
+
+    // Only the first page is cached.
+    final json = cubit.toJson(cubit.state)!;
+    expect((json['rides'] as List).length, AppConstants.defaultPageSize);
+    expect(json['totalCount'], all.length);
+  });
+}

@@ -1,8 +1,8 @@
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
-import 'package:driver_lux_enroute/features/earnings/data/models/earnings_ride_model.dart';
 import 'package:driver_lux_enroute/features/earnings/data/models/earnings_week_details_model.dart';
 import 'package:driver_lux_enroute/features/earnings/data/models/earnings_week_model.dart';
+import 'package:driver_lux_enroute/features/rides/data/models/ride_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Shapes copied from real Driver Payments responses (2026-12-08).
@@ -139,10 +139,7 @@ void main() {
     expect(ride.paidOutAt, isNotNull);
     expect(ride.note, isNull);
     // The cache writes every field back.
-    expect(
-      EarningsRideModel.fromJson(EarningsRideModel.fromEntity(ride).toJson()),
-      ride,
-    );
+    expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);
     expect(
       EarningsWeekDetailsModel.fromJson(
         EarningsWeekDetailsModel.fromEntity(details).toJson(),

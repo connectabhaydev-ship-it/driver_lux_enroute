@@ -14,22 +14,34 @@ class AppDetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.text;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: text.bodyMedium?.copyWith(
-              color: context.colors.onSurfaceVariant,
+    // The value takes only the width it needs (up to a cap, then wraps) and
+    // sits on the end; the label gets the rest (same as the customer app).
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
-        AppSpacing.hGapMd,
-        Flexible(
-          child: Text(value, textAlign: TextAlign.end, style: text.labelLarge),
-        ),
-      ],
+          AppSpacing.hGapMd,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth:
+                  constraints.maxWidth * AppSizes.detailRowValueMaxFraction,
+            ),
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: text.labelLarge,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

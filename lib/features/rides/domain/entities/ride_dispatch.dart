@@ -44,6 +44,22 @@ class RideDispatch extends Equatable {
   final int round;
   final DateTime? nextRoundAt;
 
+  /// This dispatch with the driver's answer set to [status].
+  RideDispatch withDriverStatus(DriverStatus status) => RideDispatch(
+    driverId: driverId,
+    isDriverAllocated: isDriverAllocated,
+    driverAllocatedAt: driverAllocatedAt,
+    driverStatus: status,
+    driverStatusModifiedAt: driverStatusModifiedAt,
+    isReassignDriver: isReassignDriver,
+    dispatchStatus: dispatchStatus,
+    offerExpiresAt: offerExpiresAt,
+    offeredDriverIds: offeredDriverIds,
+    rejectedDriverIds: rejectedDriverIds,
+    round: round,
+    nextRoundAt: nextRoundAt,
+  );
+
   @override
   List<Object?> get props => [
     driverId,

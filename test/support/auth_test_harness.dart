@@ -16,6 +16,10 @@ import 'package:driver_lux_enroute/features/auth/presentation/bloc/vehicle_detai
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
+import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/domain/entities/profile_update_result.dart';
 import 'package:driver_lux_enroute/features/settings/domain/entities/update_profile_param.dart';
 import 'package:driver_lux_enroute/features/settings/domain/entities/update_vehicle_param.dart';
@@ -32,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_earnings_repository.dart';
 import 'fake_env_values.dart';
+import 'fake_rides_repository.dart';
 import 'in_memory_hydrated_storage.dart';
 
 /// Records every repository call by name; any call not overridden throws
@@ -187,6 +192,21 @@ Future<RecordingAuthRepository> setUpAuthScreens([
     ..registerFactory(
       () => EarningsCubit(
         earningsUseCase: EarningsUseCase(FakeEarningsRepository()),
+      ),
+    )
+    ..registerFactory(
+      () =>
+          UpcomingRidesCubit(ridesUseCase: RidesUseCase(FakeRidesRepository())),
+    )
+    ..registerFactory(
+      () => RideAssignmentCubit(
+        ridesUseCase: RidesUseCase(FakeRidesRepository()),
+      ),
+    )
+    ..registerFactoryParam<HistoryRidesCubit, TripHistoryTab, void>(
+      (tab, _) => HistoryRidesCubit(
+        tab: tab,
+        ridesUseCase: RidesUseCase(FakeRidesRepository()),
       ),
     );
   return repo;

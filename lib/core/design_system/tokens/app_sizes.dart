@@ -197,4 +197,8 @@ abstract final class AppSizes {
   /// Blur sigma behind blocking overlays ([AppLoadingOverlay]) and the
   /// frosted strip behind [AppBottomNavBar].
   static const double backdropBlur = 6;
+
+  /// `AppDetailRow` value: the widest it gets, as a fraction of the row;
+  /// the label takes the rest.
+  static const double detailRowValueMaxFraction = 0.4;
 }

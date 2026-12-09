@@ -1,12 +1,12 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
-import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_ride.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_week.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_week_details.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/screens/earnings_screen.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +37,7 @@ void main() {
             weekString: 'w2',
             totalDriverAmount: 600,
             rides: [
-              EarningsRide(
+              Ride(
                 id: id,
                 status: BookingStatus.completed,
                 pickup: 'Pickup',

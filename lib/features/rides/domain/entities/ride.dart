@@ -171,6 +171,108 @@ class Ride extends Equatable {
   /// The time shown on the card: the pickup time, else when the ride started.
   DateTime? get shownAt => scheduledAt ?? rideStartAt;
 
+  /// Trip length in minutes: the actual one once the ride ends, else the
+  /// estimate; 0 while unknown.
+  int get tripMinutes =>
+      ((fare.timeTakenSecs ?? fare.estimatedTimeTakenSecs ?? 0) /
+              Duration.secondsPerMinute)
+          .round();
+
+  /// Trip distance in miles (the API's unit), actual else estimated; 0 while
+  /// unknown.
+  num get tripMiles => fare.milesCovered ?? fare.estimatedMilesCovered ?? 0;
+
+  /// An open dispatch offer the driver can still accept or reject.
+  bool get isRequest => dispatch.driverStatus?.isOffer ?? false;
+
+  /// This ride with [dispatch] in place of its own (e.g. after the driver
+  /// accepts it).
+  Ride withDispatch(RideDispatch dispatch) => _copy(dispatch: dispatch);
+
+  /// This ride (an update answer, e.g. accept) with the list-only parts it
+  /// lacks taken from [listed]: driver details, payout, ratings, chat and the
+  /// fare / cancellation breakdowns.
+  Ride withListDetailsFrom(Ride listed) => _copy(
+    driverPaymentStatus: driverPaymentStatus ?? listed.driverPaymentStatus,
+    paidOutAt: paidOutAt ?? listed.paidOutAt,
+    rider: rider ?? listed.rider,
+    driver: driver ?? listed.driver,
+    ratingByDriver: ratingByDriver.isEmpty ? listed.ratingByDriver : null,
+    ratingByUser: ratingByUser.isEmpty ? listed.ratingByUser : null,
+    conversationId: conversationId ?? listed.conversationId,
+    fareDetails: fareDetails ?? listed.fareDetails,
+    cancellationBreakdown:
+        cancellationBreakdown ?? listed.cancellationBreakdown,
+  );
+
+  Ride _copy({
+    RideDispatch? dispatch,
+    DriverPayoutStatus? driverPaymentStatus,
+    DateTime? paidOutAt,
+    RideRider? rider,
+    RideDriver? driver,
+    Map<String, dynamic>? ratingByDriver,
+    Map<String, dynamic>? ratingByUser,
+    String? conversationId,
+    FareDetails? fareDetails,
+    CancellationBreakdown? cancellationBreakdown,
+  }) => Ride(
+    id: id,
+    ticketId: ticketId,
+    userId: userId,
+    type: type,
+    status: status,
+    note: note,
+    scheduledAt: scheduledAt,
+    rideStartAt: rideStartAt,
+    rideEndAt: rideEndAt,
+    driverArrivedAt: driverArrivedAt,
+    vehicleBoarded: vehicleBoarded,
+    pickup: pickup,
+    pickupLocation: pickupLocation,
+    dropOff: dropOff,
+    dropOffLocation: dropOffLocation,
+    sourceDestHistory: sourceDestHistory,
+    isBookingRouteModify: isBookingRouteModify,
+    isUpdated: isUpdated,
+    isAirportBooking: isAirportBooking,
+    isMeetAndGreetService: isMeetAndGreetService,
+    hasBoosterSeat: hasBoosterSeat,
+    airportTerminalDetails: airportTerminalDetails,
+    flightNumber: flightNumber,
+    meetAndGreetUserName: meetAndGreetUserName,
+    vehicleId: vehicleId,
+    vehicle: vehicle,
+    fare: fare,
+    payment: payment,
+    cancellation: cancellation,
+    dispatch: dispatch ?? this.dispatch,
+    driverAmount: driverAmount,
+    driverPaymentId: driverPaymentId,
+    driverPaymentStatus: driverPaymentStatus ?? this.driverPaymentStatus,
+    paidOutAt: paidOutAt ?? this.paidOutAt,
+    driverRatingId: driverRatingId,
+    userRatingId: userRatingId,
+    isRatingSkippedByUser: isRatingSkippedByUser,
+    isRatingSkippedByDriver: isRatingSkippedByDriver,
+    isDefaultBooking: isDefaultBooking,
+    useReferralCode: useReferralCode,
+    referralCode: referralCode,
+    couponCode: couponCode,
+    couponId: couponId,
+    couponDetails: couponDetails,
+    rider: rider ?? this.rider,
+    driver: driver ?? this.driver,
+    ratingByDriver: ratingByDriver ?? this.ratingByDriver,
+    ratingByUser: ratingByUser ?? this.ratingByUser,
+    conversationId: conversationId ?? this.conversationId,
+    fareDetails: fareDetails ?? this.fareDetails,
+    cancellationBreakdown: cancellationBreakdown ?? this.cancellationBreakdown,
+    createdAt: createdAt,
+    insertedAt: insertedAt,
+    updatedAt: updatedAt,
+  );
+
   @override
   List<Object?> get props => [
     id,

@@ -26,4 +26,10 @@ extension BookingTypeX on BookingType {
     BookingType.pointToPoint => l10n.kPickupDropOff,
     BookingType.hourly => l10n.kOptionForHourly,
   };
+
+  /// Ride Request title: "Pick & Drop Ride", "Hourly Ride".
+  String requestTitle(AppLocalizations l10n) => switch (this) {
+    BookingType.pointToPoint => l10n.kRideRequestPointToPoint,
+    BookingType.hourly => l10n.kRideRequestHourly,
+  };
 }

@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
+import '../../../../../config/env/environment_config.dart';
+
 import '../../../../../core/constants/key_constants.dart';
 import '../../../../../core/services/logger_service/logger_service.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
@@ -25,7 +29,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       final json = jsonDecode(raw);
       if (json is! Map<String, dynamic>) return null;
       final session = SessionModel.fromJson(json);
-      return session.accessToken.isEmpty ? null : session;
+      if (session.accessToken.isEmpty) return null;
+      _logTokenForTesting(session);
+      return session;
     } on FormatException catch (e) {
       // A corrupt session signs the driver out instead of failing start-up.
       AppLogger.warning('Stored session unreadable', tag: 'Auth', error: e);
@@ -34,8 +40,20 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   }
 
   @override
-  Future<void> saveSession(SessionEntity session) => _storage.setSecureString(
-    KeyConstants.authSession,
-    jsonEncode(SessionModel.fromEntity(session).toJson()),
-  );
+  Future<void> saveSession(SessionEntity session) async {
+    await _storage.setSecureString(
+      KeyConstants.authSession,
+      jsonEncode(SessionModel.fromEntity(session).toJson()),
+    );
+    _logTokenForTesting(session);
+  }
+
+  /// Testing aid: prints the access token so it can be used in API tools.
+  /// Debug builds of the development flavor only; never staging/production.
+  void _logTokenForTesting(SessionEntity session) {
+    if (!kDebugMode || !EnvironmentConfig.instance.environment.isDevelopment) {
+      return;
+    }
+    AppLogger.debug('Access token: ${session.accessToken}', tag: 'Auth');
+  }
 }

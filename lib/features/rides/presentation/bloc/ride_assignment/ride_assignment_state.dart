@@ -1,0 +1,50 @@
+part of 'ride_assignment_cubit.dart';
+
+@immutable
+class RideAssignmentState extends Equatable {
+  const RideAssignmentState({
+    this.ride,
+    this.action,
+    this.apiStatus = ApiStatus.initial,
+    this.errorMessage,
+    this.successMessage,
+  });
+
+  /// The ride being answered; after a success, the booking the server
+  /// returned (e.g. `driverStatus: cancel`), else the ride as sent.
+  final Ride? ride;
+
+  /// What was sent: `accept`, `reject` or `cancel`.
+  final DriverStatus? action;
+  final ApiStatus apiStatus;
+  final String? errorMessage;
+
+  /// The server's readable message; empty when it sent only "Success".
+  final String? successMessage;
+
+  /// The answer being sent for [rideId], or null when none is.
+  DriverStatus? sendingFor(String rideId) =>
+      apiStatus.isLoading && ride?.id == rideId ? action : null;
+
+  /// The ride as it stands after a successful [action]: accepted → the
+  /// ride marked `accept` (already so when the server returned it); rejected
+  /// or cancelled → null (it leaves the list).
+  Ride? get answeredRide => switch ((ride, action)) {
+    (final ride?, DriverStatus.accept) =>
+      ride.dispatch.driverStatus == DriverStatus.accept
+          ? ride
+          : ride.withDispatch(
+              ride.dispatch.withDriverStatus(DriverStatus.accept),
+            ),
+    _ => null,
+  };
+
+  @override
+  List<Object?> get props => [
+    ride,
+    action,
+    apiStatus,
+    errorMessage,
+    successMessage,
+  ];
+}

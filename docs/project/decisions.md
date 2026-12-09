@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-09 — Access token logged in development debug builds
+- Exception to "never log secrets", requested for API testing: `AuthLocalDataSourceImpl` logs the full access token (tag `Auth`) when a session is read or saved, only when `kDebugMode` is on and the flavor is `development`. Staging, production and release builds never log it.
+
 ## 2026-12-08 — Vehicle Details edit uses `PUT /api/driver`
 - There is no driver vehicle endpoint (`PUT /api/vehicle` is admin-only vehicle categories), so Settings → Vehicle Details saves through the profile update, sending only the changed fields and the newly picked images (uploaded first). Nothing changed → the screen just closes.
 - The sign-up `VehicleDetailsBloc` (auth) gets `ProfileUseCase` (settings) for this, so one screen and one bloc serve both modes. The API doc doesn't say whether a vehicle change needs admin re-approval; the response driver is merged into the session as is.
@@ -568,3 +571,23 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 
 ## 2026-12-09 — Avatar restyle
 - `AppAvatar` is a rounded square (`size × AppRadius.avatarRatio`); with no photo it shows the provided `default_avatar.svg` on the yellow tone (`colors.tertiary`). The edit badge is `edit_avatar.svg` on a soft yellow circle (`AppOpacity.badgeTint`), overlapping the bottom-right corner.
+
+## 2026-12-09 — Upcoming Rides
+- **"Ride" is the driver app's word** for the job (list, card, details, cancel); "trip" only for the in-progress phase (`onTrip`, "On trip"); "booking" stays an API/data term. Copied customer strings were reworded (Ride History, ride details, empty states, sign-up subtitle, notification channel).
+- **One `Ride` model.** The booking shape earnings already parsed moved to `features/rides` (`Ride`, `RideModel`) and gained the booking-list fields; earnings imports it. `driverDetails` is typed (`RideDriver`); `ratingByDriver` / `ratingByUser` stay raw maps (no example of their shape).
+- **`time=future`, no status filter** (developer's call): active rides and open offers show too. **Cancel** sends `reject` for an open offer (`assigned`) and `cancel` otherwise (the API doc says `cancel` applies after accepting); the ride is removed locally, no refetch.
+- **`FareChargeKey`** holds the charge keys seen in responses (the API doc lists none); `FareCharge.key` stays raw so unknown keys survive the cache.
+- **Upcoming Rides paginate** (developer: always integrate pagination, now a rule): next page from `offset = rides.length`, `hasMore` = loaded < `totalCount` (an empty page ends it), duplicates by id skipped, a refresh drops an in-flight page; the cache keeps the first page + `totalCount`.
+- **Ride Details (2026-12-09), no driver design yet:** built after the customer's Trip Details. The card's "Cancel ›" became "View ride details ›" (customer card link); "Cancel Ride" moved to the details screen, which pops with the ride id so the list removes it (no refetch). Shows the rider (`userDetails`) and the server's `fareBreakdown` lines; the rider's card / payment statuses are not shown to the driver. Key `rides_upcomingRides_cancelLink_<id>` removed (added the same day, never shipped).
+
+## 2026-12-09 — History
+- **Tabs → API filter:** Ongoing = `time=present` (enRoute / arrived / onTrip), Completed = `status=completed`, Cancelled = `status=cancelled`, without `time`: with `time=past` the server ignored `status` (completed rides showed on Cancelled). `rescheduled` rides show nowhere (the filter takes one status); ask the backend if they belong under Cancelled. `TripHistoryTab` (unused Upcoming / Past copy) was repurposed; `kUpcoming` / `kPast` / `kNoPastRides*` removed.
+- **One paged list:** `UpcomingRidesCubit`'s paging and cache moved into the abstract `RideListCubit` (subclasses give `fetchPage`) and its list body into `RideListView`; History has one `HistoryRidesCubit` per tab (`id` = tab, so each caches apart).
+- **Card:** amount = `driverAmount` (as on Earnings), hidden while null; no status on Ongoing (design). Card tap left as a TODO (not designed; Ride Details lives under the Upcoming branch).
+- **Empty states are centred** in the space left (new rule "Empty states"): `SliverEmptyFill` in scroll views (History, Upcoming Rides, Earnings), with the nav-bar inset reserved inside it instead of a trailing spacer.
+
+## 2026-12-09 — Ride requests (accept / reject)
+- **One list, no tabs:** open offers (`driverStatus: assigned`) arrive in the same paged `time=future` list and the API has no driver-side filter for them, so requests stay in time order with a "New request" badge and Reject / Accept, not on a separate tab. Reject asks to confirm, because a rejected offer is hidden for this driver for good.
+- **`CancelRideCubit` → `RideAssignmentCubit`** (accept / reject / cancel); `RideAssignmentListener` owns the toasts for all three screens; sub-screens pop with the `RideAssignmentState` and the list applies it (`applyAnswer`).
+- **Assignment response parsed:** a real cancel answer shows `data.booking` is the full booking (with `userDetails`, `vehicleDetails`), so `updateAssignment` returns a `RideAssignmentResult` (parsed `Ride` + message) and the state keeps the server's ride (accept answers it with `driverStatus: accept`, `driverId`, `isDriverAllocated: true`), topped up with the list-only parts it lacks (`driverDetails`, `fareBreakdown`, `cancellationBreakdown`, ratings, `conversationId`) via `Ride.withListDetailsFrom`; it falls back to the local ride (marked `accept` on accept) when no booking comes back. A failed answer (offer expired / taken) silently refreshes the list, as the doc advises.
+- **Ride Request shows everything before answering:** pickup time, the driver's earning (`driverAmount`, when above 0), rider name and photo (mobile hidden until accepted), vehicle with trip time / distance (in km, under the name, like the customer's `TripVehicleRow`) and fare, booking choices and fare breakdown. The text link is "Reject" (was "Cancel"). Vehicle row and rider tile are shared with Ride Details (`RideVehicleRow`, `RideRiderTile`).

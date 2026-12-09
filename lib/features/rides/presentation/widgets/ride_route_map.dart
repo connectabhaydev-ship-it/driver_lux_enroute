@@ -1,0 +1,65 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/design_system/design_system.dart';
+import '../../../../core/extensions/extensions.dart';
+import '../../../../core/services/location_service/geo_point.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../../injection_container.dart';
+import '../../domain/entities/ride.dart';
+import '../bloc/ride_route/ride_route_cubit.dart';
+
+/// Rounded route map at the top of Ride Details (same as the customer trip
+/// map): pickup ring and drop-off dot with the driving route, or the
+/// location pin when only one end is known, each with a label chip.
+class RideRouteMap extends StatelessWidget {
+  const RideRouteMap({required this.ride, super.key});
+
+  final Ride ride;
+
+  @override
+  Widget build(BuildContext context) {
+    final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
+    return AspectRatio(
+      aspectRatio: AppSizes.tripMapAspectRatio,
+      child: ClipRRect(
+        borderRadius: AppRadius.tripCard,
+        child: BlocProvider(
+          create: (_) =>
+              getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
+          child: BlocBuilder<RideRouteCubit, List<GeoPoint>>(
+            builder: (context, route) =>
+                AppMap(markers: _markers(context), route: route),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<AppMapMarker> _markers(BuildContext context) {
+    final l10n = context.l10n;
+    final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
+    if (pickup == null || dropOff == null) {
+      return [
+        if (pickup ?? dropOff case final point?)
+          AppMapMarker(
+            point: point,
+            type: AppMapMarkerType.location,
+            label: pickup != null ? l10n.kPickupCaption : l10n.kDropOffCaption,
+          ),
+      ];
+    }
+    return [
+      AppMapMarker(
+        point: pickup,
+        type: AppMapMarkerType.pickup,
+        label: l10n.kPickupCaption,
+      ),
+      AppMapMarker(
+        point: dropOff,
+        type: AppMapMarkerType.dropOff,
+        label: l10n.kDropOffCaption,
+      ),
+    ];
+  }
+}

@@ -15,4 +15,29 @@ abstract final class HistoryWidgetKeys {
   // ── Screen: History | lib/features/history/presentation/screens/history_screen.dart
   /// Page root | Scaffold | wait | added 2026-12-08
   static const page = ValueKey<String>('history_history_page');
+
+  /// Ongoing / Completed / Cancelled tabs | AppSegmentedControl | tap | added 2026-12-09
+  static const tabsSegmented = ValueKey<String>(
+    'history_history_tabsSegmented',
+  );
+
+  /// Ride list by tab (ongoing, completed, cancelled) | CustomScrollView | scroll | added 2026-12-09
+  static ValueKey<String> scrollView(String tab) =>
+      ValueKey<String>('history_history_scrollView_$tab');
+
+  /// No rides on a tab, by tab | AppEmptyState | read | added 2026-12-09
+  static ValueKey<String> emptyState(String tab) =>
+      ValueKey<String>('history_history_emptyState_$tab');
+
+  /// Ride card by booking id | RideSummaryCard | read | added 2026-12-09
+  static ValueKey<String> rideCard(String id) =>
+      ValueKey<String>('history_history_rideCard_$id');
+
+  /// Ride status by booking id | AppStatusLabel | read | added 2026-12-09
+  static ValueKey<String> statusLabel(String id) =>
+      ValueKey<String>('history_history_statusLabel_$id');
+
+  /// Driver's amount by booking id | Text | read | added 2026-12-09
+  static ValueKey<String> amountText(String id) =>
+      ValueKey<String>('history_history_amountText_$id');
 }

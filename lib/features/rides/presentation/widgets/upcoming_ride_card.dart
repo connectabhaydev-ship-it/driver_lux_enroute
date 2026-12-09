@@ -1,0 +1,53 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/constants.dart';
+import '../../../../core/design_system/design_system.dart';
+import '../../../../core/extensions/extensions.dart';
+import '../../../../core/widget_keys/widget_keys.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../../generated/assets.gen.dart';
+import '../../domain/entities/ride.dart';
+
+/// An upcoming ride: route, pickup time and a "View ride details ›" link
+/// (same link as the customer's trip card). Tapping the card or the link
+/// opens Ride Details ([onViewDetails]), where the ride can be cancelled.
+class UpcomingRideCard extends StatelessWidget {
+  const UpcomingRideCard({required this.ride, this.onViewDetails, super.key});
+
+  final Ride ride;
+  final VoidCallback? onViewDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return RideSummaryCard(
+      pickup: ride.pickup ?? AppStrings.emptyValue,
+      dropOff: ride.dropOff,
+      at: ride.scheduledAt,
+      onTap: onViewDetails,
+      // The link takes its own width and sits on the card's end edge.
+      trailing: Flexible(
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: AppTextLink(
+            key: RidesWidgetKeys.viewDetailsLink(ride.id),
+            text: context.l10n.kViewTripDetails,
+            onTap: onViewDetails,
+            style: context.text.labelMedium,
+            // Design: 16 icon frame with a small chevron inside.
+            trailing: SizedBox.square(
+              dimension: AppSizes.iconXs,
+              child: Center(
+                child: UniversalImage(
+                  path: Assets.svgs.arrowRight.path,
+                  height: AppSizes.chevronGlyph,
+                  color: colors.tertiary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

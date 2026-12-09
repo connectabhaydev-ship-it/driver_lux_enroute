@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-import 'earnings_ride.dart';
+import '../../../rides/domain/entities/ride.dart';
 
 /// One week opened: the driver's total and its rides.
 @immutable
@@ -14,7 +14,7 @@ class EarningsWeekDetails extends Equatable {
 
   final String weekString;
   final num? totalDriverAmount;
-  final List<EarningsRide> rides;
+  final List<Ride> rides;
 
   @override
   List<Object?> get props => [weekString, totalDriverAmount, rides];

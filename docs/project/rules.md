@@ -167,6 +167,9 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - **Component loading uses a skeleton shimmer, not a spinner.** While a card, list, tile, text, image or section loads its content, wrap the real widget in `.skeletonize(loading: …)` (`core/extensions/widget_extensions.dart`, Skeletonizer) and feed it placeholder data of the same shape, so the layout doesn't jump. Never put an `AppLoadingIndicator` in place of content.
 - Spinners (`AppLoadingIndicator`) are only for actions (button submitting, pull to refresh, a blocking `AppLoadingOverlay`) and for a whole screen with no layout to mimic.
 
+## Empty states
+- An empty list or screen shows `AppEmptyState`, **centred in the space left** below whatever sits above it (tabs, a summary card). In a `CustomScrollView` use `SliverEmptyFill(bottom: context.bottomInset, child: AppEmptyState(...))` with no spacer sliver after it; in a `Column` put it in `Expanded`. Never in a `SliverToBoxAdapter` (it sticks to the top).
+
 ## Images
 - Every image (PNG or SVG; asset, network, file or memory) is shown with `UniversalImage` (`core/widgets/universal_image.dart`). For assets, pass the generated path: `UniversalImage(path: Assets.images.x.path)`.
 - Don't call `Image.asset` / `Image.network` / `Image.file` / `Image.memory`, `SvgPicture.*` or the generated `.image()` / `.svg()` directly, and don't build another image widget. If `UniversalImage` lacks something, extend it.
@@ -202,6 +205,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - `toJson` stores **data only** (never `apiStatus` or error messages). `fromJson` returns the data with `ApiStatus.initial`. Return `null` on bad data; the bloc then starts fresh and doesn't crash.
 - Blocs for a single item (booking details …) override `id` (e.g. the booking id), so each item caches separately.
 - Keep cached state small: the first page of a list, not every page loaded.
+- **Always paginate.** A list whose API supports paging (`offset`/`limit`, `page`/`limit`) loads further pages on scroll (`InfiniteScrollMixin`), in the same task; never ship first-page-only. Next page from `offset = items.length`, a skeleton card while it loads, a failure keeps the list and toasts; pull to refresh resets to page one.
 - UI: show the cached data whenever it exists. A full-screen loader appears only when there is no data. If a refresh fails while data is shown, keep the data and show an alert (offline / error).
 - Forms, login/OTP, payment and anything sensitive are **not** cached: plain `Bloc`/`Cubit` with `// cache: off — <reason>` directly above the class.
 - **Silent refresh:** when data is already on screen, refreshing (pull to refresh, returning to a screen, retry after reconnect) never clears it and never shows a full-screen loader. The data stays; it's replaced when the new response arrives; a failure shows an alert. A loader shows only when there is no data at all.

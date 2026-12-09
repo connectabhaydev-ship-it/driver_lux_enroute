@@ -1,0 +1,148 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/constants.dart';
+import '../../../../core/design_system/design_system.dart';
+import '../../../../core/extensions/extensions.dart';
+import '../../../../core/mixins/mixins.dart';
+import '../../../../core/motion/motion.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../../injection_container.dart';
+import '../../domain/entities/ride.dart';
+import '../bloc/ride_list/ride_list_cubit.dart';
+
+/// The rides of the [C] above it (Upcoming Rides, a History tab): a skeleton
+/// of [placeholder] cards on first load, then a card per ride from
+/// [itemBuilder] (or [empty], centred in the space left). Scrolling to the end loads the next page,
+/// pull to refresh reloads silently, and a failure is an error toast. The
+/// list scrolls under the frosted nav bar (padded below).
+class RideListView<C extends RideListCubit> extends StatefulWidget {
+  const RideListView({
+    required this.itemBuilder,
+    required this.empty,
+    required this.placeholder,
+    required this.scrollKey,
+    super.key,
+  });
+
+  final Widget Function(BuildContext context, Ride ride) itemBuilder;
+
+  /// Shown when the list has no rides (an `AppEmptyState`).
+  final Widget empty;
+
+  /// One card of the real card's shape, skeletonized while loading.
+  final Widget placeholder;
+  final Key scrollKey;
+
+  @override
+  State<RideListView<C>> createState() => _RideListViewState<C>();
+}
+
+class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
+    with InfiniteScrollMixin {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<C>();
+    attachScrollListener(
+      scrollController: _scrollController,
+      isLoading: () => cubit.state.isBusy,
+      canFetchMore: () => cubit.state.hasMore,
+      onFetch: cubit.loadMore,
+    );
+  }
+
+  @override
+  void dispose() {
+    detachScrollListener(_scrollController);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = widget.placeholder.skeletonize();
+    return BlocListener<C, RideListState>(
+      listenWhen: (a, b) => a.errorMessage != b.errorMessage,
+      listener: (_, state) {
+        final message = state.errorMessage;
+        if (message != null) alertService.showErrorMessage(message);
+      },
+      child: CustomScrollView(
+        key: widget.scrollKey,
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          const SliverToBoxAdapter(child: AppSpacing.vGapMd),
+          BlocBuilder<C, RideListState>(
+            buildWhen: (a, b) =>
+                a.rides != b.rides || a.isFirstLoad != b.isFirstLoad,
+            builder: (context, state) {
+              final rides = state.rides ?? const [];
+              // Centred in the space above the nav bar.
+              if (!state.isFirstLoad && rides.isEmpty) {
+                return SliverEmptyFill(
+                  bottom: context.bottomInset,
+                  child: widget.empty,
+                );
+              }
+              return SliverMainAxisGroup(
+                slivers: [
+                  if (state.isFirstLoad)
+                    _Skeleton(placeholder: placeholder)
+                  else
+                    SliverList.separated(
+                      itemCount: rides.length,
+                      separatorBuilder: (_, _) => AppSpacing.vGapMd,
+                      itemBuilder: (context, i) => EntranceAnimation(
+                        // Each page staggers from its own first card.
+                        delay: AppMotion.stagger(
+                          i % AppConstants.defaultPageSize,
+                        ),
+                        child: widget.itemBuilder(context, rides[i]),
+                      ),
+                    ),
+                  // The next page: a skeleton card while it loads.
+                  SliverToBoxAdapter(
+                    child: BlocSelector<C, RideListState, bool>(
+                      selector: (state) => state.loadingMore,
+                      builder: (_, loadingMore) => loadingMore
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [AppSpacing.vGapMd, placeholder],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: AppSpacing.vGapMd),
+                  // Last card clears the nav bar / home indicator.
+                  SliverToBoxAdapter(
+                    child: SizedBox(height: context.bottomInset),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ).withPullToRefresh(onRefresh: () => context.read<C>().refresh()),
+    );
+  }
+}
+
+/// Placeholder cards while the first load runs.
+class _Skeleton extends StatelessWidget {
+  const _Skeleton({required this.placeholder});
+
+  static const int _count = 3;
+
+  final Widget placeholder;
+
+  @override
+  Widget build(BuildContext context) => SliverList.separated(
+    itemCount: _count,
+    separatorBuilder: (_, _) => AppSpacing.vGapMd,
+    itemBuilder: (_, _) => placeholder,
+  );
+}
