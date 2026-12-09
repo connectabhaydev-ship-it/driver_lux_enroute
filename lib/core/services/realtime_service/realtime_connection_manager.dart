@@ -8,25 +8,39 @@ import '../auth_service/base_auth_service.dart';
 import '../internet_service.dart';
 import '../logger_service/app_logger.dart';
 import 'base_realtime_service.dart';
+import 'driver_location_publisher.dart';
 
 /// Keeps the realtime connection in step with the session and the app:
 /// - signed in → connect; signed out → disconnect (stops retrying);
 /// - back in the foreground → connect, or a fresh connection after
 ///   [RealtimeConstants.resumeReconnectAfter] away (the socket may be dead);
 /// - network back → retry now instead of waiting for the backoff;
+/// - network switched (Wi-Fi ↔ mobile) → a fresh connection after
+///   [RealtimeConstants.networkChangeDebounce];
+/// - signed in → [DriverLocationPublisher] shares the location (REST alone
+///   when no broker is configured); signed out → it clears it first, then
+///   the connection closes;
 /// - foreground / background → `{ userId, isOnline }` on the chat status
 ///   topic, so the server marks waiting messages delivered.
 ///
 /// Started once from `bootstrap`, after DI.
 class RealtimeConnectionManager {
-  RealtimeConnectionManager(this._realtime, this._auth, this._internet);
+  RealtimeConnectionManager(
+    this._realtime,
+    this._auth,
+    this._internet,
+    this._locationPublisher,
+  );
 
   final BaseRealtimeService _realtime;
   final BaseAuthService _auth;
   final InternetService _internet;
+  final DriverLocationPublisher _locationPublisher;
 
   AppLifecycleListener? _lifecycle;
   StreamSubscription<bool>? _network;
+  StreamSubscription<void>? _networkSwitch;
+  Timer? _switchDebounce;
   StreamSubscription<bool>? _connection;
   DateTime? _backgroundedAt;
   bool _foreground = true;
@@ -34,19 +48,24 @@ class RealtimeConnectionManager {
   static const String _tag = 'MQTT';
 
   void start() {
-    if (_lifecycle != null || !_realtime.isEnabled) return;
+    if (_lifecycle != null) return;
     _auth.authState.addListener(_onAuthChanged);
     _lifecycle = AppLifecycleListener(
       onResume: _onResume,
       onPause: _onBackground,
     );
-    _network = _internet.onStatusChanged
-        .where((online) => online)
-        .listen((_) => _realtime.retryNow());
-    // Every (re)connect tells the server where the app stands.
-    _connection = _realtime.connectionChanges
-        .where((connected) => connected)
-        .listen((_) => _publishPresence(online: _foreground));
+    if (_realtime.isEnabled) {
+      _network = _internet.onStatusChanged
+          .where((online) => online)
+          .listen((_) => _realtime.retryNow());
+      _networkSwitch = _internet.onNetworkChanged.listen(
+        (_) => _onNetworkSwitched(),
+      );
+      // Every (re)connect tells the server where the app stands.
+      _connection = _realtime.connectionChanges
+          .where((connected) => connected)
+          .listen((_) => _publishPresence(online: _foreground));
+    }
     AppLogger.debug('Connection manager started', tag: _tag);
     _onAuthChanged();
   }
@@ -58,9 +77,25 @@ class RealtimeConnectionManager {
     );
     if (_auth.isAuthenticated) {
       unawaited(_realtime.connect());
+      unawaited(_locationPublisher.start());
     } else {
-      unawaited(_realtime.disconnect());
+      unawaited(_signOut());
     }
+  }
+
+  /// The location is cleared while the connection is still open.
+  Future<void> _signOut() async {
+    await _locationPublisher.stop();
+    await _realtime.disconnect();
+  }
+
+  void _onNetworkSwitched() {
+    _switchDebounce?.cancel();
+    _switchDebounce = Timer(RealtimeConstants.networkChangeDebounce, () {
+      if (!_auth.isAuthenticated || !_realtime.isConnected) return;
+      AppLogger.debug('Network switched: fresh connection', tag: _tag);
+      unawaited(_realtime.reconnect());
+    });
   }
 
   void _onResume() {
@@ -68,6 +103,8 @@ class RealtimeConnectionManager {
     final away = _backgroundedAt;
     _backgroundedAt = null;
     if (!_auth.isAuthenticated) return;
+    unawaited(_locationPublisher.resume());
+    if (!_realtime.isEnabled) return;
     final stale =
         away != null &&
         DateTime.now().difference(away) >=
@@ -106,7 +143,9 @@ class RealtimeConnectionManager {
     _auth.authState.removeListener(_onAuthChanged);
     _lifecycle?.dispose();
     _lifecycle = null;
+    _switchDebounce?.cancel();
     await _network?.cancel();
+    await _networkSwitch?.cancel();
     await _connection?.cancel();
   }
 }

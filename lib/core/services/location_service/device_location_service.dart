@@ -6,7 +6,8 @@ import '../permission_service.dart';
 import 'base_location_service.dart';
 import 'geo_point.dart';
 
-/// [BaseLocationService] backed by the `location` package (foreground only).
+/// [BaseLocationService] backed by the `location` package (background mode
+/// through its foreground service).
 /// A permanently denied permission offers to open the app settings through
 /// [PermissionService].
 class DeviceLocationService implements BaseLocationService {
@@ -64,6 +65,38 @@ class DeviceLocationService implements BaseLocationService {
     yield* _location.onLocationChanged.map(
       (data) => _last = GeoPoint(data.latitude, data.longitude),
     );
+  }
+
+  @override
+  Future<bool> setBackgroundMode({required bool enabled}) async {
+    try {
+      if (enabled) {
+        // Android only (a no-op elsewhere): the foreground service's
+        // notification. TODO(icon): notification small icon; the plugin's
+        // default shows until one is provided (`iconName`).
+        await _location.changeNotificationOptions(
+          channelName: appL10n.kLocationSharingChannel,
+          title: appL10n.kLocationSharingTitle,
+          subtitle: appL10n.kLocationSharingSubtitle,
+          onTapBringToFront: true,
+        );
+      }
+      // A foreground service needs only the "while in use" permission, so
+      // never ask for "all the time".
+      final on = await _location.enableBackgroundMode(
+        enable: enabled,
+        requireBackgroundPermission: false,
+      );
+      return on == enabled;
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Background mode ${enabled ? 'on' : 'off'} failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+      return false;
+    }
   }
 
   @override

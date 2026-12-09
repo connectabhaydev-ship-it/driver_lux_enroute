@@ -19,7 +19,7 @@ Policy: use the **latest** versions. Add packages with `flutter pub add <pkg>` (
 | Permissions | `permission_handler` | 13.0.2 (needs compileSdk ≥ 37) |
 | App info | `package_info_plus` (app version sent to the API) | 10.2.2 |
 | Maps | `google_maps_flutter` | 2.20.0 (only in `AppMap`, `core/widgets/maps/`; keys: `GOOGLE_MAPS_API_KEY_ANDROID` / `_IOS`) |
-| Location | `location` | 10.2.0 (only in `DeviceLocationService`; foreground only, `FOREGROUND_SERVICE_LOCATION` removed in the manifest) |
+| Location | `location` | 10.2.0 (only in `DeviceLocationService`; background mode via its foreground service (`FOREGROUND_SERVICE_LOCATION`, type `location`), iOS `location` background mode, "while in use" permission only) |
 | Alerts | `toastification` | 3.2.2 |
 | Loading UI | `skeletonizer`, `lottie` | 3.0.0, 3.8.2 |
 | SVG | `flutter_svg` | 2.5.1 |

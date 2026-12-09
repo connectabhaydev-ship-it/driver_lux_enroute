@@ -117,7 +117,7 @@ core/
 │   ├── notification_service/ ✅ BaseNotificationService + FcmNotificationService (FCM) + LocalNotificationService (channels, display, background handler) · model/PushNotificationModel · navigator/ (NotificationNavigator, notification_route.dart: tap → screen per `PushNotificationType`) · `pushes` stream (foreground pushes, read by `BookingUpdatesRepository`) + notification_service.dart barrel
 │   ├── storage_service/ ✅ BaseStorageService + HiveStorageService (Hive local, secure storage, screen-cache clearing) + storage_service.dart barrel
 │   ├── location_service/ ✅ BaseLocationService + DeviceLocationService (`location` pkg) + GeoPoint
-│   ├── realtime_service/ ✅ BaseRealtimeService + MqttRealtimeService (the only `mqtt_client` import: backoff reconnect, re-subscribe) + RealtimeConfig, RealtimeTopics (`lux/{env}/…`), RealtimeMessage, RealtimeConnectionManager (session / lifecycle / network → connect, foreground status) + realtime_service.dart barrel
+│   ├── realtime_service/ ✅ BaseRealtimeService + MqttRealtimeService (the only `mqtt_client` import: backoff reconnect, re-subscribe) + RealtimeConfig, RealtimeTopics (`lux/{env}/…`), RealtimeMessage, RealtimeConnectionManager (session / lifecycle / network and network switch → connect, foreground status), DriverLocationPublisher (driver's location every 4 s, retained, REST fallback, cleared on sign-out) + realtime_service.dart barrel
 │   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion
 │   ├── internet_service ✅, permission_service ✅
 │   └── file_picker_service, download_service   stubs (need file_picker / file saver packages)

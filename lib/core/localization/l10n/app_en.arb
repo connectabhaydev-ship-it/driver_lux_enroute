@@ -409,7 +409,10 @@
   "kSelectDrop": "Select Drop",
   "kAddressNotFound": "No address here. Move the pin a little.",
   "kMyLocation": "My location",
-  "kLocationPermissionMessage": "Allow location access so we can set your pickup to where you are.",
+  "kLocationPermissionMessage": "Allow location access so dispatch can send you nearby rides and your rider can see you on the way.",
+  "kLocationSharingChannel": "Location sharing",
+  "kLocationSharingTitle": "Sharing your location",
+  "kLocationSharingSubtitle": "You get nearby ride requests while you're signed in.",
   "@kGreetingWithName": {
     "placeholders": {
       "greeting": {

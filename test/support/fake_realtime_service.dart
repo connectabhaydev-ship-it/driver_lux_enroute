@@ -12,6 +12,7 @@ class FakeRealtimeService implements BaseRealtimeService {
   bool publishSucceeds;
   final Map<String, int> subscriptions = {};
   final List<({String topic, Map<String, dynamic> payload})> published = [];
+  final List<String> cleared = [];
   final _frames = StreamController<RealtimeMessage>.broadcast();
   final _connection = StreamController<bool>.broadcast();
 
@@ -75,6 +76,13 @@ class FakeRealtimeService implements BaseRealtimeService {
   }) {
     if (!connected || !publishSucceeds) return false;
     published.add((topic: topic, payload: payload));
+    return true;
+  }
+
+  @override
+  bool clearRetained(String topic) {
+    if (!connected) return false;
+    cleared.add(topic);
     return true;
   }
 }

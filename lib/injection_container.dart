@@ -105,8 +105,11 @@ class ServiceLocator {
       ..registerLazySingleton<BaseRealtimeService>(
         () => MqttRealtimeService(_realtimeConfig(), getIt()),
       )
+      ..registerLazySingleton<DriverLocationPublisher>(
+        () => DriverLocationPublisher(getIt(), getIt(), getIt(), getIt()),
+      )
       ..registerLazySingleton<RealtimeConnectionManager>(
-        () => RealtimeConnectionManager(getIt(), getIt(), getIt()),
+        () => RealtimeConnectionManager(getIt(), getIt(), getIt(), getIt()),
         dispose: (manager) => manager.dispose(),
       );
 
@@ -169,6 +172,11 @@ class ServiceLocator {
             : s.isConnected
             ? 'connected'
             : 'connecting',
+      ),
+      _line<DriverLocationPublisher>(
+        _ServiceLabel.locationSharing,
+        lazy: true,
+        detail: (s) => s.isRunning ? 'sharing' : 'idle',
       ),
       _line<BaseAuthService>(
         _ServiceLabel.auth,
@@ -302,6 +310,7 @@ abstract final class _ServiceLabel {
   static const String notifications = 'Notifications';
   static const String badge = 'App badge';
   static const String realtime = 'Realtime (MQTT)';
+  static const String locationSharing = 'Location sharing';
   static const String auth = 'Auth';
   static const String preferences = 'Preferences cache';
 }

@@ -15,7 +15,8 @@ abstract interface class BaseLocationService {
   GeoPoint? get cachedLocation;
 
   /// The device's position as it moves, at least [distanceFilter] metres
-  /// apart (foreground only). Asks for the permission first; ends at once
+  /// apart (also in the background while [setBackgroundMode] is on). Asks
+  /// for the permission first; ends at once
   /// when it is refused. Cancel the subscription to stop.
   Stream<GeoPoint> positions({required double distanceFilter});
 
@@ -23,4 +24,10 @@ abstract interface class BaseLocationService {
   /// dialog if permanently denied); true when location can be read.
   /// Concurrent callers share one request, so dialogs never stack.
   Future<bool> requestPermission();
+
+  /// Keeps [positions] running while the app is in the background: an
+  /// Android foreground service with a notification, iOS background
+  /// updates (with the "while in use" permission only). Ask for the
+  /// permission first. True when the mode is now as asked.
+  Future<bool> setBackgroundMode({required bool enabled});
 }

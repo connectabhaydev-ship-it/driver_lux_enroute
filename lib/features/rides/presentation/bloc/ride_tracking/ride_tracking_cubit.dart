@@ -14,7 +14,8 @@ part 'ride_tracking_state.dart';
 /// The driver's position on Active Ride and, while the trip is on, its GPS
 /// trail (sent with `completed`, the server computes the miles from it).
 /// Cached per ride ([id]) so a restart mid-trip keeps the trail; only the
-/// trail is stored. Foreground only: no points while the app is closed.
+/// trail is stored. Points keep coming in the background (location sharing
+/// runs the background mode) but not once the app is killed.
 class RideTrackingCubit extends HydratedCubit<RideTrackingState> {
   RideTrackingCubit({
     required this.rideId,

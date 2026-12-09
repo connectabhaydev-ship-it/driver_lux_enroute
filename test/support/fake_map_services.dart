@@ -24,6 +24,15 @@ class FakeLocationService implements BaseLocationService {
   @override
   Future<bool> requestPermission() async => point != null;
 
+  /// The background mode asked for last (null: never asked).
+  bool? backgroundMode;
+
+  @override
+  Future<bool> setBackgroundMode({required bool enabled}) async {
+    backgroundMode = enabled;
+    return true;
+  }
+
   /// One fix at [point] (none when it is null).
   @override
   Stream<GeoPoint> positions({required double distanceFilter}) =>

@@ -1001,7 +1001,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kLocationPermissionMessage =>
-      'Allow location access so we can set your pickup to where you are.';
+      'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.';
+
+  @override
+  String get kLocationSharingChannel => 'Location sharing';
+
+  @override
+  String get kLocationSharingTitle => 'Sharing your location';
+
+  @override
+  String get kLocationSharingSubtitle =>
+      'You get nearby ride requests while you\'re signed in.';
 
   @override
   String get kNotificationChannelBookings => 'Ride updates';

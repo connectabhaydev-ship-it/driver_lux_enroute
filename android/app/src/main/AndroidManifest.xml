@@ -1,12 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Foreground location only (location package); its background
-         service permission is removed so Play needs no declaration. -->
+    <!-- Location, also in the background while signed in: the location
+         package's foreground service (type location, with a notification)
+         keeps sharing the driver's position. "While in use" is enough, so
+         ACCESS_BACKGROUND_LOCATION is never asked for. Play needs the
+         foreground service (location) declaration. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission
-        android:name="android.permission.FOREGROUND_SERVICE_LOCATION"
-        tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Push notifications (Android 13+ runtime permission). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Camera for profile photos, asked before the camera opens. The

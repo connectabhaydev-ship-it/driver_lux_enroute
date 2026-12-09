@@ -11,7 +11,7 @@
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Your photo library is used to choose a photo, such as your profile picture.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Your location is used to set your pickup point and show you on the map.</string>
+		<string>Your location is shared with dispatch and your rider while you're signed in, also in the background, so you get nearby ride requests and riders can follow you to the pickup.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
@@ -78,6 +78,7 @@
 		</array>
 		<key>UIBackgroundModes</key>
 		<array>
+			<string>location</string>
 			<string>remote-notification</string>
 		</array>
 		<key>UIStatusBarHidden</key>

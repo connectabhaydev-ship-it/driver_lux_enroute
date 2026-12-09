@@ -30,4 +30,14 @@ abstract final class RealtimeConstants {
   /// Back from the background after this long: the socket may be dead
   /// (keep-alive 30 s), so a fresh connection is made.
   static const Duration resumeReconnectAfter = Duration(seconds: 20);
+
+  /// A Wi-Fi ↔ mobile switch reconnects after this quiet period (the old
+  /// socket may be dead but still read as connected).
+  static const Duration networkChangeDebounce = Duration(seconds: 1);
+
+  /// The driver's location is published this often while signed in.
+  static const Duration locationPublishInterval = Duration(seconds: 4);
+
+  /// While publishing fails, the location goes over REST at most this often.
+  static const Duration locationRestFallbackInterval = Duration(seconds: 60);
 }

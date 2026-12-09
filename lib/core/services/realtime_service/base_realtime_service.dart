@@ -50,4 +50,9 @@ abstract class BaseRealtimeService {
     RealtimeQos qos = RealtimeQos.atMostOnce,
     bool retain = false,
   });
+
+  /// Publishes an empty retained message, so the broker drops the retained
+  /// state of [topic] (e.g. the driver's location on sign-out). False when
+  /// not connected or it failed.
+  bool clearRetained(String topic);
 }

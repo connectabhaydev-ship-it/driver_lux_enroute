@@ -1948,8 +1948,26 @@ abstract class AppLocalizations {
   /// No description provided for @kLocationPermissionMessage.
   ///
   /// In en, this message translates to:
-  /// **'Allow location access so we can set your pickup to where you are.'**
+  /// **'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.'**
   String get kLocationPermissionMessage;
+
+  /// No description provided for @kLocationSharingChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location sharing'**
+  String get kLocationSharingChannel;
+
+  /// No description provided for @kLocationSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location'**
+  String get kLocationSharingTitle;
+
+  /// No description provided for @kLocationSharingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You get nearby ride requests while you\'re signed in.'**
+  String get kLocationSharingSubtitle;
 
   /// System notification settings: name of the channel for ride updates.
   ///

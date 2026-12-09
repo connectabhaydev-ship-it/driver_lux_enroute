@@ -153,6 +153,26 @@ class MqttRealtimeService implements BaseRealtimeService {
     Map<String, dynamic> payload, {
     RealtimeQos qos = RealtimeQos.atMostOnce,
     bool retain = false,
+  }) => _send(
+    topic,
+    MqttClientPayloadBuilder()..addUTF8String(jsonEncode(payload)),
+    qos: qos,
+    retain: retain,
+  );
+
+  @override
+  bool clearRetained(String topic) => _send(
+    topic,
+    MqttClientPayloadBuilder(),
+    qos: RealtimeQos.atLeastOnce,
+    retain: true,
+  );
+
+  bool _send(
+    String topic,
+    MqttClientPayloadBuilder builder, {
+    required RealtimeQos qos,
+    required bool retain,
   }) {
     final client = _client;
     if (client == null || !isConnected) {
@@ -160,15 +180,13 @@ class MqttRealtimeService implements BaseRealtimeService {
       return false;
     }
     try {
-      final builder = MqttClientPayloadBuilder()
-        ..addUTF8String(jsonEncode(payload));
       client.publishMessage(
         topic,
         _mqttQos(qos),
         builder.payload!,
         retain: retain,
       );
-      AppLogger.debug('↑ $topic', tag: _tag);
+      AppLogger.debug('↑ $topic${retain ? ' (retained)' : ''}', tag: _tag);
       return true;
     } on Object catch (e, s) {
       AppLogger.warning(
