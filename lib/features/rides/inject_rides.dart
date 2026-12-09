@@ -1,3 +1,4 @@
+import '../../core/services/auth_service/base_auth_service.dart';
 import '../../injection_container.dart';
 import 'data/data_sources/remote/rides_remote_data_source.dart';
 import 'data/repositories/ride_updates_repository_impl.dart';
@@ -17,8 +18,8 @@ import 'presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 
 /// Rides feature: booking list data layer, then the cubits as factories
 /// (the route and tracking cubits per ride id; progress, watch and rating
-/// per ride). Ride updates from pushes are created at once, not lazily, so
-/// they also see the push that launched the app.
+/// per ride). Ride updates from pushes are created during startup (once auth is
+/// ready), not lazily, so they also see the push that launched the app.
 void injectRides() {
   getIt
     ..registerLazySingleton<RidesRemoteDataSource>(
@@ -26,8 +27,11 @@ void injectRides() {
     )
     ..registerLazySingleton<RidesRepository>(() => RidesRepositoryImpl(getIt()))
     ..registerLazySingleton(() => RidesUseCase(getIt()))
-    ..registerSingleton<RideUpdatesRepository>(
-      RideUpdatesRepositoryImpl(getIt(), getIt()),
+    // Waits for auth: the push service builds the router, which reads
+    // BaseAuthService, so creating this earlier throws "not ready yet".
+    ..registerSingletonWithDependencies<RideUpdatesRepository>(
+      () => RideUpdatesRepositoryImpl(getIt(), getIt()),
+      dependsOn: [BaseAuthService],
       dispose: (repo) => (repo as RideUpdatesRepositoryImpl).dispose(),
     )
     ..registerLazySingleton(() => RideUpdatesUseCase(getIt()))
