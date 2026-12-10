@@ -59,8 +59,9 @@ class ChatCubit extends HydratedCubit<ChatState> {
     await refresh();
   }
 
-  /// The newest page again. Shown messages stay; ones the page doesn't have
-  /// (not sent yet, failed, or newer live ones) are kept after it.
+  /// The newest page again, rewriting the shown (and cached) history with
+  /// the server's: only messages the page doesn't have (not sent yet,
+  /// failed, or newer live ones) are kept after it.
   Future<void> refresh() async {
     if (state.apiStatus.isLoading) {
       _refreshAgain = true;
@@ -78,12 +79,11 @@ class ChatCubit extends HydratedCubit<ChatState> {
         ),
       ),
       (page) {
-        final ids = {for (final m in page.messages) m.messageId};
         final newest = page.messages.lastOrNull?.sentAt;
         final kept = [
           for (final m in state.messages ?? const <ChatMessage>[])
-            if (!ids.contains(m.messageId) &&
-                (m.isLocalOnly || _isAfter(m.sentAt, newest)))
+            if ((m.isLocalOnly || _isAfter(m.sentAt, newest)) &&
+                !page.messages.any(m.isSameAs))
               m,
         ];
         emit(
@@ -242,7 +242,10 @@ class ChatCubit extends HydratedCubit<ChatState> {
 
   /// A new message is appended; our own echo marks the message sent.
   void _onMessage(ChatMessage message) {
-    final shown = _find(message.messageId);
+    // A late echo may already be shown from history under its server id.
+    final shown =
+        _find(message.messageId) ??
+        state.messages?.where(message.isSameAs).firstOrNull;
     _awaitingEcho.remove(message.messageId);
     if (shown != null) {
       if (shown.isOwn) {

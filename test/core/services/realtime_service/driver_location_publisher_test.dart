@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:driver_lux_enroute/core/constants/realtime_constants.dart';
+import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/network/dio/api_service.dart';
 import 'package:driver_lux_enroute/core/services/realtime_service/realtime_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,9 +57,56 @@ void main() {
     expect(location.backgroundMode, isTrue);
     expect(realtime.published.single.topic, topic);
     final payload = realtime.published.single.payload;
-    expect(payload['driverId'], 'd1');
-    expect(payload['currentLocation'], {'lat': 40.75, 'lng': -73.98});
-    expect(payload['sentAt'], isA<int>());
+    expect(payload, {
+      'driverId': 'd1',
+      'currentLocation': {'lat': 40.75, 'lng': -73.98},
+      'heading': 87.5,
+      'speed': 12.4,
+      'accuracy': 8.0,
+      'recordedAt': FakeLocationService.recordedAt.millisecondsSinceEpoch,
+      'bookingId': '',
+      'isMock': false,
+      'appState': 'foreground',
+    });
+  });
+
+  test('sends the active booking and the app state', () async {
+    await publisher.start();
+    await pumpEventQueue();
+    publisher
+      ..appState = AppVisibility.background
+      ..bookingId = 'b1';
+
+    final payload = realtime.published.last.payload;
+    expect(payload['bookingId'], 'b1');
+    expect(payload['appState'], 'background');
+  });
+
+  // testWidgets runs on a fake clock: pump moves the timers on.
+  testWidgets('a ride shares every 4 s, idle every 20 s, re-reading a stale '
+      'fix', (tester) async {
+    await publisher.start();
+    await tester.pump();
+    final first = realtime.published.length;
+
+    await tester.pump(RealtimeConstants.locationTripInterval);
+    expect(realtime.published.length, first, reason: 'idle: not yet');
+    await tester.pump(RealtimeConstants.locationIdleInterval);
+    expect(realtime.published.length, first + 1);
+    expect(location.reads, 1, reason: 'the fix was stale');
+
+    publisher.bookingId = 'b1'; // sends at once, then at the ride pace
+    await tester.pump(RealtimeConstants.locationTripInterval);
+    await tester.pump(RealtimeConstants.locationTripInterval);
+    expect(realtime.published.length, first + 4);
+    await publisher.stop();
+  });
+
+  test('stop unlinks the booking', () async {
+    await publisher.start();
+    publisher.bookingId = 'b1';
+    await publisher.stop();
+    expect(publisher.bookingId, isEmpty);
   });
 
   test('a failed publish falls back to REST, at most once a minute', () async {
@@ -70,6 +119,13 @@ void main() {
     expect(api.puts, [
       {
         'currentLocation': {'lat': 40.75, 'lng': -73.98},
+        'heading': 87.5,
+        'speed': 12.4,
+        'accuracy': 8.0,
+        'recordedAt': FakeLocationService.recordedAt.millisecondsSinceEpoch,
+        'bookingId': '',
+        'isMock': false,
+        'appState': 'foreground',
       },
     ]);
   });

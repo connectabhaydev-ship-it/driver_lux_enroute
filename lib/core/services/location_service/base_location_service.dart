@@ -1,4 +1,5 @@
 import 'geo_point.dart';
+import 'location_fix.dart';
 
 /// The device's position. Resolve with `getIt<BaseLocationService>()`.
 abstract interface class BaseLocationService {
@@ -14,11 +15,21 @@ abstract interface class BaseLocationService {
   /// when none was read yet. Lets a map open straight on it.
   GeoPoint? get cachedLocation;
 
+  /// [cachedLocation] with its reading details (heading, speed, time …).
+  LocationFix? get cachedFix;
+
+  /// Reads the device once, without asking for anything (no permission or
+  /// settings dialogs, safe in the background); null when it can't.
+  Future<LocationFix?> readFix();
+
   /// The device's position as it moves, at least [distanceFilter] metres
   /// apart (also in the background while [setBackgroundMode] is on). Asks
   /// for the permission first; ends at once
   /// when it is refused. Cancel the subscription to stop.
   Stream<GeoPoint> positions({required double distanceFilter});
+
+  /// [positions] with each reading's details (heading, speed, time …).
+  Stream<LocationFix> fixes({required double distanceFilter});
 
   /// Asks to turn location on and for the permission when needed (settings
   /// dialog if permanently denied); true when location can be read.

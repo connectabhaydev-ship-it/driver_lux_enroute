@@ -67,6 +67,21 @@ class ChatMessage extends Equatable {
 
   bool get isImage => type == ChatMessageType.image;
 
+  /// The same message as [other]: the same id, or (history has only the
+  /// server `_id`, live frames our `messageId`) the same sender, type, text
+  /// and send second.
+  bool isSameAs(ChatMessage other) =>
+      messageId == other.messageId ||
+      (senderId == other.senderId &&
+          type == other.type &&
+          message == other.message &&
+          sentAt != null &&
+          other.sentAt != null &&
+          _second(sentAt!) == _second(other.sentAt!));
+
+  static int _second(DateTime at) =>
+      at.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+
   /// An image message's URL (`additionalData[0].url`), once uploaded.
   String? get imageUrl => _media(_urlKey);
 

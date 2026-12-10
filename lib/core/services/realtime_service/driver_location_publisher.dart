@@ -2,29 +2,34 @@ import 'dart:async';
 
 import '../../constants/app_constants.dart';
 import '../../constants/realtime_constants.dart';
+import '../../enums/app_visibility.dart';
 import '../../enums/realtime_qos.dart';
 import '../../network/constants/api_endpoints.dart';
 import '../../network/dio/api_service.dart';
-import '../../utils/json_utils.dart';
 import '../auth_service/base_auth_service.dart';
 import '../location_service/base_location_service.dart';
-import '../location_service/geo_point.dart';
+import '../location_service/location_fix.dart';
 import '../logger_service/app_logger.dart';
+import 'base_location_sharing.dart';
 import 'base_realtime_service.dart';
+import 'driver_location_update.dart';
 
 /// Shares the signed-in driver's position, so dispatch offers nearby rides
 /// and the rider follows the car:
-/// - `lux/{env}/driverLocation/{driverId}` every
-///   [RealtimeConstants.locationPublishInterval] (QoS 0, retained), also in
-///   the background (location background mode);
+/// - `lux/{env}/driverLocation/{driverId}` ([DriverLocationUpdate], QoS 0,
+///   retained): on a ride ([bookingId] set) every
+///   [RealtimeConstants.locationTripInterval] and on each fix (every
+///   [AppConstants.rideTrailDistanceFilter] metres); idle every
+///   [RealtimeConstants.locationIdleInterval], also in the background (location background mode). Standing
+///   still, the device is read again so `recordedAt` stays fresh;
 /// - a failed publish (offline, no broker) falls back to `PUT /api/driver`
-///   with `currentLocation`, at most every
+///   with the same fields ([DriverLocationUpdate.toProfileJson]), at most every
 ///   [RealtimeConstants.locationRestFallbackInterval];
 /// - [stop] clears the retained topic, so a signed-out driver isn't shown.
 ///
 /// Started and stopped by `RealtimeConnectionManager` with the session.
 /// Never logs coordinates.
-class DriverLocationPublisher {
+class DriverLocationPublisher implements BaseLocationSharing {
   DriverLocationPublisher(
     this._realtime,
     this._location,
@@ -39,14 +44,33 @@ class DriverLocationPublisher {
 
   static const String _tag = 'DriverLocation';
 
-  StreamSubscription<GeoPoint>? _positions;
+  StreamSubscription<LocationFix>? _positions;
   Timer? _heartbeat;
-  GeoPoint? _latest;
+  LocationFix? _latest;
+  String _bookingId = '';
+  AppVisibility _appState = AppVisibility.foreground;
+  bool _reading = false;
   String? _driverId;
   DateTime? _lastRestAt;
   bool _restInFlight = false;
 
   bool get isRunning => _driverId != null;
+
+  @override
+  String get bookingId => _bookingId;
+
+  @override
+  set bookingId(String id) {
+    if (id == _bookingId) return;
+    _bookingId = id;
+    if (isRunning) {
+      _schedule();
+      _publish();
+    }
+  }
+
+  /// Whether the app is on screen; sent with each fix.
+  set appState(AppVisibility state) => _appState = state;
 
   /// Starts sharing for the signed-in driver (no-op when running or signed
   /// out). Asks for the location permission; when refused, [resume] tries
@@ -56,10 +80,7 @@ class DriverLocationPublisher {
     if (isRunning || driverId == null || driverId.isEmpty) return;
     _driverId = driverId;
     AppLogger.info('Started', tag: _tag);
-    _heartbeat = Timer.periodic(
-      RealtimeConstants.locationPublishInterval,
-      (_) => _publish(),
-    );
+    _schedule();
     await _follow();
   }
 
@@ -78,6 +99,7 @@ class DriverLocationPublisher {
     _heartbeat?.cancel();
     _heartbeat = null;
     _latest = null;
+    _bookingId = '';
     _lastRestAt = null;
     _realtime.clearRetained(_realtime.topics.driverLocation(driverId));
     AppLogger.info('Stopped', tag: _tag);
@@ -98,12 +120,13 @@ class DriverLocationPublisher {
     if (_positions != null) return;
     // Same filter as the trip trail: the plugin's settings are shared.
     _positions = _location
-        .positions(distanceFilter: AppConstants.rideTrailDistanceFilter)
+        .fixes(distanceFilter: AppConstants.rideTrailDistanceFilter)
         .listen(
-          (point) {
+          (fix) {
             final first = _latest == null;
-            _latest = point;
-            if (first) _publish();
+            _latest = fix;
+            // Idle, the heartbeat alone sends (every 20 m is too often).
+            if (first || _bookingId.isNotEmpty) _publish();
           },
           onError: (Object e, StackTrace s) => AppLogger.warning(
             'Position updates failed',
@@ -115,25 +138,55 @@ class DriverLocationPublisher {
         );
   }
 
-  /// Sends the latest fix (the heartbeat re-sends it while standing still).
+  Duration get _interval => _bookingId.isEmpty
+      ? RealtimeConstants.locationIdleInterval
+      : RealtimeConstants.locationTripInterval;
+
+  /// (Re)starts the heartbeat at the ride or idle pace.
+  void _schedule() {
+    _heartbeat?.cancel();
+    _heartbeat = Timer.periodic(_interval, (_) => unawaited(_onHeartbeat()));
+  }
+
+  /// No fix for a whole interval (standing still): reads the device again,
+  /// so the time sent stays fresh; the last fix when that fails.
+  Future<void> _onHeartbeat() async {
+    final last = _latest ?? _location.cachedFix;
+    final stale =
+        last == null || DateTime.now().difference(last.recordedAt) >= _interval;
+    if (stale && !_reading) {
+      _reading = true;
+      try {
+        final fix = await _location.readFix();
+        if (fix != null) _latest = fix;
+      } finally {
+        _reading = false;
+      }
+    }
+    _publish();
+  }
+
+  /// Sends the latest fix.
   void _publish() {
     final driverId = _driverId;
-    final point = _latest ?? _location.cachedLocation;
-    if (driverId == null || point == null) return;
+    final fix = _latest ?? _location.cachedFix;
+    if (driverId == null || fix == null) return;
+    final update = DriverLocationUpdate(
+      driverId: driverId,
+      fix: fix,
+      bookingId: _bookingId,
+      appState: _appState,
+    );
     final sent = _realtime.publish(
       _realtime.topics.driverLocation(driverId),
-      {
-        'driverId': driverId,
-        'currentLocation': point.toLatLng(),
-        'sentAt': JsonUtils.toEpochSeconds(DateTime.now()),
-      },
+      update.toJson(),
       qos: RealtimeQos.atMostOnce,
       retain: true,
     );
-    if (!sent) unawaited(_sendOverRest(point));
+    if (!sent) unawaited(_sendOverRest(update));
   }
 
-  Future<void> _sendOverRest(GeoPoint point) async {
+  Future<void> _sendOverRest(DriverLocationUpdate update) async {
     final now = DateTime.now();
     final last = _lastRestAt;
     if (_restInFlight ||
@@ -147,7 +200,7 @@ class DriverLocationPublisher {
     try {
       await _api.putApiService(
         url: ApiEndpoints.updateProfile,
-        body: {'currentLocation': point.toLatLng()},
+        body: update.toProfileJson(),
       );
       AppLogger.debug('Sent over REST', tag: _tag);
     } on Object catch (e) {

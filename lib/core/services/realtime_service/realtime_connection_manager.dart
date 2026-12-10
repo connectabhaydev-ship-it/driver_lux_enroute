@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../constants/realtime_constants.dart';
+import '../../enums/app_visibility.dart';
 import '../../enums/realtime_qos.dart';
 import '../auth_service/base_auth_service.dart';
 import '../internet_service.dart';
@@ -20,7 +21,8 @@ import 'driver_location_publisher.dart';
 /// - signed in → [DriverLocationPublisher] shares the location (REST alone
 ///   when no broker is configured); signed out → it clears it first, then
 ///   the connection closes;
-/// - foreground / background → `{ userId, isOnline }` on the chat status
+/// - foreground / background → the location's `appState`, and
+///   `{ userId, isOnline }` on the chat status
 ///   topic, so the server marks waiting messages delivered.
 ///
 /// Started once from `bootstrap`, after DI.
@@ -100,6 +102,7 @@ class RealtimeConnectionManager {
 
   void _onResume() {
     _foreground = true;
+    _locationPublisher.appState = AppVisibility.foreground;
     final away = _backgroundedAt;
     _backgroundedAt = null;
     if (!_auth.isAuthenticated) return;
@@ -126,6 +129,7 @@ class RealtimeConnectionManager {
     if (!_foreground) return;
     _foreground = false;
     _backgroundedAt = DateTime.now();
+    _locationPublisher.appState = AppVisibility.background;
     _publishPresence(online: false);
   }
 

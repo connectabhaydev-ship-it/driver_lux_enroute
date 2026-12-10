@@ -29,12 +29,15 @@ class ChatMessageModel extends ChatMessage {
     super.deliveredAt,
   });
 
-  /// Null without a `messageId` or sender. [myId] decides [isOwn] when the
-  /// frame has no `isOwnMessage` (live frames).
+  /// Null without an id (`messageId` or `_id`) or sender. [myId] decides
+  /// [isOwn] when the frame has no `isOwnMessage` (live frames).
   static ChatMessageModel? fromJson(Object? value, {String? myId}) {
     final json = JsonUtils.toMap(value);
     if (json == null) return null;
-    final messageId = JsonUtils.toText(json['messageId']);
+    // History items (`chatList[]`) carry only the Mongo `_id`; live frames
+    // and the cache carry `messageId`.
+    final messageId =
+        JsonUtils.toText(json['messageId']) ?? JsonUtils.toText(json['_id']);
     final senderId = JsonUtils.toText(json['senderId']);
     if (messageId == null || senderId == null) return null;
     final isOwn = json.containsKey('isOwnMessage')

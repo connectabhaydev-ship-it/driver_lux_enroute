@@ -5,6 +5,7 @@ import '../logger_service/logger_service.dart';
 import '../permission_service.dart';
 import 'base_location_service.dart';
 import 'geo_point.dart';
+import 'location_fix.dart';
 
 /// [BaseLocationService] backed by the `location` package (background mode
 /// through its foreground service).
@@ -22,15 +23,14 @@ class DeviceLocationService implements BaseLocationService {
   /// The open request, shared by concurrent callers (dashboard + map).
   Future<bool>? _permissionRequest;
 
-  /// The last position read, shared by every screen (in memory only).
-  GeoPoint? _last;
+  /// The last reading, shared by every screen (in memory only).
+  LocationFix? _last;
 
   @override
   Future<GeoPoint?> currentLocation() async {
     try {
       if (!await requestPermission()) return null;
-      final data = await _location.getLocation();
-      return _last = GeoPoint(data.latitude, data.longitude);
+      return _remember(await _location.getLocation()).point;
     } on Object catch (e, s) {
       AppLogger.warning(
         'Current location failed',
@@ -44,13 +44,40 @@ class DeviceLocationService implements BaseLocationService {
 
   @override
   Future<GeoPoint?> lastKnownLocation() async =>
-      _last ?? await currentLocation();
+      _last?.point ?? await currentLocation();
 
   @override
-  GeoPoint? get cachedLocation => _last;
+  GeoPoint? get cachedLocation => _last?.point;
 
   @override
-  Stream<GeoPoint> positions({required double distanceFilter}) async* {
+  LocationFix? get cachedFix => _last;
+
+  @override
+  Future<LocationFix?> readFix() async {
+    try {
+      final status = await _location.hasPermission();
+      if (status != PermissionStatus.granted &&
+          status != PermissionStatus.grantedLimited) {
+        return null;
+      }
+      return _remember(await _location.getLocation());
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Reading location failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+      return null;
+    }
+  }
+
+  @override
+  Stream<GeoPoint> positions({required double distanceFilter}) =>
+      fixes(distanceFilter: distanceFilter).map((fix) => fix.point);
+
+  @override
+  Stream<LocationFix> fixes({required double distanceFilter}) async* {
     if (!await requestPermission()) return;
     try {
       await _location.changeSettings(distanceFilter: distanceFilter);
@@ -62,10 +89,29 @@ class DeviceLocationService implements BaseLocationService {
         stackTrace: s,
       );
     }
-    yield* _location.onLocationChanged.map(
-      (data) => _last = GeoPoint(data.latitude, data.longitude),
+    await for (final data in _location.onLocationChanged) {
+      yield _remember(data);
+    }
+  }
+
+  /// Stores [data] as the last reading.
+  LocationFix _remember(LocationData data) {
+    final time = data.time;
+    return _last = LocationFix(
+      point: GeoPoint(data.latitude, data.longitude),
+      recordedAt: time == null || time <= 0
+          ? DateTime.now()
+          : DateTime.fromMillisecondsSinceEpoch(time.round()),
+      // iOS reports -1 (and Android 0 with no bearing) when unknown.
+      heading: _validOrNull(data.heading, allowZero: (data.speed ?? 0) > 0),
+      speed: _validOrNull(data.speed),
+      accuracy: _validOrNull(data.accuracy, allowZero: false),
+      isMock: data.isMock ?? false,
     );
   }
+
+  static double? _validOrNull(double? value, {bool allowZero = true}) =>
+      value == null || value < 0 || (!allowZero && value == 0) ? null : value;
 
   @override
   Future<bool> setBackgroundMode({required bool enabled}) async {

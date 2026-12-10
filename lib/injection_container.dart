@@ -115,6 +115,9 @@ class ServiceLocator {
       ..registerLazySingleton<DriverLocationPublisher>(
         () => DriverLocationPublisher(getIt(), getIt(), getIt(), getIt()),
       )
+      ..registerLazySingleton<BaseLocationSharing>(
+        getIt.call<DriverLocationPublisher>,
+      )
       ..registerLazySingleton<RealtimeConnectionManager>(
         () => RealtimeConnectionManager(getIt(), getIt(), getIt(), getIt()),
         dispose: (manager) => manager.dispose(),

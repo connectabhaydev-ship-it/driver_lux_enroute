@@ -73,7 +73,11 @@ void main() {
             RideProgressCubit(ride: ride, ridesUseCase: RidesUseCase(repo)),
       )
       ..registerFactoryParam<RideTrackingCubit, String, void>(
-        (id, _) => RideTrackingCubit(rideId: id, locationService: getIt()),
+        (id, _) => RideTrackingCubit(
+          rideId: id,
+          locationService: getIt(),
+          locationSharing: FakeLocationSharing(),
+        ),
       )
       ..registerFactoryParam<RideWatchCubit, Ride, void>(
         (ride, _) => RideWatchCubit(ride: ride, rideUpdates: fakeRideUpdates()),

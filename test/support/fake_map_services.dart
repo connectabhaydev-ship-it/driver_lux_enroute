@@ -1,8 +1,10 @@
 import 'package:driver_lux_enroute/core/services/location_service/base_location_service.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
+import 'package:driver_lux_enroute/core/services/location_service/location_fix.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/base_maps_service.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/place_address.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/place_suggestion.dart';
+import 'package:driver_lux_enroute/core/services/realtime_service/base_location_sharing.dart';
 
 /// Location fixed at [point] (null = permission refused).
 class FakeLocationService implements BaseLocationService {
@@ -20,6 +22,31 @@ class FakeLocationService implements BaseLocationService {
 
   @override
   GeoPoint? get cachedLocation => point;
+
+  /// The time every fix reports.
+  static final DateTime recordedAt = DateTime(2026);
+
+  LocationFix? get _fix => point == null
+      ? null
+      : LocationFix(
+          point: point!,
+          recordedAt: recordedAt,
+          heading: 87.5,
+          speed: 12.4,
+          accuracy: 8,
+        );
+
+  @override
+  LocationFix? get cachedFix => _fix;
+
+  /// Fixes read with [readFix].
+  int reads = 0;
+
+  @override
+  Future<LocationFix?> readFix() async {
+    reads++;
+    return _fix;
+  }
 
   @override
   Future<bool> requestPermission() async => point != null;
@@ -40,6 +67,16 @@ class FakeLocationService implements BaseLocationService {
   @override
   Stream<GeoPoint> positions({required double distanceFilter}) =>
       Stream.fromIterable([?point]);
+
+  @override
+  Stream<LocationFix> fixes({required double distanceFilter}) =>
+      Stream.fromIterable([?_fix]);
+}
+
+/// Records the ride the shared location is linked to.
+class FakeLocationSharing implements BaseLocationSharing {
+  @override
+  String bookingId = '';
 }
 
 /// Answers instantly with one address, one suggestion and a 2-point route.

@@ -110,6 +110,7 @@ void main() {
         var cubit = RideTrackingCubit(
           rideId: 'b1',
           locationService: FakeLocationService(),
+          locationSharing: FakeLocationSharing(),
         )..track(recording: false);
         await Future<void>.delayed(Duration.zero);
         expect(cubit.state.position, FakeLocationService.here);
@@ -119,6 +120,7 @@ void main() {
         cubit = RideTrackingCubit(
           rideId: 'b1',
           locationService: FakeLocationService(),
+          locationSharing: FakeLocationSharing(),
         )..track(recording: true);
         await Future<void>.delayed(Duration.zero);
         expect(cubit.state.trail, [FakeLocationService.here]);
@@ -128,6 +130,7 @@ void main() {
         cubit = RideTrackingCubit(
           rideId: 'b1',
           locationService: FakeLocationService(),
+          locationSharing: FakeLocationSharing(),
         );
         expect(cubit.state.trail, [FakeLocationService.here]);
         await cubit.finish();

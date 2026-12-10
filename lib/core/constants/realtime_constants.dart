@@ -35,8 +35,14 @@ abstract final class RealtimeConstants {
   /// socket may be dead but still read as connected).
   static const Duration networkChangeDebounce = Duration(seconds: 1);
 
-  /// The driver's location is published this often while signed in.
-  static const Duration locationPublishInterval = Duration(seconds: 4);
+  /// The driver's location is published this often on a ride (driving to
+  /// the pickup or on the trip), also every
+  /// `AppConstants.rideTrailDistanceFilter` metres moved.
+  static const Duration locationTripInterval = Duration(seconds: 4);
+
+  /// … and this often while online with no ride. Dispatch ignores a driver
+  /// silent for 15 minutes, so idle updates never stop.
+  static const Duration locationIdleInterval = Duration(seconds: 20);
 
   /// While publishing fails, the location goes over REST at most this often.
   static const Duration locationRestFallbackInterval = Duration(seconds: 60);

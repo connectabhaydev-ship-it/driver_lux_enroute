@@ -1,6 +1,6 @@
 # Lux Enroute Driver App — Knowledge Base
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
 

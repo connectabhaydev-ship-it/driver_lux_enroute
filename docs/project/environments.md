@@ -59,15 +59,13 @@ env/.env.<flavor>
 - Build configurations: `Debug|Release|Profile-<flavor>` (9), plus the original `Debug/Release/Profile`. Created with the `xcodeproj` gem.
 - One xcconfig per configuration in `ios/Flutter/` (e.g. `Debug-staging.xcconfig`):
   ```
-  #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug-staging.xcconfig"
   #include "Generated.xcconfig"
   APP_NAME = Lux Enroute          // fallback
   #include? "DartDefines.xcconfig"
   ```
-  The `Pods` include is optional (`#include?`). It is inert while plugins use Swift Package Manager and becomes active if CocoaPods returns.
 - `PRODUCT_BUNDLE_IDENTIFIER` is set per configuration (Runner + `RunnerTests`).
 - Shared schemes `development`, `staging`, `production` (`ios/Runner.xcodeproj/xcshareddata/xcschemes/`). Each has a Build pre-action that runs `ios/scripts/write_dart_defines_xcconfig.sh` (Provide build settings from: Runner).
-- No Podfile: Flutter 3.47 uses Swift Package Manager. If a plugin later forces CocoaPods and Flutter generates a Podfile, add the nine `'<Mode>-<flavor>' => :debug/:release` entries to its `project 'Runner', {…}` block.
+- No CocoaPods: plugins build through Swift Package Manager; there is no Podfile and no Pods include in the xcconfigs. If a plugin ever forces CocoaPods back, add the Pods includes and the nine `'<Mode>-<flavor>' => :debug/:release` entries to the generated Podfile's `project 'Runner', {…}` block.
 - Firebase: one `GoogleService-Info.plist` per flavor in `ios/config/<flavor>/`, copied into the app by the Runner build phase "Copy GoogleService-Info.plist" (`ios/scripts/copy_google_service_info.sh`, flavor from `${CONFIGURATION#*-}`). A missing file is a build warning and push stays off. Only `development` has one so far. Push also needs the Push Notifications capability (Xcode → Signing & Capabilities) and an APNs key in the Firebase project.
 
 ## Adding a new env key (checklist)

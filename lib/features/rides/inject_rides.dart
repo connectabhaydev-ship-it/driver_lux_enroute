@@ -49,7 +49,11 @@ void injectRides() {
       (ride, _) => RideWatchCubit(ride: ride, rideUpdates: getIt()),
     )
     ..registerFactoryParam<RideTrackingCubit, String, void>(
-      (id, _) => RideTrackingCubit(rideId: id, locationService: getIt()),
+      (id, _) => RideTrackingCubit(
+        rideId: id,
+        locationService: getIt(),
+        locationSharing: getIt(),
+      ),
     )
     ..registerFactoryParam<RateRiderCubit, Ride, void>(
       (ride, _) => RateRiderCubit(ride: ride, ridesUseCase: getIt()),
