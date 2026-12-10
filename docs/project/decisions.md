@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-10 — Chat: messages lost in a disconnect are sent again
+MQTT uses a clean session, so a frame published just before the connection drops is lost and stayed `sending` forever. `ChatCubit` tracks what is awaiting the broker's echo on the current connection. On reconnect it re-reads the newest page and republishes own `sending` messages the server doesn't have (same `messageId`). One older than that page can't be checked and becomes `failed` (manual retry), so the server never gets a duplicate.
+
 ## 2026-12-09 — Rider details hidden once a ride isn't ongoing
 - Ride Details shows the Customer Details tile only while `TripStatus.showsRiderDetails` (accepted → on trip); finished, cancelled and rejected rides hide the rider's name, phone and photo. Rule in `rules.md` ("Rider privacy").
 - A ride the driver rejected shows "Rejected on" (driver status time, else the cancel time) and no "Cancelled by" row.
@@ -617,3 +620,4 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 - `RideUpdatesRepository` is registered eagerly (not lazily), so it catches the push that launched the app. It marks the list stale (`takeMissed`), and Upcoming Rides reloads it on open.
 - Tapped pushes are published on `pushes` too (deduped by id). A tap on a ride push opens the Upcoming Rides tab (no screen opens by id yet). A refreshed FCM token is sent with `PUT /api/driver` while signed in.
 - Open: a push that arrives in the background and is never tapped doesn't refresh anything. There's no `receiveFcms` toggle yet (no design).
+- **2026-12-10 — Dashboard permissions for live tracking.** After location, the dashboard asks for **precise** location (`BaseLocationService.requestPreciseAccuracy`: Android 12+ re-asks with the "change to precise" dialog, then both platforms offer the settings), since an approximate fix is useless for tracking; approximate still works if the driver says no. Notifications now offer the settings dialog on every dashboard open while they're off (developer; replaces the 2026-12-03 "only logged"), because ride offers arrive by push. Already in place and unchanged: background location via the Android foreground service and the iOS `location` background mode (when-in-use only, so no `NSLocationAlwaysAndWhenInUseUsageDescription`; the `location` plugin never references `requestAlwaysAuthorization` on iOS). Not asked: Android battery-optimisation exemption (Play restricts `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; the foreground service keeps tracking alive).

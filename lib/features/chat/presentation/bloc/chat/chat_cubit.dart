@@ -20,7 +20,9 @@ part 'chat_state.dart';
 /// marks received messages read); scrolling up loads older pages. Sending
 /// is optimistic: `sending` until the broker echoes it back, then receipts
 /// move it to delivered / read. A reconnect re-reads the newest page, since
-/// frames published while offline are not replayed.
+/// frames published while offline are not replayed; our own messages
+/// still `sending` that the page doesn't have are then published again
+/// (a dropped connection loses anything not yet acknowledged).
 class ChatCubit extends HydratedCubit<ChatState> {
   ChatCubit({required this.peerId, required ChatUseCase chatUseCase})
     : _chat = chatUseCase,
@@ -32,13 +34,24 @@ class ChatCubit extends HydratedCubit<ChatState> {
   StreamSubscription<ChatEvent>? _events;
   StreamSubscription<bool>? _connection;
 
+  /// Published on the current connection, waiting for the broker's echo.
+  /// A disconnect clears it: those frames are lost and go out again.
+  final Set<String> _awaitingEcho = {};
+
+  /// Images being uploaded right now (not to be published twice).
+  final Set<String> _uploading = {};
+
+  /// A refresh asked for while one runs (e.g. a reconnect during the
+  /// first load) runs after it instead of being dropped.
+  bool _refreshAgain = false;
+
   @override
   String get id => peerId;
 
   Future<void> open() async {
     _events ??= _chat.events(peerId).listen(_onEvent);
     _connection ??= _chat.connectionChanges.listen((connected) {
-      if (!connected) return;
+      if (!connected) return _awaitingEcho.clear();
       _chat.setChatOpen(peerId, open: true);
       unawaited(refresh());
     });
@@ -49,7 +62,10 @@ class ChatCubit extends HydratedCubit<ChatState> {
   /// The newest page again. Shown messages stay; ones the page doesn't have
   /// (not sent yet, failed, or newer live ones) are kept after it.
   Future<void> refresh() async {
-    if (state.apiStatus.isLoading) return;
+    if (state.apiStatus.isLoading) {
+      _refreshAgain = true;
+      return;
+    }
     emit(state.copyWith(apiStatus: ApiStatus.loading, clearError: true));
     final result = await _chat.getMessages(peerId);
     if (isClosed) return;
@@ -79,8 +95,40 @@ class ChatCubit extends HydratedCubit<ChatState> {
             loadingMore: false,
           ),
         );
+        _resendLost(page.messages, total: page.totalCount);
       },
     );
+    if (_refreshAgain && !isClosed) {
+      _refreshAgain = false;
+      await refresh();
+    }
+  }
+
+  /// Our messages still `sending` that the server's newest [page] doesn't
+  /// have and that aren't in flight on this connection were lost (sent
+  /// just before a disconnect, or restored from the cache): publish them
+  /// again. One older than the page can't be checked, so it is failed and
+  /// the user decides whether to retry (no duplicate on the server).
+  void _resendLost(List<ChatMessage> page, {required int total}) {
+    final oldest = page.firstOrNull?.sentAt;
+    final covered = page.length >= total;
+    for (final m in state.messages ?? const <ChatMessage>[]) {
+      if (!m.isOwn ||
+          m.status != ChatMessageStatus.sending ||
+          _awaitingEcho.contains(m.messageId) ||
+          _uploading.contains(m.messageId)) {
+        continue;
+      }
+      final checkable =
+          covered || oldest == null || m.sentAt?.isBefore(oldest) == false;
+      if (!checkable) {
+        _replace(m.copyWith(status: ChatMessageStatus.failed));
+      } else if (m.isImage) {
+        unawaited(_publishImage(m));
+      } else {
+        _publishText(m);
+      }
+    }
   }
 
   /// The next older page, put before the shown messages. A failure keeps
@@ -118,6 +166,9 @@ class ChatCubit extends HydratedCubit<ChatState> {
   void send(String text) {
     final message = _chat.sendText(peerId, text);
     if (message == null) return;
+    if (message.status == ChatMessageStatus.sending) {
+      _awaitingEcho.add(message.messageId);
+    }
     emit(state.copyWith(messages: [...?state.messages, message]));
   }
 
@@ -137,15 +188,30 @@ class ChatCubit extends HydratedCubit<ChatState> {
     final sending = message.copyWith(status: ChatMessageStatus.sending);
     _replace(sending);
     if (message.isImage) return _publishImage(sending);
-    if (!_chat.resend(sending)) {
-      _replace(sending.copyWith(status: ChatMessageStatus.failed));
+    _publishText(sending);
+  }
+
+  void _publishText(ChatMessage message) {
+    if (_chat.resend(message)) {
+      _awaitingEcho.add(message.messageId);
+    } else {
+      _awaitingEcho.remove(message.messageId);
+      _replace(message.copyWith(status: ChatMessageStatus.failed));
     }
   }
 
   Future<void> _publishImage(ChatMessage message) async {
-    final result = await _chat.sendImage(message);
-    final current = isClosed ? null : _find(message.messageId);
+    final id = message.messageId;
+    if (!_uploading.add(id)) return;
+    final ChatMessage result;
+    try {
+      result = await _chat.sendImage(message);
+    } finally {
+      _uploading.remove(id);
+    }
+    final current = isClosed ? null : _find(id);
     if (current == null) return;
+    if (result.status == ChatMessageStatus.sending) _awaitingEcho.add(id);
     // The broker's echo may have marked it sent during the upload.
     _replace(
       result.copyWith(
@@ -177,6 +243,7 @@ class ChatCubit extends HydratedCubit<ChatState> {
   /// A new message is appended; our own echo marks the message sent.
   void _onMessage(ChatMessage message) {
     final shown = _find(message.messageId);
+    _awaitingEcho.remove(message.messageId);
     if (shown != null) {
       if (shown.isOwn) {
         _replace(

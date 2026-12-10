@@ -98,6 +98,7 @@ class ServiceLocator {
           getIt(),
           getIt(),
           getIt(),
+          getIt(),
           () => _authServiceOrNull?.isAuthenticated ?? false,
         ),
         dispose: (service) => (service as FcmNotificationService).dispose(),

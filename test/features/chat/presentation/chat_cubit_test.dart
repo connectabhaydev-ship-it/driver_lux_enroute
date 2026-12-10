@@ -157,6 +157,60 @@ void main() {
   });
 
   test(
+    'a message lost in a disconnect is published again on reconnect',
+    () async {
+      final repo = FakeChatRepository(pages: {0: const ChatPage()});
+      final cubit = cubitFor(repo);
+      await cubit.open();
+      cubit.send('Hi');
+      final id = cubit.state.messages!.single.messageId;
+
+      await cubit.refresh();
+      expect(
+        repo.calls,
+        isNot(contains('resend:$id')),
+        reason: 'still in flight on a live connection',
+      );
+
+      repo.connection.add(false);
+      await flush();
+      repo.connection.add(true);
+      await flush();
+      expect(repo.calls.where((c) => c == 'resend:$id'), hasLength(1));
+      expect(cubit.state.messages!.single.status, ChatMessageStatus.sending);
+
+      repo.publishSucceeds = false;
+      repo.connection.add(false);
+      await flush();
+      repo.connection.add(true);
+      await flush();
+      expect(cubit.state.messages!.single.status, ChatMessageStatus.failed);
+      await cubit.close();
+    },
+  );
+
+  test('a lost message the server already has is not sent twice', () async {
+    final repo = FakeChatRepository(pages: {0: const ChatPage()});
+    final cubit = cubitFor(repo);
+    await cubit.open();
+    cubit.send('Hi');
+    final sent = cubit.state.messages!.single;
+    repo.pages = {
+      0: ChatPage(
+        messages: [sent.copyWith(status: ChatMessageStatus.sent)],
+        totalCount: 1,
+      ),
+    };
+    repo.connection.add(false);
+    await flush();
+    repo.connection.add(true);
+    await flush();
+    expect(repo.calls.where((c) => c.startsWith('resend:')), isEmpty);
+    expect(cubit.state.messages!.single.status, ChatMessageStatus.sent);
+    await cubit.close();
+  });
+
+  test(
     'cache: newest messages only; a message still sending restores as failed',
     () {
       final cubit = cubitFor(FakeChatRepository());

@@ -110,7 +110,7 @@ class RealtimeConnectionManager {
         DateTime.now().difference(away) >=
             RealtimeConstants.resumeReconnectAfter;
     AppLogger.debug(
-      'Resumed${stale ? ' after ${RealtimeConstants.resumeReconnectAfter.inMinutes}+ min: fresh connection' : ''}',
+      'Resumed${stale ? ' after ${RealtimeConstants.resumeReconnectAfter.inSeconds}+ s: fresh connection' : ''}',
       tag: _tag,
     );
     if (stale) {

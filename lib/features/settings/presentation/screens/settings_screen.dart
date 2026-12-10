@@ -133,8 +133,9 @@ class _SettingsView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const _MessagesTile(),
-                              AppSpacing.vGapSmd,
+                              // TODO(settings): Why this tile exists is unclear; it doesn't match the design.
+                              // const _MessagesTile(),
+                              // AppSpacing.vGapSmd,
                               for (final (key, icon, title, onTap)
                                   in items) ...[
                                 SettingsMenuTile(

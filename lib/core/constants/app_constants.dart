@@ -38,6 +38,9 @@ abstract final class AppConstants {
   /// details and other screens show it in full).
   static const int addressPreviewMaxLines = 2;
 
+  /// Most lines the chat composer grows to before it scrolls.
+  static const int chatComposerMaxLines = 3;
+
   /// Sent as `deviceToken` (required at sign-up) when there is no FCM token:
   /// no Firebase config for the flavor, or the token couldn't be fetched.
   static const String placeholderDeviceToken = 'pending-fcm-token';

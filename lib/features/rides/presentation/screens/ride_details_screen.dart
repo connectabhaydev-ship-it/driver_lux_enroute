@@ -166,8 +166,10 @@ class _RideDetailsView extends StatelessWidget {
             Text(l10n.kCustomerDetails, style: text.titleMedium),
             AppSpacing.vGapMd,
             RideRiderTile(key: RidesWidgetKeys.detailsRiderTile, rider: rider),
-          ],
-          AppSpacing.vGapMd,
+            // A titled section ends: the next section starts a full gap down.
+            AppSpacing.vGapLg,
+          ] else
+            AppSpacing.vGapMd,
           if (ride.vehicle case final vehicle?) ...[
             AppSectionCard(
               child: RideVehicleRow(

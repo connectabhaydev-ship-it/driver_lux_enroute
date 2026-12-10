@@ -103,6 +103,33 @@ class DeviceLocationService implements BaseLocationService {
   Future<bool> requestPermission() => _permissionRequest ??= _requestAccess()
       .whenComplete(() => _permissionRequest = null);
 
+  @override
+  Future<bool> requestPreciseAccuracy() async {
+    try {
+      var status = await _location.hasPermission();
+      if (status != PermissionStatus.grantedLimited) {
+        return status == PermissionStatus.granted;
+      }
+      // Android 12+ shows the upgrade dialog; iOS answers at once.
+      status = await _location.requestPermission();
+      if (status == PermissionStatus.grantedLimited &&
+          await _permissionService.showOpenSettingsDialog(
+            message: appL10n.kPreciseLocationMessage,
+          )) {
+        status = await _location.hasPermission();
+      }
+      return status == PermissionStatus.granted;
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Precise location request failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+      return false;
+    }
+  }
+
   Future<bool> _requestAccess() async {
     try {
       if (!await _location.serviceEnabled() &&

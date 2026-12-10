@@ -25,6 +25,12 @@ abstract interface class BaseLocationService {
   /// Concurrent callers share one request, so dialogs never stack.
   Future<bool> requestPermission();
 
+  /// Live tracking needs the precise position: when only approximate
+  /// access is granted, asks again (Android's "change to precise" dialog),
+  /// then offers the settings. True when the access is precise. Call it
+  /// after [requestPermission], from the foreground only.
+  Future<bool> requestPreciseAccuracy();
+
   /// Keeps [positions] running while the app is in the background: an
   /// Android foreground service with a notification, iOS background
   /// updates (with the "while in use" permission only). Ask for the

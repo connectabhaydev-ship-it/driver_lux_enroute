@@ -1951,6 +1951,18 @@ abstract class AppLocalizations {
   /// **'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.'**
   String get kLocationPermissionMessage;
 
+  /// No description provided for @kPreciseLocationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Precise Location so dispatch and your rider see exactly where you are.'**
+  String get kPreciseLocationMessage;
+
+  /// No description provided for @kNotificationPermissionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications so you don\'t miss ride offers and ride updates.'**
+  String get kNotificationPermissionMessage;
+
   /// No description provided for @kLocationSharingChannel.
   ///
   /// In en, this message translates to:

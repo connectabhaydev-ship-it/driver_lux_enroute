@@ -36,10 +36,14 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   /// One after another so system dialogs never stack: location (shares the
-  /// location publisher's open request), then notifications (ride offers
-  /// and updates). The OS shows each dialog only until it's answered.
+  /// location publisher's open request), precise location (live tracking),
+  /// then notifications (ride offers and updates; the settings dialog when
+  /// they're off). Android and iOS ask the same way.
   Future<void> _requestPermissions() async {
-    await getIt<BaseLocationService>().requestPermission();
+    final location = getIt<BaseLocationService>();
+    if (await location.requestPermission()) {
+      await location.requestPreciseAccuracy();
+    }
     await getIt<BaseNotificationService>().requestPermission();
   }
 

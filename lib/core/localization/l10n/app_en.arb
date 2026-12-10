@@ -410,6 +410,8 @@
   "kAddressNotFound": "No address here. Move the pin a little.",
   "kMyLocation": "My location",
   "kLocationPermissionMessage": "Allow location access so dispatch can send you nearby rides and your rider can see you on the way.",
+  "kPreciseLocationMessage": "Turn on Precise Location so dispatch and your rider see exactly where you are.",
+  "kNotificationPermissionMessage": "Turn on notifications so you don't miss ride offers and ride updates.",
   "kLocationSharingChannel": "Location sharing",
   "kLocationSharingTitle": "Sharing your location",
   "kLocationSharingSubtitle": "You get nearby ride requests while you're signed in.",

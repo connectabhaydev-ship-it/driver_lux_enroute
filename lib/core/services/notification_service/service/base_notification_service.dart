@@ -9,8 +9,9 @@ abstract class BaseNotificationService {
   Future<void> init();
 
   /// Shows the system permission dialog the first time (Android 13+, iOS);
-  /// later calls return the saved answer. Call it where notifications are
-  /// needed (dashboard), not at startup. Never throws.
+  /// later calls return the saved answer; when notifications are off, offers
+  /// the settings (ride offers arrive by push). Call it where notifications
+  /// are needed (dashboard), not at startup. Never throws.
   Future<void> requestPermission();
 
   /// This device's push token, sent to the API as `deviceToken`. Null when

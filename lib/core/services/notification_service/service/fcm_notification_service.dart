@@ -11,6 +11,7 @@ import '../../../localization/app_l10n.dart';
 import '../../../network/constants/api_endpoints.dart';
 import '../../../network/dio/api_service.dart';
 import '../../logger_service/logger_service.dart';
+import '../../permission_service.dart';
 import '../../storage_service/base_storage_service.dart';
 import '../model/push_notification_model.dart';
 import '../navigator/notification_navigator.dart';
@@ -32,6 +33,7 @@ class FcmNotificationService implements BaseNotificationService {
     this._navigator,
     this._storage,
     this._api,
+    this._permissionService,
     this._isSignedIn,
   );
 
@@ -39,6 +41,7 @@ class FcmNotificationService implements BaseNotificationService {
   final NotificationNavigator _navigator;
   final BaseStorageService _storage;
   final ApiService _api;
+  final PermissionService _permissionService;
 
   /// Whether a session is active: a refreshed token is sent only then
   /// (login sends it otherwise).
@@ -146,8 +149,8 @@ class FcmNotificationService implements BaseNotificationService {
   /// ==============================================================
   /// Called where notifications are needed (dashboard), after [init].
   /// The system dialog shows only once; later calls return the saved
-  /// answer, so this never nags. A denial is only logged: the user can turn
-  /// notifications on in the system settings.
+  /// answer. When notifications are off, the settings dialog is offered on
+  /// every call: the driver gets ride offers by push.
   @override
   Future<void> requestPermission() async {
     if (!await _initOnce()) return;
@@ -199,6 +202,22 @@ class FcmNotificationService implements BaseNotificationService {
       case AuthorizationStatus.denied:
       case AuthorizationStatus.deniedPermanently:
         AppLogger.info('🔴 [Denied] Notifications turned off', tag: _tag);
+        await _offerSettings();
+    }
+  }
+
+  /// "Open Settings" dialog; back from the settings, fetches the token if
+  /// the driver turned notifications on there.
+  Future<void> _offerSettings() async {
+    if (!await _permissionService.showOpenSettingsDialog(
+      message: appL10n.kNotificationPermissionMessage,
+    )) {
+      return;
+    }
+    final settings = await FirebaseMessaging.instance.getNotificationSettings();
+    if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional) {
+      await deviceToken();
     }
   }
 

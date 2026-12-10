@@ -39,7 +39,9 @@ class CustomFormField extends StatelessWidget {
     this.enabled = true,
     this.greyOutWhenLocked = true,
     this.maxLines = 1,
+    this.minLines,
     this.maxLength,
+    this.bordered = true,
     this.fillColor,
     super.key,
   });
@@ -96,7 +98,14 @@ class CustomFormField extends StatelessWidget {
   final bool greyOutWhenLocked;
 
   final int? maxLines;
+
+  final int? minLines;
   final int? maxLength;
+
+  /// False drops every border and the fill, for a field drawn inside a
+  /// container that paints its own background and outline (the chat
+  /// composer); otherwise the field's square fill covers that outline.
+  final bool bordered;
 
   void _submitted(String value) {
     nextFocusNode?.requestFocus();
@@ -127,11 +136,13 @@ class CustomFormField extends StatelessWidget {
       obscureText: obscureText,
       readOnly: readOnly,
       enabled: enabled,
+      minLines: obscureText ? null : minLines,
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,
       style: AppTextStyles.input.copyWith(color: theme.colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hintText,
+        filled: bordered ? null : false,
         fillColor: greyedOut
             ? theme.colorScheme.onSurface.withValues(
                 alpha: AppOpacity.disabledContainer,
@@ -154,8 +165,16 @@ class CustomFormField extends StatelessWidget {
         suffixIcon: suffix ?? suffixIcon,
         // A read-only field never shows the focused border: it keeps its
         // resting (or error) border when tapped.
-        focusedBorder: readOnly ? inputTheme.enabledBorder : null,
-        focusedErrorBorder: readOnly ? inputTheme.errorBorder : null,
+        border: bordered ? null : InputBorder.none,
+        enabledBorder: bordered ? null : InputBorder.none,
+        disabledBorder: bordered ? null : InputBorder.none,
+        errorBorder: bordered ? null : InputBorder.none,
+        focusedBorder: !bordered
+            ? InputBorder.none
+            : (readOnly ? inputTheme.enabledBorder : null),
+        focusedErrorBorder: !bordered
+            ? InputBorder.none
+            : (readOnly ? inputTheme.errorBorder : null),
       ),
       autovalidateMode: AutovalidateMode.onUserInteraction,
     );

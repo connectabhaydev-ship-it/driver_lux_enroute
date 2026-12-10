@@ -113,6 +113,9 @@ class _ChatViewState extends State<_ChatView> with InfiniteScrollMixin {
           alertService.showErrorMessage(state.errorMessage!),
       child: AppScaffold(
         key: ChatWidgetKeys.page,
+        // Unpadded: the list scrolls up to the app bar instead of being
+        // clipped by the top/bottom gap; list and composer pad themselves.
+        padded: false,
         appBar: _ChatAppBar(args: widget.args),
         body: Column(
           children: [
@@ -128,7 +131,7 @@ class _ChatViewState extends State<_ChatView> with InfiniteScrollMixin {
               focusNode: _messageFocus,
               onSend: _send,
               onAttach: _pickImage,
-            ),
+            ).withPadding(AppSpacing.screen),
             AppSpacing.vGapSm,
           ],
         ),
@@ -162,6 +165,12 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 class _Messages extends StatelessWidget {
   const _Messages({required this.scrollController, this.avatarUrl});
 
+  /// Screen gutter on the sides, a small gap at the ends of the list.
+  static const EdgeInsets padding = EdgeInsets.symmetric(
+    horizontal: AppSpacing.screenHorizontal,
+    vertical: AppSpacing.sm,
+  );
+
   final ScrollController scrollController;
   final String? avatarUrl;
 
@@ -181,7 +190,7 @@ class _Messages extends StatelessWidget {
         key: ChatWidgetKeys.messageList,
         controller: scrollController,
         reverse: true,
-        padding: AppSpacing.vSm,
+        padding: padding,
         itemCount: rows.length + (state.loadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == rows.length) return const _SkeletonBubble();
@@ -233,7 +242,7 @@ class _Skeleton extends StatelessWidget {
   Widget build(BuildContext context) => ListView.builder(
     reverse: true,
     physics: const NeverScrollableScrollPhysics(),
-    padding: AppSpacing.vSm,
+    padding: _Messages.padding,
     itemCount: _count,
     itemBuilder: (_, index) => _SkeletonBubble(own: index.isEven),
   );

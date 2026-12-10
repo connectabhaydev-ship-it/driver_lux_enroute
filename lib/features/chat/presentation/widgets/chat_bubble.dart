@@ -57,7 +57,7 @@ class ChatBubble extends StatelessWidget {
                   padding: message.isImage ? AppSpacing.allSm : EdgeInsets.zero,
                   child: Text(
                     caption,
-                    style: text.bodyMedium?.copyWith(
+                    style: text.labelLarge?.copyWith(
                       color: own ? colors.onPrimary : colors.onSurface,
                     ),
                   ),

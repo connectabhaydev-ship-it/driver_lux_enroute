@@ -1004,6 +1004,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.';
 
   @override
+  String get kPreciseLocationMessage =>
+      'Turn on Precise Location so dispatch and your rider see exactly where you are.';
+
+  @override
+  String get kNotificationPermissionMessage =>
+      'Turn on notifications so you don\'t miss ride offers and ride updates.';
+
+  @override
   String get kLocationSharingChannel => 'Location sharing';
 
   @override
