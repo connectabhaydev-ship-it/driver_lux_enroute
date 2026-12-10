@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
@@ -38,13 +39,15 @@ class SettingsScreen extends StatelessWidget {
       BlocProvider(create: (_) => getIt<SettingsCubit>()),
       BlocProvider(create: (_) => getIt<LogoutCubit>()),
       BlocProvider(create: (_) => getIt<DeleteAccountCubit>()),
-      BlocProvider(
-        create: (_) {
-          final cubit = getIt<UnreadChatsCubit>();
-          unawaited(cubit.load());
-          return cubit;
-        },
-      ),
+      // TODO(next-phase): inbox muted (AppConstants.messagesInboxEnabled).
+      if (AppConstants.messagesInboxEnabled)
+        BlocProvider(
+          create: (_) {
+            final cubit = getIt<UnreadChatsCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
     ],
     child: const _SettingsView(),
   );
@@ -133,9 +136,11 @@ class _SettingsView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // TODO(settings): Why this tile exists is unclear; it doesn't match the design.
-                              // const _MessagesTile(),
-                              // AppSpacing.vGapSmd,
+                              // TODO(next-phase): Messages tile hidden.
+                              if (AppConstants.messagesInboxEnabled) ...[
+                                const _MessagesTile(),
+                                AppSpacing.vGapSmd,
+                              ],
                               for (final (key, icon, title, onTap)
                                   in items) ...[
                                 SettingsMenuTile(

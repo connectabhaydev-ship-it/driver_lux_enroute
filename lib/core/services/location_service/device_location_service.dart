@@ -110,8 +110,15 @@ class DeviceLocationService implements BaseLocationService {
     );
   }
 
+  /// Null for a missing, negative or non-finite reading: a NaN would also
+  /// break the JSON of the published location.
   static double? _validOrNull(double? value, {bool allowZero = true}) =>
-      value == null || value < 0 || (!allowZero && value == 0) ? null : value;
+      value == null ||
+          !value.isFinite ||
+          value < 0 ||
+          (!allowZero && value == 0)
+      ? null
+      : value;
 
   @override
   Future<bool> setBackgroundMode({required bool enabled}) async {

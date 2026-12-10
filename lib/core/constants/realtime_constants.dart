@@ -46,4 +46,12 @@ abstract final class RealtimeConstants {
 
   /// While publishing fails, the location goes over REST at most this often.
   static const Duration locationRestFallbackInterval = Duration(seconds: 60);
+
+  /// A fix less accurate than this (metres) doesn't move the driver's car
+  /// on Active Ride (the customer app drops it too).
+  static const double maxFixAccuracyMeters = 50;
+
+  /// A speed at or below this (m/s) is standing still: the car settles
+  /// instead of gliding and keeps its heading.
+  static const double stoppedSpeedMetersPerSecond = 0.5;
 }

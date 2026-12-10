@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../constants/realtime_constants.dart';
 import 'geo_point.dart';
 
 /// One GPS reading: the [point] plus what the device reports with it.
@@ -33,4 +34,20 @@ class LocationFix {
 
   /// Android reported a mock (fake) location.
   final bool isMock;
+
+  /// Standing still (speed reported and about zero). An unknown speed
+  /// counts as moving.
+  bool get isStopped =>
+      (speed ?? double.infinity) <=
+      RealtimeConstants.stoppedSpeedMetersPerSecond;
+
+  /// This fix facing [heading] (null: keep the car's last heading).
+  LocationFix withHeading(double? heading) => LocationFix(
+    point: point,
+    recordedAt: recordedAt,
+    heading: heading,
+    speed: speed,
+    accuracy: accuracy,
+    isMock: isMock,
+  );
 }

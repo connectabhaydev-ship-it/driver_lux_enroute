@@ -47,6 +47,23 @@ abstract final class AppMotion {
   /// `VerticalTextCycler` swap: one symmetric curve for slide and fade.
   static const Curve textCycleCurve = Curves.easeInOutCubic;
 
+  // ── Map markers (AppMap) ──
+
+  /// A marker settling on a nearby point (a stopped car's last fix).
+  static const Duration mapMarkerSettle = slow;
+
+  /// Longest glide of a moving marker between two fixes (a bit over the
+  /// driver's 4 s ride pace); longer gaps glide this long.
+  static const Duration mapMarkerFollowMax = Duration(seconds: 5);
+
+  /// A moving marker's next point after a gap this long (the app was in
+  /// the background) settles ([mapMarkerSettle]) instead of a slow glide.
+  static const Duration mapMarkerLongGap = Duration(seconds: 15);
+
+  /// Time between glide frames: about 10 FPS, smooth for a car between
+  /// 4–5 s fixes at a fraction of the map redraws of every vsync.
+  static const Duration mapMarkerFrame = Duration(milliseconds: 100);
+
   // ── Entrance & stagger (core/motion/EntranceAnimation) ──
 
   /// Entrance slide: start this fraction of the child's height below, then rise into place.

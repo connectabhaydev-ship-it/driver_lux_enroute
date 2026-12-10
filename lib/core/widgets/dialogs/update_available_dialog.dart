@@ -6,15 +6,23 @@ import '../../widget_keys/widget_keys.dart';
 import '../universal_image.dart';
 import 'app_dialog.dart';
 
-/// "New Update Available" dialog: Update Now or Update Later.
+/// "New Update Available" dialog (Update Now / Update Later), shown by
+/// `AppUpdateGate` after the launch version check.
 /// Returns `true` for Update Now; `false` for later, close or tap outside.
+///
+/// [message] is the server's text (the design's text when null). [force]
+/// makes it blocking: no ✕, no Update Later, back and tapping outside do
+/// nothing. [onUpdate] runs inside the dialog (spinner on Update Now).
 @immutable
 abstract final class UpdateAvailableDialog {
   const UpdateAvailableDialog._();
 
-  // TODO(update): decide when to show it (version check) and open the
-  // store listing on Update Now.
-  static Future<bool> show(BuildContext context) {
+  static Future<bool> show(
+    BuildContext context, {
+    String? message,
+    bool force = false,
+    Future<void> Function()? onUpdate,
+  }) {
     final l10n = context.l10n;
     return AppDialog.show(
       context,
@@ -23,11 +31,13 @@ abstract final class UpdateAvailableDialog {
       tone: AppDialogTone.accent,
       ringedIcon: false,
       title: l10n.kNewUpdateAvailable,
-      message: l10n.kNewUpdateAvailableMessage,
+      message: message ?? l10n.kNewUpdateAvailableMessage,
       confirmLabel: l10n.kUpdateNow,
-      cancelLabel: l10n.kUpdateLater,
+      cancelLabel: force ? null : l10n.kUpdateLater,
       confirmKey: CommonWidgetKeys.updateAvailableUpdateNowButton,
       cancelKey: CommonWidgetKeys.updateAvailableUpdateLaterButton,
+      onConfirm: onUpdate,
+      dismissible: !force,
     );
   }
 }

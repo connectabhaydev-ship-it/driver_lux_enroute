@@ -15,4 +15,5 @@ abstract interface class EnvValues {
   String get mqttUsername;
   String get mqttPassword;
   String get mqttTopicEnv;
+  String get appStoreId;
 }

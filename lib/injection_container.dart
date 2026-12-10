@@ -8,6 +8,7 @@ import 'core/localization/app_l10n.dart';
 import 'core/network/network.dart';
 import 'core/services/navigation_service/router.dart';
 import 'core/services/services.dart';
+import 'features/app_update/inject_app_update.dart';
 import 'features/auth/inject_auth.dart';
 import 'features/chat/inject_chat.dart';
 import 'features/earnings/inject_earnings.dart';
@@ -107,7 +108,7 @@ class ServiceLocator {
         () => ImageFilePickerService(getIt(), getIt()),
       )
       ..registerLazySingleton<BaseMapsService>(
-        () => GoogleMapsService(getIt(instanceName: _googleMapsApi)),
+        () => GoogleMapsService(getIt(instanceName: _googleMapsApi), getIt()),
       )
       ..registerLazySingleton<BaseRealtimeService>(
         () => MqttRealtimeService(_realtimeConfig(), getIt()),
@@ -124,6 +125,7 @@ class ServiceLocator {
       );
 
     // ── Features ──
+    injectAppUpdate();
     injectAuth();
     injectSettings();
     injectEarnings();

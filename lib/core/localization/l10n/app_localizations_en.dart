@@ -1387,6 +1387,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get kRateRider => 'Rate your rider';
+
+  @override
   String get kRateRiderMessage =>
       'Rate the rider based on your experience on this ride.';
 

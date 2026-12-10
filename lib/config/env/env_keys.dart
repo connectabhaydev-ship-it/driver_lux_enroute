@@ -20,4 +20,5 @@ abstract final class EnvKeys {
   static const mqttUsername = 'MQTT_USERNAME';
   static const mqttPassword = 'MQTT_PASSWORD';
   static const mqttTopicEnv = 'MQTT_TOPIC_ENV';
+  static const appStoreId = 'APP_STORE_ID';
 }

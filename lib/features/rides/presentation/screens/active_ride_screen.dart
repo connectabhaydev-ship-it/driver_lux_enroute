@@ -11,6 +11,7 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/location_service/base_location_service.dart';
 import '../../../../core/services/location_service/geo_point.dart';
+import '../../../../core/services/location_service/location_fix.dart';
 import '../../../../core/utils/url_launcher_utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -212,9 +213,12 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
   }
 }
 
-/// The route with its pins and the driver's position, kept clear of the
-/// resting sheet. The route is the cached pickup → drop-off one (no
-/// directions call per position), fetched again when a push moves an end.
+/// The route with its pins and the driver's car, kept clear of the resting
+/// sheet. Shows only the route still ahead of the car: before the pickup
+/// its way there plus the ride to the drop-off, then what is left of the
+/// ride ([RideRouteState.ahead]). Each leg is fetched once (cached per
+/// ride); each accepted fix of the driver's own location cuts off the
+/// travelled part ([RideRouteCubit.progress]).
 class _ActiveRideMap extends StatelessWidget {
   const _ActiveRideMap({required this.mapKey});
 
@@ -223,27 +227,41 @@ class _ActiveRideMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ride = context.read<RideProgressCubit>().state.ride;
+    final position = context.read<RideTrackingCubit>().state.position;
     return BlocProvider(
-      create: (_) =>
-          getIt<RideRouteCubit>(param1: ride.id)
-            ..load(ride.pickupLocation, ride.dropOffLocation),
-      child: BlocListener<RideProgressCubit, RideProgressState>(
-        listenWhen: (a, b) =>
-            a.ride.pickupLocation != b.ride.pickupLocation ||
-            a.ride.dropOffLocation != b.ride.dropOffLocation,
-        listener: (context, state) => unawaited(
-          context.read<RideRouteCubit>().load(
-            state.ride.pickupLocation,
-            state.ride.dropOffLocation,
+      create: (_) {
+        final route = getIt<RideRouteCubit>(param1: ride.id);
+        unawaited(route.track(ride));
+        if (position != null) unawaited(route.progress(position));
+        return route;
+      },
+      child: MultiBlocListener(
+        listeners: [
+          // A step or a push changes the leg or moves an end.
+          BlocListener<RideProgressCubit, RideProgressState>(
+            listenWhen: (a, b) =>
+                a.ride.tripStatus != b.ride.tripStatus ||
+                a.ride.type != b.ride.type ||
+                a.ride.pickupLocation != b.ride.pickupLocation ||
+                a.ride.dropOffLocation != b.ride.dropOffLocation,
+            listener: (context, state) =>
+                unawaited(context.read<RideRouteCubit>().track(state.ride)),
           ),
-        ),
+          // Once per accepted fix, never per animation frame.
+          BlocListener<RideTrackingCubit, RideTrackingState>(
+            listenWhen: (a, b) => a.fix != b.fix && b.position != null,
+            listener: (context, state) => unawaited(
+              context.read<RideRouteCubit>().progress(state.position!),
+            ),
+          ),
+        ],
         child: _mapLayout(),
       ),
     );
   }
 
-  /// The map: rebuilt when the route or the driver's position changes; the
-  /// pins follow the ride (a new route comes with every moved end).
+  /// The map: the line is joined once per route change; the car moves
+  /// with each accepted fix (the camera stays put).
   Widget _mapLayout() => LayoutBuilder(
     builder: (context, constraints) {
       final top = MediaQuery.paddingOf(context).top;
@@ -251,31 +269,49 @@ class _ActiveRideMap extends StatelessWidget {
         top: top,
         bottom: (constraints.maxHeight - top) * AppSizes.draggableSheetInitial,
       );
-      return BlocBuilder<RideRouteCubit, RideRouteState>(
-        builder: (context, route) =>
-            BlocSelector<RideTrackingCubit, RideTrackingState, GeoPoint?>(
-              selector: (state) => state.position,
-              builder: (context, position) => KeyedSubtree(
-                key: RidesWidgetKeys.activeMap,
-                child: AppMap(
-                  key: mapKey,
-                  initialTarget: position,
-                  markers: [
-                    ...rideMarkers(
-                      context,
-                      context.read<RideProgressCubit>().state.ride,
+      return BlocSelector<
+        RideRouteCubit,
+        RideRouteState,
+        (List<GeoPoint>, List<GeoPoint>)
+      >(
+        selector: (state) => state.ahead,
+        builder: (context, ahead) {
+          final route = RideRouteState.joined(ahead);
+          return BlocSelector<
+            RideTrackingCubit,
+            RideTrackingState,
+            LocationFix?
+          >(
+            selector: (state) => state.fix,
+            builder: (context, fix) => KeyedSubtree(
+              key: RidesWidgetKeys.activeMap,
+              child: AppMap(
+                key: mapKey,
+                initialTarget:
+                    fix?.point ??
+                    context.read<RideProgressCubit>().state.ride.pickupLocation,
+                markers: [
+                  ...rideMarkers(
+                    context,
+                    context.read<RideProgressCubit>().state.ride,
+                  ),
+                  if (fix != null)
+                    AppMapMarker(
+                      point: fix.point,
+                      type: AppMapMarkerType.driver,
+                      // Null keeps the last heading shown.
+                      rotation: fix.heading,
+                      motion: fix.isStopped
+                          ? AppMapMarkerMotion.settle
+                          : AppMapMarkerMotion.follow,
                     ),
-                    if (position != null)
-                      AppMapMarker(
-                        point: position,
-                        type: AppMapMarkerType.location,
-                      ),
-                  ],
-                  route: route.points,
-                  padding: padding,
-                ),
+                ],
+                route: route,
+                padding: padding,
               ),
             ),
+          );
+        },
       );
     },
   );

@@ -17,6 +17,10 @@ abstract final class ApiEndpoints {
   const ApiEndpoints._();
 
   // ── Auth ──
+  // App version (public)
+  /// `GET ?v=<version>&appType=<AppVersionPlatform>`: force / optional update.
+  static const String versionCheck = '/api/version/check';
+
   static const String login = '/api/auth/driver/login';
 
   /// Shared by riders and drivers.

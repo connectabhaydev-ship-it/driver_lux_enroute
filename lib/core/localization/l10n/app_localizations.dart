@@ -2647,6 +2647,12 @@ abstract class AppLocalizations {
   /// **'Booked on: {date}'**
   String kBookedOnDate(String date);
 
+  /// Rate Rider: app bar title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your rider'**
+  String get kRateRider;
+
   /// Rate Rider: card message.
   ///
   /// In en, this message translates to:

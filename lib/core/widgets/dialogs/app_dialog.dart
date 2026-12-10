@@ -66,6 +66,7 @@ class AppDialog extends StatefulWidget {
     this.secondaryKey = CommonWidgetKeys.dialogSecondaryButton,
     this.cancelKey = CommonWidgetKeys.dialogCancelButton,
     this.onConfirm,
+    this.dismissible = true,
     super.key,
   });
 
@@ -97,6 +98,10 @@ class AppDialog extends StatefulWidget {
   /// dialog closes right away.
   final Future<void> Function()? onConfirm;
 
+  /// False for a blocking dialog (forced update): no close ✕, and back or
+  /// tapping outside doesn't close it; only the main button does.
+  final bool dismissible;
+
   static Future<bool> show(
     BuildContext context, {
     Widget? icon,
@@ -110,9 +115,11 @@ class AppDialog extends StatefulWidget {
     Key confirmKey = CommonWidgetKeys.dialogConfirmButton,
     Key cancelKey = CommonWidgetKeys.dialogCancelButton,
     Future<void> Function()? onConfirm,
+    bool dismissible = true,
   }) async {
     final result = await showDialog<AppDialogResult>(
       context: context,
+      barrierDismissible: dismissible,
       builder: (_) => AppDialog(
         key: key,
         icon: icon,
@@ -125,6 +132,7 @@ class AppDialog extends StatefulWidget {
         confirmKey: confirmKey,
         cancelKey: cancelKey,
         onConfirm: onConfirm,
+        dismissible: dismissible,
       ),
     );
     return result == AppDialogResult.confirm;
@@ -180,6 +188,7 @@ class _AppDialogState extends State<AppDialog> {
 
   void _close([AppDialogResult? result]) {
     if (_busy.value) return;
+    if (!widget.dismissible && result != AppDialogResult.confirm) return;
     Navigator.of(context).pop(result);
   }
 
@@ -201,8 +210,10 @@ class _AppDialogState extends State<AppDialog> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: _busy,
-    builder: (context, busy, _) =>
-        PopScope(canPop: !busy, child: _buildFrame(context, busy)),
+    builder: (context, busy, _) => PopScope(
+      canPop: !busy && widget.dismissible,
+      child: _buildFrame(context, busy),
+    ),
   );
 
   Widget _buildFrame(BuildContext context, bool busy) {
@@ -229,6 +240,7 @@ class _AppDialogState extends State<AppDialog> {
           ? null
           : AppDialogBadge(icon: icon, tone: tone, ringed: ringedIcon),
       onClose: close,
+      showClose: widget.dismissible,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,6 +301,7 @@ class AppDialogFrame extends StatelessWidget {
     this.icon,
     this.onClose,
     this.closeKey,
+    this.showClose = true,
     super.key,
   });
 
@@ -305,6 +318,9 @@ class AppDialogFrame extends StatelessWidget {
   /// Appium key of the close button (shared close key when null).
   final Key? closeKey;
 
+  /// False hides the close ✕ (blocking dialogs); the top padding stays.
+  final bool showClose;
+
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
@@ -317,19 +333,22 @@ class AppDialogFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child:
-                AppCircleButton.close(
-                  key: closeKey,
-                  onTap: onClose ?? () => Navigator.of(context).pop(),
-                ).withPadding(
-                  const EdgeInsetsDirectional.only(
-                    top: AppSpacing.md,
-                    end: AppSpacing.md,
+          if (!showClose)
+            AppSpacing.vGapLg
+          else
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child:
+                  AppCircleButton.close(
+                    key: closeKey,
+                    onTap: onClose ?? () => Navigator.of(context).pop(),
+                  ).withPadding(
+                    const EdgeInsetsDirectional.only(
+                      top: AppSpacing.md,
+                      end: AppSpacing.md,
+                    ),
                   ),
-                ),
-          ),
+            ),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(

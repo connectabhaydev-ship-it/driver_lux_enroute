@@ -44,6 +44,10 @@ final class EnvironmentConfig {
   String get termsUrl => values.termsUrl;
   String get privacyUrl => values.privacyUrl;
 
+  /// Numeric App Store ID (`APP_STORE_ID`) for the update prompt's store
+  /// link on iOS; empty until the app is listed.
+  String get appStoreId => values.appStoreId.trim();
+
   /// Google Maps Platform key for the running platform
   /// (`GOOGLE_MAPS_API_KEY_ANDROID` / `_IOS`): used by the web APIs in
   /// `GoogleMapsService`. The native map SDKs read their own key from

@@ -32,7 +32,7 @@ class RideRouteMap extends StatelessWidget {
           child: BlocBuilder<RideRouteCubit, RideRouteState>(
             builder: (context, route) => AppMap(
               markers: rideMarkers(context, ride),
-              route: route.points,
+              route: route.fullRoute,
             ),
           ),
         ),

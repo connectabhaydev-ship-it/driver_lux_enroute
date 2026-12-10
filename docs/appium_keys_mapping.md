@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-09 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-10 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**247 keys** · 28 of them are key builders that end with an id (shown as `<id>`).
+**248 keys** · 28 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10 | added | `rides_rateRider_appBar` | Rides | Rate Rider | App bar (Rate your rider) | `AppAppBar` | read | `RidesWidgetKeys.rateAppBar` | `lib/features/rides/presentation/screens/rate_rider_screen.dart` |
 | 2026-12-09 | added | `common_ratingBar_starButton_<star>` | Common | Rating bar | Star by its number (1–5) | `PressableContainer` | tap | `CommonWidgetKeys.ratingStar(int star)` | `lib/core/widgets/rating/app_rating_bar.dart` |
 | 2026-12-09 | added | `chat_chat_page` | Chat | Chat | Page root | `Scaffold` | wait | `ChatWidgetKeys.page` | `lib/features/chat/presentation/screens/chat_screen.dart` |
 | 2026-12-09 | added | `chat_chat_appBar` | Chat | Chat | App bar: other person's name and subtitle | `AppAppBar` | read | `ChatWidgetKeys.appBar` | `lib/features/chat/presentation/screens/chat_screen.dart` |
@@ -761,6 +762,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
 | Page root | `Scaffold` | wait | `rides_rateRider_page` | `RidesWidgetKeys.ratePage` |
+| App bar (Rate your rider) | `AppAppBar` | read | `rides_rateRider_appBar` | `RidesWidgetKeys.rateAppBar` |
 | Skip | `AppTextLink` | tap | `rides_rateRider_skipLink` | `RidesWidgetKeys.rateSkipLink` |
 | Your ride is complete! | `Text` | read | `rides_rateRider_titleText` | `RidesWidgetKeys.rateTitleText` |
 | Booked on | `Text` | read | `rides_rateRider_bookedOnText` | `RidesWidgetKeys.rateBookedOnText` |

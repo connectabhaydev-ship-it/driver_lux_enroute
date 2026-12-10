@@ -18,6 +18,7 @@ class FakeEnvValues implements EnvValues {
     this.mqttUsername = '',
     this.mqttPassword = '',
     this.mqttTopicEnv = '',
+    this.appStoreId = '',
   });
 
   @override
@@ -64,4 +65,7 @@ class FakeEnvValues implements EnvValues {
 
   @override
   final String mqttTopicEnv;
+
+  @override
+  final String appStoreId;
 }

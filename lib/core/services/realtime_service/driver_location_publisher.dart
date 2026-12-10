@@ -6,6 +6,7 @@ import '../../enums/app_visibility.dart';
 import '../../enums/realtime_qos.dart';
 import '../../network/constants/api_endpoints.dart';
 import '../../network/dio/api_service.dart';
+import '../../utils/geo_utils.dart';
 import '../auth_service/base_auth_service.dart';
 import '../location_service/base_location_service.dart';
 import '../location_service/location_fix.dart';
@@ -170,7 +171,11 @@ class DriverLocationPublisher implements BaseLocationSharing {
   void _publish() {
     final driverId = _driverId;
     final fix = _latest ?? _location.cachedFix;
-    if (driverId == null || fix == null) return;
+    // A `0,0` / NaN reading would put the driver off Africa for dispatch
+    // and riders (and NaN can't be sent as JSON).
+    if (driverId == null || fix == null || !GeoUtils.isValid(fix.point)) {
+      return;
+    }
     final update = DriverLocationUpdate(
       driverId: driverId,
       fix: fix,

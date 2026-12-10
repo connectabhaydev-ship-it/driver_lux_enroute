@@ -43,6 +43,7 @@ class CustomFormField extends StatelessWidget {
     this.maxLength,
     this.bordered = true,
     this.fillColor,
+    this.borderRadius,
     super.key,
   });
 
@@ -107,6 +108,10 @@ class CustomFormField extends StatelessWidget {
   /// composer); otherwise the field's square fill covers that outline.
   final bool bordered;
 
+  /// Corners of the border; null keeps the theme's pill
+  /// ([AppRadius.input]). E.g. [AppRadius.inputMultiline] for a feedback box.
+  final BorderRadius? borderRadius;
+
   void _submitted(String value) {
     nextFocusNode?.requestFocus();
     onFieldSubmitted?.call(value);
@@ -117,6 +122,12 @@ class CustomFormField extends StatelessWidget {
     final theme = Theme.of(context);
     final inputTheme = theme.inputDecorationTheme;
     final greyedOut = greyOutWhenLocked && (readOnly || !enabled);
+    // [borderRadius] replaces the theme's pill corners when given.
+    final radius = borderRadius;
+    InputBorder? shaped(InputBorder? border) =>
+        radius != null && border is OutlineInputBorder
+        ? border.copyWith(borderRadius: radius)
+        : border;
 
     return TextFormField(
       controller: controller,
@@ -165,16 +176,28 @@ class CustomFormField extends StatelessWidget {
         suffixIcon: suffix ?? suffixIcon,
         // A read-only field never shows the focused border: it keeps its
         // resting (or error) border when tapped.
-        border: bordered ? null : InputBorder.none,
-        enabledBorder: bordered ? null : InputBorder.none,
-        disabledBorder: bordered ? null : InputBorder.none,
-        errorBorder: bordered ? null : InputBorder.none,
+        border: bordered ? shaped(inputTheme.border) : InputBorder.none,
+        enabledBorder: bordered
+            ? shaped(inputTheme.enabledBorder)
+            : InputBorder.none,
+        disabledBorder: bordered
+            ? shaped(inputTheme.disabledBorder)
+            : InputBorder.none,
+        errorBorder: bordered
+            ? shaped(inputTheme.errorBorder)
+            : InputBorder.none,
         focusedBorder: !bordered
             ? InputBorder.none
-            : (readOnly ? inputTheme.enabledBorder : null),
+            : shaped(
+                readOnly ? inputTheme.enabledBorder : inputTheme.focusedBorder,
+              ),
         focusedErrorBorder: !bordered
             ? InputBorder.none
-            : (readOnly ? inputTheme.errorBorder : null),
+            : shaped(
+                readOnly
+                    ? inputTheme.errorBorder
+                    : inputTheme.focusedErrorBorder,
+              ),
       ),
       autovalidateMode: AutovalidateMode.onUserInteraction,
     );

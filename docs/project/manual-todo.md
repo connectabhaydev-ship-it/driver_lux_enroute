@@ -9,6 +9,7 @@ Setup steps that can't be done from the code. Tick each one when it's done.
 - [ ] **Env files:** `DEBUG_EMAIL` and `DEBUG_PASSWORD` are empty. Fill them with a driver test account to prefill login in debug builds. Check the other values are right for the driver.
 - [ ] **Google and Apple sign-in:** create Google OAuth clients for the driver IDs and turn on the Sign in with Apple capability for the new bundle IDs.
 - [ ] **iOS signing:** choose the Team in Xcode and register the three driver bundle IDs and their provisioning profiles.
+- [ ] **App Store ID:** set `APP_STORE_ID` in each `env/.env.<flavor>` once the driver app is on the App Store (iOS "Update Now" link).
 - [ ] **Android release signing:** set up a keystore. Release builds still use the debug key.
 - [ ] **Missing icons:** Rides and History tab icons, and the Disclaimer icon in Settings. Put them in `assets/svgs/`.
 - [ ] **Backend:** confirm which push notifications the driver gets and what data they carry.

@@ -57,6 +57,9 @@ final class EnvDevelopment implements EnvValues {
   @EnviedField(varName: EnvKeys.mqttTopicEnv)
   static final String _mqttTopicEnv = _EnvDevelopment._mqttTopicEnv;
 
+  @EnviedField(varName: EnvKeys.appStoreId, defaultValue: '')
+  static final String _appStoreId = _EnvDevelopment._appStoreId;
+
   @override
   String get appName => _appName;
 
@@ -101,4 +104,7 @@ final class EnvDevelopment implements EnvValues {
 
   @override
   String get mqttTopicEnv => _mqttTopicEnv;
+
+  @override
+  String get appStoreId => _appStoreId;
 }

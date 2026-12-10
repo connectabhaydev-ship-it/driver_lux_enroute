@@ -33,12 +33,13 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Project + 3 flavors (Android + iOS), IDs `com.luxenroute.driver(.dev/.staging)` | Done — copied from the customer app |
 | Folder structure, `core/` (tokens, theme, widgets, network, services, motion, enums, l10n) | Done — same as the customer app |
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
+| App update check (launch, optional / forced prompt; shared with customer) | Done — needs `APP_STORE_ID` per flavor for iOS |
 | Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
 | Splash | Done (signed out → Welcome; signed in → dashboard) |
 | Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
 | Dashboard shell + floating bottom nav | Done (tab screens empty) |
-| Driver features | Upcoming rides, ride request, active ride (Enroute → Complete Trip) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Driver features | Upcoming rides, ride request, active ride (Enroute → Complete Trip) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending), live tracking on Active Ride (gliding car, shrinking route, one route call per leg) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

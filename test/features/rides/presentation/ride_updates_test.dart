@@ -143,11 +143,14 @@ void main() {
       final route = RideRouteCubit(rideId: 'b1', mapsService: maps);
       await route.load(a, b);
       final first = route.state;
-      expect(first.points, isNotEmpty);
+      expect(first.fullRoute, isNotEmpty);
       await route.load(a, b);
       expect(route.state, first);
       await route.load(a, c);
-      expect((route.state.from, route.state.to), (a, c));
+      expect(route.state.fullRoute, [a, c]);
+      // A moved pickup refetches too.
+      await route.load(b, c);
+      expect(route.state.fullRoute, [b, c]);
       await route.close();
     });
   });

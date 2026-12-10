@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/screens/change_password_screen.dart';
 import 'package:driver_lux_enroute/features/settings/presentation/screens/settings_screen.dart';
@@ -42,8 +43,11 @@ void main() {
       SettingsWidgetKeys.emailText,
       SettingsWidgetKeys.driverDetailsTile,
       SettingsWidgetKeys.vehicleDetailsTile,
-      SettingsWidgetKeys.messagesTile,
-      SettingsWidgetKeys.messagesUnreadBadge,
+      // Messages inbox is muted until the next phase.
+      if (AppConstants.messagesInboxEnabled) ...[
+        SettingsWidgetKeys.messagesTile,
+        SettingsWidgetKeys.messagesUnreadBadge,
+      ],
       SettingsWidgetKeys.changePasswordTile,
       SettingsWidgetKeys.disclaimerTile,
       SettingsWidgetKeys.termsTile,

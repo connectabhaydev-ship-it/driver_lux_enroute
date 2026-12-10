@@ -23,10 +23,20 @@ abstract final class GoogleMapsEndpoints {
   // ── Request values ──
   static const String apiKeyHeader = 'X-Goog-Api-Key';
   static const String fieldMaskHeader = 'X-Goog-FieldMask';
+
+  /// Required by a key restricted to Android / iOS apps on REST calls (the
+  /// Maps SDK sends them itself; Dio doesn't).
+  static const String androidPackageHeader = 'X-Android-Package';
+  static const String androidCertHeader = 'X-Android-Cert';
+  static const String iosBundleHeader = 'X-Ios-Bundle-Identifier';
   static const String keyParam = 'key';
   static const String placeFields = 'displayName,formattedAddress,location';
   static const String routeFields = 'routes.polyline.encodedPolyline';
   static const String travelModeDrive = 'DRIVE';
+
+  /// Full-detail route line: the default (`OVERVIEW`) is simplified and cuts
+  /// across corners and buildings at street zoom.
+  static const String polylineQualityHigh = 'HIGH_QUALITY';
 
   /// Search bias radius around the pickup, in metres.
   static const double searchBiasRadius = 30000;

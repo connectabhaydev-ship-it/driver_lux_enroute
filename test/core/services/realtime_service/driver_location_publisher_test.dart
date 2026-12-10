@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:driver_lux_enroute/core/constants/realtime_constants.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/network/dio/api_service.dart';
+import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/realtime_service/realtime_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -159,5 +160,19 @@ void main() {
     await pumpEventQueue();
     expect(realtime.published, isEmpty);
     await refused.stop();
+  });
+
+  test('a 0,0 reading is never published', () async {
+    final invalid = DriverLocationPublisher(
+      realtime,
+      FakeLocationService(point: const GeoPoint(0, 0)),
+      FakeAuthService(userId: 'd1'),
+      api,
+    );
+    await invalid.start();
+    await pumpEventQueue();
+    expect(realtime.published, isEmpty);
+    expect(api.puts, isEmpty);
+    await invalid.stop();
   });
 }

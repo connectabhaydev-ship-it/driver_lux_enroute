@@ -425,6 +425,7 @@ void main() {
     expect(find.byKey(RidesWidgetKeys.activePage), findsNothing);
     for (final key in [
       RidesWidgetKeys.ratePage,
+      RidesWidgetKeys.rateAppBar,
       RidesWidgetKeys.rateSkipLink,
       RidesWidgetKeys.rateTitleText,
       RidesWidgetKeys.rateBookedOnText,

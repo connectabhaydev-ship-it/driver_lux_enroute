@@ -285,6 +285,9 @@ abstract final class RidesWidgetKeys {
   /// Page root | Scaffold | wait | added 2026-12-09
   static const ratePage = ValueKey<String>('rides_rateRider_page');
 
+  /// App bar (Rate your rider) | AppAppBar | read | added 2026-12-10
+  static const rateAppBar = ValueKey<String>('rides_rateRider_appBar');
+
   /// Skip | AppTextLink | tap | added 2026-12-09
   static const rateSkipLink = ValueKey<String>('rides_rateRider_skipLink');
 

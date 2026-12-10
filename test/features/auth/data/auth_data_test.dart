@@ -114,6 +114,12 @@ class _FakeAppInfo implements BaseAppInfoService {
 
   @override
   String get version => '1.2.3';
+
+  @override
+  String get packageName => 'com.luxenroute.driver.dev';
+
+  @override
+  String? get androidCertSha1 => null;
 }
 
 class _FakeRemote implements AuthRemoteDataSource {

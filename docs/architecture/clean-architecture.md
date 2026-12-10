@@ -286,7 +286,7 @@ The screen owns and disposes the `controller` / `focusNode` and passes them in. 
 
 ## Checkbox — `AppCheckbox`
 
-`AppCheckbox(value:, onChanged:, label:)`: a 24 dp rounded square. Off: light outline. On: black outline with a filled inner square (no tick, per the design). The whole row is tappable with a 48 dp minimum; `onChanged: null` disables it. The value lives in a bloc/cubit. Screen readers get the checked state and label.
+`AppCheckbox(value:, onChanged:, label:)`: a 24 dp rounded square. Off: light outline. On: filled black with a white check mark (`assets/svgs/check.svg`). The whole row is tappable with a 48 dp minimum; `onChanged: null` disables it. The value lives in a bloc/cubit. Screen readers get the checked state and label.
 
 ## Round buttons and dialogs
 

@@ -8,6 +8,7 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/rate_rider/rate_rider_cubit.dart';
@@ -83,6 +84,8 @@ class _RateRiderViewState extends State<_RateRiderView> {
       child: AppScaffold(
         key: RidesWidgetKeys.ratePage,
         appBar: AppAppBar(
+          key: RidesWidgetKeys.rateAppBar,
+          title: l10n.kRateRider,
           actions: [
             BlocSelector<RateRiderCubit, RateRiderState, bool>(
               selector: (state) => state.apiStatus.isLoading,
@@ -126,6 +129,7 @@ class _RateRiderViewState extends State<_RateRiderView> {
               controller: _remarksController,
               focusNode: _remarksFocus,
               maxLines: AppConstants.ratingRemarksLines,
+              borderRadius: AppRadius.inputMultiline,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
             ),
@@ -154,9 +158,13 @@ class _CompleteCard extends StatelessWidget {
       padding: AppSpacing.allLg,
       child: Column(
         children: [
-          // TODO(icon): rating badge artwork (star with speed lines) in the
-          // soft yellow circle.
-          const AppSoftCircle(size: AppSizes.avatarXl),
+          AppSoftCircle(
+            child: UniversalImage(
+              path: Assets.svgs.ratingStar.path,
+              width: AppSizes.iconXl,
+              height: AppSizes.iconXl,
+            ),
+          ),
           AppSpacing.vGapLg,
           Text(
             l10n.kRideComplete,

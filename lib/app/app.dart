@@ -10,6 +10,7 @@ import '../core/design_system/design_system.dart';
 import '../core/global/global.dart';
 import '../core/localization/localization.dart';
 import '../core/services/navigation_service/router.dart';
+import '../features/app_update/presentation/widgets/app_update_gate.dart';
 import '../injection_container.dart';
 import 'flavor_banner.dart';
 
@@ -51,7 +52,10 @@ class App extends StatelessWidget {
               routerConfig: router,
               builder: (context, child) => FlavorBanner(
                 environment: EnvironmentConfig.instance.environment,
-                child: child ?? const SizedBox.shrink(),
+                child: AppUpdateGate(
+                  router: router,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             );
           },

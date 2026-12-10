@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design_system/design_system.dart';
 import '../localization/l10n/app_localizations.dart';
+import 'route_leg.dart';
 
 /// Where a ride stands for this driver, in the driver's own words (never
 /// the rider's "Driver assigned" wording). Offers, accepted and live rides are
@@ -39,6 +40,16 @@ enum TripStatus {
 
   /// The driver can still give the ride up: accepted, until it starts.
   bool get canCancel => this == accepted || this == enRoute || this == arrived;
+
+  /// The live route to show: the driver's way to the pickup until they
+  /// arrive, then pickup → drop-off. Hourly rides have no route after the
+  /// pickup (the driver can go anywhere); offers and finished rides have
+  /// none.
+  RouteLeg? routeLeg({required bool hourly}) => switch (this) {
+    accepted || enRoute => RouteLeg.toPickup,
+    arrived || onTrip => hourly ? null : RouteLeg.toDropOff,
+    request || completed || cancelled || rejected => null,
+  };
 }
 
 /// UI text and colours for [TripStatus].

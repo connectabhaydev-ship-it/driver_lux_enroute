@@ -33,6 +33,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/auth_form_logo.png
   AssetGenImage get authFormLogo => const AssetGenImage('assets/images/auth_form_logo.png');
 
+  /// File path: assets/images/driver_marker.png
+  AssetGenImage get driverMarker => const AssetGenImage('assets/images/driver_marker.png');
+
   /// File path: assets/images/drop_off_marker.png
   AssetGenImage get dropOffMarker => const AssetGenImage('assets/images/drop_off_marker.png');
 
@@ -58,6 +61,7 @@ class $AssetsImagesGen {
   List<AssetGenImage> get values => [
     appLogo,
     authFormLogo,
+    driverMarker,
     dropOffMarker,
     earningsBanner,
     locationMarker,
@@ -116,6 +120,9 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/camera.svg
   SvgGenImage get camera => const SvgGenImage('assets/svgs/camera.svg');
+
+  /// File path: assets/svgs/check.svg
+  SvgGenImage get check => const SvgGenImage('assets/svgs/check.svg');
 
   /// File path: assets/svgs/clock.svg
   SvgGenImage get clock => const SvgGenImage('assets/svgs/clock.svg');
@@ -201,6 +208,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/profile_dummy.svg
   SvgGenImage get profileDummy => const SvgGenImage('assets/svgs/profile_dummy.svg');
 
+  /// File path: assets/svgs/rating_star.svg
+  SvgGenImage get ratingStar => const SvgGenImage('assets/svgs/rating_star.svg');
+
   /// File path: assets/svgs/send.svg
   SvgGenImage get send => const SvgGenImage('assets/svgs/send.svg');
 
@@ -236,6 +246,7 @@ class $AssetsSvgsGen {
     calendar,
     call,
     camera,
+    check,
     clock,
     cross,
     defaultAvatar,
@@ -264,6 +275,7 @@ class $AssetsSvgsGen {
     profile1,
     profileCircle,
     profileDummy,
+    ratingStar,
     send,
     settings,
     star,

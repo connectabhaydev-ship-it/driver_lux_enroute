@@ -821,6 +821,10 @@
       }
     }
   },
+  "kRateRider": "Rate your rider",
+  "@kRateRider": {
+    "description": "Rate Rider: app bar title."
+  },
   "kRateRiderMessage": "Rate the rider based on your experience on this ride.",
   "@kRateRiderMessage": {
     "description": "Rate Rider: card message."

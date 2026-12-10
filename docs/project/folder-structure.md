@@ -68,6 +68,7 @@ lib/
 core/
 ├── constants/          constants.dart (barrel)
 │   ├── app_constants     ✅ pagination defaults, scroll offset, OTP length
+│   ├── tracking_constants ✅ live tracking thresholds, same as the customer app (on-route 50 m, match-ahead 300 m, 3 off-route fixes, 60 s / 5 reroutes, 5 m jitter, 500 m snap)
 │   ├── common_keys       ✅ Appium keys for shared widgets (`common_…`; see widget-keys.md)
 │   └── app_strings, key_constants          stubs
 ├── design_system/      design_system.dart (barrel)
@@ -116,13 +117,14 @@ core/
 │   ├── app_badge_service/ ✅ BaseAppBadgeService + AppBadgePlusService (launcher icon count = server unread count; cleared on logout) + app_badge_service.dart barrel
 │   ├── notification_service/ ✅ BaseNotificationService + FcmNotificationService (FCM) + LocalNotificationService (channels, display, background handler) · model/PushNotificationModel · navigator/ (NotificationNavigator, notification_route.dart: tap → screen per `PushNotificationType`) · `pushes` stream (foreground and tapped pushes, read by `RideUpdatesRepository` and chat) + notification_service.dart barrel
 │   ├── storage_service/ ✅ BaseStorageService + HiveStorageService (Hive local, secure storage, screen-cache clearing) + storage_service.dart barrel
-│   ├── location_service/ ✅ BaseLocationService + DeviceLocationService (`location` pkg) + GeoPoint
+│   ├── location_service/ ✅ BaseLocationService + DeviceLocationService (`location` pkg) + GeoPoint, LocationFix, LocationFixFilter (which own fixes move the car: valid, ≤ 50 m accuracy, newer, ≥ 5 m, heading)
 │   ├── realtime_service/ ✅ BaseRealtimeService + MqttRealtimeService (the only `mqtt_client` import: backoff reconnect, re-subscribe) + RealtimeConfig, RealtimeTopics (`lux/{env}/…`), RealtimeMessage, RealtimeConnectionManager (session / lifecycle / network and network switch → connect, foreground status), DriverLocationPublisher (driver's location every 4 s, retained, REST fallback, cleared on sign-out) + realtime_service.dart barrel
-│   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion
+│   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion, RouteProgress (forward-only route matching, shrinking line, reroute flag); `models/` request models (ComputeRoute, PlaceAutocomplete)
 │   ├── internet_service ✅, permission_service ✅
 │   └── file_picker_service, download_service   stubs (need file_picker / file saver packages)
 ├── utils/              utils.dart barrel
 │   ├── date_time_utils, enum_utils, svg_utils, ui_utils   ✅
+│   ├── geo_utils                                          ✅ GeoUtils (haversine distance, bearing, lerp, short-way turn, nearest point on a segment)
 │   └── url_launcher_utils                                 ✅ UrlLauncherUtils.open (external links)
 ├── validators/         ✅ app_validators (localized), vehicle_validators (per-country vehicle rules, picked by dial code; one subclass per country, e.g. us_vehicle_validators) + validators.dart barrel
 ├── widget_keys/        ✅ ALL Appium widget keys, one file per feature (see widget-keys.md)
@@ -166,6 +168,7 @@ features/<feature>/
 ```
 
 Current features:
+- `app_update`: launch version check, identical in both apps; `AppUpdateCubit` (cache off) → `AppUpdateUseCase` (version from `BaseAppInfoService`, `appType` from `AppConstants.appRole` × platform via `core/enums/AppVersionPlatform`: `androidD` / `iosD` here) → `GET /api/version/check`; `presentation/widgets/AppUpdateGate` (in `App`'s builder) shows `UpdateAvailableDialog` once the app leaves the splash, optional or forced (`AppUpdateType`), and opens the store (`StoreEndpoints`); `inject_app_update.dart`.
 - `splash`: launch screen (`/splash`). Signed out → Welcome; signed in → `/upcoming-rides` (`signedInHome`).
 - `dashboard`: signed-in shell (`DashboardRoutes`, `StatefulShellRoute.indexedStack`) with the floating `AppBottomNavBar` (LUX logo first, not a tab); tabs `rides` (`/upcoming-rides`, see below), `earnings` (`/earnings`, Driver Payments weekly summary + latest week, see [earnings_plan.md](../plans/earnings_plan.md)), `history` (`/history`, see below), `settings` (`/settings`).
 - `rides`: Upcoming Rides tab (`GET /api/booking?time=future`, see [rides_plan.md](../plans/rides_plan.md)): shared `Ride` / `RideModel` (also used by earnings) with `RideRider`, `RideDriver`, `FareDetails`, `CancellationBreakdown`; `RidesRemoteDataSource`, `RidesRepository(Impl)`, `RidesUseCase`; `RideListCubit` (abstract, paged + cached) + `RideListView` (list body: skeleton, paging, empty, pull to refresh), `UpcomingRidesCubit`, `RideAssignmentCubit` (accept / reject / cancel) + `RideAssignmentListener`, `confirmCancelRide` / `confirmRejectRide`; `UpcomingRideCard` ("View ride details ›"), `RideRequestCard` (Reject / Accept), `RideRequestScreen` (`/upcoming-rides/request`) on the shared `RideSummaryCard` (`core/widgets/route`); `RideDetailsScreen` (`/upcoming-rides/details`, `RidesRoutes`, `RideArgs` as `extra`; Ride Request is replaced by it after accept / reject) with `RideRouteMap` + `RideRouteCubit` (cached per ride), `RideExtraDetails`, `RideFareBreakdown`; `ActiveRideScreen` (`/upcoming-rides/active`, map + sheet, see [active_ride_plan.md](../plans/active_ride_plan.md)) with `RideProgressCubit` (status steps), `RideTrackingCubit` (driver position + trip GPS trail, cached per ride), `RideRiderHeader`, shared `rideMarkers`; `RateRiderScreen` (`/upcoming-rides/rate`) + `RateRiderCubit`. `inject_rides.dart`.

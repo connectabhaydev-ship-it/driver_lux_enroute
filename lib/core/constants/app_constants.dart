@@ -1,11 +1,22 @@
 import 'package:flutter/widgets.dart';
 
+import '../enums/app_role.dart';
 import '../services/location_service/geo_point.dart';
 
 /// Fixed, non-design values. App name comes from env (`EnvironmentConfig`).
 @immutable
 abstract final class AppConstants {
   const AppConstants._();
+
+  /// This app (driver). The customer app sets [AppRole.customer]; shared
+  /// code branches on it instead of on the package name.
+  static const AppRole appRole = AppRole.driver;
+
+  /// Messages inbox (Settings tile, conversations list, unread badge).
+  /// Off this phase: the tile is hidden and its APIs (`chatSummary`,
+  /// `chatUnreadCount`) are never called. In-ride chat is unaffected.
+  // TODO(next-phase): set true to bring the Messages inbox back.
+  static const bool messagesInboxEnabled = false;
 
   // Pagination
   static const int defaultPage = 1;

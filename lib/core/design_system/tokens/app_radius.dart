@@ -48,6 +48,9 @@ abstract final class AppRadius {
   // box once it grows to more lines.
   static const BorderRadius composer = rXl;
   static const BorderRadius chip = rSm;
+
+  /// The Rate Rider feedback box: a rounded box, not the pill [input].
+  static const BorderRadius inputMultiline = chip;
   static const BorderRadius card = rMd;
   static const BorderRadius iconBox = BorderRadius.all(
     Radius.circular(9),
@@ -64,7 +67,6 @@ abstract final class AppRadius {
     Radius.circular(lgXl),
   ); // design: welcome sign-in card
   static const BorderRadius checkbox = rSm; // design: checkbox outline
-  static const BorderRadius checkboxFill = rXs; // design: checkbox inner fill
 
   /// Bottom sheets round only the top corners.
   static const BorderRadius bottomSheet = BorderRadius.vertical(top: radiusXl);

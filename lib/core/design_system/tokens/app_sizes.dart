@@ -96,6 +96,9 @@ abstract final class AppSizes {
   /// pin's height (its width follows the image's aspect ratio).
   static const double mapMarker = iconLg;
 
+  /// Driver's car on the map (its length; the image is about half as wide).
+  static const double mapDriverMarker = iconXl;
+
   /// Widest a map label chip gets before its text is cut off.
   static const double mapLabelMaxWidth = 160;
 
