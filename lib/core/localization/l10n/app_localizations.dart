@@ -2551,6 +2551,12 @@ abstract class AppLocalizations {
   /// **'New Ride Request'**
   String get kNewRideRequestTitle;
 
+  /// Ride offer dialog and request card: time left to accept or reject (00:20).
+  ///
+  /// In en, this message translates to:
+  /// **'Respond in {time}'**
+  String kRespondIn(String time);
+
   /// Reject ride request dialog: title.
   ///
   /// In en, this message translates to:
@@ -2712,6 +2718,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Give Feedback and Suggestion'**
   String get kFeedbackTitle;
+
+  /// Hint of the feedback field on the rate rider screen
+  ///
+  /// In en, this message translates to:
+  /// **'Share your feedback or suggestions (optional)'**
+  String get kFeedbackHint;
 
   /// Rate Rider: skips rating the rider.
   ///

@@ -8,6 +8,7 @@ import '../../domain/entities/ride_cancellation.dart';
 import '../../domain/entities/ride_dispatch.dart';
 import '../../domain/entities/ride_driver.dart';
 import '../../domain/entities/ride_fare.dart';
+import '../../domain/entities/ride_offer.dart';
 import '../../domain/entities/ride_payment.dart';
 import '../../domain/entities/ride_rider.dart';
 import 'cancellation_breakdown_model.dart';
@@ -405,6 +406,7 @@ class RideModel extends Ride {
     ),
     isReassignDriver: JsonUtils.toBool(json['isReassignDriver']),
     dispatchStatus: DispatchStatus.fromApi(json['dispatchStatus'] as String?),
+    offer: _offer(json),
     offerExpiresAt: JsonUtils.fromEpochSeconds(json['dispatchOfferExpiresAt']),
     offeredDriverIds: JsonUtils.toStringList(json['dispatchOfferedDriverIds']),
     rejectedDriverIds: JsonUtils.toStringList(
@@ -414,6 +416,40 @@ class RideModel extends Ride {
     nextRoundAt: JsonUtils.fromEpochSeconds(json['dispatchNextRoundAt']),
     releaseHistory: JsonUtils.toMapList(json['driverReleaseHistory']),
   );
+
+  /// Null unless `isOffer`. The end is counted from now with the server's
+  /// remaining seconds; a cached ride keeps the end it was saved with
+  /// ([_offerEndsAtKey]), so reopening the app doesn't restart the countdown.
+  static RideOffer? _offer(Map<String, dynamic> json) {
+    if (!JsonUtils.toBool(json['isOffer'])) return null;
+    final remaining = JsonUtils.toInt(json['offerRemainingSeconds']) ?? 0;
+    return RideOffer(
+      endsAt:
+          JsonUtils.fromEpochMillis(json[_offerEndsAtKey]) ??
+          DateTime.fromMillisecondsSinceEpoch(
+            DateTime.now().millisecondsSinceEpoch +
+                remaining * Duration.millisecondsPerSecond,
+          ),
+      startedAt: JsonUtils.fromEpochSeconds(json['offerStartedAt']),
+      expiresAt: JsonUtils.fromEpochSeconds(json['offerExpiresAt']),
+      durationSeconds: JsonUtils.toInt(json['offerDurationSeconds']) ?? 0,
+      remainingSeconds: remaining,
+    );
+  }
+
+  static Map<String, dynamic> _offerJson(RideOffer? o) => {
+    'isOffer': o != null,
+    if (o != null) ...{
+      'offerStartedAt': JsonUtils.toEpochSecondsOrNull(o.startedAt),
+      'offerExpiresAt': JsonUtils.toEpochSecondsOrNull(o.expiresAt),
+      'offerDurationSeconds': o.durationSeconds,
+      'offerRemainingSeconds': o.remainingSeconds,
+      _offerEndsAtKey: o.endsAt.millisecondsSinceEpoch,
+    },
+  };
+
+  /// Cache only, never sent by the API: [RideOffer.endsAt] in epoch millis.
+  static const String _offerEndsAtKey = 'localOfferEndsAt';
 
   static Map<String, dynamic> _dispatchJson(RideDispatch d) => {
     'driverId': d.driverId,
@@ -425,6 +461,7 @@ class RideModel extends Ride {
     ),
     'isReassignDriver': d.isReassignDriver,
     'dispatchStatus': d.dispatchStatus?.name,
+    ..._offerJson(d.offer),
     'dispatchOfferExpiresAt': JsonUtils.toEpochSecondsOrNull(d.offerExpiresAt),
     'dispatchOfferedDriverIds': d.offeredDriverIds,
     'dispatchRejectedDriverIds': d.rejectedDriverIds,

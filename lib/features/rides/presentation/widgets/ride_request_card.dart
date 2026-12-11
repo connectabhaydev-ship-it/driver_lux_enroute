@@ -8,15 +8,17 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/ride.dart';
 import 'decline_ride_link.dart';
+import 'ride_offer_countdown.dart';
 
 /// A ride request (open dispatch offer) in Upcoming Rides: route, pickup
-/// time, a "New request" badge, Accept and a red Reject link. Tapping the card opens
-/// Ride Request. [sending] is the answer in flight for this ride, if any.
+/// time, a "New request" badge, the time left to answer, Accept and a red
+/// Reject link. Tapping the card opens Ride Request. [sending] is the answer in flight for this ride, if any.
 class RideRequestCard extends StatelessWidget {
   const RideRequestCard({
     required this.ride,
     required this.onAccept,
     required this.onReject,
+    this.onExpired,
     this.onTap,
     this.sending,
     super.key,
@@ -25,6 +27,9 @@ class RideRequestCard extends StatelessWidget {
   final Ride ride;
   final VoidCallback onAccept;
   final VoidCallback onReject;
+
+  /// The offer ran out (not called while an answer is being sent).
+  final VoidCallback? onExpired;
   final VoidCallback? onTap;
   final DriverStatus? sending;
 
@@ -44,6 +49,14 @@ class RideRequestCard extends StatelessWidget {
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (ride.dispatch.offer case final offer?) ...[
+            RideOfferCountdown(
+              offer: offer,
+              textKey: RidesWidgetKeys.requestCardCountdownText(ride.id),
+              onExpired: sending == null ? onExpired : null,
+            ),
+            AppSpacing.vGapMd,
+          ],
           AppButton.success(
             key: RidesWidgetKeys.acceptButton(ride.id),
             label: l10n.kAccept,

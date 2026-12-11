@@ -46,6 +46,22 @@ void main() {
     expect(repo.calls, ['list:future:0']);
   });
 
+  test('requestsFirst puts an offer on top until it is accepted', () async {
+    final repo = FakeRidesRepository(rides: rides);
+    final cubit = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
+    final answers = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    await cubit.load();
+    expect(cubit.state.rides?.map((r) => r.id), ['b1', 'b2']);
+    expect(cubit.state.requestsFirst.map((r) => r.id), ['b2', 'b1']);
+
+    await answers.accept(rides[1]);
+    cubit.applyAnswer(answers.state);
+    expect(cubit.state.requestsFirst.map((r) => r.id), ['b1', 'b2']);
+  });
+
   test('a failed refresh keeps the shown rides and reports once', () async {
     final ok = UpcomingRidesCubit(
       ridesUseCase: RidesUseCase(FakeRidesRepository(rides: rides)),

@@ -204,6 +204,9 @@ abstract final class AppSizes {
   static const double draggableSheetMin = 0.3;
   static const double draggableSheetInitial = 0.7;
   static const double draggableSheetMax = 1;
+
+  /// Time-left bar of a ride offer.
+  static const double offerTimeBarHeight = 4;
   static const double progressIndicatorSm = 16;
   static const double progressIndicatorMd = 24;
   static const double progressIndicatorLg = 48;

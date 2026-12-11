@@ -22,6 +22,7 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
     required this.empty,
     required this.placeholder,
     required this.scrollKey,
+    this.requestsFirst = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
   /// One card of the real card's shape, skeletonized while loading.
   final Widget placeholder;
   final Key scrollKey;
+
+  /// Shows the open ride requests above the other rides (Upcoming).
+  final bool requestsFirst;
 
   @override
   State<RideListView<C>> createState() => _RideListViewState<C>();
@@ -80,7 +84,9 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
             buildWhen: (a, b) =>
                 a.rides != b.rides || a.isFirstLoad != b.isFirstLoad,
             builder: (context, state) {
-              final rides = state.rides ?? const [];
+              final rides = widget.requestsFirst
+                  ? state.requestsFirst
+                  : state.rides ?? const <Ride>[];
               return SkeletonSwitcher.sliver(
                 loading: state.isFirstLoad,
                 skeleton: _WithEndGap([_Skeleton(placeholder: placeholder)]),

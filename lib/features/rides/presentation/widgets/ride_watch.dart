@@ -25,10 +25,20 @@ class RideWatch extends StatelessWidget {
   final Widget Function(BuildContext context, Ride ride) builder;
   final ValueChanged<Ride>? onChanged;
 
+  /// Toasts why the ride is gone (unless [silent]) and returns to Upcoming
+  /// Rides.
+  static void leave(
+    BuildContext context,
+    RideRemovalReason reason, {
+    bool silent = false,
+  }) {
+    if (!silent) alertService.showAlert(reason.message(context.l10n));
+    context.go(RoutePaths.upcomingRides);
+  }
+
   void _onUpdate(BuildContext context, RideWatchState state) {
     if (state.removed case final reason?) {
-      alertService.showAlert(reason.message(context.l10n));
-      context.go(RoutePaths.upcomingRides);
+      leave(context, reason);
       return;
     }
     onChanged?.call(state.ride);

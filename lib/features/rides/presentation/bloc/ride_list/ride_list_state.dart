@@ -39,6 +39,18 @@ class RideListState extends Equatable {
       if (r.isInProgress) r,
   ];
 
+  /// [rides] with the open ride requests on top; each group keeps its order.
+  /// For display only: [rides] stays in the server's order for paging.
+  List<Ride> get requestsFirst {
+    final all = rides ?? const <Ride>[];
+    return [
+      for (final r in all)
+        if (r.isRequest) r,
+      for (final r in all)
+        if (!r.isRequest) r,
+    ];
+  }
+
   bool get isBusy => apiStatus.isLoading || loadingMore;
 
   RideListState copyWith({

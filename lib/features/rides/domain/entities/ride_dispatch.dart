@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
 import '../../../../core/enums/enums.dart';
+import 'ride_offer.dart';
 
 /// Finding and assigning a ride's driver: auto-dispatch rounds and the
 /// driver's answer.
@@ -15,6 +16,7 @@ class RideDispatch extends Equatable {
     this.driverStatusModifiedAt,
     this.isReassignDriver = false,
     this.dispatchStatus,
+    this.offer,
     this.offerExpiresAt,
     this.offeredDriverIds = const [],
     this.rejectedDriverIds = const [],
@@ -37,6 +39,10 @@ class RideDispatch extends Equatable {
   /// Null when the server sent an unknown value.
   final DispatchStatus? dispatchStatus;
 
+  /// Timing of the open offer; null when `isOffer` is false or not sent (an
+  /// admin assignment, an answered ride).
+  final RideOffer? offer;
+
   /// `dispatchOfferExpiresAt`, `dispatchOfferedDriverIds`,
   /// `dispatchRejectedDriverIds`, `dispatchRound`, `dispatchNextRoundAt`.
   final DateTime? offerExpiresAt;
@@ -49,6 +55,10 @@ class RideDispatch extends Equatable {
   /// example of an entry yet).
   final List<Map<String, dynamic>> releaseHistory;
 
+  /// When the offer ends on this phone: [offer]'s end, else the server's
+  /// [offerExpiresAt]; null when it doesn't expire.
+  DateTime? get offerEndsAt => offer?.endsAt ?? offerExpiresAt;
+
   /// This dispatch with the driver's answer set to [status].
   RideDispatch withDriverStatus(DriverStatus status) => RideDispatch(
     driverId: driverId,
@@ -58,6 +68,7 @@ class RideDispatch extends Equatable {
     driverStatusModifiedAt: driverStatusModifiedAt,
     isReassignDriver: isReassignDriver,
     dispatchStatus: dispatchStatus,
+    offer: offer,
     offerExpiresAt: offerExpiresAt,
     offeredDriverIds: offeredDriverIds,
     rejectedDriverIds: rejectedDriverIds,
@@ -75,6 +86,7 @@ class RideDispatch extends Equatable {
     driverStatusModifiedAt,
     isReassignDriver,
     dispatchStatus,
+    offer,
     offerExpiresAt,
     offeredDriverIds,
     rejectedDriverIds,

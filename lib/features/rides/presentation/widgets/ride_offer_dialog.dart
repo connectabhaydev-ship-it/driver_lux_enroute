@@ -19,10 +19,11 @@ import '../bloc/ride_watch/ride_watch_cubit.dart';
 import 'cancel_ride_dialog.dart';
 import 'ride_answer_buttons.dart';
 import 'ride_assignment_listener.dart';
+import 'ride_offer_countdown.dart';
 import 'ride_vehicle_row.dart';
 
-/// A new ride offer over any screen: pickup time, route, earning, vehicle and
-/// Reject (after a confirm) / Accept. The ✕, back or a tap outside closes it
+/// A new ride offer over any screen: pickup time, route, earning, vehicle,
+/// the time left to answer and Reject (after a confirm) / Accept. The ✕, back or a tap outside closes it
 /// without answering (the offer stays in Upcoming Rides), except while an
 /// answer is being sent. It closes by itself when the offer expires or is
 /// taken away. Shown by `RideOfferGate`.
@@ -101,10 +102,11 @@ class _RideOfferViewState extends State<_RideOfferView> {
     super.dispose();
   }
 
+  /// Only without offer timing: [RideOfferCountdown] reports the end itself.
   void _scheduleExpiry() {
     _expiry?.cancel();
-    final expiresAt = _ride.dispatch.offerExpiresAt;
-    if (expiresAt == null) return;
+    final expiresAt = _ride.dispatch.offerEndsAt;
+    if (expiresAt == null || _ride.dispatch.offer != null) return;
     _expiry = Timer(expiresAt.difference(DateTime.now()), _onExpired);
   }
 
@@ -181,7 +183,21 @@ class _RideOfferViewState extends State<_RideOfferView> {
                 if (!_sending) _close();
               },
               // Always in sight, however long the details are.
-              footer: _buttons(),
+              footer: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.ride.dispatch.offer case final offer?) ...[
+                    RideOfferCountdown(
+                      offer: offer,
+                      textKey: RidesWidgetKeys.offerCountdownText,
+                      onExpired: _onExpired,
+                    ),
+                    AppSpacing.vGapMd,
+                  ],
+                  _buttons(),
+                ],
+              ),
               child: _OfferDetails(ride: state.ride),
             ),
           ),

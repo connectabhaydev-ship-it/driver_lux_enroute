@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-11 — Ride requests on top of Upcoming
+Open requests show above the other rides so a new offer is seen at once; once accepted, the ride drops to its pickup-time place. Only the display order changes (`RideListState.requestsFirst`): the stored list keeps the server's order, so paging is unaffected. A request on a page not loaded yet moves up only when that page loads.
+
+## 2026-12-11 — Ride offer countdown
+The offer dialog, the request card and Ride Request show "Respond in 00:20" with a bar (`RideOfferCountdown`). It runs from the server's `offerRemainingSeconds`, counted from when the response was read (`RideOffer.endsAt`), because the phone's clock can be off; the cache keeps that end, so a restart doesn't start it again. At zero the dialog closes and the card leaves the list locally; Ride Request returns to Upcoming Rides once nothing is open above it. None of this happens while an answer is being sent. Admin assignments (`isOffer: false`) have no countdown.
+
 ## 2026-12-11 — Map markers match the customer app
 `driver_marker.png` (car) and `pickup_marker.png` (yellow dot) are the customer app's images, and the pickup / drop-off dots are 16 wide (`AppSizes.mapStopMarker`) instead of 24. The location pin and the car's length are unchanged.
 

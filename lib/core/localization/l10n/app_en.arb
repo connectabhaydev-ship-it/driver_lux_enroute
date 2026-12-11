@@ -742,6 +742,15 @@
   "@kNewRideRequestTitle": {
     "description": "Ride offer dialog (shown over any screen): title."
   },
+  "kRespondIn": "Respond in {time}",
+  "@kRespondIn": {
+    "description": "Ride offer dialog and request card: time left to accept or reject (00:20).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "kRejectRide": "Reject Ride",
   "@kRejectRide": {
     "description": "Reject ride request dialog: title."
@@ -859,6 +868,10 @@
   "kFeedbackTitle": "Give Feedback and Suggestion",
   "@kFeedbackTitle": {
     "description": "Rate Rider: remarks field title."
+  },
+  "kFeedbackHint": "Share your feedback or suggestions (optional)",
+  "@kFeedbackHint": {
+    "description": "Hint of the feedback field on the rate rider screen"
   },
   "kSkip": "Skip",
   "@kSkip": {

@@ -1343,6 +1343,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kNewRideRequestTitle => 'New Ride Request';
 
   @override
+  String kRespondIn(String time) {
+    return 'Respond in $time';
+  }
+
+  @override
   String get kRejectRide => 'Reject Ride';
 
   @override
@@ -1435,6 +1440,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kFeedbackTitle => 'Give Feedback and Suggestion';
+
+  @override
+  String get kFeedbackHint => 'Share your feedback or suggestions (optional)';
 
   @override
   String get kSkip => 'Skip';

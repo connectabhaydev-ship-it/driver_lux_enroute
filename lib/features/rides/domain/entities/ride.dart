@@ -196,7 +196,7 @@ class Ride extends Equatable {
   /// [isRequest] and its offer hasn't run out (a request without an expiry,
   /// e.g. an admin assignment, stays open).
   bool get isOpenRequest =>
-      isRequest && (dispatch.offerExpiresAt?.isAfter(DateTime.now()) ?? true);
+      isRequest && (dispatch.offerEndsAt?.isAfter(DateTime.now()) ?? true);
 
   /// The driver accepted this ride and can still move it on (Active Ride):
   /// scheduled, on the way, arrived or on the trip.

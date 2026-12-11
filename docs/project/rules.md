@@ -159,6 +159,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 
 ## Form field titles
 - A field's title is a separate `FieldTitle` widget placed by the screen above the field. Fields (`CustomFormField`, `EmailField`, `PasswordField`, `PhoneField`, `AppSelectField`) never carry their own title.
+- **Every input field has a hint.** Always pass `hintText` (an ARB key), notes and multi-line fields included, even if the design leaves the field empty. Reuse the customer app's hint text when it has one, and end it with "(optional)" when the field is optional.
 - **No helper text under fields.** Don't add hint/rule lines below a field (e.g. "*Use at least 8 characters."), even if a design shows one; no `helperText` either. Requirements are reported by the field's validator error only.
 
 ## Cancel and reject actions

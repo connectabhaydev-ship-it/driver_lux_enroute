@@ -43,6 +43,31 @@ void main() {
     ]);
   });
 
+  test('offer timing counts from now; the cache keeps its end', () {
+    expect(RideModel.fromJson(json)!.dispatch.offer, isNull);
+    final before = DateTime.now();
+    // The server's clock is far from the phone's: only the remaining counts.
+    final ride = RideModel.fromJson({
+      ...json,
+      'isOffer': true,
+      'offerStartedAt': 1000,
+      'offerExpiresAt': 1030,
+      'offerDurationSeconds': 30,
+      'offerRemainingSeconds': 20,
+    })!;
+    final offer = ride.dispatch.offer!;
+    expect(offer.durationSeconds, 30);
+    expect(offer.endsAt.difference(before).inSeconds, inInclusiveRange(19, 21));
+    expect(ride.isOpenRequest, isTrue);
+    expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);
+    final expired = RideModel.fromJson({
+      ...json,
+      'isOffer': true,
+      'offerRemainingSeconds': 0,
+    })!;
+    expect(expired.isOpenRequest, isFalse);
+  });
+
   test('toJson round-trips (cache)', () {
     final ride = RideModel.fromJson(json)!;
     expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);

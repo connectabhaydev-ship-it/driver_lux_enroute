@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**268 keys** · 32 of them are key builders that end with an id (shown as `<id>`).
+**271 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -30,12 +30,15 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-11 | added | `dashboard_onTrip_bookingType_<id>` | Dashboard | On-trip card | Booking type by booking id ("Pickup / Drop Off", "Hourly · 3 hours") | `AppToneBadge` | read | `DashboardWidgetKeys.onTripBookingType(String id)` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
 | 2026-12-11 | added | `dashboard_onTrip_route_<id>` | Dashboard | On-trip card | Addresses by booking id (pickup only on hourly rides) | `RouteStops` | read | `DashboardWidgetKeys.onTripRoute(String id)` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
 | 2026-12-11 | added | `dashboard_onTrip_carousel` | Dashboard | On-trip card | Swipeable cards when several rides are under way | `PageView` | scroll | `DashboardWidgetKeys.onTripCarousel` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
+| 2026-12-11 | added | `rides_upcomingRides_countdownText_<id>` | Rides | Upcoming Rides | Time left to answer by booking id | `Text` | read | `RidesWidgetKeys.requestCardCountdownText(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
+| 2026-12-11 | added | `rides_rideRequest_countdownText` | Rides | Ride Request | Time left to answer | `Text` | read | `RidesWidgetKeys.requestCountdownText` | `lib/features/rides/presentation/screens/ride_request_screen.dart` |
 | 2026-12-11 | added | `rides_rideOffer_dialog` | Rides | Ride offer dialog | Dialog root | `RideOfferDialog` | wait | `RidesWidgetKeys.offerDialog` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_closeButton` | Rides | Ride offer dialog | Close | `AppCircleButton` | tap | `RidesWidgetKeys.offerCloseButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_dateTimeText` | Rides | Ride offer dialog | Pickup date and time | `Text` | read | `RidesWidgetKeys.offerDateTimeText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_routeBox` | Rides | Ride offer dialog | Pickup and drop-off | `RouteCard` | read | `RidesWidgetKeys.offerRouteBox` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_earningRow` | Rides | Ride offer dialog | Your earning | `AppDetailRow` | read | `RidesWidgetKeys.offerEarningRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_vehicleRow` | Rides | Ride offer dialog | Vehicle, trip and fare | `RideVehicleRow` | read | `RidesWidgetKeys.offerVehicleRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
+| 2026-12-11 | added | `rides_rideOffer_countdownText` | Rides | Ride offer dialog | Time left to answer | `Text` | read | `RidesWidgetKeys.offerCountdownText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_rejectButton` | Rides | Ride offer dialog | Reject | `AppButton` | tap | `RidesWidgetKeys.offerRejectButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_acceptButton` | Rides | Ride offer dialog | Accept | `AppButton` | tap | `RidesWidgetKeys.offerAcceptButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | removed (Upcoming Rides moved into History) | `common_bottomNav_tab_rides` | Common | Bottom navigation |  |  |  |  | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
@@ -723,6 +726,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Ride card by booking id | `RideSummaryCard` | tap, read | `rides_upcomingRides_rideCard_<id>` | `RidesWidgetKeys.rideCard(String id)` |
 | View ride details link by booking id | `AppTextLink` | tap | `rides_upcomingRides_viewDetailsLink_<id>` | `RidesWidgetKeys.viewDetailsLink(String id)` |
 | New request badge by booking id | `AppToneBadge` | read | `rides_upcomingRides_requestBadge_<id>` | `RidesWidgetKeys.requestBadge(String id)` |
+| Time left to answer by booking id | `Text` | read | `rides_upcomingRides_countdownText_<id>` | `RidesWidgetKeys.requestCardCountdownText(String id)` |
 | Accept request by booking id | `AppButton` | tap | `rides_upcomingRides_acceptButton_<id>` | `RidesWidgetKeys.acceptButton(String id)` |
 | Reject request by booking id | `AppTextLink` | tap | `rides_upcomingRides_rejectButton_<id>` | `RidesWidgetKeys.rejectButton(String id)` |
 
@@ -789,6 +793,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Pickup / drop-off | `RouteCard` | read | `rides_rideRequest_routeBox` | `RidesWidgetKeys.requestRouteBox` |
 | Rider's note | `Text` | read | `rides_rideRequest_noteText` | `RidesWidgetKeys.requestNoteText` |
 | Kids booster seat | `AppCheckbox` | read | `rides_rideRequest_boosterSeatCheckbox` | `RidesWidgetKeys.requestBoosterSeatCheckbox` |
+| Time left to answer | `Text` | read | `rides_rideRequest_countdownText` | `RidesWidgetKeys.requestCountdownText` |
 | Accept | `AppButton` | tap | `rides_rideRequest_acceptButton` | `RidesWidgetKeys.requestAcceptButton` |
 | Reject | `AppTextLink` | tap | `rides_rideRequest_rejectLink` | `RidesWidgetKeys.requestRejectLink` |
 
@@ -823,6 +828,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Pickup and drop-off | `RouteCard` | read | `rides_rideOffer_routeBox` | `RidesWidgetKeys.offerRouteBox` |
 | Your earning | `AppDetailRow` | read | `rides_rideOffer_earningRow` | `RidesWidgetKeys.offerEarningRow` |
 | Vehicle, trip and fare | `RideVehicleRow` | read | `rides_rideOffer_vehicleRow` | `RidesWidgetKeys.offerVehicleRow` |
+| Time left to answer | `Text` | read | `rides_rideOffer_countdownText` | `RidesWidgetKeys.offerCountdownText` |
 | Reject | `AppButton` | tap | `rides_rideOffer_rejectButton` | `RidesWidgetKeys.offerRejectButton` |
 | Accept | `AppButton` | tap | `rides_rideOffer_acceptButton` | `RidesWidgetKeys.offerAcceptButton` |
 

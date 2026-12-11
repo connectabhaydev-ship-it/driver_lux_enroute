@@ -35,6 +35,10 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> requestBadge(String id) =>
       ValueKey<String>('rides_upcomingRides_requestBadge_$id');
 
+  /// Time left to answer by booking id | Text | read | added 2026-12-11
+  static ValueKey<String> requestCardCountdownText(String id) =>
+      ValueKey<String>('rides_upcomingRides_countdownText_$id');
+
   /// Accept request by booking id | AppButton | tap | added 2026-12-09
   static ValueKey<String> acceptButton(String id) =>
       ValueKey<String>('rides_upcomingRides_acceptButton_$id');
@@ -206,6 +210,11 @@ abstract final class RidesWidgetKeys {
     'rides_rideRequest_boosterSeatCheckbox',
   );
 
+  /// Time left to answer | Text | read | added 2026-12-11
+  static const requestCountdownText = ValueKey<String>(
+    'rides_rideRequest_countdownText',
+  );
+
   /// Accept | AppButton | tap | added 2026-12-09
   static const requestAcceptButton = ValueKey<String>(
     'rides_rideRequest_acceptButton',
@@ -291,6 +300,11 @@ abstract final class RidesWidgetKeys {
 
   /// Vehicle, trip and fare | RideVehicleRow | read | added 2026-12-11
   static const offerVehicleRow = ValueKey<String>('rides_rideOffer_vehicleRow');
+
+  /// Time left to answer | Text | read | added 2026-12-11
+  static const offerCountdownText = ValueKey<String>(
+    'rides_rideOffer_countdownText',
+  );
 
   /// Reject | AppButton | tap | added 2026-12-11
   static const offerRejectButton = ValueKey<String>(

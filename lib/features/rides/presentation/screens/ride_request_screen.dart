@@ -6,6 +6,7 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/network/network.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -17,6 +18,7 @@ import '../widgets/cancel_ride_dialog.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_extra_details.dart';
 import '../widgets/ride_fare_breakdown.dart';
+import '../widgets/ride_offer_countdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
@@ -27,8 +29,9 @@ import 'ride_details_screen.dart';
 /// driver checks before answering: pickup time, their earning, the rider
 /// (no contact until accepted), vehicle with trip time, distance and fare,
 /// the pickup / drop-off card with the rider's note and booster seat, the
-/// booking choices and the fare breakdown. Then "Accept" and "Reject" (after
-/// a confirm). On success it hands the answer to [onAnswer] (Upcoming Rides
+/// booking choices and the fare breakdown. Then the time left to answer,
+/// "Accept" and "Reject" (after a confirm). When the offer runs out it returns
+/// to Upcoming Rides. On success it hands the answer to [onAnswer] (Upcoming Rides
 /// updates without a refetch) and is replaced by Ride Details for the
 /// answered ride, so back returns to the list.
 class RideRequestScreen extends StatelessWidget {
@@ -83,6 +86,18 @@ class _RideRequestView extends StatelessWidget {
     await cubit.reject(ride);
   }
 
+  /// The offer ran out. A failed answer has already said why.
+  void _onExpired(BuildContext context) {
+    final answer = context.read<RideAssignmentCubit>().state.apiStatus;
+    // Answered in time: Ride Details is replacing this screen.
+    if (answer.isSuccess) return;
+    RideWatch.leave(
+      context,
+      RideRemovalReason.unavailable,
+      silent: answer.isError,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -106,6 +121,20 @@ class _RideRequestView extends StatelessWidget {
             builder: (context, sending) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (ride.dispatch.offer case final offer?) ...[
+                  RideOfferCountdown(
+                    offer: offer,
+                    textKey: RidesWidgetKeys.requestCountdownText,
+                    // Under another screen or dialog (e.g. a new offer) it
+                    // waits, so leaving never closes that one.
+                    onExpired:
+                        sending == null &&
+                            (ModalRoute.isCurrentOf(context) ?? true)
+                        ? () => _onExpired(context)
+                        : null,
+                  ),
+                  AppSpacing.vGapMd,
+                ],
                 AppButton.success(
                   key: RidesWidgetKeys.requestAcceptButton,
                   label: l10n.kAccept,

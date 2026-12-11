@@ -47,10 +47,14 @@ void main() {
         'receiverId': 'd-1',
         'bookingId': 'b-1',
         'ticketId': 'T1',
+        'offerStartedAt': '1767225570',
         'offerExpiresAt': '1767225600',
+        'offerDurationSeconds': '30',
       }, messageId: 'fcm-3');
       expect(offer.isOffer, isTrue);
       expect(offer.offerExpiresAt?.toUtc(), DateTime.utc(2026));
+      expect(offer.offerStartedAt, isNotNull);
+      expect(offer.offerDurationSeconds, 30);
       expect((offer.receiverId, offer.ticketId), ('d-1', 'T1'));
       final assignment = PushNotificationModel.fromData(const {
         'type': 'driverAssigned',

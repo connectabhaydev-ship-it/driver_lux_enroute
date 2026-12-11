@@ -126,7 +126,8 @@ abstract class RideListCubit extends HydratedCubit<RideListState> {
     if (ride == null || !answer.apiStatus.isSuccess) return;
     switch (answer.answeredRide) {
       case final accepted?:
-        replace(accepted);
+        // Reloads the list if the offer ran out (and left it) meanwhile.
+        applyUpdate(RideChanged(accepted));
       case null:
         remove(ride.id);
     }

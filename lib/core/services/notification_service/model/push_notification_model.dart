@@ -29,7 +29,9 @@ class PushNotificationModel {
     this.senderId,
     this.senderName,
     this.chatMessageId,
+    this.offerStartedAt,
     this.offerExpiresAt,
+    this.offerDurationSeconds,
     this.extendedHours,
     this.changedBy,
     this.destName,
@@ -73,7 +75,9 @@ class PushNotificationModel {
       senderId: _text(flat[_Keys.senderId]),
       senderName: _text(flat[_Keys.senderName]),
       chatMessageId: _text(flat[_Keys.messageId]),
+      offerStartedAt: JsonUtils.fromEpochSeconds(flat[_Keys.offerStartedAt]),
       offerExpiresAt: JsonUtils.fromEpochSeconds(flat[_Keys.offerExpiresAt]),
+      offerDurationSeconds: JsonUtils.toInt(flat[_Keys.offerDurationSeconds]),
       extendedHours: JsonUtils.toNum(flat[_Keys.extendedHours]),
       changedBy: _text(flat[_Keys.changedBy]),
       destName: _text(flat[_Keys.destName]),
@@ -118,9 +122,12 @@ class PushNotificationModel {
   /// The chat message's own id (`messageId`, not FCM's message id).
   final String? chatMessageId;
 
-  /// `driverAssigned` on a dispatch offer: when the offer ends (none on an
-  /// admin assignment).
+  /// `driverAssigned` on a dispatch offer: when it was sent, when it ends
+  /// (server clock) and its total length (none on an admin assignment). The
+  /// countdown uses the fetched ride's timing instead.
+  final DateTime? offerStartedAt;
   final DateTime? offerExpiresAt;
+  final int? offerDurationSeconds;
 
   /// `rideHoursExtended`: hours added.
   final num? extendedHours;
@@ -220,7 +227,9 @@ abstract final class _Keys {
   static const String senderId = 'senderId';
   static const String senderName = 'senderName';
   static const String messageId = 'messageId';
+  static const String offerStartedAt = 'offerStartedAt';
   static const String offerExpiresAt = 'offerExpiresAt';
+  static const String offerDurationSeconds = 'offerDurationSeconds';
   static const String extendedHours = 'extendedHours';
   static const String changedBy = 'changedBy';
   static const String destName = 'destName';

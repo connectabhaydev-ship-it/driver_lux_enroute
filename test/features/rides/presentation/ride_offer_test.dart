@@ -1,22 +1,30 @@
+import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
+import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride_offer.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_update.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_vehicle.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_offer/ride_offer_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_watch/ride_watch_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_offer_gate.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_request_card.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
+import '../../../support/fake_map_services.dart';
 import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
@@ -29,6 +37,17 @@ Ride _offer(String id, {Duration? expiresIn}) => Ride(
   dispatch: RideDispatch(
     driverStatus: DriverStatus.assigned,
     offerExpiresAt: expiresIn == null ? null : DateTime.now().add(expiresIn),
+  ),
+);
+
+Ride _timedOffer(String id, {int seconds = 20}) => _offer(id).withDispatch(
+  RideDispatch(
+    driverStatus: DriverStatus.assigned,
+    offer: RideOffer(
+      endsAt: DateTime.now().add(Duration(seconds: seconds)),
+      durationSeconds: 30,
+      remainingSeconds: seconds,
+    ),
   ),
 );
 
@@ -220,5 +239,106 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
     expect(dialog, findsNothing);
+  });
+
+  testWidgets('the dialog counts down and closes at zero', (tester) async {
+    await pumpGate(tester);
+    await offer(tester, _timedOffer('a'));
+    final text = find.byKey(RidesWidgetKeys.offerCountdownText);
+    String shown() => tester.widget<Text>(text).data!;
+    expect(shown(), startsWith('Respond in 00:'));
+    final first = shown();
+    await tester.pump(const Duration(seconds: 2));
+    expect(shown(), isNot(first));
+    expect(dialog, findsOneWidget);
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+  });
+
+  testWidgets('the card reports expiry once, after an answer in flight', (
+    tester,
+  ) async {
+    var expired = 0;
+    final ride = _timedOffer('a', seconds: 5);
+    Future<void> pumpCard({DriverStatus? sending}) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RideRequestCard(
+              ride: ride,
+              sending: sending,
+              onAccept: () {},
+              onReject: () {},
+              onExpired: () => expired++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpCard(sending: DriverStatus.accept);
+    await tester.pump();
+    expect(
+      find.byKey(RidesWidgetKeys.requestCardCountdownText('a')),
+      findsOneWidget,
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(expired, 0);
+    await pumpCard();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(expired, 1);
+  });
+
+  testWidgets('Ride Request counts down, waits under a dialog, then leaves', (
+    tester,
+  ) async {
+    await pumpGate(tester);
+    getIt
+      ..registerLazySingleton<BaseMapsService>(FakeMapsService.new)
+      ..registerFactoryParam<RideRouteCubit, String, void>(
+        (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
+      );
+    final router = GoRouter(
+      initialLocation: '/request',
+      routes: [
+        GoRoute(
+          path: '/request',
+          builder: (_, _) =>
+              RideRequestScreen(ride: _timedOffer('a', seconds: 5)),
+        ),
+        GoRoute(
+          path: Uri.parse(RoutePaths.upcomingRides).path,
+          builder: (_, _) => const Scaffold(body: Text('upcoming')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+    await tester.pump();
+    final countdown = find.byKey(RidesWidgetKeys.requestCountdownText);
+    expect(countdown, findsOneWidget);
+    final link = find.byKey(RidesWidgetKeys.requestRejectLink);
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    for (var i = 0; i < 7; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byKey(RidesWidgetKeys.rejectConfirmButton), findsOneWidget);
+    expect(countdown, findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('upcoming'), findsOneWidget);
+    expect(rides.calls, isEmpty);
   });
 }
