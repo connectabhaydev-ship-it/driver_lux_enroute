@@ -540,7 +540,7 @@ class _CancelLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CancelRideLink(
     linkKey: RidesWidgetKeys.activeCancelLink,
-    label: context.l10n.kCancel,
+    label: context.l10n.kCancelRide,
     onTap: () => _cancel(context),
   );
 }

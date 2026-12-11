@@ -109,29 +109,27 @@ class _SettingsView extends StatelessWidget {
         l10n.kTermsAndConditions,
         () => _openStaticPage(context, StaticPage.termsAndConditions),
       ),
-      // TODO(icon): privacy policy, refund policy, copyright and help icons;
-      // the document icon stands in until they are provided.
       (
         SettingsWidgetKeys.privacyPolicyTile,
-        Assets.svgs.termsAndConditions.path,
+        Assets.svgs.privacyPolicy.path,
         l10n.kPrivacyPolicy,
         () => _openStaticPage(context, StaticPage.privacyPolicy),
       ),
       (
         SettingsWidgetKeys.refundPolicyTile,
-        Assets.svgs.termsAndConditions.path,
+        Assets.svgs.refundPolicy.path,
         l10n.kRefundPolicy,
         () => _openStaticPage(context, StaticPage.refundPolicy),
       ),
       (
         SettingsWidgetKeys.copyrightTile,
-        Assets.svgs.termsAndConditions.path,
+        Assets.svgs.copyright.path,
         l10n.kCopyright,
         () => _openStaticPage(context, StaticPage.copyright),
       ),
       (
         SettingsWidgetKeys.helpTile,
-        Assets.svgs.termsAndConditions.path,
+        Assets.svgs.help.path,
         l10n.kHelp,
         () => _openStaticPage(context, StaticPage.help),
       ),
@@ -169,7 +167,7 @@ class _SettingsView extends StatelessWidget {
                               // TODO(next-phase): Messages tile hidden.
                               if (AppConstants.messagesInboxEnabled) ...[
                                 const _MessagesTile(),
-                                AppSpacing.vGapSmd,
+                                AppSpacing.vGapSm,
                               ],
                               for (final (key, icon, title, onTap)
                                   in items) ...[
@@ -179,7 +177,7 @@ class _SettingsView extends StatelessWidget {
                                   title: title,
                                   onTap: onTap,
                                 ),
-                                AppSpacing.vGapSmd,
+                                AppSpacing.vGapSm,
                               ],
                               SettingsMenuTile(
                                 key: SettingsWidgetKeys.deleteAccountTile,
@@ -189,7 +187,7 @@ class _SettingsView extends StatelessWidget {
                                 showChevron: false,
                                 onTap: () => _confirmDeleteAccount(context),
                               ),
-                              AppSpacing.vGapSmd,
+                              AppSpacing.vGapSm,
                               SettingsMenuTile(
                                 key: SettingsWidgetKeys.logoutButton,
                                 iconPath: Assets.svgs.logout.path,

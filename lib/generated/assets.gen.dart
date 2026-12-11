@@ -127,6 +127,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/clock.svg
   SvgGenImage get clock => const SvgGenImage('assets/svgs/clock.svg');
 
+  /// File path: assets/svgs/copyright.svg
+  SvgGenImage get copyright => const SvgGenImage('assets/svgs/copyright.svg');
+
   /// File path: assets/svgs/cross.svg
   SvgGenImage get cross => const SvgGenImage('assets/svgs/cross.svg');
 
@@ -159,6 +162,9 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/google.svg
   SvgGenImage get google => const SvgGenImage('assets/svgs/google.svg');
+
+  /// File path: assets/svgs/help.svg
+  SvgGenImage get help => const SvgGenImage('assets/svgs/help.svg');
 
   /// File path: assets/svgs/home.svg
   SvgGenImage get home => const SvgGenImage('assets/svgs/home.svg');
@@ -199,6 +205,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/phone_change.svg
   SvgGenImage get phoneChange => const SvgGenImage('assets/svgs/phone_change.svg');
 
+  /// File path: assets/svgs/privacy_policy.svg
+  SvgGenImage get privacyPolicy => const SvgGenImage('assets/svgs/privacy_policy.svg');
+
   /// File path: assets/svgs/profile.svg
   SvgGenImage get profile => const SvgGenImage('assets/svgs/profile.svg');
 
@@ -213,6 +222,9 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/rating_star.svg
   SvgGenImage get ratingStar => const SvgGenImage('assets/svgs/rating_star.svg');
+
+  /// File path: assets/svgs/refund_policy.svg
+  SvgGenImage get refundPolicy => const SvgGenImage('assets/svgs/refund_policy.svg');
 
   /// File path: assets/svgs/send.svg
   SvgGenImage get send => const SvgGenImage('assets/svgs/send.svg');
@@ -251,6 +263,7 @@ class $AssetsSvgsGen {
     camera,
     check,
     clock,
+    copyright,
     cross,
     defaultAvatar,
     earnings,
@@ -262,6 +275,7 @@ class $AssetsSvgsGen {
     eyeSlash,
     gallery,
     google,
+    help,
     home,
     import,
     locationPin,
@@ -275,11 +289,13 @@ class $AssetsSvgsGen {
     person,
     phone,
     phoneChange,
+    privacyPolicy,
     profile,
     profile1,
     profileCircle,
     profileDummy,
     ratingStar,
+    refundPolicy,
     send,
     settings,
     star,

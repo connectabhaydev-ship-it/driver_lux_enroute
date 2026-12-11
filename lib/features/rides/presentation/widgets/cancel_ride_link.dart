@@ -5,7 +5,7 @@ import '../../../../core/network/network.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'decline_ride_link.dart';
 
-/// "Cancel" [DeclineRideLink] that gives a ride up (Ride Details, Active
+/// "Cancel Ride" [DeclineRideLink] that gives a ride up (Ride Details, Active
 /// Ride). Loading while [RideAssignmentCubit] sends the answer.
 class CancelRideLink extends StatelessWidget {
   const CancelRideLink({

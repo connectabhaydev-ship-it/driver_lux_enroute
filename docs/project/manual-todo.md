@@ -11,7 +11,7 @@ Setup steps that can't be done from the code. Tick each one when it's done.
 - [ ] **iOS signing:** choose the Team in Xcode and register the three driver bundle IDs and their provisioning profiles.
 - [ ] **App Store ID:** set `APP_STORE_ID` in each `env/.env.<flavor>` once the driver app is on the App Store (iOS "Update Now" link).
 - [ ] **Android release signing:** set up a keystore. Release builds still use the debug key.
-- [ ] **Missing icons:** Rides and History tab icons, and the Disclaimer, Privacy Policy, Refund Policy, Copyright and Help icons in Settings (the last four show the Terms icon for now). Put them in `assets/svgs/`.
+- [ ] **Missing icons:** Rides and History tab icons, and the Disclaimer icon in Settings. Put them in `assets/svgs/`.
 - [ ] **Backend:** confirm which push notifications the driver gets and what data they carry.
 - [x] **Git:** first commit on `main` and remote added.
 - [ ] **IDE:** open `driver_lux_enroute` as its own project. The VS Code and Android Studio run configurations are already there.

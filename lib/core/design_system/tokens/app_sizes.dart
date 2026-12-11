@@ -48,8 +48,9 @@ abstract final class AppSizes {
   /// White rounded box around a menu row's leading icon (design: profile menu).
   static const double menuIconBox = 48;
 
-  /// Leading icon box of a settings row (design: 41 × 41).
-  static const double settingsIconBox = 41;
+  /// Leading icon box of a settings row (design: 41 × 41, reduced to
+  /// keep the rows compact).
+  static const double settingsIconBox = 36;
 
   /// Gray square around a menu row's trailing chevron.
   static const double menuChevronBox = 28;

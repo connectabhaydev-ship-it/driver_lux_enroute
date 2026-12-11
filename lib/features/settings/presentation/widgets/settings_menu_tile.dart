@@ -34,7 +34,7 @@ class SettingsMenuTile extends StatelessWidget {
     return PressableContainer(
       onTap: onTap,
       child: Container(
-        padding: AppSpacing.card,
+        padding: AppSpacing.hMd.add(AppSpacing.vSm),
         decoration: BoxDecoration(
           color: muted ? colors.surfaceContainer : colors.surface,
           borderRadius: AppRadius.rLg,

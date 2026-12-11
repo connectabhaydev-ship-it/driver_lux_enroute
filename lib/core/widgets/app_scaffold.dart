@@ -90,8 +90,13 @@ class AppScaffold extends StatelessWidget {
       content = LayoutBuilder(
         builder: (context, constraints) {
           // Read here: with [extendBody] it includes the bottom nav's height.
+          // The scroll view pads the inset itself, so content scrolls behind
+          // the home indicator instead of stopping above an empty band. A
+          // [bottomAction] already sits above the inset.
           final inset = EdgeInsets.only(
-            bottom: safeBottom ? AppSpacing.none : context.bottomInset,
+            bottom: safeBottom && bottomAction != null
+                ? AppSpacing.none
+                : context.bottomInset,
           );
           return SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -110,21 +115,26 @@ class AppScaffold extends StatelessWidget {
     }
     Widget safeBody = SafeArea(
       top: safeTop,
-      bottom: safeBottom,
+      // A scrollable body and a bottom action handle the inset themselves.
+      bottom: safeBottom && !scrollable && bottomAction == null,
       child: Column(
         // Full width: a scrollable body must not shrink-wrap and centre.
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: content),
           if (bottomAction != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenHorizontal,
-                AppSpacing.md,
-                AppSpacing.screenHorizontal,
-                AppSpacing.md,
+            SafeArea(
+              top: false,
+              bottom: safeBottom,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenHorizontal,
+                  AppSpacing.md,
+                  AppSpacing.screenHorizontal,
+                  AppSpacing.md,
+                ),
+                child: bottomAction,
               ),
-              child: bottomAction,
             ),
         ],
       ),

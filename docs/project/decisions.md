@@ -2,8 +2,14 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — Compact settings rows
+Settings tiles are about 54 px high instead of 75 (icon box 36, vertical padding `sm`, gap `sm`), smaller than the design and the customer's profile menu: the developer found them too big.
+
 ## 2026-12-12 — Compact ride offer dialog
 No icon badge; title and ride type sit beside the ✕, then pickup time and a larger earning, route, vehicle (no box when it has no image). The driver sees what matters without scrolling, also on small phones. Built with `compact` on `AppDialogFrame` and `RideVehicleRow`, `emphasized` on `AppDetailRow`; other screens are unchanged.
+
+## 2026-12-12 — Material icons for four Settings rows
+Privacy Policy, Refund Policy, Copyright and Help use generated gold SVGs (24 × 24, solid with cut-outs, like the other Settings icons), added with the developer's approval. The designer's versions can replace them under the same file names. The "never add icons" rule still stands.
 
 ## 2026-12-11 — Accepting a ride opens Active Ride
 From the request card, Ride Request (replaced by it, instead of Ride Details) and the offer dialog. Not while another ride is under way: Active Ride takes over the shared location (`BaseLocationSharing.bookingId`), so the current rider would lose live tracking. Then the accepted ride just stays in Upcoming (Ride Request shows Ride Details). `RideOfferGate` moved inside `DashboardShell` to reach `UpcomingRidesCubit`.
@@ -757,3 +763,5 @@ The publisher already sends the customer's full payload; it now drops NaN readin
 - **2026-12-10 — Messages inbox deferred to the next phase.** `AppConstants.messagesInboxEnabled = false` hides the Settings "Messages" tile and skips `UnreadChatsCubit`, so `/api/chat/summary` and `/api/chat/unreadCount` are never called. Code, route and widget keys stay; in-ride chat is unaffected. Flip the flag to restore (`TODO(next-phase)`).
 - **2026-12-10 — Stale driver → pickup route refetched at once.** That leg starts at the driver's position when fetched, which goes stale when the screen reopens elsewhere (cache or stored fix). `RideRouteCubit` trusts it only after a live fix matches it; the first fix off an unconfirmed route refetches from that fix immediately (within the reroute cap, no cooldown). Beyond the customer app: `customer-fixes.md` #32.
 - **2026-12-10 — Checkbox check mark.** `AppCheckbox` on-state is a filled black box with a white tick (`assets/svgs/check.svg`), drawn to match the developer's reference at their request; replaces the inner filled square. `AppRadius.checkboxFill` removed (unused).
+
+- **2026-12-12 — Content runs behind the home indicator.** `AppScaffold` no longer wraps a scrollable body in a bottom `SafeArea` (that left an empty band above the gesture handle). The scroll view pads `context.bottomInset` itself, and a `bottomAction` gets its own bottom `SafeArea`. Non-scrollable bodies keep the `SafeArea`.
