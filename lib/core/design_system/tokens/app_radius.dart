@@ -67,6 +67,7 @@ abstract final class AppRadius {
     Radius.circular(lgXl),
   ); // design: welcome sign-in card
   static const BorderRadius checkbox = rSm; // design: checkbox outline
+  static const BorderRadius checkboxFill = rXs; // design: checkbox inner fill
 
   /// Bottom sheets round only the top corners.
   static const BorderRadius bottomSheet = BorderRadius.vertical(top: radiusXl);
