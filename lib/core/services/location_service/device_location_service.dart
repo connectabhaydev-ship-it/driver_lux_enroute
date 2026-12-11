@@ -125,12 +125,12 @@ class DeviceLocationService implements BaseLocationService {
     try {
       if (enabled) {
         // Android only (a no-op elsewhere): the foreground service's
-        // notification. TODO(icon): notification small icon; the plugin's
-        // default shows until one is provided (`iconName`).
+        // notification, with the monochrome status-bar icon.
         await _location.changeNotificationOptions(
           channelName: appL10n.kLocationSharingChannel,
           title: appL10n.kLocationSharingTitle,
           subtitle: appL10n.kLocationSharingSubtitle,
+          iconName: 'ic_notification',
           onTapBringToFront: true,
         );
       }

@@ -58,8 +58,6 @@ class WelcomeScreen extends StatelessWidget {
               children: [
                 // Design: logo near the top, tagline under it.
                 AppSpacing.vGapXxl,
-                // TODO(icon): logo with white "Enroute" for the dark photo
-                // (design); the provided logos have dark text.
                 UniversalImage(
                   path: Assets.images.appLogo.path,
                   height: AppSizes.authLogo,

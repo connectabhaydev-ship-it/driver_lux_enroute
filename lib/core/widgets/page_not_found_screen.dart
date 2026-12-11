@@ -1,11 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../generated/assets.gen.dart';
 import '../extensions/context_extensions.dart';
 import '../widget_keys/widget_keys.dart';
 import 'app_empty_state.dart';
 import 'app_scaffold.dart';
 import 'buttons/app_button.dart';
+import 'universal_image.dart';
 
 /// Fallback for a location the app has no route for (a bad link or an
 /// outdated notification). Its button and the system back return to the previous
@@ -28,8 +30,11 @@ class PageNotFoundScreen extends StatelessWidget {
     final page = AppScaffold(
       key: CommonWidgetKeys.pageNotFoundPage,
       padded: false,
-      // TODO(icon): page-not-found illustration
       body: AppEmptyState(
+        image: UniversalImage(
+          path: Assets.svgs.pageNotFound.path,
+          color: context.colors.primary,
+        ),
         title: l10n.kPageNotFound,
         message: l10n.kPageNotFoundMessage,
         action: AppButton.primary(

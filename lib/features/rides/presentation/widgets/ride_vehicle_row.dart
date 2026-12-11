@@ -58,10 +58,7 @@ class RideVehicleRow extends StatelessWidget {
                     AppSizes.vehicleThumbHeight /
                     AppSizes.vehicleThumbWidth,
                 elevated: false,
-                // TODO(icon): vehicle placeholder image when the ride has none.
-                child: hasImage
-                    ? UniversalImage.network(imageUrl, fit: BoxFit.contain)
-                    : const SizedBox.shrink(),
+                child: VehicleImage(imageUrl),
               ),
               AppSpacing.hGapMd,
             ],

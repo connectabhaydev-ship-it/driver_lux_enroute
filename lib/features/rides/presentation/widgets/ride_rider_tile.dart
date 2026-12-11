@@ -20,6 +20,5 @@ class RideRiderTile extends StatelessWidget {
     leading: AppAvatar(imageUrl: rider.profilePicUrl, size: AppSizes.avatarLg),
     title: rider.firstName ?? AppStrings.emptyValue,
     subtitle: showMobile ? rider.mobile : null,
-    // TODO(rides): call / chat with the rider once designed.
   );
 }

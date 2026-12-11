@@ -19,8 +19,7 @@ class LocalNotificationService {
   static const String _tag = 'Notifications';
 
   /// Small status-bar icon (Android drawable / mipmap resource).
-  // TODO(icon): monochrome notification icon; the launcher icon until then.
-  static const String _androidIcon = '@mipmap/ic_launcher';
+  static const String _androidIcon = '@drawable/ic_notification';
 
   /// ==============================================================
   /// 🛠️ Local Notifications Initialization

@@ -34,4 +34,5 @@ export 'status/status.dart';
 export 'text_fields/text_fields.dart';
 export 'tiles/tiles.dart';
 export 'universal_image.dart';
+export 'vehicle_image.dart';
 export 'web_view/web_view.dart';

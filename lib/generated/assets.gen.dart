@@ -121,6 +121,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/camera.svg
   SvgGenImage get camera => const SvgGenImage('assets/svgs/camera.svg');
 
+  /// File path: assets/svgs/car_placeholder.svg
+  SvgGenImage get carPlaceholder => const SvgGenImage('assets/svgs/car_placeholder.svg');
+
   /// File path: assets/svgs/check.svg
   SvgGenImage get check => const SvgGenImage('assets/svgs/check.svg');
 
@@ -199,6 +202,12 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/more.svg
   SvgGenImage get more => const SvgGenImage('assets/svgs/more.svg');
 
+  /// File path: assets/svgs/my_location.svg
+  SvgGenImage get myLocation => const SvgGenImage('assets/svgs/my_location.svg');
+
+  /// File path: assets/svgs/page_not_found.svg
+  SvgGenImage get pageNotFound => const SvgGenImage('assets/svgs/page_not_found.svg');
+
   /// File path: assets/svgs/person.svg
   SvgGenImage get person => const SvgGenImage('assets/svgs/person.svg');
 
@@ -264,6 +273,7 @@ class $AssetsSvgsGen {
     calendar,
     call,
     camera,
+    carPlaceholder,
     check,
     clock,
     copyright,
@@ -290,6 +300,8 @@ class $AssetsSvgsGen {
     message,
     moneys,
     more,
+    myLocation,
+    pageNotFound,
     person,
     phone,
     phoneChange,

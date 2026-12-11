@@ -104,7 +104,6 @@ class _EarningsView extends StatelessWidget {
         title: l10n.kEarnings,
         centerTitle: true,
         actions: [
-          // TODO(icon): filter — an icon button once the asset is provided.
           AppTextLink(
             key: EarningsWidgetKeys.filterButton,
             text: l10n.kFilter,

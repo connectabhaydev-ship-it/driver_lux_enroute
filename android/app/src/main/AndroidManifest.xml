@@ -45,11 +45,10 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="general_v2" />
-        <!-- TODO(icon): monochrome notification icon (status bar); until the
-             asset is provided the launcher icon is used. -->
+        <!-- Monochrome status-bar notification icon. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@drawable/ic_notification" />
         <!-- Crop screen (image_cropper). -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
