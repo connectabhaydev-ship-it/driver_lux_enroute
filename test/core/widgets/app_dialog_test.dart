@@ -43,6 +43,34 @@ void main() {
     expect(find.byKey(CommonWidgetKeys.dialog), findsNothing);
   });
 
+  testWidgets('cancel is red, a postpone action (accent) yellow', (
+    tester,
+  ) async {
+    final colors = AppLightTheme.theme.colorScheme;
+    for (final (tone, color) in [
+      (AppDialogTone.destructive, colors.error),
+      (AppDialogTone.neutral, colors.error),
+      (AppDialogTone.accent, colors.tertiary),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppLightTheme.theme,
+          home: AppDialog(
+            title: 'Title',
+            confirmLabel: 'Yes',
+            cancelLabel: 'Later',
+            tone: tone,
+          ),
+        ),
+      );
+      expect(
+        tester.widget<Text>(find.text('Later')).style?.color,
+        color,
+        reason: '$tone',
+      );
+    }
+  });
+
   testWidgets('cancel and close return false', (tester) async {
     await pumpApp(tester);
     var result = open(cancelLabel: 'Cancel');

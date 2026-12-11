@@ -38,7 +38,7 @@ The driver takes an accepted ride through its steps on one map screen: Enroute â
 
 ## Structure
 - `features/rides`: `RideProgressCubit` (HydratedCubit, `id` = ride id) and `RateRiderCubit` (`// cache: off â€” form`), with use cases, repository and data-source methods.
-- Routes `/upcoming-rides/active` and `/upcoming-rides/rate`.
+- Routes `/history/active` and `/history/rate`.
 - GPS trail: `RideTrackingCubit` (HydratedCubit per ride) records from `onTrip`, so a restart doesn't lose the points; cleared after `completed`. Complete Trip asks for confirmation.
 - Upcoming list is updated through the `RideArgs` callback, with no refetch.
 

@@ -6,7 +6,6 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
-import '../../../../core/network/network.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
@@ -14,6 +13,7 @@ import '../../domain/entities/ride.dart';
 import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
+import '../widgets/cancel_ride_link.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_extra_details.dart';
 import '../widgets/ride_fare_breakdown.dart';
@@ -22,7 +22,6 @@ import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
 import '../widgets/ride_watch.dart';
 import 'active_ride_screen.dart';
-import 'upcoming_rides_screen.dart';
 
 /// Ride Details (no driver design yet; built after the customer's Trip
 /// Details): route map, pickup time and status (who cancelled, under it),
@@ -45,7 +44,7 @@ class RideDetailsScreen extends StatelessWidget {
   final ValueChanged<Ride>? onProgress;
 
   static const String path = 'details';
-  static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
+  static const String routeName = '${RoutePaths.history}/$path';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -104,7 +103,6 @@ class _RideDetailsView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSpacing.vGapSm,
           RideRouteMap(key: RidesWidgetKeys.detailsMap, ride: ride),
           AppSpacing.vGapMd,
           AppSectionCard(
@@ -220,16 +218,12 @@ class _RideDetailsView extends StatelessWidget {
             ),
           ],
           if (status?.canCancel ?? false) ...[
-            // Stacked buttons sit closer than sections (customer Cancel Trip).
-            if (ride.canProgress) AppSpacing.vGapMd else AppSpacing.vGapLg,
-            BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
-              selector: (state) => state.apiStatus.isLoading,
-              builder: (context, cancelling) => AppButton.destructive(
-                key: RidesWidgetKeys.detailsCancelRideButton,
-                label: l10n.kCancelRide,
-                isLoading: cancelling,
-                onPressed: () => _cancel(context),
-              ),
+            // No gap under Go to Ride: the link's line height already spaces it.
+            if (!ride.canProgress) AppSpacing.vGapLg,
+            CancelRideLink(
+              linkKey: RidesWidgetKeys.detailsCancelRideButton,
+              label: l10n.kCancelRide,
+              onTap: () => _cancel(context),
             ),
           ],
           AppSpacing.vGapLg,

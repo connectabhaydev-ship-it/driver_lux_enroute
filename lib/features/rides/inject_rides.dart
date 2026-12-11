@@ -10,6 +10,7 @@ import 'domain/use_cases/ride_updates_use_case.dart';
 import 'domain/use_cases/rides_use_case.dart';
 import 'presentation/bloc/rate_rider/rate_rider_cubit.dart';
 import 'presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'presentation/bloc/ride_offer/ride_offer_cubit.dart';
 import 'presentation/bloc/ride_progress/ride_progress_cubit.dart';
 import 'presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'presentation/bloc/ride_tracking/ride_tracking_cubit.dart';
@@ -38,6 +39,7 @@ void injectRides() {
     ..registerFactory(
       () => UpcomingRidesCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
     )
+    ..registerFactory(() => RideOfferCubit(rideUpdates: getIt()))
     ..registerFactory(() => RideAssignmentCubit(ridesUseCase: getIt()))
     ..registerFactoryParam<RideRouteCubit, String, void>(
       (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),

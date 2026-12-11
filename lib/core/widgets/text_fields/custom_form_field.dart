@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../constants/constants.dart';
 import '../../design_system/design_system.dart';
 import '../../extensions/context_extensions.dart';
 import 'field_icon.dart';
@@ -59,7 +60,8 @@ class CustomFormField extends StatelessWidget {
   /// drawn in the theme's hint style and hidden once there's text.
   final Widget? hint;
 
-  /// Overrides the theme padding (e.g. [AppSpacing.inputLg] for a tall field).
+  /// Overrides the theme padding, for the chat composer's side padding only.
+  /// Every field keeps the one 52 dp height ([AppSpacing.input]).
   final EdgeInsetsGeometry? contentPadding;
 
   /// Leading icon asset path (drawn by [FieldIcon]).
@@ -101,6 +103,9 @@ class CustomFormField extends StatelessWidget {
   final int? maxLines;
 
   final int? minLines;
+
+  /// Character limit with a visible counter. Null applies the default
+  /// [AppConstants.fieldMaxLength] limit without a counter.
   final int? maxLength;
 
   /// False drops every border and the fill, for a field drawn inside a
@@ -111,6 +116,27 @@ class CustomFormField extends StatelessWidget {
   /// Corners of the border; null keeps the theme's pill
   /// ([AppRadius.input]). E.g. [AppRadius.inputMultiline] for a feedback box.
   final BorderRadius? borderRadius;
+
+  static Widget? _noCounter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    required int? maxLength,
+  }) => null;
+
+  /// Flutter scrolls the cursor line into view, not the field. This adds the
+  /// rest of the field below that line plus [AppSpacing.keyboardGap], so the
+  /// whole field clears the keyboard.
+  EdgeInsets _scrollPadding(BuildContext context) {
+    final lines = obscureText ? 1 : (minLines ?? maxLines ?? 1);
+    final line = MediaQuery.textScalerOf(context).scale(AppSizes.inputTextLine);
+    return EdgeInsets.fromLTRB(
+      AppSpacing.mlg,
+      AppSpacing.mlg,
+      AppSpacing.mlg,
+      AppSpacing.input.bottom + line * (lines - 1) + AppSpacing.keyboardGap,
+    );
+  }
 
   void _submitted(String value) {
     nextFocusNode?.requestFocus();
@@ -137,6 +163,7 @@ class CustomFormField extends StatelessWidget {
       onFieldSubmitted: _submitted,
       onTap: onTap,
       onTapOutside: (_) => context.unfocus(),
+      scrollPadding: _scrollPadding(context),
       keyboardType: keyboardType,
       textInputAction:
           textInputAction ??
@@ -149,7 +176,8 @@ class CustomFormField extends StatelessWidget {
       enabled: enabled,
       minLines: obscureText ? null : minLines,
       maxLines: obscureText ? 1 : maxLines,
-      maxLength: maxLength,
+      maxLength: maxLength ?? AppConstants.fieldMaxLength,
+      buildCounter: maxLength == null ? _noCounter : null,
       style: AppTextStyles.input.copyWith(color: theme.colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hintText,

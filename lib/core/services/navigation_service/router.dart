@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../features/auth/presentation/auth_routes.dart';
 import '../../../features/chat/presentation/chat_routes.dart';
 import '../../../features/dashboard/presentation/dashboard_routes.dart';
-import '../../../features/rides/presentation/screens/upcoming_rides_screen.dart';
 import '../../../features/splash/presentation/screens/splash_screen.dart';
 import '../../../injection_container.dart';
+import '../../constants/route_paths.dart';
+import '../../widgets/page_not_found_screen.dart';
 import '../auth_service/base_auth_service.dart';
 import 'focus_reset_observer.dart';
 import 'route_logger.dart';
@@ -20,10 +21,11 @@ final GoRouter router = RouteLogger.attach(
     initialLocation: SplashScreen.routeName,
     observers: [FocusResetObserver()],
     refreshListenable: getIt<BaseAuthService>().authState,
-    redirect: (_, state) => authRedirect(
-      location: state.matchedLocation,
+    redirect: (_, state) => sessionRedirect(
+      state,
       signedIn: getIt<BaseAuthService>().isAuthenticated,
     ),
+    errorBuilder: pageNotFoundBuilder,
     routes: [
       appRoute(
         path: SplashScreen.routeName,
@@ -36,8 +38,21 @@ final GoRouter router = RouteLogger.attach(
   ),
 );
 
-/// Where a signed-in driver lands: the dashboard's first tab.
-const String signedInHome = UpcomingRidesScreen.routeName;
+/// Where a signed-in driver lands: History, on its Upcoming list (offers and
+/// rides first).
+const String signedInHome = RoutePaths.history;
+
+/// Shown for a location without a route. Its button goes through `/splash`,
+/// which forwards by session (History or Login).
+Widget pageNotFoundBuilder(BuildContext _, GoRouterState _) =>
+    const PageNotFoundScreen(homeLocation: SplashScreen.routeName);
+
+/// [authRedirect] for every known location. An unknown one stays, signed in or
+/// out, so [pageNotFoundBuilder] can show it.
+String? sessionRedirect(GoRouterState state, {required bool signedIn}) =>
+    state.error != null
+    ? null
+    : authRedirect(location: state.matchedLocation, signedIn: signedIn);
 
 /// Where to go for [location]; null = stay. The native splash covers start-up,
 /// so `/splash` forwards at once (the session is restored before `runApp`).

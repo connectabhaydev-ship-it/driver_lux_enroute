@@ -178,9 +178,7 @@ void main() {
                 builder: (_) => const EarningsScreen(),
               ),
             ),
-            bottomNavigationBar: const SizedBox(
-              height: AppSizes.buttonHeightLg,
-            ),
+            bottomNavigationBar: const SizedBox(height: AppSizes.buttonHeight),
           ),
         ),
       );
@@ -195,7 +193,7 @@ void main() {
         tester
             .getSize(find.byKey(EarningsWidgetKeys.applyFiltersButton))
             .height,
-        AppSizes.buttonHeightLg,
+        AppSizes.buttonHeight,
       );
     },
   );

@@ -138,37 +138,39 @@ class _EarningsView extends StatelessWidget {
                     a.overview?.shown != b.overview?.shown ||
                     a.showSkeleton != b.showSkeleton,
                 builder: (_, state) {
-                  if (state.showSkeleton) {
-                    return const _WithBottomInset(_Skeleton());
-                  }
                   final rides = state.overview?.shown?.rides ?? const [];
-                  if (rides.isEmpty) {
-                    // Centred in the space left above the nav bar.
-                    return SliverEmptyFill(
-                      bottom: context.bottomInset,
-                      child: AppEmptyState(
-                        key: EarningsWidgetKeys.emptyState,
-                        physics: const NeverScrollableScrollPhysics(),
-                        image: UniversalImage(
-                          path: Assets.images.noHistory.path,
-                        ),
-                        title: l10n.kNoTransactions,
-                        message: l10n.kNoTransactionsMessage,
-                      ),
-                    );
-                  }
-                  return _WithBottomInset(
-                    SliverPadding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      sliver: SliverList.separated(
-                        itemCount: rides.length,
-                        separatorBuilder: (_, _) => AppSpacing.vGapMd,
-                        itemBuilder: (_, i) => EntranceAnimation(
-                          delay: AppMotion.stagger(i),
-                          child: _card(rides[i]),
-                        ),
-                      ),
-                    ),
+                  return SkeletonSwitcher.sliver(
+                    loading: state.showSkeleton,
+                    skeleton: const _WithBottomInset(_Skeleton()),
+                    // Empty: centred in the space left above the nav bar.
+                    child: rides.isEmpty
+                        ? SliverEmptyFill(
+                            bottom: context.bottomInset,
+                            child: AppEmptyState(
+                              key: EarningsWidgetKeys.emptyState,
+                              physics: const NeverScrollableScrollPhysics(),
+                              image: UniversalImage(
+                                path: Assets.images.noHistory.path,
+                              ),
+                              title: l10n.kNoTransactions,
+                              message: l10n.kNoTransactionsMessage,
+                            ),
+                          )
+                        : _WithBottomInset(
+                            SliverPadding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.md,
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: rides.length,
+                                separatorBuilder: (_, _) => AppSpacing.vGapMd,
+                                itemBuilder: (_, i) => EntranceAnimation(
+                                  delay: AppMotion.stagger(i),
+                                  child: _card(rides[i]),
+                                ),
+                              ),
+                            ),
+                          ),
                   );
                 },
               ),

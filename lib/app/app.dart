@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:toastification/toastification.dart';
 
 import '../config/env/environment_config.dart';
@@ -52,9 +53,15 @@ class App extends StatelessWidget {
               routerConfig: router,
               builder: (context, child) => FlavorBanner(
                 environment: EnvironmentConfig.instance.environment,
-                child: AppUpdateGate(
-                  router: router,
-                  child: child ?? const SizedBox.shrink(),
+                // Skeletons follow the app theme, not the phone's dark mode.
+                child: SkeletonizerConfig(
+                  data: SkeletonizerConfigData(
+                    brightness: Theme.of(context).brightness,
+                  ),
+                  child: AppUpdateGate(
+                    router: router,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             );

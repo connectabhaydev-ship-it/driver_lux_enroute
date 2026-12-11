@@ -84,6 +84,8 @@ class ConversationTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(
+                          // Ellipsis clips to the line: 100% would crop the glyphs.
+                          height: AppTextStyles.captionMediumLineHeight,
                           color: unread
                               ? colors.onSurface
                               : colors.onSurfaceVariant,

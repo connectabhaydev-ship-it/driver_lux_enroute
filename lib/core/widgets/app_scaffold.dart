@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design_system/design_system.dart';
+import '../extensions/context_extensions.dart';
 
 /// Standard screen: optional [appBar], [body] with the screen padding, and an
 /// optional [bottomAction] pinned at the bottom above the keyboard / home
@@ -54,9 +55,10 @@ class AppScaffold extends StatelessWidget {
   /// their own top inset (e.g. a header drawn behind the status bar).
   final bool safeTop;
 
-  /// Keeps [body] above the bottom inset. Off for a screen whose scroll view
-  /// pads by `context.bottomInset` itself, so content can scroll under a
-  /// translucent bottom nav.
+  /// Keeps [body] above the bottom inset. Off for a dashboard tab, whose
+  /// content scrolls behind the frosted nav bar and the floating ride card: a
+  /// [scrollable] body then ends with that inset, any other pads its own list
+  /// (`context.bottomInset`).
   final bool safeBottom;
 
   /// Draws [body] behind [bottomNavigationBar] (frosted floating nav).
@@ -78,16 +80,32 @@ class AppScaffold extends StatelessWidget {
     if (centered) content = Center(child: content);
     if (scrollable) {
       final child = content;
+      // Room for the last field to scroll clear of the keyboard; a
+      // [bottomAction] already keeps the body above it. Never null: that would
+      // rebuild the form and drop its focus. Read here, not in the
+      // LayoutBuilder: the Scaffold hides the keyboard inset from its body.
+      final keyboardPadding = bottomAction == null && context.isKeyboardOpen
+          ? const EdgeInsets.only(bottom: AppSpacing.keyboardGap)
+          : EdgeInsets.zero;
       content = LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: centered
-              ? ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: child,
-                )
-              : child,
-        ),
+        builder: (context, constraints) {
+          // Read here: with [extendBody] it includes the bottom nav's height.
+          final inset = EdgeInsets.only(
+            bottom: safeBottom ? AppSpacing.none : context.bottomInset,
+          );
+          return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: keyboardPadding + inset,
+            child: centered
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.deflate(inset).maxHeight,
+                    ),
+                    child: child,
+                  )
+                : child,
+          );
+        },
       );
     }
     Widget safeBody = SafeArea(

@@ -117,7 +117,7 @@ class _CountryCodePrefix extends StatelessWidget {
     );
     final content = Padding(
       padding: const EdgeInsetsDirectional.only(
-        start: AppSpacing.lg,
+        start: AppSpacing.inputHorizontal,
         end: AppSpacing.sm,
       ),
       child: Row(

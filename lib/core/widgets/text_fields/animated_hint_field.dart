@@ -27,7 +27,6 @@ class AnimatedHintField extends StatelessWidget {
     this.onFieldSubmitted,
     this.keyboardType,
     this.textInputAction,
-    this.contentPadding,
     super.key,
   });
 
@@ -47,7 +46,6 @@ class AnimatedHintField extends StatelessWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
-  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +73,6 @@ class AnimatedHintField extends StatelessWidget {
       onFieldSubmitted: onFieldSubmitted,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
-      contentPadding: contentPadding,
       hint: cycler,
     );
     if (!readOnly) return field;

@@ -34,7 +34,7 @@ final class ChatNotificationRoute extends NotificationRoute {
   bool get push => true;
 }
 
-/// A ride push: the Upcoming Rides tab, where the ride (or the offer) is
+/// A ride push: History → Upcoming, where the ride (or the offer) is
 /// listed. The list itself is refreshed by the push
 /// (`RideUpdatesRepository`), so it shows the change.
 final class RidesNotificationRoute extends NotificationRoute {

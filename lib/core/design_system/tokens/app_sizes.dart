@@ -55,17 +55,15 @@ abstract final class AppSizes {
   static const double menuChevronBox = 28;
 
   // ── Components (M3 defaults) ──
-  static const double buttonHeight = 40;
+  /// The one button height used app-wide (`AppButton` + Material buttons).
+  static const double buttonHeight = 52;
 
-  /// Default `AppButton` height (design).
-  static const double buttonHeightLg = 72;
-
-  /// Social sign-in buttons (Continue with email / Apple / Google).
-  static const double socialButtonHeight = 52;
+  /// Round action slot in the chat composer (attach / send).
+  static const double composerAction = 40;
   static const double inputHeight = 52; // design: text fields
 
-  /// One line of field text (`AppTextStyles.input`: 14 px, line height 100%).
-  static const double inputTextLine = 14;
+  /// One line of field text (`AppTextStyles.input`: 14 px text on a 20 px line).
+  static const double inputTextLine = 20;
 
   /// Leading / trailing icon inside a text field.
   static const double fieldIcon = iconSm;
@@ -203,6 +201,12 @@ abstract final class AppSizes {
   /// Logo inside the loading overlay's ring.
   static const double loadingOverlayLogo = 56;
 
+  // ── Carousel ──
+
+  /// Width of a carousel page, as a fraction of the carousel: the rest shows
+  /// the edge of the next card.
+  static const double carouselPageFraction = 0.9;
+
   // ── Borders ──
   static const double borderHairline = 0.5;
   static const double borderThin = 1;
@@ -222,7 +226,7 @@ abstract final class AppSizes {
   /// frosted strip behind [AppBottomNavBar].
   static const double backdropBlur = 6;
 
-  /// `AppDetailRow` value: the widest it gets, as a fraction of the row;
-  /// the label takes the rest.
-  static const double detailRowValueMaxFraction = 0.4;
+  /// `AppDetailRow` value: the share of the row it can always use, even
+  /// beside a long label. Beside a short label it gets all the free space.
+  static const double detailRowValueMinFraction = 0.4;
 }

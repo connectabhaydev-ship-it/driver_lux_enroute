@@ -5,7 +5,8 @@ import '../../../rides/domain/entities/ride_page.dart';
 import '../../../rides/domain/use_cases/rides_use_case.dart';
 import '../../../rides/presentation/bloc/ride_list/ride_list_cubit.dart';
 
-/// One History tab's rides ([tab]: ongoing, completed or cancelled), paged
+/// One History tab's rides ([tab]: completed or cancelled; Upcoming has its
+/// own `UpcomingRidesCubit`), paged
 /// and cached by [RideListCubit]. Each tab caches under its own [id].
 class HistoryRidesCubit extends RideListCubit {
   HistoryRidesCubit({required this.tab, required RidesUseCase ridesUseCase})

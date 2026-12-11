@@ -10,7 +10,8 @@ enum AppButtonVariant {
   /// Black pill, white label: main action ("Login", "Share Ride").
   primary,
 
-  /// Red pill, white label: destructive action ("Cancel Ride").
+  /// Red pill, white label: a confirmation step's main button ("Yes, Cancel").
+  /// On a screen, cancel and reject are a red `AppTextLink` instead.
   destructive,
 
   /// Light-gray pill with a thin border and dark label: alternative
@@ -21,12 +22,12 @@ enum AppButtonVariant {
   success,
 }
 
-/// The app's button. Pill-shaped, 72 dp tall by default, full width by default, with
-/// press feedback from [PressableContainer].
+/// The app's button. Pill-shaped, always [AppSizes.buttonHeight] (52) tall,
+/// full width by default, with press feedback from [PressableContainer].
 ///
 /// ```dart
 /// AppButton.primary(label: l10n.kLogin, onPressed: _login, isLoading: state.apiStatus.isLoading);
-/// AppButton.destructive(label: l10n.kCancelRide, onPressed: _cancel);
+/// AppButton.destructive(label: l10n.kYesCancel, onPressed: _cancel);
 /// AppButton.secondary(label: l10n.kContinueWithGoogle, icon: Assets.svgs.google.svg(), onPressed: _google);
 /// // Side by side:
 /// Row(children: [Expanded(child: AppButton.secondary(..., expand: false)), AppSpacing.hGapMd, Expanded(...)]);
@@ -43,7 +44,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
-    this.height = AppSizes.buttonHeightLg,
     super.key,
   });
 
@@ -53,7 +53,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
-    this.height = AppSizes.buttonHeightLg,
     super.key,
   }) : variant = AppButtonVariant.primary;
 
@@ -63,7 +62,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
-    this.height = AppSizes.buttonHeightLg,
     super.key,
   }) : variant = AppButtonVariant.destructive;
 
@@ -73,7 +71,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
-    this.height = AppSizes.buttonHeightLg,
     super.key,
   }) : variant = AppButtonVariant.secondary;
 
@@ -83,7 +80,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
-    this.height = AppSizes.buttonHeightLg,
     super.key,
   }) : variant = AppButtonVariant.success;
 
@@ -98,10 +94,6 @@ class AppButton extends StatelessWidget {
   /// Full width when true; otherwise as wide as its content (wrap in
   /// `Expanded` to share a row).
   final bool expand;
-
-  /// Defaults to [AppSizes.buttonHeightLg]; social buttons pass
-  /// [AppSizes.socialButtonHeight].
-  final double height;
 
   bool get _enabled => onPressed != null;
 
@@ -155,7 +147,7 @@ class AppButton extends StatelessWidget {
     );
 
     final button = Container(
-      height: height,
+      height: AppSizes.buttonHeight,
       width: expand ? double.infinity : null,
       padding: AppSpacing.hLg,
       alignment: Alignment.center,

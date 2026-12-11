@@ -77,6 +77,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.text.bodySmall?.copyWith(
+                        // Ellipsis clips to the line: 100% would crop the glyphs.
+                        height: AppTextStyles.captionMediumLineHeight,
                         color: context.colors.onSurface,
                       ),
                     ),

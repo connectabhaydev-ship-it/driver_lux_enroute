@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:meta/meta.dart';
 
 import 'app_fonts.dart';
+import 'app_sizes.dart';
 
 /// Typography from the stylesheet (Poppins).
 ///
@@ -10,13 +11,16 @@ import 'app_fonts.dart';
 ///
 /// | Stylesheet  | Size / weight | Theme role (`context.text.…`)          |
 /// |-------------|---------------|----------------------------------------|
-/// | Heading 1   | 32 / 500      | `headlineLarge`                        |
-/// | Heading 2   | 24 / 600      | `headlineSmall`                        |
-/// | Large Text  | 18 / 500      | `titleLarge`, `titleMedium`            |
+/// | Heading 1   | 28 / 500      | `headlineLarge`                        |
+/// | Heading 2   | 20 / 600      | `headlineSmall`                        |
+/// | Large Text  | 16 / 500      | `titleLarge`, `titleMedium`            |
 /// | Body        | 14 / 400      | `bodyLarge`, `bodyMedium`              |
 /// | Small Text  | 14 / 500      | `labelLarge` (buttons, labels, tabs)   |
 /// | Caption     | 12 / 400      | `bodySmall` (rich-text links)          |
 /// | Caption Med | 12 / 500      | `labelMedium` (trip card date, status, link) |
+///
+/// Sizes above Body are one step below the stylesheet (developer request,
+/// 2026-12-11): 32 → 28, 24 → 20, 18 → 16, button 16 → 14.
 ///
 /// Letter spacing is 0 except Caption (the stylesheet specifies none; Material's defaults
 /// would add tracking). Line height uses Poppins' own metrics.
@@ -27,6 +31,10 @@ abstract final class AppTextStyles {
   /// Line height 100% (design "line-height: 100%"), for `copyWith(height: …)`.
   static const double solidLineHeight = 1;
 
+  /// Field text line height 20px at 14px. Poppins glyphs need 1.4; a tighter
+  /// line is cropped wherever it is clipped (ellipsis, scrolling, rotating hint).
+  static const double inputLineHeight = AppSizes.inputTextLine / 14;
+
   /// Caption line height 18px at 12px (design "line-height: 18px").
   static const double captionRelaxedLineHeight = 18 / 12;
 
@@ -35,21 +43,21 @@ abstract final class AppTextStyles {
 
   static const TextStyle heading1 = TextStyle(
     fontFamily: AppFonts.primary,
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: AppFonts.medium,
     letterSpacing: 0,
   );
 
   static const TextStyle heading2 = TextStyle(
     fontFamily: AppFonts.primary,
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: AppFonts.semiBold,
     letterSpacing: 0,
   );
 
   static const TextStyle largeText = TextStyle(
     fontFamily: AppFonts.primary,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: AppFonts.medium,
     letterSpacing: 0,
   );
@@ -68,25 +76,25 @@ abstract final class AppTextStyles {
     letterSpacing: 0,
   );
 
-  /// Text field value and hint (design: 14 / 500, line height 100%,
-  /// letter spacing 0, leading trim to cap height). The even leading
-  /// distribution keeps the glyphs centred in the 100% line box, matching
-  /// the design's cap-height trim.
+  /// Text field value and hint (design: 14 / 500, letter spacing 0, leading
+  /// trim to cap height). The line is 20px, not the design's 100%, so glyphs
+  /// are never cropped; [AppSpacing.input] keeps the field at 52. The even
+  /// leading distribution keeps the glyphs centred in the line box.
   static const TextStyle input = TextStyle(
     fontFamily: AppFonts.primary,
     fontSize: 14,
     fontWeight: AppFonts.medium,
-    height: solidLineHeight,
+    height: inputLineHeight,
     leadingDistribution: TextLeadingDistribution.even,
     letterSpacing: 0,
   );
 
-  /// Button label (design: 16 / 500, line height 38px).
+  /// Button label (14 / 500, line height 38px).
   static const TextStyle button = TextStyle(
     fontFamily: AppFonts.primary,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: AppFonts.medium,
-    height: 38 / 16,
+    height: 38 / 14,
     letterSpacing: 0,
   );
 

@@ -13,18 +13,8 @@ class RidesUseCase {
 
   final RidesRepository _repository;
 
-  /// A page of upcoming rides from [offset]: `time=future` (scheduled and
-  /// active rides plus open dispatch offers), soonest pickup first.
-  Future<Either<Exception, RidePage>> getUpcoming({int offset = 0}) =>
-      _repository.getRides(
-        time: BookingTimeFilter.future,
-        sortBy: BookingSortBy.scheduledDate,
-        sortOrder: SortOrder.asc,
-        offset: offset,
-        limit: AppConstants.defaultPageSize,
-      );
-
   /// A page of the driver's rides on [tab] of History from [offset].
+  /// Upcoming holds scheduled and active rides plus open dispatch offers.
   Future<Either<Exception, RidePage>> getHistory(
     TripHistoryTab tab, {
     int offset = 0,

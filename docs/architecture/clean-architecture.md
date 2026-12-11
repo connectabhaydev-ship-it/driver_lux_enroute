@@ -118,6 +118,7 @@ Enforced by `test/architecture/offline_first_test.dart`. Network images use Flut
 
 - Each feature exposes its routes (`AuthRoutes.routes`, plus `AuthRoutes.public` for the signed-out set). `core/services/navigation_service/router.dart` composes them.
 - Redirects follow the session: `refreshListenable: BaseAuthService.authState` plus `authRedirect()`. Signed out → only public routes (else Welcome); signed in → never public routes (else Home). `/splash` forwards at once, since the native splash covers start-up and the session is restored before `runApp`.
+- An unknown location shows `PageNotFoundScreen` (`errorBuilder`), signed in or out: `sessionRedirect` skips it.
 - Screens never navigate after login or logout themselves: starting or clearing the session moves the app.
 - Route arguments are `@immutable` classes in the feature (`presentation/args/`), passed as `extra`.
 
@@ -154,11 +155,13 @@ Outlines and dividers have no stylesheet colour. They are black with `AppOpacity
 
 | Stylesheet | Size / weight | Use (`context.text.…`) |
 |---|---|---|
-| Heading 1 | 32 / 500 | `headlineLarge` |
-| Heading 2 | 24 / 600 | `headlineSmall` (also dialog titles) |
-| Large Text | 18 / 500 | `titleLarge`, `titleMedium` (app bar titles) |
+| Heading 1 | 28 / 500 | `headlineLarge` |
+| Heading 2 | 20 / 600 | `headlineSmall` (also dialog titles) |
+| Large Text | 16 / 500 | `titleLarge`, `titleMedium` (app bar titles) |
 | Body | 14 / 400 | `bodyMedium`, `bodyLarge` (text fields) |
-| Small Text | 14 / 500 | `labelLarge` (buttons, tabs, field labels) |
+| Small Text | 14 / 500 | `labelLarge` (Material buttons, tabs, field labels) |
+
+Sizes above Body are one step below the stylesheet (see `decisions.md`, 2026-12-11). `AppButton` labels: `AppTextStyles.button`, 14 / 500.
 
 Roles the stylesheet doesn't define (`display*`, `bodySmall`, `labelSmall` …) keep Material sizes in Poppins. Letter spacing is 0.
 
@@ -286,7 +289,7 @@ The screen owns and disposes the `controller` / `focusNode` and passes them in. 
 
 ## Checkbox — `AppCheckbox`
 
-`AppCheckbox(value:, onChanged:, label:)`: a 24 dp rounded square. Off: light outline. On: filled black with a white check mark (`assets/svgs/check.svg`). The whole row is tappable with a 48 dp minimum; `onChanged: null` disables it. The value lives in a bloc/cubit. Screen readers get the checked state and label.
+`AppCheckbox(value:, onChanged:, label:)`: a 24 dp rounded square. Off: light outline. On: filled black with a white check mark (`assets/svgs/check.svg`). The whole row is tappable and only as tall as its content (no 48 dp slack, so screens set the gaps); `onChanged: null` disables it. The value lives in a bloc/cubit. Screen readers get the checked state and label.
 
 ## Round buttons and dialogs
 
@@ -295,7 +298,7 @@ The screen owns and disposes the `controller` / `focusNode` and passes them in. 
 
 ## Buttons — `AppButton`
 
-All app buttons use `AppButton` (`core/widgets/buttons/app_button.dart`): a pill-shaped button, 72 dp tall by default (social sign-in buttons use `AppSizes.socialButtonHeight`, 42), full width by default, labelled in Large Text (18/500), with press feedback from `PressableContainer`.
+All app buttons use `AppButton` (`core/widgets/buttons/app_button.dart`): a pill-shaped button, 52 dp tall everywhere (`AppSizes.buttonHeight`, no per-button override; Material button themes use the same height), full width by default, labelled in `AppTextStyles.button` (14/500), with press feedback from `PressableContainer`.
 
 | Variant | Look | Use |
 |---|---|---|

@@ -16,7 +16,8 @@ import '../../domain/repositories/rides_repository.dart';
 ///   the push. A ride the driver can't see any more is a removal.
 /// - A removal (`rideCancelledToDriver`, `rideCancelledToAdmin`) → no call.
 ///
-/// Nothing listening: no call; the list reloads when it opens.
+/// No list listening: it reloads when it opens ([takeMissed]). A new offer is
+/// still fetched for [offerUpdates], at once or when something listens to it.
 class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
   RideUpdatesRepositoryImpl(this._rides, BaseNotificationService pushes) {
     _pushSub = pushes.pushes.listen(_onPush);
@@ -26,6 +27,11 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
   late final StreamSubscription<PushNotificationModel> _pushSub;
   final StreamController<RideUpdate> _updates =
       StreamController<RideUpdate>.broadcast();
+  late final StreamController<RideUpdate> _offerUpdates =
+      StreamController<RideUpdate>.broadcast(onListen: _fetchMissedOffers);
+
+  /// Offers pushed while nothing listened to [offerUpdates].
+  final Set<String> _missedOffers = {};
 
   /// The running fetch per ride id.
   final Set<String> _running = {};
@@ -40,6 +46,9 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
   Stream<RideUpdate> get updates => _updates.stream;
 
   @override
+  Stream<RideUpdate> get offerUpdates => _offerUpdates.stream;
+
+  @override
   bool takeMissed() {
     final missed = _missed;
     _missed = false;
@@ -49,14 +58,31 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
   void _onPush(PushNotificationModel push) {
     final rideId = push.bookingId;
     if (rideId == null || !push.type.isRideUpdate) return;
-    if (!_updates.hasListener) {
-      _missed = true;
-      return;
-    }
+    final listOpen = _updates.hasListener;
+    if (!listOpen) _missed = true;
     if (RideRemovalReason.fromPush(push.type) case final reason?) {
-      _publish(RideRemoved(rideId, reason));
+      _missedOffers.remove(rideId);
+      publish(RideRemoved(rideId, reason));
       return;
     }
+    if (!listOpen) {
+      if (push.type != PushNotificationType.driverAssigned) return;
+      if (!_offerUpdates.hasListener) {
+        _missedOffers.add(rideId);
+        return;
+      }
+    }
+    recheck(rideId);
+  }
+
+  void _fetchMissedOffers() {
+    final ids = [..._missedOffers];
+    _missedOffers.clear();
+    ids.forEach(recheck);
+  }
+
+  @override
+  void recheck(String rideId) {
     // A fetch already running may predate this change: fetch once more after.
     if (!_running.add(rideId)) {
       _stale.add(rideId);
@@ -71,7 +97,7 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
     result.fold(
       (e) =>
           AppLogger.warning('Ride $rideId refresh failed', tag: _tag, error: e),
-      (ride) => _publish(
+      (ride) => publish(
         ride == null
             ? RideRemoved(rideId, RideRemovalReason.unavailable)
             : RideChanged(ride),
@@ -82,13 +108,16 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
     }
   }
 
-  void _publish(RideUpdate update) {
+  @override
+  void publish(RideUpdate update) {
     if (!_updates.isClosed) _updates.add(update);
+    if (!_offerUpdates.isClosed) _offerUpdates.add(update);
   }
 
-  /// Stops listening and closes [updates] (GetIt calls it on reset).
+  /// Stops listening and closes both streams (GetIt calls it on reset).
   Future<void> dispose() async {
     await _pushSub.cancel();
     await _updates.close();
+    await _offerUpdates.close();
   }
 }

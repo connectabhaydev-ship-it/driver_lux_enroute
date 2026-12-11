@@ -80,6 +80,11 @@ class OtpField extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
           ),
           onTapOutside: (_) => context.unfocus(),
+          // The boxes clear the keyboard, not just the hidden cursor line.
+          scrollPadding: const EdgeInsets.only(
+            top: AppSpacing.mlg,
+            bottom: AppSizes.otpBoxHeight + AppSpacing.keyboardGap,
+          ),
           // Keep the caret at the end so a tap never inserts mid-code.
           onTap: () => controller.selection = TextSelection.collapsed(
             offset: controller.text.length,

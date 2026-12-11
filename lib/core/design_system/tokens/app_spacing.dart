@@ -43,6 +43,12 @@ abstract final class AppSpacing {
   /// Space between sections of a screen.
   static const double section = lg;
 
+  /// Least space kept between a focused field and the keyboard (min 50).
+  static const double keyboardGap = huge;
+
+  /// Start/end inset of a text field's content, icons and prefixes.
+  static const double inputHorizontal = md;
+
   // ── EdgeInsets: all sides ──
   static const EdgeInsets allXs = EdgeInsets.all(xs);
   static const EdgeInsets allSm = EdgeInsets.all(sm);
@@ -98,17 +104,11 @@ abstract final class AppSpacing {
     sm,
   );
 
-  /// Text field content: 24 start/end; top/bottom fill the field to exactly
-  /// [AppSizes.inputHeight] (52) around one line of text.
+  /// Text field content: [inputHorizontal] start/end; top/bottom fill the
+  /// field to exactly [AppSizes.inputHeight] (52) around one line of text.
   static const EdgeInsets input = EdgeInsets.symmetric(
-    horizontal: lg,
+    horizontal: inputHorizontal,
     vertical: (AppSizes.inputHeight - AppSizes.inputTextLine) / 2,
-  );
-
-  /// Tall field padding: same height as a pill [AppTile] (Home drop-off field).
-  static const EdgeInsets inputLg = EdgeInsets.symmetric(
-    horizontal: lg,
-    vertical: (AppSizes.listTileHeightLg - AppSizes.inputTextLine) / 2,
   );
 
   /// Chat text bubble: 16 start/end, 12 top/bottom (design: Chat).

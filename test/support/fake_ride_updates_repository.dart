@@ -15,6 +15,18 @@ class FakeRideUpdatesRepository implements RideUpdatesRepository {
 
   void add(RideUpdate update) => _updates.add(update);
 
+  /// Ids passed to [recheck].
+  final List<String> rechecked = [];
+
+  @override
+  Stream<RideUpdate> get offerUpdates => _updates.stream;
+
+  @override
+  void publish(RideUpdate update) => add(update);
+
+  @override
+  void recheck(String rideId) => rechecked.add(rideId);
+
   @override
   Stream<RideUpdate> get updates => _updates.stream;
 

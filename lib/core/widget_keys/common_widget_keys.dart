@@ -26,7 +26,7 @@ abstract final class CommonWidgetKeys {
   static const closeButton = ValueKey<String>('common_shared_closeButton');
 
   // ── Screen: Map focus button | lib/core/widgets/maps/map_focus_button.dart
-  /// Centre the map on my location (default) | MapFocusButton | tap | added 2026-12-03
+  /// Centre the map on my location, or on the whole trip (Active Ride) | MapFocusButton | tap | added 2026-12-03
   static const mapFocusButton = ValueKey<String>('common_map_focusButton');
 
   // ── Screen: More menu | lib/core/widgets/dropdowns/app_more_menu.dart
@@ -86,10 +86,14 @@ abstract final class CommonWidgetKeys {
   static ValueKey<String> bottomNavTab(String id) =>
       ValueKey<String>('common_bottomNav_tab_$id');
 
+  // removed 2026-12-11: common_bottomNav_tab_rides (Upcoming Rides moved into History)
+
   // ── Screen: Segmented control | lib/core/widgets/segmented/app_segmented_control.dart
   /// One option ("Upcoming", "Past", "Pickup / Drop Off") by its id | AppSegmentedControl | tap
   static ValueKey<String> segment(String id) =>
       ValueKey<String>('common_segmentedControl_option_$id');
+
+  // removed 2026-12-11: common_segmentedControl_option_ongoing (History's Ongoing tab is now common_segmentedControl_option_upcoming)
 
   // ── Screen: Resend code timer | lib/core/widgets/otp_fields/resend_code_timer.dart
   /// Countdown text ("Resend code in 00:30") | Text | read
@@ -195,4 +199,13 @@ abstract final class CommonWidgetKeys {
   /// Star by its number (1–5) | PressableContainer | tap | added 2026-12-09
   static ValueKey<String> ratingStar(int star) =>
       ValueKey<String>('common_ratingBar_starButton_$star');
+
+  // ── Screen: Page not found | lib/core/widgets/page_not_found_screen.dart
+  /// Page not found root (unknown route) | AppScaffold | wait | added 2026-12-11
+  static const pageNotFoundPage = ValueKey<String>('common_pageNotFound_page');
+
+  /// "Go Back" / "Back to Home" | AppButton | tap | added 2026-12-11
+  static const pageNotFoundBackButton = ValueKey<String>(
+    'common_pageNotFound_backButton',
+  );
 }

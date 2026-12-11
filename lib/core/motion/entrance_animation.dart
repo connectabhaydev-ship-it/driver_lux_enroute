@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../design_system/tokens/app_motion.dart';
+import 'skeleton_switcher.dart';
 
 /// Fades [child] in while it rises slightly into place — the app's standard
 /// entrance for screen content, cards and list items.
@@ -15,7 +16,8 @@ import '../design_system/tokens/app_motion.dart';
 ///
 /// Uses only opacity and translation (GPU-cheap, no relayout) and plays once.
 /// Inside a scrolled or scrolling list it shows [child] at once, so items
-/// built by scrolling never fade in from blank.
+/// built by scrolling never fade in from blank. The same goes for content that
+/// replaces its skeleton (`SkeletonSwitcher`, `skeletonize`).
 /// With the system "reduce motion" setting on, [child] appears immediately.
 class EntranceAnimation extends StatefulWidget {
   const EntranceAnimation({
@@ -59,7 +61,9 @@ class _EntranceAnimationState extends State<EntranceAnimation>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (MediaQuery.disableAnimationsOf(context) || _builtByScroll()) {
+    if (MediaQuery.disableAnimationsOf(context) ||
+        SkeletonSwitcher.hasShownSkeleton(context) ||
+        _builtByScroll()) {
       _controller.value = 1;
     } else if (widget.delay == Duration.zero) {
       unawaited(_controller.forward());

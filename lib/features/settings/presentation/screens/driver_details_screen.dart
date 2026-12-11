@@ -212,7 +212,6 @@ class _DriverDetailsViewState extends State<_DriverDetailsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppSpacing.vGapLg,
               Center(
                 child: BlocBuilder<DriverDetailsCubit, DriverDetailsState>(
                   buildWhen: (a, b) =>

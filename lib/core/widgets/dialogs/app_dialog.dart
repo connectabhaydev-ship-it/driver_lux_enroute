@@ -297,6 +297,7 @@ class AppDialogFrame extends StatelessWidget {
   const AppDialogFrame({
     required this.title,
     required this.child,
+    this.footer,
     this.message,
     this.icon,
     this.onClose,
@@ -311,6 +312,10 @@ class AppDialogFrame extends StatelessWidget {
   /// Badge above the title (already styled). None when null.
   final Widget? icon;
   final Widget child;
+
+  /// Pinned under the scrolling content (e.g. buttons that must always be
+  /// in sight). None when null.
+  final Widget? footer;
 
   /// Close ✕ action; pops the dialog when null.
   final VoidCallback? onClose;
@@ -384,6 +389,15 @@ class AppDialogFrame extends StatelessWidget {
               ),
             ),
           ),
+          if (footer case final footer?)
+            footer.withPadding(
+              const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.none,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+            ),
         ],
       ),
     );

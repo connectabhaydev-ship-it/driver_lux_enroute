@@ -6,14 +6,14 @@ import '../../tokens/app_spacing.dart';
 import '../../tokens/app_text_styles.dart';
 
 /// Filled / elevated = primary (black) pill; outlined = primary border;
-/// text = primary label. All at least the 48 dp touch target.
+/// text = primary label. All [AppSizes.buttonHeight] tall.
 @immutable
 abstract final class CustomButtonTheme {
   const CustomButtonTheme._();
 
   static const Size _minimumSize = Size(
     AppSizes.minTouchTarget,
-    AppSizes.minTouchTarget,
+    AppSizes.buttonHeight,
   );
   static const EdgeInsets _padding = EdgeInsets.symmetric(
     horizontal: AppSpacing.lg,

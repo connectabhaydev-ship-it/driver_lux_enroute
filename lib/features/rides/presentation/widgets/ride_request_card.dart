@@ -7,6 +7,7 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/ride.dart';
+import 'ride_answer_buttons.dart';
 
 /// A ride request (open dispatch offer) in Upcoming Rides: route, pickup
 /// time, a "New request" badge and Reject / Accept. Tapping the card opens
@@ -30,7 +31,6 @@ class RideRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final busy = sending != null;
     return RideSummaryCard(
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,
@@ -41,30 +41,12 @@ class RideRequestCard extends StatelessWidget {
         label: l10n.kNewRideRequest,
         tone: AppTone.warning,
       ),
-      footer: Row(
-        children: [
-          Expanded(
-            child: AppButton.destructive(
-              key: RidesWidgetKeys.rejectButton(ride.id),
-              label: l10n.kReject,
-              height: AppSizes.buttonHeight,
-              expand: false,
-              isLoading: sending == DriverStatus.reject,
-              onPressed: busy ? null : onReject,
-            ),
-          ),
-          AppSpacing.hGapMd,
-          Expanded(
-            child: AppButton.success(
-              key: RidesWidgetKeys.acceptButton(ride.id),
-              label: l10n.kAccept,
-              height: AppSizes.buttonHeight,
-              expand: false,
-              isLoading: sending == DriverStatus.accept,
-              onPressed: busy ? null : onAccept,
-            ),
-          ),
-        ],
+      footer: RideAnswerButtons(
+        acceptKey: RidesWidgetKeys.acceptButton(ride.id),
+        rejectKey: RidesWidgetKeys.rejectButton(ride.id),
+        sending: sending,
+        onAccept: onAccept,
+        onReject: onReject,
       ),
     );
   }

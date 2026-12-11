@@ -7,6 +7,7 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/motion/motion.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/earnings_overview.dart';
@@ -147,19 +148,22 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
 
   /// The status's week chips in one horizontal row (like the customer
   /// app's time slots); placeholders until its weeks load.
-  Widget _weeks(EarningsOverview? overview) {
-    if (overview == null) {
-      return _WeekRow(
-        children: [
-          for (var i = 0; i < _placeholderWeeks; i++)
-            const AppChip(
-              label: AppStrings.emptyValue,
-              selected: false,
-              onTap: null,
-            ),
-        ],
-      ).skeletonize();
-    }
+  Widget _weeks(EarningsOverview? overview) => SkeletonSwitcher(
+    loading: overview == null,
+    skeleton: _WeekRow(
+      children: [
+        for (var i = 0; i < _placeholderWeeks; i++)
+          const AppChip(
+            label: AppStrings.emptyValue,
+            selected: false,
+            onTap: null,
+          ),
+      ],
+    ).skeletonize(),
+    child: overview == null ? const SizedBox.shrink() : _loadedWeeks(overview),
+  );
+
+  Widget _loadedWeeks(EarningsOverview overview) {
     if (overview.weeks.isEmpty) {
       return Text(
         context.l10n.kNoWeeks,

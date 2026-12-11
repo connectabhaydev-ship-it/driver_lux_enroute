@@ -3,6 +3,7 @@ import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:driver_lux_enroute/generated/assets.gen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,29 @@ void main() {
         reason: field.runtimeType.toString(),
       );
     }
+  });
+
+  testWidgets('no maxLength: stops at the default limit, no counter', (
+    tester,
+  ) async {
+    const limit = AppConstants.fieldMaxLength;
+    await _pump(tester, const CustomFormField());
+    await tester.enterText(find.byType(TextFormField), 'a' * (limit + 1));
+    await tester.pump();
+    expect(_editable(tester).controller.text.length, limit);
+    expect(find.text('$limit/$limit'), findsNothing);
+  });
+
+  testWidgets('explicit maxLength: stops there and shows its counter', (
+    tester,
+  ) async {
+    const limit = AppConstants.bookingNoteMaxLength;
+    await _pump(tester, const CustomFormField(maxLength: limit));
+    expect(find.text('0/$limit'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'a' * (limit + 1));
+    await tester.pump();
+    expect(_editable(tester).controller.text.length, limit);
+    expect(find.text('$limit/$limit'), findsOneWidget);
   });
 
   testWidgets('EmailField: label, hint, email keyboard, validation', (
@@ -147,4 +171,66 @@ void main() {
       const EdgeInsets.only(bottom: AppSpacing.sm),
     );
   });
+
+  testWidgets('FieldIcon is grey by default, tint: false keeps its colours', (
+    tester,
+  ) async {
+    Color? iconColor() =>
+        tester.widget<UniversalImage>(find.byType(UniversalImage)).color;
+    final path = Assets.svgs.lock.path;
+
+    for (final icon in [FieldIcon.leading(path), FieldIcon.trailing(path)]) {
+      await _pump(tester, icon);
+      final context = tester.element(find.byType(FieldIcon));
+      expect(iconColor(), Theme.of(context).colorScheme.onSurfaceVariant);
+    }
+
+    for (final icon in [
+      FieldIcon.leading(path, tint: false),
+      FieldIcon.trailing(path, tint: false),
+    ]) {
+      await _pump(tester, icon);
+      expect(iconColor(), isNull);
+    }
+  });
+
+  testWidgets(
+    'text and icons sit ${AppSpacing.inputHorizontal} from the edge',
+    (tester) async {
+      const inset = AppSpacing.inputHorizontal;
+      // Material insets plain text by the outline border's own gap as well.
+      final textInset = inset + const OutlineInputBorder().gapPadding;
+      final path = Assets.svgs.lock.path;
+      Rect field() => tester.getRect(find.byType(InputDecorator));
+
+      await _pump(tester, const CustomFormField());
+      final text = tester.getRect(find.byType(EditableText));
+      expect(text.left - field().left, textInset);
+      expect(field().right - text.right, textInset);
+
+      await _pump(
+        tester,
+        CustomFormField(prefixIcon: path, suffixIcon: FieldIcon.trailing(path)),
+      );
+      // The icon box; the glyph inside may be narrower.
+      final icons = find.descendant(
+        of: find.byType(FieldIcon),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SizedBox &&
+              w.width == AppSizes.fieldIcon &&
+              w.height == AppSizes.fieldIcon,
+        ),
+      );
+      expect(tester.getRect(icons.first).left - field().left, inset);
+      // The trailing icon is centred in Material's 48 dp minimum slot.
+      const slack =
+          AppSizes.minTouchTarget -
+          (AppSpacing.sm + AppSizes.fieldIcon + inset);
+      expect(
+        field().right - tester.getRect(icons.last).right,
+        inset + slack / 2,
+      );
+    },
+  );
 }

@@ -135,7 +135,6 @@
   "kPasswordChanged": "Your password has been changed.",
   "kHome": "Home",
   "kTripHistory": "Ride History",
-  "kUpcomingRides": "Upcoming Rides",
   "kEarnings": "Earnings",
   "kTotalEarnings": "Total Earnings",
   "kLatestTransactions": "Latest Transactions",
@@ -161,11 +160,9 @@
   "kNoTransactionsMessage": "Your completed rides and what you earned on them will appear here.",
   "kSettings": "Settings",
   "kHistory": "History",
-  "kOngoing": "Ongoing",
+  "kUpcoming": "Upcoming",
   "kNoUpcomingRides": "No upcoming rides",
   "kNoUpcomingRidesMessage": "Rides assigned to you will appear here.",
-  "kNoOngoingRides": "No ongoing rides",
-  "kNoOngoingRidesMessage": "A ride you're on right now will appear here.",
   "kNoCompletedRides": "No completed rides",
   "kNoCompletedRidesMessage": "Your completed rides will appear here.",
   "kNoCancelledRides": "No cancelled rides",
@@ -192,6 +189,9 @@
   "kRideWasCancelled": "This ride was cancelled",
   "kNoCancellationCharge": "No cancellation charge",
   "kBackToHome": "Back to Home",
+  "kPageNotFound": "Page not found",
+  "kPageNotFoundMessage": "This page doesn't exist or is no longer available.",
+  "kGoBack": "Go Back",
   "kBackToPastRides": "Back to past rides",
   "kViewReceipt": "View Receipt",
   "kAmountPaid": "Amount paid",
@@ -409,6 +409,7 @@
   "kSelectDrop": "Select Drop",
   "kAddressNotFound": "No address here. Move the pin a little.",
   "kMyLocation": "My location",
+  "kRecenterMap": "Re-center map",
   "kLocationPermissionMessage": "Allow location access so dispatch can send you nearby rides and your rider can see you on the way.",
   "kPreciseLocationMessage": "Turn on Precise Location so dispatch and your rider see exactly where you are.",
   "kNotificationPermissionMessage": "Turn on notifications so you don't miss ride offers and ride updates.",
@@ -454,6 +455,15 @@
   "kHoursOption": "{count, plural, =1{1 hour} other{{count} hours}}",
   "@kHoursOption": {
     "description": "Hourly ride: an hours option, e.g. \"3 hours\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kHourlyRideHours": "{count, plural, =1{Hourly · 1 hour} other{Hourly · {count} hours}}",
+  "@kHourlyRideHours": {
+    "description": "Floating ride card: booking type of an hourly ride with its booked hours.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -723,6 +733,10 @@
   "kNewRideRequest": "New request",
   "@kNewRideRequest": {
     "description": "Upcoming Rides: badge on a ride request the driver hasn't answered yet."
+  },
+  "kNewRideRequestTitle": "New Ride Request",
+  "@kNewRideRequestTitle": {
+    "description": "Ride offer dialog (shown over any screen): title."
   },
   "kRejectRide": "Reject Ride",
   "@kRejectRide": {

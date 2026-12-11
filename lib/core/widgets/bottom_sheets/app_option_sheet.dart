@@ -18,7 +18,8 @@ class AppOption<T> {
 }
 
 /// Modal sheet with a title and a short list of options; the selected one
-/// is bold. Returns the tapped value, or null when dismissed.
+/// is bold. A long list scrolls under the handle and title. Returns the
+/// tapped value, or null when dismissed.
 class AppOptionSheet<T> extends StatelessWidget {
   const AppOptionSheet({
     required this.title,
@@ -82,11 +83,11 @@ class AppOptionSheet<T> extends StatelessWidget {
                         ),
                       ).withPadding(AppSpacing.screen.add(AppSpacing.vMd)),
                     ),
+                  AppSpacing.vGapLg,
                 ],
               ),
             ),
           ),
-          AppSpacing.vGapLg,
         ],
       ),
     );

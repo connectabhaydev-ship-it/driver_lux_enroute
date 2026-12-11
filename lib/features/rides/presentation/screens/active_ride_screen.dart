@@ -9,7 +9,6 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
-import '../../../../core/services/location_service/base_location_service.dart';
 import '../../../../core/services/location_service/geo_point.dart';
 import '../../../../core/services/location_service/location_fix.dart';
 import '../../../../core/utils/url_launcher_utils.dart';
@@ -26,12 +25,12 @@ import '../bloc/ride_progress/ride_progress_cubit.dart';
 import '../bloc/ride_route/ride_route_cubit.dart';
 import '../bloc/ride_tracking/ride_tracking_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
+import '../widgets/cancel_ride_link.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_rider_header.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_watch.dart';
 import 'rate_rider_screen.dart';
-import 'upcoming_rides_screen.dart';
 
 /// Active Ride: full-bleed map (route, pins and the driver's position) with
 /// the ride in a sheet: title, rider (call), booking ID, booked on, pickup
@@ -52,7 +51,7 @@ class ActiveRideScreen extends StatelessWidget {
   final ValueChanged<RideAssignmentState>? onAnswer;
 
   static const String path = 'active';
-  static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
+  static const String routeName = '${RoutePaths.history}/$path';
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -150,7 +149,7 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
   /// Sheet height (fraction of its space); the buttons ride on top.
   final _sheetExtent = ValueNotifier<double>(AppSizes.draggableSheetInitial);
 
-  /// The map, so the focus button above the sheet can move its camera.
+  /// The map, so the re-center button above the sheet can move its camera.
   final _mapKey = GlobalKey<AppMapState>();
 
   @override
@@ -161,7 +160,6 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
 
   @override
   Widget build(BuildContext context) {
-    final tracking = context.read<RideTrackingCubit>();
     return Scaffold(
       key: RidesWidgetKeys.activePage,
       body: Stack(
@@ -172,7 +170,7 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
             child: LayoutBuilder(
               builder: (context, constraints) => Stack(
                 children: [
-                  // Back (left) and my-location (right) over the map, just
+                  // Back (left) and re-center (right) over the map, just
                   // above the sheet; they slide away when it opens fully.
                   ValueListenableBuilder<double>(
                     valueListenable: _sheetExtent,
@@ -186,15 +184,9 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         AppCircleButton.back(onTap: () => context.pop()),
-                        MapFocusButton(
-                          onTap: () => unawaited(
-                            _mapKey.currentState?.focusOn(
-                              () async =>
-                                  tracking.state.position ??
-                                  await getIt<BaseLocationService>()
-                                      .currentLocation(),
-                            ),
-                          ),
+                        MapFocusButton.recenter(
+                          onTap: () =>
+                              unawaited(_mapKey.currentState?.recenter()),
                         ),
                       ],
                     ),
@@ -333,7 +325,6 @@ class _RideSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppSpacing.vGapLg,
             Text(
               (ride.type ?? BookingType.pointToPoint).requestTitle(l10n),
               key: RidesWidgetKeys.activeTitleText,
@@ -379,10 +370,8 @@ class _RideSheet extends StatelessWidget {
             ),
             AppSpacing.vGapLg,
             const _StepButton(),
-            if (ride.tripStatus?.canCancel ?? false) ...[
-              AppSpacing.vGapMd,
-              const _CancelLink(),
-            ],
+            // No gap: the link's line height already spaces it.
+            if (ride.tripStatus?.canCancel ?? false) const _CancelLink(),
             AppSpacing.vGapLg,
           ],
         ),
@@ -537,7 +526,7 @@ class _StepButton extends StatelessWidget {
       );
 }
 
-/// "Cancel" (yellow link) gives the ride up after a confirm.
+/// "Cancel" (red link) gives the ride up after a confirm.
 class _CancelLink extends StatelessWidget {
   const _CancelLink();
 
@@ -549,17 +538,9 @@ class _CancelLink extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
-        selector: (state) => state.apiStatus.isLoading,
-        builder: (context, cancelling) => Center(
-          child: cancelling
-              ? const AppLoadingIndicator(size: AppLoadingSize.small)
-              : AppTextLink(
-                  key: RidesWidgetKeys.activeCancelLink,
-                  text: context.l10n.kCancel,
-                  onTap: () => _cancel(context),
-                ),
-        ),
-      );
+  Widget build(BuildContext context) => CancelRideLink(
+    linkKey: RidesWidgetKeys.activeCancelLink,
+    label: context.l10n.kCancel,
+    onTap: () => _cancel(context),
+  );
 }

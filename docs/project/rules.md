@@ -161,6 +161,12 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - A field's title is a separate `FieldTitle` widget placed by the screen above the field. Fields (`CustomFormField`, `EmailField`, `PasswordField`, `PhoneField`, `AppSelectField`) never carry their own title.
 - **No helper text under fields.** Don't add hint/rule lines below a field (e.g. "*Use at least 8 characters."), even if a design shows one; no `helperText` either. Requirements are reported by the field's validator error only.
 
+## Cancel and reject actions
+- Cancel, reject and decline are **low priority**: on a screen they are a red text link, never a filled or outlined button: `AppTextLink(color: colors.error, style: AppTextStyles.button)`, centred, **below** the primary button, with no gap between them (the link's line height spaces it). Giving up a ride uses `CancelRideLink`, which adds the spinner (Ride Details, Active Ride); Ride Request has its own Reject link.
+- The text is **always red** (`colors.error`), in dialogs too: `AppDialog`'s `cancelLabel` does this. Only a postpone action ("Update Later", accent tone) is yellow.
+- Exception: the confirmation step itself (`AppDialog`: "Yes, Cancel", "Yes, Reject") keeps its buttons.
+- Not decided yet: `RideAnswerButtons` (request card, ride offer dialog) still has a filled Reject beside Accept.
+
 ## Toasts
 - A user-triggered action that succeeds (send/resend code, reset password, save, submit …) shows `alertService.showSuccessMessage(...)` wherever it fits the UX. Failures show `showErrorMessage`.
 - Use the server's readable message when it has one (a string `data`, else `message`). When the API returns only "Success", use an ARB string.
@@ -168,7 +174,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 
 ## Loading indicators
 - Every spinner is `AppLoadingIndicator` (`core/widgets/app_loading_indicator.dart`): `small` / `medium` / `large`, `.page()` for a screen or section, `color:` on dark backgrounds. Don't build or use another loader (`CircularProgressIndicator` etc.). `test/architecture/single_loader_test.dart` enforces this.
-- **Component loading uses a skeleton shimmer, not a spinner.** While a card, list, tile, text, image or section loads its content, wrap the real widget in `.skeletonize(loading: …)` (`core/extensions/widget_extensions.dart`, Skeletonizer) and feed it placeholder data of the same shape, so the layout doesn't jump. Never put an `AppLoadingIndicator` in place of content.
+- **Component loading uses a skeleton shimmer, not a spinner.** While a card, list, tile, text, image or section loads its content, wrap the real widget in `.skeletonize(loading: …)` (`core/extensions/widget_extensions.dart`, Skeletonizer) and feed it placeholder data of the same shape, so the layout doesn't jump. When the skeleton is a separate widget (a placeholder list), swap with `SkeletonSwitcher` (`SkeletonSwitcher.sliver` in a `CustomScrollView`), never a bare `if (loading)`: that flashes. Never put an `AppLoadingIndicator` in place of content.
 - Spinners (`AppLoadingIndicator`) are only for actions (button submitting, pull to refresh, a blocking `AppLoadingOverlay`) and for a whole screen with no layout to mimic.
 
 ## Empty states

@@ -19,8 +19,10 @@ import 'package:driver_lux_enroute/features/chat/presentation/bloc/unread_chats/
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
+import 'package:driver_lux_enroute/features/history/presentation/bloc/stale_history_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_offer/ride_offer_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/settings/domain/entities/profile_update_result.dart';
 import 'package:driver_lux_enroute/features/settings/domain/entities/update_profile_param.dart';
@@ -203,6 +205,7 @@ Future<RecordingAuthRepository> setUpAuthScreens([
         earningsUseCase: EarningsUseCase(FakeEarningsRepository()),
       ),
     )
+    ..registerFactory(() => RideOfferCubit(rideUpdates: fakeRideUpdates()))
     ..registerFactory(
       () => UpcomingRidesCubit(
         ridesUseCase: RidesUseCase(FakeRidesRepository()),
@@ -214,6 +217,7 @@ Future<RecordingAuthRepository> setUpAuthScreens([
         ridesUseCase: RidesUseCase(FakeRidesRepository()),
       ),
     )
+    ..registerFactory(StaleHistoryCubit.new)
     ..registerFactoryParam<HistoryRidesCubit, TripHistoryTab, void>(
       (tab, _) => HistoryRidesCubit(
         tab: tab,

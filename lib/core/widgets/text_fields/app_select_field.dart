@@ -27,7 +27,6 @@ class AppSelectField extends StatelessWidget {
     this.validator,
     this.autovalidateMode,
     this.enabled = true,
-    this.contentPadding,
     super.key,
   });
 
@@ -45,10 +44,6 @@ class AppSelectField extends StatelessWidget {
   /// as a value is picked.
   final AutovalidateMode? autovalidateMode;
   final bool enabled;
-
-  /// Inner padding; `AppSpacing.inputLg` for a 72 dp field. Theme default
-  /// when null.
-  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +63,6 @@ class AppSelectField extends StatelessWidget {
               hintText: hintText,
               errorText: state.errorText,
               enabled: enabled,
-              contentPadding: contentPadding,
               prefixIcon: prefixIcon == null
                   ? null
                   : FieldIcon.leading(prefixIcon!),

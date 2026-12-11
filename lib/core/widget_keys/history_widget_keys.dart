@@ -16,18 +16,22 @@ abstract final class HistoryWidgetKeys {
   /// Page root | Scaffold | wait | added 2026-12-08
   static const page = ValueKey<String>('history_history_page');
 
-  /// Ongoing / Completed / Cancelled tabs | AppSegmentedControl | tap | added 2026-12-09
+  /// Upcoming / Completed / Cancelled tabs | AppSegmentedControl | tap | added 2026-12-09
   static const tabsSegmented = ValueKey<String>(
     'history_history_tabsSegmented',
   );
 
-  /// Ride list by tab (ongoing, completed, cancelled) | CustomScrollView | scroll | added 2026-12-09
+  /// Ride list by tab (completed, cancelled) | CustomScrollView | scroll | added 2026-12-09
   static ValueKey<String> scrollView(String tab) =>
       ValueKey<String>('history_history_scrollView_$tab');
 
-  /// No rides on a tab, by tab | AppEmptyState | read | added 2026-12-09
+  // removed 2026-12-11: history_history_scrollView_ongoing (Upcoming replaced Ongoing: rides_upcomingRides_scrollView)
+
+  /// No rides on a tab, by tab (completed, cancelled) | AppEmptyState | read | added 2026-12-09
   static ValueKey<String> emptyState(String tab) =>
       ValueKey<String>('history_history_emptyState_$tab');
+
+  // removed 2026-12-11: history_history_emptyState_ongoing (Upcoming replaced Ongoing: rides_upcomingRides_emptyState)
 
   /// Ride card by booking id | RideSummaryCard | read | added 2026-12-09
   static ValueKey<String> rideCard(String id) =>

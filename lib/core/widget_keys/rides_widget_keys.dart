@@ -12,9 +12,8 @@ abstract final class RidesWidgetKeys {
 
   // ══ Feature: Rides
 
-  // ── Screen: Upcoming Rides | lib/features/rides/presentation/screens/upcoming_rides_screen.dart
-  /// Page root | Scaffold | wait | added 2026-12-08
-  static const page = ValueKey<String>('rides_upcomingRides_page');
+  // ── Screen: Upcoming Rides | lib/features/rides/presentation/widgets/upcoming_rides_list.dart
+  // removed 2026-12-11: rides_upcomingRides_page (now History's Upcoming tab: history_history_page)
 
   /// Scrollable content | CustomScrollView | scroll | added 2026-12-09
   static const scrollView = ValueKey<String>('rides_upcomingRides_scrollView');
@@ -137,7 +136,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_fareTotalRow',
   );
 
-  /// Cancel Ride | AppButton | tap | added 2026-12-09
+  /// Cancel Ride | AppTextLink | tap | added 2026-12-09
   static const detailsCancelRideButton = ValueKey<String>(
     'rides_rideDetails_cancelRideButton',
   );
@@ -268,6 +267,39 @@ abstract final class RidesWidgetKeys {
   /// Cancel ride | AppTextLink | tap | added 2026-12-09
   static const activeCancelLink = ValueKey<String>(
     'rides_activeRide_cancelLink',
+  );
+
+  // ── Screen: Ride offer dialog | lib/features/rides/presentation/widgets/ride_offer_dialog.dart
+  /// Dialog root | RideOfferDialog | wait | added 2026-12-11
+  static const offerDialog = ValueKey<String>('rides_rideOffer_dialog');
+
+  /// Close | AppCircleButton | tap | added 2026-12-11
+  static const offerCloseButton = ValueKey<String>(
+    'rides_rideOffer_closeButton',
+  );
+
+  /// Pickup date and time | Text | read | added 2026-12-11
+  static const offerDateTimeText = ValueKey<String>(
+    'rides_rideOffer_dateTimeText',
+  );
+
+  /// Pickup and drop-off | RouteCard | read | added 2026-12-11
+  static const offerRouteBox = ValueKey<String>('rides_rideOffer_routeBox');
+
+  /// Your earning | AppDetailRow | read | added 2026-12-11
+  static const offerEarningRow = ValueKey<String>('rides_rideOffer_earningRow');
+
+  /// Vehicle, trip and fare | RideVehicleRow | read | added 2026-12-11
+  static const offerVehicleRow = ValueKey<String>('rides_rideOffer_vehicleRow');
+
+  /// Reject | AppButton | tap | added 2026-12-11
+  static const offerRejectButton = ValueKey<String>(
+    'rides_rideOffer_rejectButton',
+  );
+
+  /// Accept | AppButton | tap | added 2026-12-11
+  static const offerAcceptButton = ValueKey<String>(
+    'rides_rideOffer_acceptButton',
   );
 
   // ── Screen: Complete trip dialog | lib/features/rides/presentation/screens/active_ride_screen.dart

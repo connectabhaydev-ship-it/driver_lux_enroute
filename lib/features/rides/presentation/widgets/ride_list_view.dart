@@ -81,47 +81,40 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
                 a.rides != b.rides || a.isFirstLoad != b.isFirstLoad,
             builder: (context, state) {
               final rides = state.rides ?? const [];
-              // Centred in the space above the nav bar.
-              if (!state.isFirstLoad && rides.isEmpty) {
-                return SliverEmptyFill(
-                  bottom: context.bottomInset,
-                  child: widget.empty,
-                );
-              }
-              return SliverMainAxisGroup(
-                slivers: [
-                  if (state.isFirstLoad)
-                    _Skeleton(placeholder: placeholder)
-                  else
-                    SliverList.separated(
-                      itemCount: rides.length,
-                      separatorBuilder: (_, _) => AppSpacing.vGapMd,
-                      itemBuilder: (context, i) => EntranceAnimation(
-                        // Each page staggers from its own first card.
-                        delay: AppMotion.stagger(
-                          i % AppConstants.defaultPageSize,
+              return SkeletonSwitcher.sliver(
+                loading: state.isFirstLoad,
+                skeleton: _WithEndGap([_Skeleton(placeholder: placeholder)]),
+                // Centred in the space above the nav bar.
+                child: rides.isEmpty
+                    ? SliverEmptyFill(
+                        bottom: context.bottomInset,
+                        child: widget.empty,
+                      )
+                    : _WithEndGap([
+                        SliverList.separated(
+                          itemCount: rides.length,
+                          separatorBuilder: (_, _) => AppSpacing.vGapMd,
+                          itemBuilder: (context, i) => EntranceAnimation(
+                            // Each page staggers from its own first card.
+                            delay: AppMotion.stagger(
+                              i % AppConstants.defaultPageSize,
+                            ),
+                            child: widget.itemBuilder(context, rides[i]),
+                          ),
                         ),
-                        child: widget.itemBuilder(context, rides[i]),
-                      ),
-                    ),
-                  // The next page: a skeleton card while it loads.
-                  SliverToBoxAdapter(
-                    child: BlocSelector<C, RideListState, bool>(
-                      selector: (state) => state.loadingMore,
-                      builder: (_, loadingMore) => loadingMore
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [AppSpacing.vGapMd, placeholder],
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(child: AppSpacing.vGapMd),
-                  // Last card clears the nav bar / home indicator.
-                  SliverToBoxAdapter(
-                    child: SizedBox(height: context.bottomInset),
-                  ),
-                ],
+                        // The next page: a skeleton card while it loads.
+                        SliverToBoxAdapter(
+                          child: BlocSelector<C, RideListState, bool>(
+                            selector: (state) => state.loadingMore,
+                            builder: (_, loadingMore) => loadingMore
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [AppSpacing.vGapMd, placeholder],
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ]),
               );
             },
           ),
@@ -129,6 +122,22 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
       ).withPullToRefresh(onRefresh: () => context.read<C>().refresh()),
     );
   }
+}
+
+/// [slivers], then a gap so the last card clears the nav bar / home indicator.
+class _WithEndGap extends StatelessWidget {
+  const _WithEndGap(this.slivers);
+
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => SliverMainAxisGroup(
+    slivers: [
+      ...slivers,
+      const SliverToBoxAdapter(child: AppSpacing.vGapMd),
+      SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
+    ],
+  );
 }
 
 /// Placeholder cards while the first load runs.

@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show GoogleMap;
 // Already resolved through google_maps_flutter; only this fake needs it.
 // ignore: depend_on_referenced_packages
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
@@ -13,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// A map with no native view: records camera moves and marker updates.
 class _FakeMaps extends GoogleMapsFlutterPlatform {
   int cameraMoves = 0;
+  CameraUpdate? lastMove;
   final List<MarkerUpdates> markerUpdates = [];
   final List<PolylineUpdates> polylineUpdates = [];
   final Set<int> _created = {};
@@ -82,18 +85,23 @@ class _FakeMaps extends GoogleMapsFlutterPlatform {
 
   @override
   Future<void> animateCamera(CameraUpdate u, {required int mapId}) async =>
-      cameraMoves++;
+      _moved(u);
 
   @override
   Future<void> animateCameraWithConfiguration(
     CameraUpdate u,
     CameraUpdateAnimationConfiguration c, {
     required int mapId,
-  }) async => cameraMoves++;
+  }) async => _moved(u);
 
   @override
   Future<void> moveCamera(CameraUpdate u, {required int mapId}) async =>
-      cameraMoves++;
+      _moved(u);
+
+  void _moved(CameraUpdate update) {
+    cameraMoves++;
+    lastMove = update;
+  }
 
   @override
   void dispose({required int mapId}) {}
@@ -207,6 +215,85 @@ void main() {
     expect(maps.cameraMoves, fitted + 1);
   });
 
+  test('the camera fits the route, the pins and the driver', () {
+    const driver = GeoPoint(29.9, 75.9);
+    const onRoute = GeoPoint(30.02, 76.05);
+    const markers = [
+      AppMapMarker(point: _pickup, type: AppMapMarkerType.pickup),
+      AppMapMarker(point: _dropOff, type: AppMapMarkerType.dropOff),
+      AppMapMarker(point: driver, type: AppMapMarkerType.driver),
+    ];
+    expect(
+      AppMap.fitPoints(markers, const [_pickup, onRoute, _dropOff]),
+      containsAll(const [_pickup, _dropOff, driver, onRoute]),
+    );
+    expect(AppMap.fitPoints(markers, const []), [_pickup, _dropOff, driver]);
+  });
+
+  /// Shows [markers] and [route], re-centers and returns the camera move.
+  Future<CameraUpdate?> recenter(
+    WidgetTester tester,
+    List<AppMapMarker> markers, {
+    List<GeoPoint> route = const [],
+  }) async {
+    final key = GlobalKey<AppMapState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppLightTheme.theme,
+        home: Scaffold(
+          body: AppMap(key: key, markers: markers, route: route),
+        ),
+      ),
+    );
+    await tester.pump();
+    maps.lastMove = null;
+    await key.currentState!.recenter();
+    return maps.lastMove;
+  }
+
+  testWidgets('recenter shows the route and a car off it', (tester) async {
+    final move = await recenter(
+      tester,
+      const [
+        AppMapMarker(point: _pickup, type: AppMapMarkerType.pickup),
+        AppMapMarker(
+          point: GeoPoint(29.9, 75.9),
+          type: AppMapMarkerType.driver,
+          motion: AppMapMarkerMotion.follow,
+        ),
+      ],
+      route: const [_pickup, _dropOff],
+    );
+    expect(
+      (move! as CameraUpdateNewLatLngBounds).bounds,
+      LatLngBounds(
+        southwest: const LatLng(29.9, 75.9),
+        northeast: const LatLng(30.03, 76),
+      ),
+    );
+  });
+
+  testWidgets('recenter on one pin, or the car beside it, keeps street zoom', (
+    tester,
+  ) async {
+    const pin = AppMapMarker(point: _pickup, type: AppMapMarkerType.location);
+    const car = AppMapMarker(
+      point: GeoPoint(30.0101, 76),
+      type: AppMapMarkerType.driver,
+      motion: AppMapMarkerMotion.settle,
+    );
+    for (final markers in [
+      [pin],
+      [pin, car],
+    ]) {
+      final move = await recenter(tester, markers);
+      expect(
+        (move! as CameraUpdateNewLatLngZoom).zoom,
+        AppConstants.mapStreetZoom,
+      );
+    }
+  });
+
   testWidgets('glide frames repaint at about 10 FPS, not every vsync', (
     tester,
   ) async {
@@ -225,5 +312,69 @@ void main() {
         .where((u) => u.markersToChange.isNotEmpty)
         .length;
     expect(repaints, inInclusiveRange(3, 6));
+  });
+
+  // One instance: a new theme would animate and redraw the label chips.
+  final theme = AppLightTheme.theme;
+
+  Future<Set<Marker>> show(WidgetTester tester, AppMapMarker marker) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(body: AppMap(markers: [marker])),
+      ),
+    );
+    Set<Marker> markers() =>
+        tester.widget<GoogleMap>(find.byType(GoogleMap)).markers;
+    // A label chip is drawn as a real image (several steps), outside the
+    // fake clock.
+    final expected = marker.label == null ? 1 : 2;
+    for (var i = 0; i < 50 && markers().length < expected; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    return markers();
+  }
+
+  testWidgets('a moved pin and its label are new markers at the new point', (
+    tester,
+  ) async {
+    AppMapMarker pin(GeoPoint point) => AppMapMarker(
+      point: point,
+      type: AppMapMarkerType.pickup,
+      label: 'Pickup',
+    );
+    final before = await show(tester, pin(_pickup));
+    final same = await show(tester, pin(_pickup));
+    final after = await show(tester, pin(_dropOff));
+    Set<MarkerId> ids(Set<Marker> markers) => {
+      for (final m in markers) m.markerId,
+    };
+
+    expect(before, hasLength(2), reason: 'the pin and its label');
+    expect(ids(same), ids(before));
+    expect(after, hasLength(2));
+    expect(ids(after).intersection(ids(before)), isEmpty);
+    for (final m in after) {
+      expect(m.position, LatLng(_dropOff.latitude, _dropOff.longitude));
+    }
+  });
+
+  testWidgets('a moving car keeps its marker, also when it stops', (
+    tester,
+  ) async {
+    AppMapMarker car(GeoPoint point, AppMapMarkerMotion motion) => AppMapMarker(
+      point: point,
+      type: AppMapMarkerType.driver,
+      motion: motion,
+    );
+    final before = await show(tester, car(_pickup, AppMapMarkerMotion.follow));
+    final moved = await show(tester, car(_dropOff, AppMapMarkerMotion.follow));
+    final stopped = await show(tester, car(_pickup, AppMapMarkerMotion.settle));
+    expect(moved.single.markerId, before.single.markerId);
+    expect(stopped.single.markerId, before.single.markerId);
   });
 }

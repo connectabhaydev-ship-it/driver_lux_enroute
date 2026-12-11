@@ -13,7 +13,6 @@ import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/rate_rider/rate_rider_cubit.dart';
 import '../widgets/ride_rider_header.dart';
-import 'upcoming_rides_screen.dart';
 
 /// Rate Rider, after Complete Trip (Review design, reworded for the
 /// driver): "Your ride is complete!", booked on, stars, the rider and
@@ -26,7 +25,7 @@ class RateRiderScreen extends StatelessWidget {
   final Ride ride;
 
   static const String path = 'rate';
-  static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
+  static const String routeName = '${RoutePaths.history}/$path';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -70,7 +69,7 @@ class _RateRiderViewState extends State<_RateRiderView> {
         message.isEmpty ? context.l10n.kRatingSubmitted : message,
       );
     }
-    context.go(UpcomingRidesScreen.routeName);
+    context.go(RoutePaths.upcomingRides);
   }
 
   @override
@@ -113,7 +112,6 @@ class _RateRiderViewState extends State<_RateRiderView> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppSpacing.vGapSm,
             _CompleteCard(ride: widget.ride),
             if (rider != null) ...[
               AppSpacing.vGapLg,

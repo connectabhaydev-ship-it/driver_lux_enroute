@@ -33,9 +33,9 @@ void main() {
       expect(s?.color, AppColors.black);
     }
 
-    expectStyle(t.headlineLarge, 32, FontWeight.w500); // Heading 1
-    expectStyle(t.headlineSmall, 24, FontWeight.w600); // Heading 2
-    expectStyle(t.titleLarge, 18, FontWeight.w500); // Large Text
+    expectStyle(t.headlineLarge, 28, FontWeight.w500); // Heading 1
+    expectStyle(t.headlineSmall, 20, FontWeight.w600); // Heading 2
+    expectStyle(t.titleLarge, 16, FontWeight.w500); // Large Text
     expectStyle(t.bodyMedium, 14, FontWeight.w400); // Body
     expectStyle(t.bodyLarge, 14, FontWeight.w400); // Body (text fields)
     expectStyle(t.labelLarge, 14, FontWeight.w500); // Small Text (buttons)

@@ -1,4 +1,5 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
+import 'package:driver_lux_enroute/core/motion/motion.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +53,21 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('hint line fits the Poppins glyphs, field stays 52', (
+    tester,
+  ) async {
+    await pumpField(tester);
+    // Poppins ascent + descent = 1.4 em; a shorter line is cropped.
+    expect(
+      tester.getSize(find.byType(VerticalTextCycler)).height,
+      greaterThanOrEqualTo(AppTextStyles.input.fontSize! * 1.4),
+    );
+    expect(
+      tester.getSize(find.byType(InputDecorator)).height,
+      AppSizes.inputHeight,
+    );
+  });
 
   testWidgets('cycles while empty and unfocused', (tester) async {
     await pumpField(tester);

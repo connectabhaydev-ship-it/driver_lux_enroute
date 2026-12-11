@@ -1,6 +1,6 @@
 # Lux Enroute Driver App — Knowledge Base
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
 
@@ -38,8 +38,8 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
 | Splash | Done (signed out → Welcome; signed in → dashboard) |
 | Auth (Welcome, Login, Sign up, Verify code, Vehicle Details, Sign-up completed, Forgot / Reset password) | Done (Welcome background photo pending) |
-| Dashboard shell + floating bottom nav | Done (tab screens empty) |
-| Driver features | Upcoming rides, ride request, active ride (Enroute → Complete Trip) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending), live tracking on Active Ride (gliding car, shrinking route, one route call per leg) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
+| Dashboard shell + floating bottom nav + ride card | Done (History, Earnings, Settings) |
+| Driver features | Upcoming rides (in History), ride request, active ride (Enroute → Complete Trip) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending), live tracking on Active Ride (gliding car, shrinking route, one route call per leg) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
 | Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
 | Release signing (Android) | Pending — release still uses the debug key |

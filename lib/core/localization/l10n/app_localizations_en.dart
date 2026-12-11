@@ -360,9 +360,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kTripHistory => 'Ride History';
 
   @override
-  String get kUpcomingRides => 'Upcoming Rides';
-
-  @override
   String get kEarnings => 'Earnings';
 
   @override
@@ -417,7 +414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kHistory => 'History';
 
   @override
-  String get kOngoing => 'Ongoing';
+  String get kUpcoming => 'Upcoming';
 
   @override
   String get kNoUpcomingRides => 'No upcoming rides';
@@ -425,13 +422,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kNoUpcomingRidesMessage =>
       'Rides assigned to you will appear here.';
-
-  @override
-  String get kNoOngoingRides => 'No ongoing rides';
-
-  @override
-  String get kNoOngoingRidesMessage =>
-      'A ride you\'re on right now will appear here.';
 
   @override
   String get kNoCompletedRides => 'No completed rides';
@@ -513,6 +503,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kBackToHome => 'Back to Home';
+
+  @override
+  String get kPageNotFound => 'Page not found';
+
+  @override
+  String get kPageNotFoundMessage =>
+      'This page doesn\'t exist or is no longer available.';
+
+  @override
+  String get kGoBack => 'Go Back';
 
   @override
   String get kBackToPastRides => 'Back to past rides';
@@ -1000,6 +1000,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kMyLocation => 'My location';
 
   @override
+  String get kRecenterMap => 'Re-center map';
+
+  @override
   String get kLocationPermissionMessage =>
       'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.';
 
@@ -1042,6 +1045,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count hours',
       one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kHourlyRideHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hourly · $count hours',
+      one: 'Hourly · 1 hour',
     );
     return '$_temp0';
   }
@@ -1312,6 +1326,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kNewRideRequest => 'New request';
+
+  @override
+  String get kNewRideRequestTitle => 'New Ride Request';
 
   @override
   String get kRejectRide => 'Reject Ride';

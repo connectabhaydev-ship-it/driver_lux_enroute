@@ -33,6 +33,12 @@ class RideListState extends Equatable {
   /// More rides remain on the server.
   bool get hasMore => (rides?.length ?? 0) < totalCount;
 
+  /// The rides under way (on the way, arrived, on trip), soonest first.
+  List<Ride> get underway => [
+    for (final r in rides ?? const <Ride>[])
+      if (r.isInProgress) r,
+  ];
+
   bool get isBusy => apiStatus.isLoading || loadingMore;
 
   RideListState copyWith({

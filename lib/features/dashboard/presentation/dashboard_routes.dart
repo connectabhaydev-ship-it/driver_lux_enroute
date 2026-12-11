@@ -6,7 +6,7 @@ import '../../../core/services/navigation_service/router.dart';
 import '../../earnings/presentation/screens/earnings_screen.dart';
 import '../../history/presentation/screens/history_screen.dart';
 import '../../rides/presentation/rides_routes.dart';
-import '../../rides/presentation/screens/upcoming_rides_screen.dart';
+import '../../rides/presentation/widgets/ride_offer_gate.dart';
 import '../../settings/presentation/screens/settings_screen.dart';
 import '../../settings/presentation/settings_routes.dart';
 import 'screens/dashboard_shell.dart';
@@ -19,18 +19,17 @@ abstract final class DashboardRoutes {
 
   static final StatefulShellRoute shell = StatefulShellRoute.indexedStack(
     builder: (_, _, navigationShell) =>
-        DashboardShell(navigationShell: navigationShell),
+        RideOfferGate(child: DashboardShell(navigationShell: navigationShell)),
     branches: [
       _branch(
-        UpcomingRidesScreen.routeName,
-        const UpcomingRidesScreen(),
+        HistoryScreen.routeName,
+        (state) => HistoryScreen(tab: HistoryScreen.tabOf(state.uri)),
         routes: RidesRoutes.routes,
       ),
-      _branch(EarningsScreen.routeName, const EarningsScreen()),
-      _branch(HistoryScreen.routeName, const HistoryScreen()),
+      _branch(EarningsScreen.routeName, (_) => const EarningsScreen()),
       _branch(
         SettingsScreen.routeName,
-        const SettingsScreen(),
+        (_) => const SettingsScreen(),
         routes: SettingsRoutes.routes,
       ),
     ],
@@ -38,10 +37,12 @@ abstract final class DashboardRoutes {
 
   static StatefulShellBranch _branch(
     String path,
-    Widget screen, {
+    Widget Function(GoRouterState state) screen, {
     List<RouteBase> routes = const [],
   }) => StatefulShellBranch(
     observers: [FocusResetObserver()],
-    routes: [appRoute(path: path, builder: (_, _) => screen, routes: routes)],
+    routes: [
+      appRoute(path: path, builder: (_, state) => screen(state), routes: routes),
+    ],
   );
 }

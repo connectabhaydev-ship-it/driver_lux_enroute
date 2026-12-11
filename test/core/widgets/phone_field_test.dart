@@ -81,6 +81,16 @@ void main() {
     expect(find.text('+91'), findsOneWidget);
   });
 
+  testWidgets('country prefix starts at the field inset', (tester) async {
+    await _pump(tester, pickerEnabled: false);
+    final flag = find.text(CountryPhones.defaultCountry.flagEmoji);
+    expect(
+      tester.getRect(flag).left -
+          tester.getRect(find.byType(InputDecorator)).left,
+      AppSpacing.inputHorizontal,
+    );
+  });
+
   testWidgets('picker disabled (production): tap does nothing', (tester) async {
     await _pump(tester, pickerEnabled: false);
     await tester.tap(find.byKey(CommonWidgetKeys.phoneFieldCountryCodeButton));

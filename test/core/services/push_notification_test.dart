@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/services/notification_service/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,7 +173,7 @@ void main() {
       );
     });
 
-    test('ride pushes open Upcoming Rides; others open nothing', () {
+    test('ride pushes open History → Upcoming; others open nothing', () {
       for (final type in PushNotificationType.values) {
         if (type == PushNotificationType.newMessage) continue;
         final route = resolveNotificationRoute(
@@ -182,7 +181,7 @@ void main() {
         );
         if (type.isRideUpdate) {
           expect(route, isA<RidesNotificationRoute>(), reason: '$type');
-          expect(route!.location, RoutePaths.upcomingRides);
+          expect(route!.location, '/history?tab=upcoming');
           expect(route.push, isFalse);
         } else {
           expect(route, isNull, reason: '$type');

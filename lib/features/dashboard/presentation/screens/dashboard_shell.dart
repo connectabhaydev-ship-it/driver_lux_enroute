@@ -1,18 +1,29 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/services/services.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
+import '../../../history/presentation/bloc/stale_history_cubit.dart';
+import '../../../rides/domain/entities/ride.dart';
+import '../../../rides/presentation/bloc/ride_list/ride_list_cubit.dart';
+import '../../../rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
+import '../../../rides/presentation/widgets/active_ride_resumer.dart';
+import '../widgets/on_trip_cards.dart';
 
 /// Signed-in shell: hosts the tab pages ([navigationShell], kept alive by
-/// `StatefulShellRoute.indexedStack`) above the floating [AppBottomNavBar].
+/// `StatefulShellRoute.indexedStack`) above the floating [AppBottomNavBar],
+/// with the rides under way floating over every tab ([OnTripCards]). Holds the
+/// upcoming rides, so pushes, the resume of a ride and the card work whichever
+/// tab is open.
 class DashboardShell extends StatefulWidget {
   const DashboardShell({required this.navigationShell, super.key});
 
@@ -23,6 +34,10 @@ class DashboardShell extends StatefulWidget {
 }
 
 class _DashboardShellState extends State<DashboardShell> {
+  /// Height of the floating ride card (0 = none). Tabs get it on top of the nav
+  /// bar's inset, so their content scrolls clear of it.
+  final _cardHeight = ValueNotifier<double>(0);
+
   StatefulNavigationShell get navigationShell => widget.navigationShell;
 
   @override
@@ -32,6 +47,24 @@ class _DashboardShellState extends State<DashboardShell> {
     // the dialogs show over it.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_requestPermissions()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _cardHeight.dispose();
+    super.dispose();
+  }
+
+  void _onCardSize(Size size) {
+    if (mounted) _cardHeight.value = size.height;
+  }
+
+  /// A ride (not an unanswered offer) left the Upcoming list.
+  static bool _rideLeft(RideListState before, RideListState after) {
+    final left = {for (final r in after.rides ?? const <Ride>[]) r.id};
+    return (before.rides ?? const <Ride>[]).any(
+      (r) => !r.isRequest && !left.contains(r.id),
     );
   }
 
@@ -56,7 +89,25 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AppScaffold(
+    return MultiBlocProvider(
+      providers: [
+        // At once, not when first read: pushes must reach the list even when
+        // no tab shows it yet.
+        BlocProvider(
+          lazy: false,
+          create: (_) => getIt<UpcomingRidesCubit>()..load(),
+        ),
+        BlocProvider(create: (_) => getIt<StaleHistoryCubit>()),
+      ],
+      child: BlocListener<UpcomingRidesCubit, RideListState>(
+        listenWhen: _rideLeft,
+        listener: (context, _) => context.read<StaleHistoryCubit>().rideEnded(),
+        child: ActiveRideResumer(child: _scaffold(l10n)),
+      ),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l10n) => AppScaffold(
       key: DashboardWidgetKeys.page,
       padded: false,
       // Tabs own their top inset.
@@ -65,7 +116,7 @@ class _DashboardShellState extends State<DashboardShell> {
       // view pads by `context.bottomInset`.
       safeBottom: false,
       extendBody: true,
-      body: navigationShell,
+      body: _body(),
       bottomNavigationBar: AppBottomNavBar(
         leading: UniversalImage(
           path: Assets.images.luxLogo.path,
@@ -76,19 +127,14 @@ class _DashboardShellState extends State<DashboardShell> {
         // Order matches the branches in DashboardRoutes.
         items: [
           AppNavItem(
-            icon: Assets.svgs.bookRide,
-            label: l10n.kUpcomingRides,
-            id: 'rides',
+            icon: Assets.svgs.clock,
+            label: l10n.kHistory,
+            id: 'history',
           ),
           AppNavItem(
             icon: Assets.svgs.earnings,
             label: l10n.kEarnings,
             id: 'earnings',
-          ),
-          AppNavItem(
-            icon: Assets.svgs.clock,
-            label: l10n.kHistory,
-            id: 'history',
           ),
           AppNavItem(
             icon: Assets.svgs.settings,
@@ -98,5 +144,39 @@ class _DashboardShellState extends State<DashboardShell> {
         ],
       ),
     );
-  }
+
+  /// The tabs, and the ride card just above the nav bar (the body runs under
+  /// the bar, whose height is the bottom inset here).
+  Widget _body() => Builder(
+    builder: (context) {
+      final media = MediaQuery.of(context);
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _cardHeight,
+              builder: (_, height, child) => MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding.copyWith(
+                    bottom: media.padding.bottom + height,
+                  ),
+                ),
+                child: child!,
+              ),
+              child: navigationShell,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: media.padding.bottom,
+            child: MeasureSize(
+              onChange: _onCardSize,
+              child: const OnTripCards(),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }

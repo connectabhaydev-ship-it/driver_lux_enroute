@@ -34,7 +34,6 @@ class SocialSignInButtons extends StatelessWidget {
       label: compact ? l10n.kApple : l10n.kContinueWithApple,
       icon: UniversalImage(path: Assets.svgs.apple.path),
       expand: !compact,
-      height: AppSizes.socialButtonHeight,
       onPressed: () => _comingSoon(context),
     );
     final google = AppButton.secondary(
@@ -42,7 +41,6 @@ class SocialSignInButtons extends StatelessWidget {
       label: compact ? l10n.kGoogle : l10n.kContinueWithGoogle,
       icon: UniversalImage(path: Assets.svgs.google.path),
       expand: !compact,
-      height: AppSizes.socialButtonHeight,
       onPressed: () => _comingSoon(context),
     );
     return compact

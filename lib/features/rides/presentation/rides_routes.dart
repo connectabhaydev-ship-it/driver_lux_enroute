@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:meta/meta.dart';
 
+import '../../../core/constants/constants.dart';
 import '../../../core/services/navigation_service/router.dart';
 import '../../../injection_container.dart';
 import 'args/ride_args.dart';
@@ -8,9 +9,8 @@ import 'screens/active_ride_screen.dart';
 import 'screens/rate_rider_screen.dart';
 import 'screens/ride_details_screen.dart';
 import 'screens/ride_request_screen.dart';
-import 'screens/upcoming_rides_screen.dart';
 
-/// Rides sub-screens, nested under the Upcoming Rides tab. They open on the
+/// Rides sub-screens, nested under the History tab. They open on the
 /// root navigator so they cover the bottom nav; [RideArgs] is the `extra`.
 @immutable
 abstract final class RidesRoutes {
@@ -20,7 +20,7 @@ abstract final class RidesRoutes {
     appRoute(
       path: RideDetailsScreen.path,
       parentNavigatorKey: navigationService.navigatorStateKey,
-      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      redirect: requireExtra<RideArgs>(RoutePaths.upcomingRides),
       builder: (_, state) {
         final args = state.extra! as RideArgs;
         return RideDetailsScreen(
@@ -33,7 +33,7 @@ abstract final class RidesRoutes {
     appRoute(
       path: RideRequestScreen.path,
       parentNavigatorKey: navigationService.navigatorStateKey,
-      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      redirect: requireExtra<RideArgs>(RoutePaths.upcomingRides),
       builder: (_, state) {
         final args = state.extra! as RideArgs;
         return RideRequestScreen(
@@ -46,7 +46,7 @@ abstract final class RidesRoutes {
     appRoute(
       path: ActiveRideScreen.path,
       parentNavigatorKey: navigationService.navigatorStateKey,
-      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      redirect: requireExtra<RideArgs>(RoutePaths.upcomingRides),
       builder: (_, state) {
         final args = state.extra! as RideArgs;
         return ActiveRideScreen(
@@ -59,7 +59,7 @@ abstract final class RidesRoutes {
     appRoute(
       path: RateRiderScreen.path,
       parentNavigatorKey: navigationService.navigatorStateKey,
-      redirect: requireExtra<RideArgs>(UpcomingRidesScreen.routeName),
+      redirect: requireExtra<RideArgs>(RoutePaths.upcomingRides),
       builder: (_, state) =>
           RateRiderScreen(ride: (state.extra! as RideArgs).ride),
     ),

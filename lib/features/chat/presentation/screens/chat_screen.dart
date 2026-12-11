@@ -7,6 +7,7 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/mixins/mixins.dart';
+import '../../../../core/motion/motion.dart';
 import '../../../../core/services/services.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
@@ -180,37 +181,48 @@ class _Messages extends StatelessWidget {
         a.messages != b.messages || a.loadingMore != b.loadingMore,
     builder: (context, state) {
       final messages = state.messages;
-      if (messages == null) return const _Skeleton();
-      if (messages.isEmpty) {
-        return const ChatEmptyState(key: ChatWidgetKeys.emptyState);
-      }
-      final rows = _rows(messages);
-      final cubit = context.read<ChatCubit>();
-      return ListView.builder(
-        key: ChatWidgetKeys.messageList,
-        controller: scrollController,
-        reverse: true,
-        padding: padding,
-        itemCount: rows.length + (state.loadingMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == rows.length) return const _SkeletonBubble();
-          return switch (rows[index]) {
-            (message: final ChatMessage message, day: _) => ChatBubble(
-              key: ChatWidgetKeys.messageBubble(message.messageId),
-              message: message,
-              avatarUrl: avatarUrl,
-              onRetry: () => unawaited(cubit.retry(message.messageId)),
-            ),
-            (message: _, day: final DateTime day) => Padding(
-              padding: AppSpacing.vSm,
-              child: AppDividerText(text: context.chatDay(day).toUpperCase()),
-            ),
-            _ => const SizedBox.shrink(),
-          };
-        },
+      return SkeletonSwitcher(
+        loading: messages == null,
+        skeleton: const _Skeleton(),
+        child: _list(context, messages ?? const [], state.loadingMore),
       );
     },
   );
+
+  Widget _list(
+    BuildContext context,
+    List<ChatMessage> messages,
+    bool loadingMore,
+  ) {
+    if (messages.isEmpty) {
+      return const ChatEmptyState(key: ChatWidgetKeys.emptyState);
+    }
+    final rows = _rows(messages);
+    final cubit = context.read<ChatCubit>();
+    return ListView.builder(
+      key: ChatWidgetKeys.messageList,
+      controller: scrollController,
+      reverse: true,
+      padding: padding,
+      itemCount: rows.length + (loadingMore ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == rows.length) return const _SkeletonBubble();
+        return switch (rows[index]) {
+          (message: final ChatMessage message, day: _) => ChatBubble(
+            key: ChatWidgetKeys.messageBubble(message.messageId),
+            message: message,
+            avatarUrl: avatarUrl,
+            onRetry: () => unawaited(cubit.retry(message.messageId)),
+          ),
+          (message: _, day: final DateTime day) => Padding(
+            padding: AppSpacing.vSm,
+            child: AppDividerText(text: context.chatDay(day).toUpperCase()),
+          ),
+          _ => const SizedBox.shrink(),
+        };
+      },
+    );
+  }
 
   /// Newest first (the list is reversed), with a day divider above the
   /// first message of each day.

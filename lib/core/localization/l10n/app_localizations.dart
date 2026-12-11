@@ -733,12 +733,6 @@ abstract class AppLocalizations {
   /// **'Ride History'**
   String get kTripHistory;
 
-  /// No description provided for @kUpcomingRides.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming Rides'**
-  String get kUpcomingRides;
-
   /// No description provided for @kEarnings.
   ///
   /// In en, this message translates to:
@@ -841,11 +835,11 @@ abstract class AppLocalizations {
   /// **'History'**
   String get kHistory;
 
-  /// No description provided for @kOngoing.
+  /// No description provided for @kUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Ongoing'**
-  String get kOngoing;
+  /// **'Upcoming'**
+  String get kUpcoming;
 
   /// No description provided for @kNoUpcomingRides.
   ///
@@ -858,18 +852,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rides assigned to you will appear here.'**
   String get kNoUpcomingRidesMessage;
-
-  /// No description provided for @kNoOngoingRides.
-  ///
-  /// In en, this message translates to:
-  /// **'No ongoing rides'**
-  String get kNoOngoingRides;
-
-  /// No description provided for @kNoOngoingRidesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'A ride you\'re on right now will appear here.'**
-  String get kNoOngoingRidesMessage;
 
   /// No description provided for @kNoCompletedRides.
   ///
@@ -1026,6 +1008,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to Home'**
   String get kBackToHome;
+
+  /// No description provided for @kPageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get kPageNotFound;
+
+  /// No description provided for @kPageNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist or is no longer available.'**
+  String get kPageNotFoundMessage;
+
+  /// No description provided for @kGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get kGoBack;
 
   /// No description provided for @kBackToPastRides.
   ///
@@ -1945,6 +1945,12 @@ abstract class AppLocalizations {
   /// **'My location'**
   String get kMyLocation;
 
+  /// No description provided for @kRecenterMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-center map'**
+  String get kRecenterMap;
+
   /// No description provided for @kLocationPermissionMessage.
   ///
   /// In en, this message translates to:
@@ -2010,6 +2016,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
   String kHoursOption(int count);
+
+  /// Floating ride card: booking type of an hourly ride with its booked hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Hourly · 1 hour} other{Hourly · {count} hours}}'**
+  String kHourlyRideHours(int count);
 
   /// Where to? (hourly): warning title.
   ///
@@ -2508,6 +2520,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New request'**
   String get kNewRideRequest;
+
+  /// Ride offer dialog (shown over any screen): title.
+  ///
+  /// In en, this message translates to:
+  /// **'New Ride Request'**
+  String get kNewRideRequestTitle;
 
   /// Reject ride request dialog: title.
   ///

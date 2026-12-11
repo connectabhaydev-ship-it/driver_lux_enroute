@@ -90,6 +90,11 @@ abstract final class AppConstants {
   /// Skeleton rows shown while a list (saved cards …) first loads.
   static const int skeletonItemCount = 2;
 
+  // Text fields
+  /// Default character limit of a text field that sets no `maxLength`
+  /// of its own (no counter shown).
+  static const int fieldMaxLength = 200;
+
   // Phone
   /// ISO code of the country the phone field starts on (see
   /// `CountryPhones.defaultCountry`).
@@ -98,6 +103,10 @@ abstract final class AppConstants {
   // Maps
   /// Camera zoom for a single place (street level).
   static const double mapStreetZoom = 16;
+
+  /// Map content spanning less than this (metres) is shown at
+  /// [mapStreetZoom] instead of zooming in to fit it.
+  static const double mapMinFitMeters = 100;
 
   /// Where a map opens when the location is unknown (Manhattan).
   static const GeoPoint defaultMapCenter = GeoPoint(40.7580, -73.9855);
@@ -110,6 +119,10 @@ abstract final class AppConstants {
 
   /// Recent drop-offs kept for Choose Location's suggestions.
   static const int recentDropOffsLimit = 5;
+
+  // Ride offers
+  /// Offers remembered as already shown, so the dialog never shows one twice.
+  static const int seenRideOffersLimit = 100;
 
   // Booking
   /// Gap between pickup time slots (10:30 am · 11:00 am …).

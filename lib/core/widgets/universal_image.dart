@@ -192,7 +192,9 @@ class UniversalImage extends StatelessWidget {
         height: height,
         fit: fit,
         color: color,
-        fadeInDuration: fade,
+        // The photo is opaque at once, the placeholder fades out on top:
+        // fading both lets the background flash through.
+        fadeInDuration: Duration.zero,
         fadeOutDuration: fade,
         placeholder: (_, _) => _placeholder(),
         errorWidget: (_, _, _) => _error(),

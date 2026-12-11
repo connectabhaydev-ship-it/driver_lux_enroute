@@ -20,7 +20,7 @@ void main() {
       await cubit(tab, repo).load();
     }
     expect(repo.calls, [
-      'list:present:0',
+      'list:future:0',
       'list:completed:0',
       'list:cancelled:0',
     ]);

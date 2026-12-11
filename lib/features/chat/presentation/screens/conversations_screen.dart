@@ -127,7 +127,6 @@ class _ConversationsViewState extends State<_ConversationsView>
         appBar: AppAppBar(title: l10n.kMessages),
         body: Column(
           children: [
-            AppSpacing.vGapSm,
             CustomFormField(
               key: ChatWidgetKeys.conversationsSearchField,
               controller: _searchController,
@@ -176,52 +175,10 @@ class _List extends StatelessWidget {
                 a.loadingMore != b.loadingMore ||
                 a.deletingId != b.deletingId,
             builder: (context, data) {
-              final list = data.conversations;
-              if (list == null) return const _Skeleton();
-              if (list.isEmpty) {
-                return SliverEmptyFill(
-                  bottom: context.bottomInset,
-                  child: const ChatEmptyState(
-                    key: ChatWidgetKeys.conversationsEmptyState,
-                  ),
-                );
-              }
-              return SliverMainAxisGroup(
-                slivers: [
-                  SliverList.separated(
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => AppSpacing.vGapSmd,
-                    itemBuilder: (context, i) {
-                      final conversation = list[i];
-                      return EntranceAnimation(
-                        delay: AppMotion.stagger(
-                          i % AppConstants.defaultPageSize,
-                        ),
-                        child: ConversationTile(
-                          key: ChatWidgetKeys.conversationTile(
-                            conversation.conversationId,
-                          ),
-                          conversation: conversation,
-                          deleting:
-                              data.deletingId == conversation.conversationId,
-                          onTap: () => unawaited(onOpen(conversation)),
-                          onLongPress: () => unawaited(onDelete(conversation)),
-                        ),
-                      );
-                    },
-                  ),
-                  if (data.loadingMore)
-                    const SliverToBoxAdapter(
-                      child: Column(
-                        children: [AppSpacing.vGapSmd, _PlaceholderTile()],
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: AppSpacing.md + context.bottomInset,
-                    ),
-                  ),
-                ],
+              return SkeletonSwitcher.sliver(
+                loading: data.conversations == null,
+                skeleton: const _Skeleton(),
+                child: _content(context, data),
               );
             },
           ),
@@ -229,6 +186,48 @@ class _List extends StatelessWidget {
       ).withPullToRefresh(
         onRefresh: () => context.read<ConversationsCubit>().refresh(),
       );
+
+  Widget _content(BuildContext context, ConversationsState data) {
+    final list = data.conversations ?? const [];
+    if (list.isEmpty) {
+      return SliverEmptyFill(
+        bottom: context.bottomInset,
+        child: const ChatEmptyState(
+          key: ChatWidgetKeys.conversationsEmptyState,
+        ),
+      );
+    }
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverList.separated(
+          itemCount: list.length,
+          separatorBuilder: (_, _) => AppSpacing.vGapSmd,
+          itemBuilder: (context, i) {
+            final conversation = list[i];
+            return EntranceAnimation(
+              delay: AppMotion.stagger(i % AppConstants.defaultPageSize),
+              child: ConversationTile(
+                key: ChatWidgetKeys.conversationTile(
+                  conversation.conversationId,
+                ),
+                conversation: conversation,
+                deleting: data.deletingId == conversation.conversationId,
+                onTap: () => unawaited(onOpen(conversation)),
+                onLongPress: () => unawaited(onDelete(conversation)),
+              ),
+            );
+          },
+        ),
+        if (data.loadingMore)
+          const SliverToBoxAdapter(
+            child: Column(children: [AppSpacing.vGapSmd, _PlaceholderTile()]),
+          ),
+        SliverToBoxAdapter(
+          child: SizedBox(height: AppSpacing.md + context.bottomInset),
+        ),
+      ],
+    );
+  }
 }
 
 class _Skeleton extends StatelessWidget {

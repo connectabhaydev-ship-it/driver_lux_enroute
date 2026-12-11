@@ -48,6 +48,35 @@ void main() {
       expect(repo.takeMissed(), isFalse);
     });
 
+    test('an offer is fetched for the dialog while no list is open, and the '
+        'list is still marked stale', () async {
+      final offers = <RideUpdate>[];
+      final sub = repo.offerUpdates.listen(offers.add);
+      notifications.pushController
+        ..add(_push('driverAssigned', 'b1'))
+        ..add(_push('rideDestUpdated', 'b1'));
+      await pumpEventQueue();
+      expect(rides.calls, ['get:b1']);
+      expect(offers.single.rideId, 'b1');
+      expect(repo.takeMissed(), isTrue);
+      await sub.cancel();
+    });
+
+    test('a launch offer is fetched once the dialog listens', () async {
+      notifications.pushController
+        ..add(_push('driverAssigned', 'b1'))
+        ..add(_push('driverAssigned', 'b2'))
+        ..add(_push('rideCancelledToDriver', 'b2'));
+      await pumpEventQueue();
+      expect(rides.calls, isEmpty);
+      final offers = <RideUpdate>[];
+      final sub = repo.offerUpdates.listen(offers.add);
+      await pumpEventQueue();
+      expect(rides.calls, ['get:b1']);
+      expect(offers.single.rideId, 'b1');
+      await sub.cancel();
+    });
+
     test('a change fetches the ride; a gone ride is a removal', () async {
       final updates = <RideUpdate>[];
       final sub = repo.updates.listen(updates.add);

@@ -137,13 +137,16 @@ abstract class RideListCubit extends HydratedCubit<RideListState> {
   void applyProgress(Ride ride) =>
       ride.status == BookingStatus.completed ? remove(ride.id) : replace(ride);
 
-  /// Shows a change from a push: a removed ride leaves; a changed ride
+  /// Shows a change from a push or from the driver's answer in the offer
+  /// dialog: a removed, declined or finished ride leaves; a changed ride
   /// replaces its row, and a ride not listed yet (a new offer) reloads the
   /// first page silently so it lands in its place.
   void applyUpdate(RideUpdate update) {
     switch (update) {
       case RideRemoved(:final rideId):
         remove(rideId);
+      case RideChanged(:final ride) when !(ride.tripStatus?.isUpcoming ?? true):
+        remove(ride.id);
       case RideChanged(:final ride):
         if (state.rides?.any((r) => r.id == ride.id) ?? false) {
           replace(ride);

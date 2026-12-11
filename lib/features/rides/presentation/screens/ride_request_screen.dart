@@ -22,7 +22,6 @@ import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
 import '../widgets/ride_watch.dart';
 import 'ride_details_screen.dart';
-import 'upcoming_rides_screen.dart';
 
 /// Ride Request (design: Ride Request): route map, then everything the
 /// driver checks before answering: pickup time, their earning, the rider
@@ -47,7 +46,7 @@ class RideRequestScreen extends StatelessWidget {
   final ValueChanged<Ride>? onProgress;
 
   static const String path = 'request';
-  static const String routeName = '${UpcomingRidesScreen.routeName}/$path';
+  static const String routeName = '${RoutePaths.history}/$path';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -115,11 +114,12 @@ class _RideRequestView extends StatelessWidget {
                       ? () => context.read<RideAssignmentCubit>().accept(ride)
                       : null,
                 ),
-                AppSpacing.vGapSm,
+                // No gap: the link's line height already spaces it.
                 AppTextLink(
                   key: RidesWidgetKeys.requestRejectLink,
                   text: l10n.kReject,
                   color: colors.error,
+                  style: AppTextStyles.button,
                   onTap: sending == null ? () => _reject(context) : null,
                 ),
               ],
@@ -128,7 +128,6 @@ class _RideRequestView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSpacing.vGapSm,
           RideRouteMap(key: RidesWidgetKeys.requestMap, ride: ride),
           AppSpacing.vGapMd,
           AppSectionCard(
@@ -202,7 +201,7 @@ class _RideRequestView extends StatelessWidget {
                         ),
                       ],
                       if (ride.hasBoosterSeat) ...[
-                        if (hasNote) AppSpacing.vGapXs,
+                        if (hasNote) AppSpacing.vGapSm,
                         AppCheckbox(
                           key: RidesWidgetKeys.requestBoosterSeatCheckbox,
                           value: true,

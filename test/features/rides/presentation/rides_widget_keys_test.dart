@@ -1,3 +1,4 @@
+import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
@@ -5,6 +6,7 @@ import 'package:driver_lux_enroute/core/services/location_service/base_location_
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
+import 'package:driver_lux_enroute/core/widgets/widgets.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/fare_details.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_cancellation.dart';
@@ -25,8 +27,10 @@ import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ri
 import 'package:driver_lux_enroute/features/rides/presentation/screens/rate_rider_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_details_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
-import 'package:driver_lux_enroute/features/rides/presentation/screens/upcoming_rides_screen.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/widgets/active_ride_resumer.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/widgets/upcoming_rides_list.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,6 +92,29 @@ void main() {
       );
   }
 
+  /// Cancel / reject on a screen: a centred red link in the button style,
+  /// right under [below] (the primary button) when there is one.
+  void expectRedLink(WidgetTester tester, Key key, {Key? below}) {
+    final link = find.byKey(key);
+    final widget = tester.widget<AppTextLink>(link);
+    expect(widget.color, AppLightTheme.theme.colorScheme.error);
+    expect(widget.style, AppTextStyles.button);
+    final screen = tester.getSize(find.byType(MaterialApp));
+    expect(tester.getCenter(link).dx, moreOrLessEquals(screen.width / 2));
+    if (below != null) {
+      expect(
+        tester.getTopLeft(link).dy,
+        moreOrLessEquals(tester.getBottomLeft(find.byKey(below)).dy),
+      );
+    }
+  }
+
+  /// The list as the dashboard shows it: its cubit and the resumer above.
+  Widget upcomingRides() => BlocProvider(
+    create: (_) => getIt<UpcomingRidesCubit>()..load(),
+    child: const ActiveRideResumer(child: Scaffold(body: UpcomingRidesList())),
+  );
+
   const id = 'b1';
   final ride = Ride(
     id: id,
@@ -98,10 +125,9 @@ void main() {
 
   testWidgets('RidesWidgetKeys are wired (Upcoming Rides)', (tester) async {
     useRepository(FakeRidesRepository(rides: [ride]));
-    await tester.pumpWidget(authApp(const UpcomingRidesScreen()));
+    await tester.pumpWidget(authApp(upcomingRides()));
     await tester.pumpAndSettle();
     for (final key in [
-      RidesWidgetKeys.page,
       RidesWidgetKeys.scrollView,
       RidesWidgetKeys.rideCard(id),
       RidesWidgetKeys.viewDetailsLink(id),
@@ -167,6 +193,9 @@ void main() {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
 
+    expect(find.byKey(RidesWidgetKeys.detailsGoToRideButton), findsNothing);
+    expectRedLink(tester, RidesWidgetKeys.detailsCancelRideButton);
+
     // Cancel Ride → confirm → the cancel call is sent.
     await tester.ensureVisible(
       find.byKey(RidesWidgetKeys.detailsCancelRideButton),
@@ -177,6 +206,25 @@ void main() {
     await tester.tap(find.byKey(RidesWidgetKeys.cancelConfirmButton));
     await tester.pumpAndSettle();
     expect(repo.calls, ['cancel:$id']);
+  });
+
+  testWidgets('Cancel Ride is a red link right under Go to Ride', (
+    tester,
+  ) async {
+    useRepository(FakeRidesRepository());
+    const accepted = Ride(
+      id: id,
+      status: BookingStatus.scheduled,
+      pickup: 'Pickup',
+      dispatch: RideDispatch(driverStatus: DriverStatus.accept),
+    );
+    await tester.pumpWidget(authApp(const RideDetailsScreen(ride: accepted)));
+    await tester.pumpAndSettle();
+    expectRedLink(
+      tester,
+      RidesWidgetKeys.detailsCancelRideButton,
+      below: RidesWidgetKeys.detailsGoToRideButton,
+    );
   });
 
   testWidgets('a cancelled ride shows who cancelled, and no Cancel Ride', (
@@ -216,7 +264,7 @@ void main() {
     );
     final repo = FakeRidesRepository(rides: [ride, offer]);
     useRepository(repo);
-    await tester.pumpWidget(authApp(const UpcomingRidesScreen()));
+    await tester.pumpWidget(authApp(upcomingRides()));
     await tester.pumpAndSettle();
     for (final key in [
       RidesWidgetKeys.rideCard(offerId),
@@ -250,7 +298,7 @@ void main() {
     );
     final repo = FakeRidesRepository(rides: [offer]);
     useRepository(repo);
-    await tester.pumpWidget(authApp(const UpcomingRidesScreen()));
+    await tester.pumpWidget(authApp(upcomingRides()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(RidesWidgetKeys.acceptButton(id)));
     await tester.pumpAndSettle();
@@ -321,6 +369,12 @@ void main() {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
 
+    expectRedLink(
+      tester,
+      RidesWidgetKeys.requestRejectLink,
+      below: RidesWidgetKeys.requestAcceptButton,
+    );
+
     // Reject → confirm → the request is rejected.
     await tester.ensureVisible(find.byKey(RidesWidgetKeys.requestRejectLink));
     await tester.tap(find.byKey(RidesWidgetKeys.requestRejectLink));
@@ -380,7 +434,7 @@ void main() {
                   RateRiderScreen(ride: (state.extra! as RideArgs).ride),
             ),
             GoRoute(
-              path: UpcomingRidesScreen.routeName,
+              path: RoutePaths.history,
               builder: (_, _) => const SizedBox.shrink(),
             ),
           ],
@@ -405,9 +459,26 @@ void main() {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
 
+    // Cancel asks first; closing the dialog keeps the ride.
+    final cancel = find.byKey(RidesWidgetKeys.activeCancelLink);
+    expectRedLink(
+      tester,
+      RidesWidgetKeys.activeCancelLink,
+      below: RidesWidgetKeys.activeStepButton,
+    );
+    await tester.ensureVisible(cancel);
+    await tester.pump();
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.cancelDialog), findsOneWidget);
+    await tester.tap(find.byKey(CommonWidgetKeys.closeButton));
+    await tester.pumpAndSettle();
+    expect(repo.calls, isEmpty);
+
     // Start Trip: the step reaches the list; no Cancel once on the trip.
     final step = find.byKey(RidesWidgetKeys.activeStepButton);
     await tester.ensureVisible(step);
+    await tester.pump();
     await tester.tap(step);
     await tester.pumpAndSettle();
     expect(repo.calls, ['status:onTrip:$id']);
@@ -416,6 +487,7 @@ void main() {
 
     // Complete Trip asks first, then Rate Rider replaces Active Ride.
     await tester.ensureVisible(step);
+    await tester.pump();
     await tester.tap(step);
     await tester.pumpAndSettle();
     expect(find.byKey(RidesWidgetKeys.completeTripDialog), findsOneWidget);
@@ -492,7 +564,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: GoRouter(
           routes: [
-            GoRoute(path: '/', builder: (_, _) => const UpcomingRidesScreen()),
+            GoRoute(path: '/', builder: (_, _) => upcomingRides()),
             GoRoute(
               path: ActiveRideScreen.routeName,
               builder: (_, state) {

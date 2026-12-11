@@ -201,7 +201,8 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     context.go(SignUpCompletedScreen.routeName);
   }
 
-  /// One image card, plus its expiry date field when it has one. Rebuilds
+  /// One image card, plus its expiry date field when it has one, each
+  /// followed by the standard field gap (add none after it). Rebuilds
   /// only when this document's image, expiry or the submit state changes.
   Widget _document(DriverDocument document) =>
       BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
@@ -366,14 +367,12 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                             .read<VehicleDetailsBloc>()
                             .add(AirportPermitToggled(value)),
                       ),
-                      if (state.hasAirportPermit) ...[
-                        AppSpacing.vGapMd,
+                      AppSpacing.vGapMd,
+                      if (state.hasAirportPermit)
                         _document(DriverDocument.airportImage),
-                      ],
                     ],
                   ),
                 ),
-                AppSpacing.vGapXl,
                 BlocBuilder<VehicleDetailsBloc, VehicleDetailsState>(
                   buildWhen: (a, b) => a.apiStatus != b.apiStatus,
                   builder: (context, state) => AppButton.primary(
@@ -387,7 +386,6 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                     onPressed: () => _submit(context),
                   ),
                 ),
-                AppSpacing.vGapLg,
               ],
             ),
           ),

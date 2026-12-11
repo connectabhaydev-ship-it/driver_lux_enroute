@@ -13,16 +13,10 @@ void main() {
     useCase = RidesUseCase(repository);
   });
 
-  test('Upcoming: time=future, soonest pickup first', () async {
-    await useCase.getUpcoming();
-    expect(repository.calls.single, 'list:future:0');
-    expect(repository.lastSort, (BookingSortBy.scheduledDate, SortOrder.asc));
-  });
-
   test('History tabs keep one sort per list', () async {
     final expected = {
-      TripHistoryTab.ongoing: (
-        'list:present:20',
+      TripHistoryTab.upcoming: (
+        'list:future:20',
         (BookingSortBy.scheduledDate, SortOrder.asc),
       ),
       TripHistoryTab.completed: (

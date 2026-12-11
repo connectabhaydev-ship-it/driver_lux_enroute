@@ -26,6 +26,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Trip Details'), findsNothing);
   });
+
+  testWidgets('subtitle line fits the Poppins glyphs', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppLightTheme.theme,
+        home: const Scaffold(
+          appBar: AppAppBar(title: 'Alex', subtitle: 'Online'),
+        ),
+      ),
+    );
+    // Poppins ascent + descent = 1.4 em; a shorter line is cropped.
+    expect(
+      tester.widget<Text>(find.text('Online')).style?.height,
+      greaterThanOrEqualTo(1.4),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 void unawaitedPush(NavigatorState navigator) => navigator.push<void>(

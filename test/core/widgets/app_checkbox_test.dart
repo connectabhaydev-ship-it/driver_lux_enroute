@@ -1,5 +1,6 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:driver_lux_enroute/generated/assets.gen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,17 +11,20 @@ Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
   ),
 );
 
-Color? _borderColor(WidgetTester tester) {
-  final box = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
-  return ((box.decoration! as BoxDecoration).border! as Border).top.color;
-}
+BoxDecoration _box(WidgetTester tester) =>
+    tester.widget<AnimatedContainer>(find.byType(AnimatedContainer)).decoration!
+        as BoxDecoration;
+
+Color? _borderColor(WidgetTester tester) =>
+    (_box(tester).border! as Border).top.color;
 
 void main() {
-  testWidgets('off: light outline, no fill; on: black outline + fill', (
+  testWidgets('off: light outline, no fill; on: black box + white tick', (
     tester,
   ) async {
     await _pump(tester, AppCheckbox(value: false, onChanged: (_) {}));
     expect(_borderColor(tester), AppLightTheme.colorScheme.outlineVariant);
+    expect(_box(tester).color, AppLightTheme.colorScheme.surface);
     expect(
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
       0,
@@ -29,6 +33,10 @@ void main() {
     await _pump(tester, AppCheckbox(value: true, onChanged: (_) {}));
     await tester.pumpAndSettle();
     expect(_borderColor(tester), AppColors.black);
+    expect(_box(tester).color, AppLightTheme.colorScheme.primary);
+    final tick = tester.widget<UniversalImage>(find.byType(UniversalImage));
+    expect(tick.path, Assets.svgs.check.path);
+    expect(tick.color, AppLightTheme.colorScheme.onPrimary);
     expect(
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
       1,
@@ -52,7 +60,7 @@ void main() {
     expect(changed, isTrue);
     expect(
       tester.getSize(find.byType(AppCheckbox)).height,
-      greaterThanOrEqualTo(AppSizes.minTouchTarget),
+      lessThan(AppSizes.minTouchTarget),
     );
 
     changed = null;

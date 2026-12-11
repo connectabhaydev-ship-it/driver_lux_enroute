@@ -10,7 +10,8 @@ import 'app_sheet_handle.dart';
 
 /// White sheet over a map with the large drag handle ([AppSheetHandle]).
 /// Drag it down to see the map and up to open it; it snaps to
-/// [initialSize] in between and never opens past its content.
+/// [initialSize] in between and never opens past its content. The handle
+/// stays pinned while the content scrolls under it.
 ///
 /// Sizes are fractions of the space it is given. [child] is the content
 /// below the handle (the caller pads it). [onExtentChanged] reports the
@@ -100,28 +101,31 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> {
               maxChildSize: maxSize,
               snap: true,
               snapSizes: _snapSizesFor(initialSize, maxSize),
-              builder: (context, scrollController) => DecoratedBox(
-                decoration: BoxDecoration(
+              builder: (context, scrollController) => ClipRRect(
+                borderRadius: AppRadius.bottomSheet,
+                child: ColoredBox(
                   color: context.colors.surface,
-                  borderRadius: AppRadius.bottomSheet,
-                ),
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: MeasureSize(
-                    onChange: (size) => _contentHeight.value = size.height,
-                    child: SafeArea(
-                      top: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppSpacing.vGapSmd,
-                          const AppSheetHandle(),
-                          widget.child,
-                        ],
+                  child: CustomScrollView(
+                    controller: scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      // Pinned inside the scroll view, so it stays in place
+                      // and still drags the sheet.
+                      PinnedHeaderSliver(
+                        child: ColoredBox(
+                          color: context.colors.surface,
+                          child: const AppSheetHandle(),
+                        ),
                       ),
-                    ),
+                      SliverToBoxAdapter(
+                        child: MeasureSize(
+                          onChange: (size) => _contentHeight.value =
+                              AppSheetHandle.height + size.height,
+                          child: SafeArea(top: false, child: widget.child),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

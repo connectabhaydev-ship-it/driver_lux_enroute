@@ -65,7 +65,7 @@ class ChatComposer extends StatelessWidget {
                 onTap: attach,
                 tooltip: context.l10n.kSendPhoto,
                 child: SizedBox.square(
-                  dimension: AppSizes.buttonHeight,
+                  dimension: AppSizes.composerAction,
                   child: Center(
                     child: UniversalImage(
                       path: Assets.svgs.gallery.path,
@@ -132,7 +132,7 @@ class _SendButton extends StatelessWidget {
       onTap: onTap,
       tooltip: context.l10n.kSendMessage,
       child: SizedBox.square(
-        dimension: AppSizes.buttonHeight,
+        dimension: AppSizes.composerAction,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.primary,

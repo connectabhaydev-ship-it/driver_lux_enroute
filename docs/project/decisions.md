@@ -2,6 +2,69 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-11 — Field text and one-line captions are not cropped
+Poppins glyphs need a 1.4 line; at the design's 100% they were cropped wherever the line is clipped. Field text is now on a 20 px line (`AppSizes.inputTextLine`, `AppTextStyles.inputLineHeight`), as in the customer app (`driver-fixes.md` #20); `AppSpacing.input` keeps one-line fields at 52, and multi-line fields grow 6 px per extra line. One-line `bodySmall` texts with an ellipsis (app bar subtitle, Messages preview) use `captionMediumLineHeight`. `FieldTitle` and captions that wrap stay at 100%: nothing clips them.
+
+## 2026-12-11 — Larger text is one step smaller
+The large text looked too big, so every size above Body drops one step in `AppTextStyles`, as in the customer app (`driver-fixes.md` #19): Heading 1 32 → 28, Heading 2 24 → 20, Large Text 18 → 16, button 16 → 14 (line height still 38). Body, captions and weights stay. This overrides the stylesheet sizes and the earlier 16/500 button spec.
+
+## 2026-12-11 — Skeletons end without a flash
+`SkeletonSwitcher` shows the content opaque at once and fades the skeleton out on top, as in the customer app (`driver-fixes.md` #18); `skeletonize()` uses it and `EntranceAnimation` is skipped after a skeleton. The driver adds `SkeletonSwitcher.sliver` (a small overlay sliver, no package), so History, Messages and Earnings keep one scroll view with its key and position. The fade goes by the animation's status: the customer's curves cut a skeleton off when it leaves before its own 300 ms are over (`customer-fixes.md` #38). Shimmers follow the app theme, not the phone's dark mode (`SkeletonizerConfig` in `app.dart`).
+
+## 2026-12-11 — Cancel and reject are red links
+On a screen, cancel and reject are a centred red `AppTextLink` in the button style under the primary button, as in the customer app (`driver-fixes.md` #17): they are low priority. Ride Details and Active Ride share `CancelRideLink`; its spinner keeps the link's space, so it never touches the button above. Confirm dialogs keep their buttons. `RideAnswerButtons` is unchanged until its design is decided.
+
+## 2026-12-11 — Scrollable AppScaffold ends clear of the floating card
+With `safeBottom: false`, a `scrollable` `AppScaffold` pads its end by the bottom inset (nav bar plus `OnTripCards`), as in the customer app (`driver-fixes.md` #16). The inset is read inside the `Scaffold`, so with `extendBody` it includes the screen's own bottom nav. No screen combines the two yet: the tabs pad their own scroll views.
+
+## 2026-12-11 — Page not found screen
+The router's `errorBuilder` shows `PageNotFoundScreen` instead of go_router's default error page, as in the customer app (`driver-fixes.md` #15). The session redirect skips unknown locations (`sessionRedirect`), so a signed-out driver sees the page too instead of landing on Login without an explanation. The button goes back, or through `/splash` (History or Login by session) when there is no previous screen. Android back does the same: go_router throws there without a screen below, which the customer app lacks (`customer-fixes.md` #37).
+
+## 2026-12-11 — Map refit shows the whole trip
+`AppMap` fits the route and all markers (`AppMap.fitPoints`), and Active Ride's map button calls `recenter()` instead of zooming onto the driver, as in the customer app (`driver-fixes.md` #14). Content spanning under 100 m (`AppConstants.mapMinFitMeters`, e.g. an hourly ride with the car at the pickup) stays at street zoom instead of zooming in all the way; the customer app lacks this (`customer-fixes.md` #36). `MapFocusButton.recenter` keeps the `common_map_focusButton` key, so Appium tests still find it.
+
+## 2026-12-11 — Upcoming Rides moved into History
+The bottom nav is History, Earnings, Settings; History's Upcoming tab (`time=future`, which includes active rides for a driver) replaced Ongoing. A signed-in driver lands on it. `UpcomingRidesCubit` and the launch-time resume (`ActiveRideResumer`) live in `DashboardShell` (`lazy: false`), otherwise pushes and the resume would wait until History is opened. **The History tab is in the URL** (`RoutePaths.historyTab`): a link (tapped push, end of a ride) switches it even when the driver was on another tab. When a ride leaves Upcoming, `StaleHistoryCubit` marks Completed / Cancelled, and each reloads silently once when it next shows (a failed reload stays due).
+
+## 2026-12-11 — Floating ride card on the dashboard
+`OnTripCards`, copied from the customer app, shows each ride under way above the nav bar on every tab (a looping, auto-sliding carousel for several). The shell adds its height to the tabs' bottom inset. It reads the loaded Upcoming list, so a ride past the loaded pages has no card. Opening a ride from the card or the resume also rechecks it (`recheck`): a cached ride may have ended while the app was closed. A finished ride reported by the server now leaves the Upcoming list. The carousel's sizing copies are hidden from screen readers (`customer-fixes.md` #35).
+
+## 2026-12-11 — Detail row value uses the free width
+`AppDetailRow` capped its value at 40 % of the row, so a date and time wrapped beside a short label. The value now gets everything the label leaves free, as in the customer app (`driver-fixes.md` #13); 40 % is only its minimum beside a long label. The label is measured with the system's bold text too, which the customer version misses (`customer-fixes.md` #34).
+
+## 2026-12-11 — Ride offer dialog over any screen
+`RideOfferGate` wraps the signed-in shell and shows `RideOfferDialog` on the root navigator for each offer push (`driverAssigned`), one at a time (others wait). **Once per booking id**, also across restarts (`RideOfferCubit` caches the shown ids; logout clears them), so a booking offered again later is only in the list and the push. ✕, back and outside tap close it without answering; Reject still confirms, because it is final. It closes itself when the offer expires or is withdrawn. Answers reach the list through `RideUpdatesRepository.publish`, without a refetch. The dialog has its own stream (`offerUpdates`), so it doesn't count as the list being open (`takeMissed`).
+
+## 2026-12-11 — Fixed map pins: id includes the point
+In `AppMap` the native marker id of a `snap` pin and its label chip includes the point, so a moved pin is removed and drawn again, as in the customer app (`driver-fixes.md` #12). Moving the existing marker could leave it at its old place while another screen covered the map. The car (`follow` / `settle`) keeps one id, so it still glides.
+
+## 2026-12-11 — Pinned sheet handle
+The handle of `AppDraggableSheet` stays in place while the content scrolls and still drags the sheet, as in the customer app (`driver-fixes.md` #11). `AppSheetHandle` owns its gaps (16 dp above, 4 below plus the heading's line space), so sheet content never starts with its own gap. In `AppOptionSheet` the bottom gap scrolls with the options.
+
+## 2026-12-11 — Text field side padding (16 dp)
+Text fields have 16 dp at the start/end instead of 24, as in the customer app (`driver-fixes.md` #10). Content, `FieldIcon` and the `PhoneField` prefix share one token, `AppSpacing.inputHorizontal`. Plain text without an icon starts 4 dp further in (20, was 28): Material adds the outline border's `gapPadding`. A trailing icon sits at 18: it is centred in Material's 48 dp minimum slot, kept as the password eye's tap target. Both are the same in the customer app.
+
+## 2026-12-11 — Focused field clears the keyboard
+A focused field keeps `AppSpacing.keyboardGap` (64) above the keyboard, as in the customer app (`driver-fixes.md` #9). `CustomFormField` and `OtpField` set `scrollPadding`; a scrollable `AppScaffold` without a `bottomAction` adds the same bottom padding while the keyboard is open. It reads the inset above its `Scaffold`, which hides it from the body.
+
+## 2026-12-11 — No leading gap under the app bar
+A padded `AppScaffold` owns the gap under the app bar (`AppSpacing.md`), so a screen's body never starts with its own `AppSpacing.vGap…` (customer `driver-fixes.md` #8). Removed from Messages, Rate Rider, Trip Details, Ride Request, Change Password and Driver Details.
+
+## 2026-12-11 — One text field height (52 dp)
+Every text field uses the theme's 52 dp `AppSpacing.input`, as in the customer app (`driver-fixes.md` #4). The 72 dp `AppSpacing.inputLg` and the `contentPadding` params of `AnimatedHintField`/`AppSelectField` were removed; `CustomFormField` keeps `contentPadding` only for the chat composer's side padding.
+
+## 2026-12-11 — One button height (52 dp)
+Every button is `AppSizes.buttonHeight` (52), as in the customer app (`driver-fixes.md` #3). `AppButton` lost its `height:` parameter, `buttonHeightLg`/`socialButtonHeight` were removed, and the Material button themes use the same minimum height. The chat composer's 40 dp slots moved to `AppSizes.composerAction`. `AppSegmentedControl` is unchanged.
+
+## 2026-12-11 — Checkbox rows have no touch-target slack
+`AppCheckbox` dropped its 48 dp minimum height (customer `driver-fixes.md` #1). The row is as tall as its content, the whole row stays the tap target, and screens set the gaps with spacing tokens (#2). Ride Request: `vGapSm` between the note and the booster seat. Vehicle Details needs no extra gap above the airport permit: each document card already ends with `vGapMd`.
+
+## 2026-12-10 — Default field limit
+`CustomFormField` without a `maxLength` is capped at `AppConstants.fieldMaxLength` (200) with no counter, as in the customer app (`driver-fixes.md` #7). An explicit `maxLength` shows its counter. Phone and OTP fields keep their own formatter limits. This includes the chat composer and the rate-rider remarks: the API doc gives no limit for either, and the customer app uses the same default there.
+
+## 2026-12-10 — Field icon tint
+`FieldIcon` has `tint` (default true, the field-icon grey); `tint: false` keeps a full-colour asset's own colours, as in the customer app (`driver-fixes.md` #6). No driver field uses it yet.
+
 ## 2026-12-10 — App update check (shared with the customer app)
 `features/app_update` calls `GET /api/version/check` on every launch (not cached: a stale "force" would block an updated app; a failure means no prompt, so the app never blocks offline). `appType` comes from `AppConstants.appRole` (`AppRole.driver` here → `androidD` / `iosD`; `customer` in the customer app); the rest of the feature is identical in both apps. `AppUpdateGate` wraps the router content and waits until the app leaves the splash. Forced: `UpdateAvailableDialog(force: true)` (new `AppDialog.dismissible: false`) and it comes back after each store visit. The server's `message` replaces the design text when sent. Store links: Play from the package name, App Store from the new `APP_STORE_ID` env key (empty → error toast). The doc has no response example: flags are read from `data`, or from the body if unwrapped.
 
@@ -171,9 +234,9 @@ iOS plugins build through Swift Package Manager, so `permission_handler` turns p
 
 ## 2026-12-01 — Text field default style
 
-- Pill fields, 52 high (`AppSizes.inputHeight`), 1px border, content padding `AppSpacing.input` (24 start/end; top/bottom = (52 − 14 text line) / 2 = 19, so the field box itself is exactly 52), set once in `CustomInputDecorationTheme`. (An earlier `constraints: minHeight 52` only padded the whole decorator: the box stayed 48 and the extra went below it.) `CustomFormField` / `AppSelectField` no longer override it. The design's `padding-right: 158` is Figma filler for the hint width, not real padding, so the end padding matches the start (24).
+- Pill fields, 52 high (`AppSizes.inputHeight`), 1px border, content padding `AppSpacing.input` (16 start/end since 2026-12-11, was 24; top/bottom = (52 − 20 text line) / 2 = 16 since 2026-12-11, was 19, so the field box itself is exactly 52), set once in `CustomInputDecorationTheme`. (An earlier `constraints: minHeight 52` only padded the whole decorator: the box stayed 48 and the extra went below it.) `CustomFormField` / `AppSelectField` no longer override it. The design's `padding-right: 158` is Figma filler for the hint width, not real padding, so the end padding matches the start.
 - Enabled border is the light outline (`outlineVariant`); only the focused border is the accent yellow (`colors.tertiary`, `AppSizes.focusOutline`). The cursor/selection colours are yellow via `textSelectionTheme`. Error borders are unchanged.
-- Field text and hint use `AppTextStyles.input` (14 / 500, line height 100%). Leading and trailing icons are `FieldIcon` (20px `AppSizes.fieldIcon`, 24 from the edge, 8 gap = the design's `gap`); `CustomFormField.prefixIcon` is an asset path; `suffixIcon` is a `FieldIcon` (with `onTap` for the password eye, so its padding is tappable too).
+- Field text and hint use `AppTextStyles.input` (14 / 500, line height 20 px since 2026-12-11, was 100%). Leading and trailing icons are `FieldIcon` (20px `AppSizes.fieldIcon`, `AppSpacing.inputHorizontal` from the edge, 8 gap = the design's `gap`); `CustomFormField.prefixIcon` is an asset path; `suffixIcon` is a `FieldIcon` (with `onTap` for the password eye, so its padding is tappable too).
 - Field icons all go through `FieldIcon(path)`, which draws the asset in a fixed 20×20 box (`BoxFit.scaleDown`, so each asset keeps its designed size; the box sets the size because the SVG renderer derives width from height and wide assets overflowed) in `onSurfaceVariant` grey, so leading and trailing icons always match. The provided `phone`, `lock`, `eye_slash`, `arrow_down` and `person` SVGs had a baked-in 50% fill/stroke opacity that made them lighter than `email`/`eye` under the same tint; it was removed so the tint alone sets the colour (the avatar placeholder uses the same grey).
 
 ## 2026-12-01 — Welcome matches the design; button text and icons
