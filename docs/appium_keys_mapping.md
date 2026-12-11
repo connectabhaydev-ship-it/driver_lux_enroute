@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**273 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
+**274 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12 | added | `rides_activeRide_openInMapsButton` | Rides | Active Ride | Open directions in Google Maps | `AppCircleButton` | tap | `RidesWidgetKeys.activeOpenInMapsButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_page` | Common | Page not found | Page not found root (unknown route) | `AppScaffold` | wait | `CommonWidgetKeys.pageNotFoundPage` | `lib/core/widgets/page_not_found_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_backButton` | Common | Page not found | "Go Back" / "Back to Home" | `AppButton` | tap | `CommonWidgetKeys.pageNotFoundBackButton` | `lib/core/widgets/page_not_found_screen.dart` |
 | 2026-12-11 | added | `common_webPage_page` | Common | Web page | Web page root | `AppScaffold` | wait | `CommonWidgetKeys.webPagePage` | `lib/core/widgets/web_view/app_web_view_screen.dart` |
@@ -819,6 +820,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Booked on | `Text` | read | `rides_activeRide_bookedOnText` | `RidesWidgetKeys.activeBookedOnText` |
 | Pickup time | `AppDetailRow` | read | `rides_activeRide_pickupTimeRow` | `RidesWidgetKeys.activePickupTimeRow` |
 | Pickup and drop-off | `RouteCard` | read | `rides_activeRide_routeBox` | `RidesWidgetKeys.activeRouteBox` |
+| Open directions in Google Maps | `AppCircleButton` | tap | `rides_activeRide_openInMapsButton` | `RidesWidgetKeys.activeOpenInMapsButton` |
 | Next step (Enroute / Arrived / Start Trip / Complete Trip) | `AppButton` | tap, read | `rides_activeRide_stepButton` | `RidesWidgetKeys.activeStepButton` |
 | Cancel ride | `AppTextLink` | tap | `rides_activeRide_cancelLink` | `RidesWidgetKeys.activeCancelLink` |
 

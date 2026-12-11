@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
-import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/extensions/extensions.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/motion/motion.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
@@ -173,9 +173,9 @@ class _OnTripCarouselState extends State<_OnTripCarousel> {
   );
 }
 
-/// Status, booking type, addresses (pickup only when hourly) and vehicle of a
-/// ride under way.
-// TODO(design): placeholder look until the card is designed.
+/// Dark "live ride" card, as in the customer app: car image (when the ride
+/// has one), status, where the ride goes (pickup for hourly rides),
+/// vehicle · type, and a yellow arrow.
 class _OnTripCard extends StatelessWidget {
   const _OnTripCard({required this.ride, this.keyed = true});
 
@@ -197,88 +197,93 @@ class _OnTripCard extends StatelessWidget {
     final text = context.text;
     final l10n = context.l10n;
     final type = ride.type;
-    final vehicle = ride.vehicle?.name;
+    final imageUrl = ride.vehicle?.imageUrl;
+    final onCard = colors.onInverseSurface;
     final dropOff = ride.dropOff ?? '';
+    final address = (type?.isHourly ?? false) || dropOff.isEmpty
+        ? ride.pickup ?? AppStrings.emptyValue
+        : dropOff;
+    final details = [
+      if (ride.vehicle?.name case final name? when name.isNotEmpty) name,
+      if (type != null) _typeLabel(l10n, type),
+    ].join(' ${AppStrings.dotSeparator} ');
     return PressableContainer(
       key: keyed ? DashboardWidgetKeys.onTripCard(ride.id) : null,
       onTap: () => context.openUnderwayRide(ride),
       child: DecoratedBox(
         decoration: BoxDecoration(
+          color: colors.inverseSurface,
           borderRadius: AppRadius.tripCard,
           boxShadow: AppElevation.shadows(AppElevation.level3, colors.shadow),
         ),
-        child: AppSectionCard(
-          color: colors.surface,
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // The type drops below the status when both don't fit.
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        if (ride.tripStatus case final status?)
-                          AppStatusLabel(
-                            text: status.label(l10n),
-                            tone: status.tone,
-                          ),
-                        if (type != null)
-                          AppToneBadge(
-                            key: keyed
-                                ? DashboardWidgetKeys.onTripBookingType(ride.id)
-                                : null,
-                            label: _typeLabel(l10n, type),
-                            tone: AppTone.neutral,
-                          ),
-                      ],
+        child: Row(
+          children: [
+            // No box when the ride has no car image; the text moves left.
+            if (imageUrl != null && imageUrl.isNotEmpty) ...[
+              AppIconBox(
+                size: AppSizes.avatarLg,
+                elevated: false,
+                child: UniversalImage.network(imageUrl, fit: BoxFit.contain),
+              ),
+              AppSpacing.hGapSmd,
+            ],
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Yellow: the status tone can be black, unreadable here.
+                  if (ride.tripStatus case final status?) ...[
+                    Text(
+                      status.label(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall?.copyWith(color: colors.tertiary),
                     ),
-                    AppSpacing.vGapSm,
-                    RouteStops(
+                    AppSpacing.vGapXxs,
+                  ],
+                  Text(
+                    key: keyed
+                        ? DashboardWidgetKeys.onTripRoute(ride.id)
+                        : null,
+                    address,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleSmall?.copyWith(color: onCard),
+                  ),
+                  if (details.isNotEmpty) ...[
+                    AppSpacing.vGapXxs,
+                    Text(
                       key: keyed
-                          ? DashboardWidgetKeys.onTripRoute(ride.id)
+                          ? DashboardWidgetKeys.onTripBookingType(ride.id)
                           : null,
-                      addressMaxLines: 1,
-                      stops: [
-                        RouteStop(
-                          caption: l10n.kPickupCaption,
-                          address: ride.pickup ?? AppStrings.emptyValue,
-                        ),
-                        if (!(type?.isHourly ?? false) && dropOff.isNotEmpty)
-                          RouteStop(
-                            caption: l10n.kDropOffCaption,
-                            address: dropOff,
-                          ),
-                      ],
-                    ),
-                    if (vehicle != null && vehicle.isNotEmpty) ...[
-                      AppSpacing.vGapSm,
-                      Text(
-                        vehicle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelMedium?.copyWith(
-                          color: colors.outline,
+                      details,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall?.copyWith(
+                        color: onCard.withValues(
+                          alpha: AppOpacity.mediumEmphasis,
                         ),
                       ),
-                    ],
+                    ),
                   ],
-                ),
+                ],
               ),
-              AppSpacing.hGapSm,
-              UniversalImage(
+            ),
+            AppSpacing.hGapSm,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.tertiary,
+                shape: BoxShape.circle,
+              ),
+              child: UniversalImage(
                 path: Assets.svgs.arrowRight.path,
                 height: AppSizes.iconXs,
-                color: colors.onSurface,
-              ),
-            ],
-          ),
-        ),
+                color: colors.onTertiary,
+              ).withPadding(AppSpacing.allSm),
+            ),
+          ],
+        ).withPadding(AppSpacing.allSmd),
       ),
     );
   }

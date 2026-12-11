@@ -178,6 +178,9 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - **Component loading uses a skeleton shimmer, not a spinner.** While a card, list, tile, text, image or section loads its content, wrap the real widget in `.skeletonize(loading: …)` (`core/extensions/widget_extensions.dart`, Skeletonizer) and feed it placeholder data of the same shape, so the layout doesn't jump. When the skeleton is a separate widget (a placeholder list), swap with `SkeletonSwitcher` (`SkeletonSwitcher.sliver` in a `CustomScrollView`), never a bare `if (loading)`: that flashes. Never put an `AppLoadingIndicator` in place of content.
 - Spinners (`AppLoadingIndicator`) are only for actions (button submitting, pull to refresh, a blocking `AppLoadingOverlay`) and for a whole screen with no layout to mimic.
 
+## Route stops
+- `RouteStops` centres each dot on its caption's first line: a box the caption's measured line height (`TextPainter` with the caption style and `MediaQuery.textScalerOf`), never a fixed gap, so it stays aligned at any text scale. Matches the customer app.
+
 ## Empty states
 - An empty list or screen shows `AppEmptyState`, **centred in the space left** below whatever sits above it (tabs, a summary card). In a `CustomScrollView` use `SliverEmptyFill(bottom: context.bottomInset, child: AppEmptyState(...))` with no spacer sliver after it; in a `Column` put it in `Expanded`. Never in a `SliverToBoxAdapter` (it sticks to the top).
 

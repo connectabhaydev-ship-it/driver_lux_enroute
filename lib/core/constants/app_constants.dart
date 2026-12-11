@@ -49,6 +49,13 @@ abstract final class AppConstants {
   /// details and other screens show it in full).
   static const int addressPreviewMaxLines = 2;
 
+  /// Shows the caption chips ("PICKUP", address …) above map markers;
+  /// false hides them on every map.
+  static const bool showMapLabels = true;
+
+  /// Lines the address under a map marker's label may take (1 or 2).
+  static const int mapLabelAddressMaxLines = 1;
+
   /// Most lines the chat composer grows to before it scrolls.
   static const int chatComposerMaxLines = 3;
 

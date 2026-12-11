@@ -461,6 +461,7 @@ void main() {
       RidesWidgetKeys.activeBookedOnText,
       RidesWidgetKeys.activePickupTimeRow,
       RidesWidgetKeys.activeRouteBox,
+      RidesWidgetKeys.activeOpenInMapsButton,
       RidesWidgetKeys.activeStepButton,
       RidesWidgetKeys.activeCancelLink,
     ]) {

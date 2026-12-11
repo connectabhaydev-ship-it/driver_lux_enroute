@@ -41,7 +41,8 @@ class RideRouteMap extends StatelessWidget {
   }
 }
 
-/// The pickup dot and drop-off dot of [ride], each with its caption chip,
+/// The pickup dot and drop-off dot of [ride], each with its caption chip
+/// (address below),
 /// or the location pin when only one end is known. Shared by every ride map.
 List<AppMapMarker> rideMarkers(BuildContext context, Ride ride) {
   final l10n = context.l10n;
@@ -53,6 +54,7 @@ List<AppMapMarker> rideMarkers(BuildContext context, Ride ride) {
           point: point,
           type: AppMapMarkerType.location,
           label: pickup != null ? l10n.kPickupCaption : l10n.kDropOffCaption,
+          detail: pickup != null ? ride.pickup : ride.dropOff,
         ),
     ];
   }
@@ -61,11 +63,13 @@ List<AppMapMarker> rideMarkers(BuildContext context, Ride ride) {
       point: pickup,
       type: AppMapMarkerType.pickup,
       label: l10n.kPickupCaption,
+      detail: ride.pickup,
     ),
     AppMapMarker(
       point: dropOff,
       type: AppMapMarkerType.dropOff,
       label: l10n.kDropOffCaption,
+      detail: ride.dropOff,
     ),
   ];
 }

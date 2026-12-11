@@ -268,6 +268,11 @@ abstract final class RidesWidgetKeys {
   /// Pickup and drop-off | RouteCard | read | added 2026-12-09
   static const activeRouteBox = ValueKey<String>('rides_activeRide_routeBox');
 
+  /// Open directions in Google Maps | AppCircleButton | tap | added 2026-12-12
+  static const activeOpenInMapsButton = ValueKey<String>(
+    'rides_activeRide_openInMapsButton',
+  );
+
   /// Next step (Enroute / Arrived / Start Trip / Complete Trip) | AppButton | tap, read | added 2026-12-09
   static const activeStepButton = ValueKey<String>(
     'rides_activeRide_stepButton',

@@ -110,7 +110,7 @@ abstract final class AppSizes {
   static const double mapDriverMarker = iconXl;
 
   /// Widest a map label chip gets before its text is cut off.
-  static const double mapLabelMaxWidth = 160;
+  static const double mapLabelMaxWidth = 150;
 
   /// Route line on maps, in logical pixels (the maps SDK takes an int).
   static const int mapRouteWidth = 4;

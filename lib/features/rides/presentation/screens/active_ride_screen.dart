@@ -8,6 +8,7 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/localization/app_l10n.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/services/location_service/geo_point.dart';
 import '../../../../core/services/location_service/location_fix.dart';
@@ -182,11 +183,18 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         AppCircleButton.back(onTap: () => context.pop()),
-                        MapFocusButton.recenter(
-                          onTap: () =>
-                              unawaited(_mapKey.currentState?.recenter()),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const _OpenInMapsButton(),
+                            MapFocusButton.recenter(
+                              onTap: () =>
+                                  unawaited(_mapKey.currentState?.recenter()),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -368,7 +376,7 @@ class _RideSheet extends StatelessWidget {
               pickup: ride.pickup ?? AppStrings.emptyValue,
               dropOff: ride.dropOff,
             ),
-            AppSpacing.vGapLg,
+            AppSpacing.vGapMd,
             const _StepButton(),
             // No gap: the link's line height already spaces it.
             if (ride.tripStatus?.canCancel ?? false) const _CancelLink(),
@@ -385,6 +393,56 @@ class _RideSheet extends StatelessWidget {
       alertService.showErrorMessage(message);
     }
   }
+}
+
+/// Where the driver navigates: the pickup until the rider is on board, then
+/// the drop-off (none on an hourly ride).
+GeoPoint? _mapsTarget(Ride ride) => (ride.tripStatus?.headsToDropOff ?? false)
+    ? ride.dropOffLocation
+    : ride.pickupLocation;
+
+/// An hourly ride under way opens the plain map; otherwise a target is needed.
+bool _canOpenMaps(Ride ride) =>
+    _mapsTarget(ride) != null ||
+    ((ride.type?.isHourly ?? false) &&
+        (ride.tripStatus?.headsToDropOff ?? false));
+
+/// Opens directions to [target], or the plain map when there is none.
+Future<void> _openInMaps(GeoPoint? target) async {
+  final opened = target == null
+      ? await UrlLauncherUtils.openMaps()
+      : await UrlLauncherUtils.openDirections(
+          target.latitude,
+          target.longitude,
+        );
+  if (!opened) alertService.showErrorMessage(appL10n.kCouldNotOpenLink);
+}
+
+/// Directions over the map, above re-center; hidden when there is nowhere
+/// to go.
+class _OpenInMapsButton extends StatelessWidget {
+  const _OpenInMapsButton();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocSelector<RideProgressCubit, RideProgressState, Ride>(
+        selector: (state) => state.ride,
+        builder: (context, ride) {
+          if (!_canOpenMaps(ride)) return const SizedBox.shrink();
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppCircleButton(
+                key: RidesWidgetKeys.activeOpenInMapsButton,
+                icon: UniversalImage(path: Assets.svgs.directions.path),
+                semanticLabel: context.l10n.kOpenInGoogleMaps,
+                onTap: () => unawaited(_openInMaps(_mapsTarget(ride))),
+              ),
+              AppSpacing.vGapMd,
+            ],
+          );
+        },
+      );
 }
 
 /// Booking ID and booked-on side by side, then the pickup time.

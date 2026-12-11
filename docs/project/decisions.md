@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — Open in Google Maps over the map
+The active ride's maps button is an `AppCircleButton` above re-center (as in the customer app), with the in-house `directions.svg`. Target: pickup until on trip, then drop-off; an hourly ride on trip has none and opens the plain map (`UrlLauncherUtils.openMaps`).
+
+## 2026-12-12 — Map marker chips show the address
+Copied from the customer app: `AppMapMarker.detail` adds the address under the caption (speech bubble with an arrow; border `tertiary`, `primary` for drop-off; lines from `AppConstants.mapLabelAddressMaxLines`). `rideMarkers` passes `Ride.pickup` / `Ride.dropOff`. `mapLabelMaxWidth` 160 → 150. `AppConstants.showMapLabels` turns the chips off on every map.
+
+## 2026-12-12 — Route stop dots centred on the caption line
+`RouteStops` centres each `RouteDot` in a box the height of the caption's first line (`TextPainter` with the caption style + `MediaQuery.textScalerOf`) instead of a fixed `vGapXs` offset, so dots stay aligned at any text scale. Copied from the customer app (customer driver-fixes.md #25, done here).
+
+## 2026-12-12 — No leading gap in a padded AppScaffold
+`AppScaffold` already adds `md` under the app bar, so a padded body never starts with an `AppSpacing.vGap…`; only `padded: false` bodies and sheets add their own. Swept every driver screen: none had one left (customer driver-fixes.md #8, done here).
+
 ## 2026-12-12 — Compact settings rows
 Settings tiles are about 54 px high instead of 75 (icon box 36, vertical padding `sm`, gap `sm`), smaller than the design and the customer's profile menu: the developer found them too big.
 
@@ -765,3 +777,5 @@ The publisher already sends the customer's full payload; it now drops NaN readin
 - **2026-12-10 — Checkbox check mark.** `AppCheckbox` on-state is a filled black box with a white tick (`assets/svgs/check.svg`), drawn to match the developer's reference at their request; replaces the inner filled square. `AppRadius.checkboxFill` removed (unused).
 
 - **2026-12-12 — Content runs behind the home indicator.** `AppScaffold` no longer wraps a scrollable body in a bottom `SafeArea` (that left an empty band above the gesture handle). The scroll view pads `context.bottomInset` itself, and a `bottomAction` gets its own bottom `SafeArea`. Non-scrollable bodies keep the `SafeArea`.
+
+- **2026-12-12 — Route stop dot alignment.** `RouteStops` centres each `RouteDot` in a box one caption line tall (`TextPainter` + text scaler), so it stays on the caption line at any font size; matches the customer app (driver-fixes #25).

@@ -38,6 +38,9 @@ enum TripStatus {
   bool get showsRiderDetails =>
       this == accepted || this == enRoute || this == arrived || this == onTrip;
 
+  /// The rider is on board: the driver heads to the drop-off, not the pickup.
+  bool get headsToDropOff => this == onTrip;
+
   /// The driver can still give the ride up: accepted, until it starts.
   bool get canCancel => this == accepted || this == enRoute || this == arrived;
 

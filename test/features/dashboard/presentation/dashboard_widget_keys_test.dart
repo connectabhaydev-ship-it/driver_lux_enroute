@@ -366,7 +366,7 @@ void main() {
       );
 
       // The invisible sizing copies are not read out.
-      expect(find.semantics.byLabel(RegExp('Pickup a')).evaluate().length, 1);
+      expect(find.semantics.byLabel(RegExp('Drop-off a')).evaluate().length, 1);
 
       await tester.pump(AppMotion.carouselInterval);
       await tester.pump();

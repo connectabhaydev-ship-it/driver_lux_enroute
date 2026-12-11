@@ -83,6 +83,11 @@ class _StopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textColor = onDark ? colors.onInverseSurface : colors.onSurface;
+    final captionStyle = context.text.bodySmall?.copyWith(
+      color: accentCaption
+          ? colors.tertiary
+          : (onDark ? colors.onInverseSurface : colors.onSurfaceVariant),
+    );
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,8 +96,13 @@ class _StopRow extends StatelessWidget {
             width: AppSizes.iconMd,
             child: Column(
               children: [
-                AppSpacing.vGapXs,
-                RouteDot(isPickup: isFirst, onDark: onDark),
+                // Centred on the caption's first line at any text scale.
+                SizedBox(
+                  height: _lineHeight(context, stop.caption, captionStyle),
+                  child: Center(
+                    child: RouteDot(isPickup: isFirst, onDark: onDark),
+                  ),
+                ),
                 if (!isLast) const Expanded(child: RouteDashedLine()),
               ],
             ),
@@ -110,16 +120,7 @@ class _StopRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    stop.caption,
-                    style: context.text.bodySmall?.copyWith(
-                      color: accentCaption
-                          ? colors.tertiary
-                          : (onDark
-                                ? colors.onInverseSurface
-                                : colors.onSurfaceVariant),
-                    ),
-                  ),
+                  Text(stop.caption, style: captionStyle),
                   AppSpacing.vGapXxs,
                   Text(
                     stop.address,
@@ -140,5 +141,22 @@ class _StopRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Height of one line of [style] as rendered here (text scale included).
+  static double _lineHeight(
+    BuildContext context,
+    String text,
+    TextStyle? style,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
   }
 }

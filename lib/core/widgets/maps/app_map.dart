@@ -55,6 +55,7 @@ class AppMapMarker {
     required this.point,
     required this.type,
     this.label,
+    this.detail,
     this.rotation,
     this.motion = AppMapMarkerMotion.snap,
   });
@@ -64,6 +65,11 @@ class AppMapMarker {
 
   /// Small chip shown above the marker, always open; none when null.
   final String? label;
+
+  /// Second line of the [label] chip (e.g. the address), up to
+  /// [AppConstants.mapLabelAddressMaxLines] lines;
+  /// ignored without a [label].
+  final String? detail;
 
   /// Degrees clockwise from north (e.g. a car's heading); the marker lies
   /// flat on the map and turns with it. Null keeps the last rotation shown
@@ -78,11 +84,12 @@ class AppMapMarker {
       other.point == point &&
       other.type == type &&
       other.label == label &&
+      other.detail == detail &&
       other.rotation == rotation &&
       other.motion == motion;
 
   @override
-  int get hashCode => Object.hash(point, type, label, rotation, motion);
+  int get hashCode => Object.hash(point, type, label, detail, rotation, motion);
 }
 
 /// Where a marker is drawn and how it is turned.
@@ -266,7 +273,8 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
   /// Label chips drawn so far, by [_labelKey]; redrawn on a theme change.
   final _labels = ValueNotifier<Map<String, BitmapDescriptor>>(const {});
 
-  static String _labelKey(AppMapMarker m) => '${m.type.name}|${m.label}';
+  static String _labelKey(AppMapMarker m) =>
+      '${m.type.name}|${m.label}|${m.detail}';
 
   /// How far above its point a marker's image reaches.
   static double _markerTop(AppMapMarkerType type) => switch (type) {
@@ -288,8 +296,24 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
     unawaited(_drawLabels());
   }
 
-  TextStyle? get _labelStyle =>
-      context.text.labelSmall?.copyWith(color: context.colors.onSurface);
+  /// Chip caption: semi-bold, in the text colour.
+  TextStyle? get _labelStyle => context.text.labelSmall?.copyWith(
+    color: context.colors.onSurface,
+    fontWeight: AppFonts.semiBold,
+  );
+
+  /// Chip address: softer than the caption.
+  TextStyle? get _detailStyle =>
+      context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant);
+
+  /// Chip border: black for the drop-off, the yellow accent otherwise.
+  static Color _labelBorder(AppMapMarkerType type, ColorScheme colors) =>
+      switch (type) {
+        AppMapMarkerType.dropOff => colors.primary,
+        AppMapMarkerType.pickup ||
+        AppMapMarkerType.location ||
+        AppMapMarkerType.driver => colors.tertiary,
+      };
 
   /// How far the widest / tallest chip pokes past the bounds padding.
   EdgeInsets _measureLabelRoom() {
@@ -298,11 +322,13 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
     final textScaler = MediaQuery.textScalerOf(context);
     var (top, side) = (0.0, 0.0);
     for (final m in widget.markers) {
-      final label = m.label;
+      final label = AppConstants.showMapLabels ? m.label : null;
       if (label == null) continue;
       final size = MapLabelBitmap.measure(
         text: label,
         style: style,
+        detail: m.detail,
+        detailStyle: _detailStyle,
         bottomInset: _markerTop(m.type) + AppSpacing.xs,
         textScaler: textScaler,
       );
@@ -323,13 +349,16 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
     final textScaler = MediaQuery.textScalerOf(context);
     if (style == null) return;
     for (final m in widget.markers) {
-      final label = m.label;
+      final label = AppConstants.showMapLabels ? m.label : null;
       final key = _labelKey(m);
       if (label == null || _labels.value.containsKey(key)) continue;
       final icon = await MapLabelBitmap.render(
         text: label,
         style: style,
+        detail: m.detail,
+        detailStyle: _detailStyle,
         background: colors.surface,
+        border: _labelBorder(m.type, colors),
         shadow: colors.shadow,
         bottomInset: _markerTop(m.type) + AppSpacing.xs,
         pixelRatio: pixelRatio,

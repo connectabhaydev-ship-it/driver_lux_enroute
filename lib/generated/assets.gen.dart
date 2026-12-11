@@ -136,6 +136,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/default_avatar.svg
   SvgGenImage get defaultAvatar => const SvgGenImage('assets/svgs/default_avatar.svg');
 
+  /// File path: assets/svgs/directions.svg
+  SvgGenImage get directions => const SvgGenImage('assets/svgs/directions.svg');
+
   /// File path: assets/svgs/earnings.svg
   SvgGenImage get earnings => const SvgGenImage('assets/svgs/earnings.svg');
 
@@ -266,6 +269,7 @@ class $AssetsSvgsGen {
     copyright,
     cross,
     defaultAvatar,
+    directions,
     earnings,
     editAvatar,
     email,

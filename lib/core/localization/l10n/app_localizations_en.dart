@@ -264,6 +264,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kCouldNotOpenLink => 'Couldn\'t open the link';
 
   @override
+  String get kOpenInGoogleMaps => 'Open in Google Maps';
+
+  @override
   String get kWelcomeBack => 'Welcome back';
 
   @override

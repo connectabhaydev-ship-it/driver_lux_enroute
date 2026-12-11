@@ -559,6 +559,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the link'**
   String get kCouldNotOpenLink;
 
+  /// No description provided for @kOpenInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get kOpenInGoogleMaps;
+
   /// No description provided for @kWelcomeBack.
   ///
   /// In en, this message translates to:
