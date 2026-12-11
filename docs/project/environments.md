@@ -33,8 +33,6 @@ env/.env.<flavor>
 |---|---|---|---|
 | `FLAVOR` | — (checks) | dart-define match | dart-define match |
 | `APP_NAME` | `EnvironmentConfig.appName` | `@string/app_name` (resValue) | `CFBundleDisplayName = $(APP_NAME)` |
-| `TERMS_URL` | `EnvironmentConfig.termsUrl` | — | — |
-| `PRIVACY_URL` | `EnvironmentConfig.privacyUrl` | — | — |
 | `API_BASE_URL` | `EnvironmentConfig.apiBaseUrl` → Dio `baseUrl` (set in `DioApiService`) | — | — |
 | `GOOGLE_MAPS_API_KEY_ANDROID` | `EnvironmentConfig.googleMapsApiKey` on Android → `GoogleMapsService` (Geocoding, Places (New), Routes; masked in logs) | `manifestPlaceholders["googleMapsApiKey"]` → `com.google.android.geo.API_KEY` meta-data | — |
 | `GOOGLE_MAPS_API_KEY_IOS` | `EnvironmentConfig.googleMapsApiKey` on iOS → `GoogleMapsService` | — | `NATIVE_KEYS` → `GMSApiKey = $(GOOGLE_MAPS_API_KEY_IOS)` in Info.plist → `GMSServices.provideAPIKey` in `AppDelegate` |

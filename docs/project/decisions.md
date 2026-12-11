@@ -2,6 +2,27 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-11 — Map markers match the customer app
+`driver_marker.png` (car) and `pickup_marker.png` (yellow dot) are the customer app's images, and the pickup / drop-off dots are 16 wide (`AppSizes.mapStopMarker`) instead of 24. The location pin and the car's length are unchanged.
+
+## 2026-12-11 — In-app web pages and image viewer
+Ported from the customer app. Static pages load `GET /api/webview/:status` in `AppWebViewScreen` (`webview_flutter`, approved); the `TERMS_URL` / `PRIVACY_URL` env keys are gone, the backend is the single source. Opened from Login (Terms, Privacy) and Settings (Disclaimer, Terms). Chat photos open in `ImageViewerScreen`, which is not a WebView: that would bypass the image disk cache. Fixed on the way (`customer-fixes.md`): HTTP errors show the error state instead of raw JSON, page events after closing are ignored, a cancelled iOS load isn't an error, and the viewer uses light navigation bar icons. The viewer has the standard app bar with only the back button, instead of the customer app's ✕ over the photo.
+
+## 2026-12-11 — Larger text: buttons grow, app bar actions stop at 2×
+`AppButton`'s 52 is a minimum, so its label is no longer cut off at larger text (`customer-fixes.md` #40); it keeps the label's space while loading. An `AppAppBar` action ("Filter") scales up to 2× (`AppSizes.appBarActionMaxTextScale`): the bar's height is fixed, and Material caps its title the same way.
+
+## 2026-12-11 — Request card: Reject is a red link
+The request card has a full-width Accept with a red Reject link below (`DeclineRideLink`, shared with `CancelRideLink`), same keys. The ride offer dialog keeps its two buttons (`RideAnswerButtons`).
+
+## 2026-12-11 — Page not found: signed out, and notifications
+Signed out, its button says "Back to login". A notification tapped there with no screen below now goes home first and opens from there (`NotificationNavigator`): go_router can't push onto an unknown location.
+
+## 2026-12-11 — Chat messages up to 1000 characters, rating feedback up to 500
+The default 200 cut chat messages short. The composer now allows `AppConstants.chatMessageMaxLength` (1000) without a counter (`CustomFormField.showCounter: false`), and the rate-rider feedback `ratingFeedbackMaxLength` (500) with one, as in the customer app (`driver-fixes.md` #22). The API doc gives no limit for either; the developer confirmed the backend accepts both.
+
+## 2026-12-11 — Dashboard tab app bars are 48 high
+The 64 dp bar is sized for the back button, which tabs don't have, as in the customer app (`driver-fixes.md` #21). `AppAppBar(centerTitle: true)` (History, Earnings) and `SettingsHeader` use `AppSizes.tabAppBarHeight`; bars with a back button stay 64. In `SettingsHeader` it is a minimum: the title there isn't scale-capped like an `AppBar` title, so a fixed 48 would cut it off above 2× text.
+
 ## 2026-12-11 — Field text and one-line captions are not cropped
 Poppins glyphs need a 1.4 line; at the design's 100% they were cropped wherever the line is clipped. Field text is now on a 20 px line (`AppSizes.inputTextLine`, `AppTextStyles.inputLineHeight`), as in the customer app (`driver-fixes.md` #20); `AppSpacing.input` keeps one-line fields at 52, and multi-line fields grow 6 px per extra line. One-line `bodySmall` texts with an ellipsis (app bar subtitle, Messages preview) use `captionMediumLineHeight`. `FieldTitle` and captions that wrap stay at 100%: nothing clips them.
 
@@ -12,7 +33,7 @@ The large text looked too big, so every size above Body drops one step in `AppTe
 `SkeletonSwitcher` shows the content opaque at once and fades the skeleton out on top, as in the customer app (`driver-fixes.md` #18); `skeletonize()` uses it and `EntranceAnimation` is skipped after a skeleton. The driver adds `SkeletonSwitcher.sliver` (a small overlay sliver, no package), so History, Messages and Earnings keep one scroll view with its key and position. The fade goes by the animation's status: the customer's curves cut a skeleton off when it leaves before its own 300 ms are over (`customer-fixes.md` #38). Shimmers follow the app theme, not the phone's dark mode (`SkeletonizerConfig` in `app.dart`).
 
 ## 2026-12-11 — Cancel and reject are red links
-On a screen, cancel and reject are a centred red `AppTextLink` in the button style under the primary button, as in the customer app (`driver-fixes.md` #17): they are low priority. Ride Details and Active Ride share `CancelRideLink`; its spinner keeps the link's space, so it never touches the button above. Confirm dialogs keep their buttons. `RideAnswerButtons` is unchanged until its design is decided.
+On a screen, cancel and reject are a centred red `AppTextLink` in the button style under the primary button, as in the customer app (`driver-fixes.md` #17): they are low priority. Ride Details and Active Ride share `CancelRideLink`; its spinner keeps the link's space, so it never touches the button above. Confirm dialogs keep their buttons.
 
 ## 2026-12-11 — Scrollable AppScaffold ends clear of the floating card
 With `safeBottom: false`, a `scrollable` `AppScaffold` pads its end by the bottom inset (nav bar plus `OnTripCards`), as in the customer app (`driver-fixes.md` #16). The inset is read inside the `Scaffold`, so with `extendBody` it includes the screen's own bottom nav. No screen combines the two yet: the tabs pad their own scroll views.
@@ -60,7 +81,7 @@ Every button is `AppSizes.buttonHeight` (52), as in the customer app (`driver-fi
 `AppCheckbox` dropped its 48 dp minimum height (customer `driver-fixes.md` #1). The row is as tall as its content, the whole row stays the tap target, and screens set the gaps with spacing tokens (#2). Ride Request: `vGapSm` between the note and the booster seat. Vehicle Details needs no extra gap above the airport permit: each document card already ends with `vGapMd`.
 
 ## 2026-12-10 — Default field limit
-`CustomFormField` without a `maxLength` is capped at `AppConstants.fieldMaxLength` (200) with no counter, as in the customer app (`driver-fixes.md` #7). An explicit `maxLength` shows its counter. Phone and OTP fields keep their own formatter limits. This includes the chat composer and the rate-rider remarks: the API doc gives no limit for either, and the customer app uses the same default there.
+`CustomFormField` without a `maxLength` is capped at `AppConstants.fieldMaxLength` (200) with no counter, as in the customer app (`driver-fixes.md` #7). An explicit `maxLength` shows its counter. Phone and OTP fields keep their own formatter limits. The chat composer and the rate-rider feedback have their own limits since 2026-12-11.
 
 ## 2026-12-10 — Field icon tint
 `FieldIcon` has `tint` (default true, the field-icon grey); `tint: false` keeps a full-colour asset's own colours, as in the customer app (`driver-fixes.md` #6). No driver field uses it yet.
@@ -708,7 +729,7 @@ Ported from the customer's commit 8264062. Shared `GeoUtils`, `RouteProgress`, `
 - after more than 15 s of silence the car settles instead of gliding 5 s behind;
 - the car has its own marker id (`driver`), so it no longer clashes with a one-end `location` pin;
 - the trail skips `0,0` / NaN points.
-The publisher already sends the customer's full payload; it now drops NaN readings (they broke `jsonEncode`) and never publishes a `0,0` fix. The car is `driver_marker.png` (provided; differs from the customer's). Open: `docs/api/mqtt_backend.md` exists only in the customer repo.
+The publisher already sends the customer's full payload; it now drops NaN readings (they broke `jsonEncode`) and never publishes a `0,0` fix. The car is `driver_marker.png`. Open: `docs/api/mqtt_backend.md` exists only in the customer repo.
 - **2026-12-10 — Messages inbox deferred to the next phase.** `AppConstants.messagesInboxEnabled = false` hides the Settings "Messages" tile and skips `UnreadChatsCubit`, so `/api/chat/summary` and `/api/chat/unreadCount` are never called. Code, route and widget keys stay; in-ride chat is unaffected. Flip the flag to restore (`TODO(next-phase)`).
 - **2026-12-10 — Stale driver → pickup route refetched at once.** That leg starts at the driver's position when fetched, which goes stale when the screen reopens elsewhere (cache or stored fix). `RideRouteCubit` trusts it only after a live fix matches it; the first fix off an unconfirmed route refetches from that fix immediately (within the reroute cap, no cooldown). Beyond the customer app: `customer-fixes.md` #32.
 - **2026-12-10 — Checkbox check mark.** `AppCheckbox` on-state is a filled black box with a white tick (`assets/svgs/check.svg`), drawn to match the developer's reference at their request; replaces the inner filled square. `AppRadius.checkboxFill` removed (unused).

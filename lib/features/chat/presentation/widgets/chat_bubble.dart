@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
@@ -139,8 +140,7 @@ class _Footer extends StatelessWidget {
 }
 
 /// An image message: our own file while it uploads, then the URL (cached
-/// on disk by [UniversalImage]).
-// TODO(chat): full-screen viewer on tap (no design yet).
+/// on disk by [UniversalImage]). A tap opens it full screen.
 class _ChatImage extends StatelessWidget {
   const _ChatImage({required this.message});
 
@@ -157,16 +157,28 @@ class _ChatImage extends StatelessWidget {
     if (local == null && url == null) {
       return const SizedBox(width: width, height: width);
     }
+    final path = local ?? url!;
+    final sourceType = local != null
+        ? ImageSourceType.file
+        : ImageSourceType.network;
+    final label = context.l10n.kChatPhoto;
     return UniversalImage(
-      path: local ?? url!,
-      sourceType: local != null
-          ? ImageSourceType.file
-          : ImageSourceType.network,
+      key: ChatWidgetKeys.imageMessage(message.messageId),
+      path: path,
+      sourceType: sourceType,
+      onTap: () => context.push(
+        ImageViewerScreen.routeName,
+        extra: ImageViewerArgs(
+          path: path,
+          sourceType: sourceType,
+          semanticLabel: label,
+        ),
+      ),
       width: width,
       height: height,
       fit: BoxFit.cover,
       borderRadius: AppRadius.rMd,
-      semanticLabel: context.l10n.kChatPhoto,
+      semanticLabel: label,
     );
   }
 }

@@ -113,6 +113,7 @@ core/
 │   ├── dialog_service/ ✅ BaseDialogService.confirm + AppDialogService (shows AppDialog) + dialog_service.dart barrel
 │   ├── navigation_service/
 │   │   ├── navigation_service.dart   ✅ BaseNavigationService + global navigatorKey
+│   │   ├── common_routes.dart        ✅ CommonRoutes: shared screens opened signed in or out (web page, image viewer)
 │   │   └── router.dart               ✅ GoRouter + appRoute() helper (route args live in each feature's `presentation/args/`; tab shell is `features/dashboard`)
 │   ├── app_badge_service/ ✅ BaseAppBadgeService + AppBadgePlusService (launcher icon count = server unread count; cleared on logout) + app_badge_service.dart barrel
 │   ├── notification_service/ ✅ BaseNotificationService + FcmNotificationService (FCM) + LocalNotificationService (channels, display, background handler) · model/PushNotificationModel · navigator/ (NotificationNavigator, notification_route.dart: tap → screen per `PushNotificationType`) · `pushes` stream (foreground and tapped pushes, read by `RideUpdatesRepository` and chat) + notification_service.dart barrel
@@ -134,6 +135,8 @@ core/
 └── widgets/            widgets.dart barrel
     ├── common_divider, universal_image   ✅ (theme-driven)
     ├── page_not_found_screen   ✅ PageNotFoundScreen: router fallback for an unknown location
+    ├── web_view/      ✅ AppWebViewScreen + WebPageArgs (static pages, `/web-page`) + web_view.dart barrel
+    ├── image_viewer/  ✅ ImageViewerScreen + ImageViewerArgs (full-screen zoomable photo, `/image-viewer`) + image_viewer.dart barrel
     ├── pressable_container   ✅ the only tap wrapper for custom items (press scale, feedback, semantics)
     ├── buttons/app_circle_button   ✅ AppCircleButton: round icon button (.close() / .back() + keys)
     ├── checkboxes/   ✅ AppCheckbox (rounded square, inner fill, optional label) + checkboxes.dart barrel

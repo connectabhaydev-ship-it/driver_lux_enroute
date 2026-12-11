@@ -1,3 +1,4 @@
+import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/features/chat/domain/entities/chat_conversation.dart';
 import 'package:driver_lux_enroute/features/chat/domain/entities/chat_message.dart';
@@ -100,6 +101,30 @@ void main() {
     expect(find.byKey(ChatWidgetKeys.messageBubble('m2')), findsOneWidget);
     expect(find.text('TODAY'), findsOneWidget);
     expect(find.byKey(ChatWidgetKeys.emptyState), findsNothing);
+  });
+
+  testWidgets('ChatWidgetKeys are wired (photo message)', (tester) async {
+    useRepository({
+      0: ChatPage(
+        messages: [
+          ChatMessage(
+            messageId: 'm3',
+            senderId: 'me',
+            receiverId: 'peer',
+            isOwn: true,
+            type: ChatMessageType.image,
+            additionalData: const [
+              {'path': '/missing/photo.jpg'},
+            ],
+            sentAt: DateTime.now(),
+          ),
+        ],
+        totalCount: 1,
+      ),
+    });
+    await tester.pumpWidget(authApp(const ChatScreen(args: args)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChatWidgetKeys.imageMessage('m3')), findsOneWidget);
   });
 
   testWidgets('ChatWidgetKeys are wired (Messages → delete)', (tester) async {

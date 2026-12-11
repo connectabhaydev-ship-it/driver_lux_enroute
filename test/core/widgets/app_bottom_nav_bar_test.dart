@@ -59,8 +59,8 @@ void main() {
     for (final img in tester.widgetList<UniversalImage>(
       find.byType(UniversalImage),
     )) {
-      expect(img.width, AppSizes.iconMd);
-      expect(img.height, AppSizes.iconMd);
+      expect(img.width, AppSizes.navIcon);
+      expect(img.height, AppSizes.navIcon);
     }
 
     // The whole slot is tappable, not only the icon.

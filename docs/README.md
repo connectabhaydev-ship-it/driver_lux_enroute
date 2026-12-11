@@ -34,6 +34,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Folder structure, `core/` (tokens, theme, widgets, network, services, motion, enums, l10n) | Done — same as the customer app |
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
 | App update check (launch, optional / forced prompt; shared with customer) | Done — needs `APP_STORE_ID` per flavor for iOS |
+| In-app web pages (static pages API) + full-screen image viewer | Done — the backend has no pages yet, so they show the error state |
 | Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
 | Splash | Done (signed out → Welcome; signed in → dashboard) |

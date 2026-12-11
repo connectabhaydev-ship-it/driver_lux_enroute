@@ -178,6 +178,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/logout.svg
   SvgGenImage get logout => const SvgGenImage('assets/svgs/logout.svg');
 
+  /// File path: assets/svgs/map_camera_refit.svg
+  SvgGenImage get mapCameraRefit => const SvgGenImage('assets/svgs/map_camera_refit.svg');
+
   /// File path: assets/svgs/message.svg
   SvgGenImage get message => const SvgGenImage('assets/svgs/message.svg');
 
@@ -265,6 +268,7 @@ class $AssetsSvgsGen {
     lock,
     lock1,
     logout,
+    mapCameraRefit,
     message,
     moneys,
     more,

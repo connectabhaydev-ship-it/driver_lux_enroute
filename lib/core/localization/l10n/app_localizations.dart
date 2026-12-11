@@ -1009,6 +1009,30 @@ abstract class AppLocalizations {
   /// **'Back to Home'**
   String get kBackToHome;
 
+  /// No description provided for @kCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get kCopyright;
+
+  /// No description provided for @kHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get kHelp;
+
+  /// No description provided for @kRefundPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Policy'**
+  String get kRefundPolicy;
+
+  /// No description provided for @kPageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this page'**
+  String get kPageLoadFailed;
+
   /// No description provided for @kPageNotFound.
   ///
   /// In en, this message translates to:

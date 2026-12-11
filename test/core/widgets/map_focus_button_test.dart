@@ -22,7 +22,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(CommonWidgetKeys.mapFocusButton), findsOneWidget);
-    expect(find.byTooltip('My location'), findsOneWidget);
+    // Not find.byTooltip: it matches the SDK's Tooltip, not material_ui's.
+    expect(
+      find.byWidgetPredicate((w) => w is Tooltip && w.message == 'My location'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(CommonWidgetKeys.mapFocusButton));
     await tester.pumpAndSettle();
     expect(taps, 1);

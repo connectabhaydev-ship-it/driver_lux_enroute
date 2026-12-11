@@ -39,7 +39,7 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> acceptButton(String id) =>
       ValueKey<String>('rides_upcomingRides_acceptButton_$id');
 
-  /// Reject request by booking id | AppButton | tap | added 2026-12-09
+  /// Reject request by booking id | AppTextLink | tap | added 2026-12-09
   static ValueKey<String> rejectButton(String id) =>
       ValueKey<String>('rides_upcomingRides_rejectButton_$id');
 

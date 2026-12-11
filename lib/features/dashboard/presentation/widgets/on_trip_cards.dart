@@ -229,13 +229,13 @@ class _OnTripCard extends StatelessWidget {
                             tone: status.tone,
                           ),
                         if (type != null)
-                        AppToneBadge(
-                          key: keyed
-                              ? DashboardWidgetKeys.onTripBookingType(ride.id)
-                              : null,
-                          label: _typeLabel(l10n, type),
-                          tone: AppTone.neutral,
-                        ),
+                          AppToneBadge(
+                            key: keyed
+                                ? DashboardWidgetKeys.onTripBookingType(ride.id)
+                                : null,
+                            label: _typeLabel(l10n, type),
+                            tone: AppTone.neutral,
+                          ),
                       ],
                     ),
                     AppSpacing.vGapSm,

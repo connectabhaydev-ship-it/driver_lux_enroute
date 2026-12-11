@@ -50,6 +50,12 @@ class NotificationNavigator {
         _pending = null;
         AppLogger.debug('🧭 Signed out: notification dropped', tag: _tag);
       case NotificationNavigationReadiness.ready:
+        // Page not found with no screen below: go_router can't push onto it.
+        // Go home first; the route stays pending and opens from there.
+        if (_router.routerDelegate.currentConfiguration.isError) {
+          _router.go(SplashScreen.routeName);
+          return;
+        }
         _pending = null;
         final location = route.location;
         // Already there: going again would only rebuild the same screen.
@@ -65,7 +71,10 @@ class NotificationNavigator {
 
   /// The top screen's location; null before the router has one.
   String? get _currentLocation {
-    if (_router.routerDelegate.currentConfiguration.isEmpty) return null;
+    final current = _router.routerDelegate.currentConfiguration;
+    // Page not found: no matches, so `state` would throw.
+    if (current.isError) return current.uri.path;
+    if (current.isEmpty) return null;
     return _router.state.matchedLocation;
   }
 }

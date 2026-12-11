@@ -7,10 +7,10 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/ride.dart';
-import 'ride_answer_buttons.dart';
+import 'decline_ride_link.dart';
 
 /// A ride request (open dispatch offer) in Upcoming Rides: route, pickup
-/// time, a "New request" badge and Reject / Accept. Tapping the card opens
+/// time, a "New request" badge, Accept and a red Reject link. Tapping the card opens
 /// Ride Request. [sending] is the answer in flight for this ride, if any.
 class RideRequestCard extends StatelessWidget {
   const RideRequestCard({
@@ -41,12 +41,22 @@ class RideRequestCard extends StatelessWidget {
         label: l10n.kNewRideRequest,
         tone: AppTone.warning,
       ),
-      footer: RideAnswerButtons(
-        acceptKey: RidesWidgetKeys.acceptButton(ride.id),
-        rejectKey: RidesWidgetKeys.rejectButton(ride.id),
-        sending: sending,
-        onAccept: onAccept,
-        onReject: onReject,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppButton.success(
+            key: RidesWidgetKeys.acceptButton(ride.id),
+            label: l10n.kAccept,
+            isLoading: sending == DriverStatus.accept,
+            onPressed: sending == null ? onAccept : null,
+          ),
+          DeclineRideLink(
+            linkKey: RidesWidgetKeys.rejectButton(ride.id),
+            label: l10n.kReject,
+            loading: sending == DriverStatus.reject,
+            onTap: sending == null ? onReject : null,
+          ),
+        ],
       ),
     );
   }

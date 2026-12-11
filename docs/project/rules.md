@@ -162,10 +162,10 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - **No helper text under fields.** Don't add hint/rule lines below a field (e.g. "*Use at least 8 characters."), even if a design shows one; no `helperText` either. Requirements are reported by the field's validator error only.
 
 ## Cancel and reject actions
-- Cancel, reject and decline are **low priority**: on a screen they are a red text link, never a filled or outlined button: `AppTextLink(color: colors.error, style: AppTextStyles.button)`, centred, **below** the primary button, with no gap between them (the link's line height spaces it). Giving up a ride uses `CancelRideLink`, which adds the spinner (Ride Details, Active Ride); Ride Request has its own Reject link.
+- Cancel, reject and decline are **low priority**: on a screen they are a red text link, never a filled or outlined button: `AppTextLink(color: colors.error, style: AppTextStyles.button)`, centred, **below** the primary button, with no gap between them (the link's line height spaces it). Giving up a ride uses `CancelRideLink`, which adds the spinner (Ride Details, Active Ride); the request card uses the same link, `DeclineRideLink`; Ride Request has its own Reject link.
 - The text is **always red** (`colors.error`), in dialogs too: `AppDialog`'s `cancelLabel` does this. Only a postpone action ("Update Later", accent tone) is yellow.
 - Exception: the confirmation step itself (`AppDialog`: "Yes, Cancel", "Yes, Reject") keeps its buttons.
-- Not decided yet: `RideAnswerButtons` (request card, ride offer dialog) still has a filled Reject beside Accept.
+- Exception: the ride offer dialog (`RideAnswerButtons`) keeps a filled Reject beside Accept. The request card follows the rule.
 
 ## Toasts
 - A user-triggered action that succeeds (send/resend code, reset password, save, submit …) shows `alertService.showSuccessMessage(...)` wherever it fits the UX. Failures show `showErrorMessage`.

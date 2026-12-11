@@ -94,6 +94,8 @@ class ChatComposer extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               minLines: 1,
               maxLines: AppConstants.chatComposerMaxLines,
+              maxLength: AppConstants.chatMessageMaxLength,
+              showCounter: false,
             ),
           ),
           _ComposerSlot(child: _SendButton(onTap: _send)),

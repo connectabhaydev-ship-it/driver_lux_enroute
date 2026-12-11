@@ -15,12 +15,6 @@ final class EnvDevelopment implements EnvValues {
   @EnviedField(varName: EnvKeys.apiBaseUrl)
   static final String _apiBaseUrl = _EnvDevelopment._apiBaseUrl;
 
-  @EnviedField(varName: EnvKeys.termsUrl)
-  static final String _termsUrl = _EnvDevelopment._termsUrl;
-
-  @EnviedField(varName: EnvKeys.privacyUrl)
-  static final String _privacyUrl = _EnvDevelopment._privacyUrl;
-
   @EnviedField(varName: EnvKeys.debugEmail)
   static final String _debugEmail = _EnvDevelopment._debugEmail;
 
@@ -65,12 +59,6 @@ final class EnvDevelopment implements EnvValues {
 
   @override
   String get apiBaseUrl => _apiBaseUrl;
-
-  @override
-  String get termsUrl => _termsUrl;
-
-  @override
-  String get privacyUrl => _privacyUrl;
 
   @override
   String get debugEmail => _debugEmail;

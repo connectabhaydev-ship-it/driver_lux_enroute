@@ -9,7 +9,7 @@ import '../../domain/entities/ride.dart';
 import '../bloc/ride_route/ride_route_cubit.dart';
 
 /// Rounded route map at the top of Ride Details (same as the customer trip
-/// map): pickup ring and drop-off dot with the driving route, or the
+/// map): pickup dot and drop-off dot with the driving route, or the
 /// location pin when only one end is known, each with a label chip.
 class RideRouteMap extends StatelessWidget {
   const RideRouteMap({required this.ride, super.key});
@@ -41,7 +41,7 @@ class RideRouteMap extends StatelessWidget {
   }
 }
 
-/// The pickup ring and drop-off dot of [ride], each with its caption chip,
+/// The pickup dot and drop-off dot of [ride], each with its caption chip,
 /// or the location pin when only one end is known. Shared by every ride map.
 List<AppMapMarker> rideMarkers(BuildContext context, Ride ride) {
   final l10n = context.l10n;

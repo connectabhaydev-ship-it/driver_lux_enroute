@@ -278,6 +278,14 @@ void main() {
     expect(find.byKey(RidesWidgetKeys.acceptButton(id)), findsNothing);
     expect(find.byKey(RidesWidgetKeys.viewDetailsLink(offerId)), findsNothing);
 
+    // Reject is a red link under Accept, not a second button.
+    final accept = tester.getRect(
+      find.byKey(RidesWidgetKeys.acceptButton(offerId)),
+    );
+    final reject = find.byKey(RidesWidgetKeys.rejectButton(offerId));
+    expect(tester.widget(reject), isA<AppTextLink>());
+    expect(tester.getTopLeft(reject).dy, greaterThanOrEqualTo(accept.bottom));
+
     // Reject → confirm → sent, and the request leaves the list.
     await tester.tap(find.byKey(RidesWidgetKeys.rejectButton(offerId)));
     await tester.pumpAndSettle();

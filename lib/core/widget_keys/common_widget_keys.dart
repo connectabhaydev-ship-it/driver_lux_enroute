@@ -208,4 +208,28 @@ abstract final class CommonWidgetKeys {
   static const pageNotFoundBackButton = ValueKey<String>(
     'common_pageNotFound_backButton',
   );
+
+  // ── Screen: Web page | lib/core/widgets/web_view/app_web_view_screen.dart
+  /// Web page root | AppScaffold | wait | added 2026-12-11
+  static const webPagePage = ValueKey<String>('common_webPage_page');
+
+  /// The page content | WebViewWidget | read | added 2026-12-11
+  static const webPageView = ValueKey<String>('common_webPage_webView');
+
+  /// Load error | AppEmptyState | read | added 2026-12-11
+  static const webPageErrorState = ValueKey<String>(
+    'common_webPage_errorState',
+  );
+
+  /// Retry after a load error | AppButton | tap | added 2026-12-11
+  static const webPageRetryButton = ValueKey<String>(
+    'common_webPage_retryButton',
+  );
+
+  // ── Screen: Image viewer | lib/core/widgets/image_viewer/image_viewer_screen.dart
+  /// Image viewer root | Scaffold | wait | added 2026-12-11
+  static const imageViewerPage = ValueKey<String>('common_imageViewer_page');
+
+  /// The zoomable image | InteractiveViewer | pinch | added 2026-12-11
+  static const imageViewerImage = ValueKey<String>('common_imageViewer_image');
 }

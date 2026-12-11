@@ -23,7 +23,8 @@ import 'app_sizes.dart';
 /// 2026-12-11): 32 → 28, 24 → 20, 18 → 16, button 16 → 14.
 ///
 /// Letter spacing is 0 except Caption (the stylesheet specifies none; Material's defaults
-/// would add tracking). Line height uses Poppins' own metrics.
+/// would add tracking). A style without a line height gets Material's when it
+/// is read from its theme role (Body: 20px), Poppins' own when used directly.
 @immutable
 abstract final class AppTextStyles {
   const AppTextStyles._();

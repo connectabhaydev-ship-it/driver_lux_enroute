@@ -21,6 +21,12 @@ abstract final class ApiEndpoints {
   /// `GET ?v=<version>&appType=<AppVersionPlatform>`: force / optional update.
   static const String versionCheck = '/api/version/check';
 
+  // Static pages (public)
+  /// `GET /api/webview/:status` **redirects (302)** to the page, so the
+  /// WebView loads this path directly. `:status` = `StaticPage.apiValue`.
+  static const String staticPages = '/api/webview';
+  static String staticPage(String status) => '$staticPages/$status';
+
   static const String login = '/api/auth/driver/login';
 
   /// Shared by riders and drivers.

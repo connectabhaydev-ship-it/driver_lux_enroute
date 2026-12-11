@@ -1,5 +1,6 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,6 +131,36 @@ void main() {
         tester.getSize(find.byType(AppButton)).height,
         AppSizes.buttonHeight,
       );
+    }
+  });
+
+  testWidgets('grows for larger text, and keeps its size while loading', (
+    tester,
+  ) async {
+    Future<Size> pumpAt(double scale, {bool isLoading = false}) async {
+      await _pump(
+        tester,
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: AppButton.primary(
+            label: 'Login',
+            onPressed: () {},
+            isLoading: isLoading,
+          ),
+        ),
+      );
+      await tester.pump(AppMotion.slow);
+      return tester.getSize(find.byType(AppButton));
+    }
+
+    expect((await pumpAt(1.3)).height, AppSizes.buttonHeight);
+    for (final scale in [1.7, 2.0, 3.0]) {
+      final size = await pumpAt(scale);
+      // A line taller than its box is cut off without an exception.
+      final line = tester.renderObject<RenderParagraph>(find.text('Login'));
+      expect(line.size.height, line.getMaxIntrinsicHeight(line.size.width));
+      expect(size.height, greaterThanOrEqualTo(line.size.height));
+      expect(await pumpAt(scale, isLoading: true), size);
     }
   });
 }

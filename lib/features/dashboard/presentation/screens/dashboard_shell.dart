@@ -108,42 +108,42 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Widget _scaffold(AppLocalizations l10n) => AppScaffold(
-      key: DashboardWidgetKeys.page,
-      padded: false,
-      // Tabs own their top inset.
-      safeTop: false,
-      // Tab content scrolls under the frosted nav bar; each tab's scroll
-      // view pads by `context.bottomInset`.
-      safeBottom: false,
-      extendBody: true,
-      body: _body(),
-      bottomNavigationBar: AppBottomNavBar(
-        leading: UniversalImage(
-          path: Assets.images.luxLogo.path,
-          height: AppSizes.navLogoHeight,
-        ),
-        currentIndex: navigationShell.currentIndex,
-        onTap: _onTap,
-        // Order matches the branches in DashboardRoutes.
-        items: [
-          AppNavItem(
-            icon: Assets.svgs.clock,
-            label: l10n.kHistory,
-            id: 'history',
-          ),
-          AppNavItem(
-            icon: Assets.svgs.earnings,
-            label: l10n.kEarnings,
-            id: 'earnings',
-          ),
-          AppNavItem(
-            icon: Assets.svgs.settings,
-            label: l10n.kSettings,
-            id: 'settings',
-          ),
-        ],
+    key: DashboardWidgetKeys.page,
+    padded: false,
+    // Tabs own their top inset.
+    safeTop: false,
+    // Tab content scrolls under the frosted nav bar; each tab's scroll
+    // view pads by `context.bottomInset`.
+    safeBottom: false,
+    extendBody: true,
+    body: _body(),
+    bottomNavigationBar: AppBottomNavBar(
+      leading: UniversalImage(
+        path: Assets.images.luxLogo.path,
+        height: AppSizes.navLogoHeight,
       ),
-    );
+      currentIndex: navigationShell.currentIndex,
+      onTap: _onTap,
+      // Order matches the branches in DashboardRoutes.
+      items: [
+        AppNavItem(
+          icon: Assets.svgs.clock,
+          label: l10n.kHistory,
+          id: 'history',
+        ),
+        AppNavItem(
+          icon: Assets.svgs.earnings,
+          label: l10n.kEarnings,
+          id: 'earnings',
+        ),
+        AppNavItem(
+          icon: Assets.svgs.settings,
+          label: l10n.kSettings,
+          id: 'settings',
+        ),
+      ],
+    ),
+  );
 
   /// The tabs, and the ride card just above the nav bar (the body runs under
   /// the bar, whose height is the bottom inset here).

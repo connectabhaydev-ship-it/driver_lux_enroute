@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
@@ -56,11 +57,17 @@ class SettingsScreen extends StatelessWidget {
 class _SettingsView extends StatelessWidget {
   const _SettingsView();
 
+  void _openStaticPage(BuildContext context, StaticPage page) => unawaited(
+    context.push(
+      AppWebViewScreen.routeName,
+      extra: WebPageArgs.staticPage(page, context.l10n),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    // TODO(settings): open the other screens once they're built.
     final items = <(Key, String, String, VoidCallback?)>[
       (
         SettingsWidgetKeys.driverDetailsTile,
@@ -97,13 +104,13 @@ class _SettingsView extends StatelessWidget {
         SettingsWidgetKeys.disclaimerTile,
         Assets.svgs.warning.path,
         l10n.kDisclaimer,
-        null,
+        () => _openStaticPage(context, StaticPage.disclaimer),
       ),
       (
         SettingsWidgetKeys.termsTile,
         Assets.svgs.termsAndConditions.path,
         l10n.kTermsAndConditions,
-        null,
+        () => _openStaticPage(context, StaticPage.termsAndConditions),
       ),
     ];
     return BlocListener<DeleteAccountCubit, DeleteAccountState>(

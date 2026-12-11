@@ -18,7 +18,7 @@ import 'map_label_bitmap.dart';
 
 /// What an [AppMapMarker] marks; picks its icon.
 enum AppMapMarkerType {
-  /// Yellow ring.
+  /// Yellow dot.
   pickup,
 
   /// Black dot.
@@ -203,11 +203,11 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
   static final _icons = {
     AppMapMarkerType.pickup: AssetMapBitmap(
       Assets.images.pickupMarker.path,
-      width: AppSizes.mapMarker,
+      width: AppSizes.mapStopMarker,
     ),
     AppMapMarkerType.dropOff: AssetMapBitmap(
       Assets.images.dropOffMarker.path,
-      width: AppSizes.mapMarker,
+      width: AppSizes.mapStopMarker,
     ),
     AppMapMarkerType.location: AssetMapBitmap(
       Assets.images.locationMarker.path,
@@ -273,7 +273,7 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
     AppMapMarkerType.location => AppSizes.mapMarker,
     AppMapMarkerType.driver => AppSizes.mapDriverMarker / 2,
     AppMapMarkerType.pickup ||
-    AppMapMarkerType.dropOff => AppSizes.mapMarker / 2,
+    AppMapMarkerType.dropOff => AppSizes.mapStopMarker / 2,
   };
 
   /// Extra map padding so a fitted camera keeps the label chips (which

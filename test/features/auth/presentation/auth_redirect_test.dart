@@ -50,4 +50,11 @@ void main() {
       signedInHome,
     );
   });
+
+  test('shared screens open signed in or out', () {
+    for (final path in ['/web-page', '/image-viewer']) {
+      expect(authRedirect(location: path, signedIn: false), isNull);
+      expect(authRedirect(location: path, signedIn: true), isNull);
+    }
+  });
 }

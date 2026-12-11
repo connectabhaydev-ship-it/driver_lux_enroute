@@ -9,7 +9,8 @@ import '../buttons/app_circle_button.dart';
 ///
 /// The back button shows when the route can pop (or [showBack] is true) and
 /// calls [onBack] or `Navigator.maybePop`. [centerTitle] centres the title
-/// (tab screens such as "Trip History").
+/// (tab screens such as "History") and uses the shorter
+/// [AppSizes.tabAppBarHeight], as there is no back button to fit.
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     this.title,
@@ -35,7 +36,10 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool centerTitle;
 
   @override
-  Size get preferredSize => const Size.fromHeight(AppSizes.appBarHeight);
+  Size get preferredSize => Size.fromHeight(_height);
+
+  double get _height =>
+      centerTitle ? AppSizes.tabAppBarHeight : AppSizes.appBarHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       automaticallyImplyLeading: false,
       titleSpacing: AppSpacing.screenHorizontal,
-      toolbarHeight: AppSizes.appBarHeight,
+      toolbarHeight: _height,
       centerTitle: centerTitle,
       title: Row(
         mainAxisSize: centerTitle ? MainAxisSize.min : MainAxisSize.max,
@@ -88,7 +92,14 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        for (final action in actions) ...[action, AppSpacing.hGapSm],
+        // The bar's height is fixed and Material caps only the title's scale.
+        for (final action in actions) ...[
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: AppSizes.appBarActionMaxTextScale,
+            child: action,
+          ),
+          AppSpacing.hGapSm,
+        ],
         const SizedBox(width: AppSpacing.screenHorizontal - AppSpacing.sm),
       ],
     );

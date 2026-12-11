@@ -42,6 +42,10 @@ abstract final class ChatWidgetKeys {
   /// Send message | PressableContainer | tap | added 2026-12-09
   static const sendButton = ValueKey<String>('chat_chat_sendButton');
 
+  /// Photo in an image message by message id; opens the viewer | UniversalImage | tap | added 2026-12-11
+  static ValueKey<String> imageMessage(String id) =>
+      ValueKey<String>('chat_chat_imageMessage_$id');
+
   // ── Screen: Messages | lib/features/chat/presentation/screens/conversations_screen.dart
   /// Page root | Scaffold | wait | added 2026-12-09
   static const conversationsPage = ValueKey<String>('chat_conversations_page');

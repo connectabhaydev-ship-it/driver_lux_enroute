@@ -1,28 +1,25 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../config/env/environment_config.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/utils/url_launcher_utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../../injection_container.dart';
 
-/// "Terms of Service · Privacy Policy" opening the env URLs outside the app.
+/// "Terms of Service · Privacy Policy" opening the backend's static pages in
+/// the in-app web page.
 class LegalLinks extends StatelessWidget {
   const LegalLinks({super.key});
 
-  Future<void> _open(BuildContext context, String url) async {
-    final message = context.l10n.kCouldNotOpenLink;
-    if (!await UrlLauncherUtils.open(url)) {
-      alertService.showErrorMessage(message);
-    }
-  }
+  void _open(BuildContext context, StaticPage page) => context.push(
+    AppWebViewScreen.routeName,
+    extra: WebPageArgs.staticPage(page, context.l10n),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final config = EnvironmentConfig.instance;
     final gray = context.colors.onSurfaceVariant;
     final style = context.text.bodyMedium;
     return Wrap(
@@ -35,7 +32,7 @@ class LegalLinks extends StatelessWidget {
           text: context.l10n.kTermsOfService,
           color: gray,
           style: style,
-          onTap: () => _open(context, config.termsUrl),
+          onTap: () => _open(context, StaticPage.termsAndConditions),
         ),
         Text(AppStrings.dotSeparator, style: style?.copyWith(color: gray)),
         AppTextLink(
@@ -43,7 +40,7 @@ class LegalLinks extends StatelessWidget {
           text: context.l10n.kPrivacyPolicy,
           color: gray,
           style: style,
-          onTap: () => _open(context, config.privacyUrl),
+          onTap: () => _open(context, StaticPage.privacyPolicy),
         ),
       ],
     );

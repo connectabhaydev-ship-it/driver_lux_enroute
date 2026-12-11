@@ -7,8 +7,6 @@ abstract final class EnvKeys {
 
   static const appName = 'APP_NAME';
   static const apiBaseUrl = 'API_BASE_URL';
-  static const termsUrl = 'TERMS_URL';
-  static const privacyUrl = 'PRIVACY_URL';
   static const debugEmail = 'DEBUG_EMAIL';
   static const debugPassword = 'DEBUG_PASSWORD';
   static const googleMapsApiKeyAndroid = 'GOOGLE_MAPS_API_KEY_ANDROID';

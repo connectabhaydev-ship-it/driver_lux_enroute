@@ -9,6 +9,7 @@ import '../../../injection_container.dart';
 import '../../constants/route_paths.dart';
 import '../../widgets/page_not_found_screen.dart';
 import '../auth_service/base_auth_service.dart';
+import 'common_routes.dart';
 import 'focus_reset_observer.dart';
 import 'route_logger.dart';
 
@@ -25,7 +26,8 @@ final GoRouter router = RouteLogger.attach(
       state,
       signedIn: getIt<BaseAuthService>().isAuthenticated,
     ),
-    errorBuilder: pageNotFoundBuilder,
+    errorBuilder: (_, _) =>
+        pageNotFound(signedIn: getIt<BaseAuthService>().isAuthenticated),
     routes: [
       appRoute(
         path: SplashScreen.routeName,
@@ -34,6 +36,7 @@ final GoRouter router = RouteLogger.attach(
       ...AuthRoutes.routes,
       DashboardRoutes.shell,
       ...ChatRoutes.routes,
+      ...CommonRoutes.routes,
     ],
   ),
 );
@@ -44,11 +47,13 @@ const String signedInHome = RoutePaths.history;
 
 /// Shown for a location without a route. Its button goes through `/splash`,
 /// which forwards by session (History or Login).
-Widget pageNotFoundBuilder(BuildContext _, GoRouterState _) =>
-    const PageNotFoundScreen(homeLocation: SplashScreen.routeName);
+Widget pageNotFound({required bool signedIn}) => PageNotFoundScreen(
+  homeLocation: SplashScreen.routeName,
+  signedIn: signedIn,
+);
 
 /// [authRedirect] for every known location. An unknown one stays, signed in or
-/// out, so [pageNotFoundBuilder] can show it.
+/// out, so [pageNotFound] can show it.
 String? sessionRedirect(GoRouterState state, {required bool signedIn}) =>
     state.error != null
     ? null
@@ -60,6 +65,8 @@ String? authRedirect({required String location, required bool signedIn}) {
   if (location == SplashScreen.routeName) {
     return signedIn ? signedInHome : AuthRoutes.signedOutHome;
   }
+  // Shared screens (web page, image viewer) open in either state.
+  if (CommonRoutes.open.contains(location)) return null;
   final isPublic = AuthRoutes.public.contains(location);
   if (!signedIn && !isPublic) return AuthRoutes.signedOutHome;
   if (signedIn && isPublic) return signedInHome;

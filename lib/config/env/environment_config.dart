@@ -41,8 +41,16 @@ final class EnvironmentConfig {
 
   String get appName => values.appName;
   String get apiBaseUrl => values.apiBaseUrl;
-  String get termsUrl => values.termsUrl;
-  String get privacyUrl => values.privacyUrl;
+
+  /// Absolute URL of the API [path] (an `ApiEndpoints` value), for screens
+  /// that load an endpoint outside Dio (e.g. a static page in a WebView).
+  /// Joined as text: `Uri.resolve` would drop a base URL's own path.
+  String apiUrl(String path) {
+    final base = apiBaseUrl.endsWith('/')
+        ? apiBaseUrl.substring(0, apiBaseUrl.length - 1)
+        : apiBaseUrl;
+    return '$base${path.startsWith('/') ? path : '/$path'}';
+  }
 
   /// Numeric App Store ID (`APP_STORE_ID`) for the update prompt's store
   /// link on iOS; empty until the app is listed.

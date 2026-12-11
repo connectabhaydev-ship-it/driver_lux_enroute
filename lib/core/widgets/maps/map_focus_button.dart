@@ -27,9 +27,13 @@ class MapFocusButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCircleButton(
-      // TODO(icon): my-location / focus icon, and map_camera_refit for
-      // recenter; the location pin stands in until they're provided.
-      icon: UniversalImage(path: Assets.svgs.locationPin.path),
+      // TODO(icon): my-location icon; the location pin stands in until it's
+      // provided.
+      icon: UniversalImage(
+        path: _recenter
+            ? Assets.svgs.mapCameraRefit.path
+            : Assets.svgs.locationPin.path,
+      ),
       semanticLabel: _recenter
           ? context.l10n.kRecenterMap
           : context.l10n.kMyLocation,

@@ -42,7 +42,11 @@ abstract final class DashboardRoutes {
   }) => StatefulShellBranch(
     observers: [FocusResetObserver()],
     routes: [
-      appRoute(path: path, builder: (_, state) => screen(state), routes: routes),
+      appRoute(
+        path: path,
+        builder: (_, state) => screen(state),
+        routes: routes,
+      ),
     ],
   );
 }

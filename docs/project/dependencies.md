@@ -31,6 +31,7 @@ Policy: use the **latest** versions. Add packages with `flutter pub add <pkg>` (
 | App icon badge | `app_badge_plus` | 1.4.0 (only in `core/services/app_badge_service/`; launcher permissions come from the plugin's manifest) |
 | Logging | `logger` | 2.8.0 |
 | External links | `url_launcher` | 6.3.3 (only through `UrlLauncherUtils.open`; no native setup since `canLaunchUrl` isn't used) |
+| In-app web pages | `webview_flutter` | 4.14.1 (only in `core/widgets/web_view/`; no native setup: no cleartext / ATS exceptions) |
 | Annotations | `meta` | 1.19.0 (`@immutable` in pure-Dart files and the domain layer, which must not import Flutter) |
 
 ## Dev

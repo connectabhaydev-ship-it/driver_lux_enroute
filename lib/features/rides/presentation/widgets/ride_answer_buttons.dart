@@ -5,8 +5,7 @@ import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Reject / Accept side by side on a ride request (its card and the offer
-/// dialog). [sending] is the answer in flight: its button spins, both are off.
+/// Reject / Accept side by side in the ride offer dialog. [sending] is the answer in flight: its button spins, both are off.
 class RideAnswerButtons extends StatelessWidget {
   const RideAnswerButtons({
     required this.onAccept,

@@ -55,7 +55,8 @@ abstract final class AppSizes {
   static const double menuChevronBox = 28;
 
   // ── Components (M3 defaults) ──
-  /// The one button height used app-wide (`AppButton` + Material buttons).
+  /// The one button height used app-wide (`AppButton` + Material buttons); a
+  /// minimum, larger text can make a button taller.
   static const double buttonHeight = 52;
 
   /// Round action slot in the chat composer (attach / send).
@@ -72,6 +73,14 @@ abstract final class AppSizes {
   /// Height of the typing cursor drawn in the active OTP box.
   static const double otpCursorHeight = 24;
   static const double appBarHeight = 64;
+
+  /// App bar of a dashboard tab: title only, no back button, so just one
+  /// title line (24) plus 12 above and below.
+  static const double tabAppBarHeight = 48;
+
+  /// Largest text scale of an app bar action ("Filter"): what still fits
+  /// [tabAppBarHeight].
+  static const double appBarActionMaxTextScale = 2;
 
   /// LUX logo in the bottom nav (its pill is part of the image).
   static const double navLogoHeight = 40;
@@ -90,9 +99,11 @@ abstract final class AppSizes {
   /// Route timeline: stop dot diameter and connector width.
   static const double routeDot = 10;
 
-  /// Every map marker: the pickup / drop-off dots' width and the location
-  /// pin's height (its width follows the image's aspect ratio).
+  /// The location pin's height (its width follows the image's aspect ratio).
   static const double mapMarker = iconLg;
+
+  /// The pickup / drop-off dots on every map (16 × 16).
+  static const double mapStopMarker = iconXs;
 
   /// Driver's car on the map (its length; the image is about half as wide).
   static const double mapDriverMarker = iconXl;
@@ -131,6 +142,9 @@ abstract final class AppSizes {
   /// A chat image's width; its height follows the image (portrait default).
   static const double chatImageWidth = 220;
   static const double chatImageDefaultAspectRatio = 3 / 4;
+
+  /// Largest pinch-zoom of the full-screen image viewer.
+  static const double imageViewerMaxScale = 4;
 
   /// Document image card (design: Vehicle Details "Choose Image" box).
   static const double imageUploadTileHeight = 112;

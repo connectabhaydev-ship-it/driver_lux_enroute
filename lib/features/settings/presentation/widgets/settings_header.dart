@@ -29,8 +29,11 @@ class SettingsHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: AppSizes.appBarHeight,
+              // A minimum, so the title isn't cut off at very large text.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppSizes.tabAppBarHeight,
+                ),
                 child: Center(
                   child: Text(
                     title,

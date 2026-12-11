@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**261 keys** · 31 of them are key builders that end with an id (shown as `<id>`).
+**268 keys** · 32 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -19,6 +19,13 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11 | added | `common_pageNotFound_page` | Common | Page not found | Page not found root (unknown route) | `AppScaffold` | wait | `CommonWidgetKeys.pageNotFoundPage` | `lib/core/widgets/page_not_found_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_backButton` | Common | Page not found | "Go Back" / "Back to Home" | `AppButton` | tap | `CommonWidgetKeys.pageNotFoundBackButton` | `lib/core/widgets/page_not_found_screen.dart` |
+| 2026-12-11 | added | `common_webPage_page` | Common | Web page | Web page root | `AppScaffold` | wait | `CommonWidgetKeys.webPagePage` | `lib/core/widgets/web_view/app_web_view_screen.dart` |
+| 2026-12-11 | added | `common_webPage_webView` | Common | Web page | The page content | `WebViewWidget` | read | `CommonWidgetKeys.webPageView` | `lib/core/widgets/web_view/app_web_view_screen.dart` |
+| 2026-12-11 | added | `common_webPage_errorState` | Common | Web page | Load error | `AppEmptyState` | read | `CommonWidgetKeys.webPageErrorState` | `lib/core/widgets/web_view/app_web_view_screen.dart` |
+| 2026-12-11 | added | `common_webPage_retryButton` | Common | Web page | Retry after a load error | `AppButton` | tap | `CommonWidgetKeys.webPageRetryButton` | `lib/core/widgets/web_view/app_web_view_screen.dart` |
+| 2026-12-11 | added | `common_imageViewer_page` | Common | Image viewer | Image viewer root | `Scaffold` | wait | `CommonWidgetKeys.imageViewerPage` | `lib/core/widgets/image_viewer/image_viewer_screen.dart` |
+| 2026-12-11 | added | `common_imageViewer_image` | Common | Image viewer | The zoomable image | `InteractiveViewer` | pinch | `CommonWidgetKeys.imageViewerImage` | `lib/core/widgets/image_viewer/image_viewer_screen.dart` |
+| 2026-12-11 | added | `chat_chat_imageMessage_<id>` | Chat | Chat | Photo in an image message by message id; opens the viewer | `UniversalImage` | tap | `ChatWidgetKeys.imageMessage(String id)` | `lib/features/chat/presentation/screens/chat_screen.dart` |
 | 2026-12-11 | added | `dashboard_onTrip_rideCard_<id>` | Dashboard | On-trip card | Floating ride card by booking id, opens Active Ride | `PressableContainer` | tap | `DashboardWidgetKeys.onTripCard(String id)` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
 | 2026-12-11 | added | `dashboard_onTrip_bookingType_<id>` | Dashboard | On-trip card | Booking type by booking id ("Pickup / Drop Off", "Hourly · 3 hours") | `AppToneBadge` | read | `DashboardWidgetKeys.onTripBookingType(String id)` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
 | 2026-12-11 | added | `dashboard_onTrip_route_<id>` | Dashboard | On-trip card | Addresses by booking id (pickup only on hourly rides) | `RouteStops` | read | `DashboardWidgetKeys.onTripRoute(String id)` | `lib/features/dashboard/presentation/widgets/on_trip_cards.dart` |
@@ -68,7 +75,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `rides_upcomingRides_viewDetailsLink_<id>` | Rides | Upcoming Rides | View ride details link by booking id | `AppTextLink` | tap | `RidesWidgetKeys.viewDetailsLink(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-09 | added | `rides_upcomingRides_requestBadge_<id>` | Rides | Upcoming Rides | New request badge by booking id | `AppToneBadge` | read | `RidesWidgetKeys.requestBadge(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-09 | added | `rides_upcomingRides_acceptButton_<id>` | Rides | Upcoming Rides | Accept request by booking id | `AppButton` | tap | `RidesWidgetKeys.acceptButton(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
-| 2026-12-09 | added | `rides_upcomingRides_rejectButton_<id>` | Rides | Upcoming Rides | Reject request by booking id | `AppButton` | tap | `RidesWidgetKeys.rejectButton(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
+| 2026-12-09 | added | `rides_upcomingRides_rejectButton_<id>` | Rides | Upcoming Rides | Reject request by booking id | `AppTextLink` | tap | `RidesWidgetKeys.rejectButton(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-09 | added | `rides_rideDetails_page` | Rides | Ride Details | Page root | `Scaffold` | wait | `RidesWidgetKeys.detailsPage` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_map` | Rides | Ride Details | Route map | `RideRouteMap` | read | `RidesWidgetKeys.detailsMap` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_dateTimeText` | Rides | Ride Details | Pickup date and time | `Text` | read | `RidesWidgetKeys.detailsDateTimeText` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -466,6 +473,26 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Page not found root (unknown route) | `AppScaffold` | wait | `common_pageNotFound_page` | `CommonWidgetKeys.pageNotFoundPage` |
 | "Go Back" / "Back to Home" | `AppButton` | tap | `common_pageNotFound_backButton` | `CommonWidgetKeys.pageNotFoundBackButton` |
 
+### Web page
+
+`lib/core/widgets/web_view/app_web_view_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Web page root | `AppScaffold` | wait | `common_webPage_page` | `CommonWidgetKeys.webPagePage` |
+| The page content | `WebViewWidget` | read | `common_webPage_webView` | `CommonWidgetKeys.webPageView` |
+| Load error | `AppEmptyState` | read | `common_webPage_errorState` | `CommonWidgetKeys.webPageErrorState` |
+| Retry after a load error | `AppButton` | tap | `common_webPage_retryButton` | `CommonWidgetKeys.webPageRetryButton` |
+
+### Image viewer
+
+`lib/core/widgets/image_viewer/image_viewer_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Image viewer root | `Scaffold` | wait | `common_imageViewer_page` | `CommonWidgetKeys.imageViewerPage` |
+| The zoomable image | `InteractiveViewer` | pinch | `common_imageViewer_image` | `CommonWidgetKeys.imageViewerImage` |
+
 ## Auth
 
 ### Welcome
@@ -593,6 +620,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Message input | `CustomFormField` | type | `chat_chat_messageField` | `ChatWidgetKeys.messageField` |
 | Send a photo (camera or gallery) | `PressableContainer` | tap | `chat_chat_attachButton` | `ChatWidgetKeys.attachButton` |
 | Send message | `PressableContainer` | tap | `chat_chat_sendButton` | `ChatWidgetKeys.sendButton` |
+| Photo in an image message by message id; opens the viewer | `UniversalImage` | tap | `chat_chat_imageMessage_<id>` | `ChatWidgetKeys.imageMessage(String id)` |
 
 ### Messages
 
@@ -696,7 +724,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | View ride details link by booking id | `AppTextLink` | tap | `rides_upcomingRides_viewDetailsLink_<id>` | `RidesWidgetKeys.viewDetailsLink(String id)` |
 | New request badge by booking id | `AppToneBadge` | read | `rides_upcomingRides_requestBadge_<id>` | `RidesWidgetKeys.requestBadge(String id)` |
 | Accept request by booking id | `AppButton` | tap | `rides_upcomingRides_acceptButton_<id>` | `RidesWidgetKeys.acceptButton(String id)` |
-| Reject request by booking id | `AppButton` | tap | `rides_upcomingRides_rejectButton_<id>` | `RidesWidgetKeys.rejectButton(String id)` |
+| Reject request by booking id | `AppTextLink` | tap | `rides_upcomingRides_rejectButton_<id>` | `RidesWidgetKeys.rejectButton(String id)` |
 
 ### Ride Details
 
