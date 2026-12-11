@@ -35,6 +35,7 @@ void main() {
       final connectivity = _FakeConnectivity(changes);
       final service = await InternetService(
         _NoAlerts(),
+        reachabilityUrl: '',
         connectivity: connectivity,
       ).init();
       var switches = 0;

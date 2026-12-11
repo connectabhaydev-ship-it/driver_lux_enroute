@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — Connectivity alerts wait for a settled status
+`InternetService` alerts only after the status holds for `AppConstants.connectivityAlertDelay` (2 s), and "back online" only after an offline alert, so the launch-time none → wifi flap shows no toast. "Back online" also needs a TCP connect to the API host (`apiBaseUrl`, `AppConstants.reachabilityTimeout`): a network type doesn't guarantee internet access. Requests are still blocked immediately on a drop. No new package. Ported from the customer app.
+
 ## 2026-12-12 — Removed customer-only dead code
 Payment-card code (`CardUtils`, card validators, `GroupedDigitsFormatter`, card constants, `credit_card_type_detector`), unused customer enums (`CardFunding`, `GreetingPeriod`, `LocationField`, `PaymentCardAction`, `RideSupportTopic`), the unused `DownloadService` stub and 122 unreferenced ARB keys were removed; the 2026-12-02/03 card entries are history only.
 
