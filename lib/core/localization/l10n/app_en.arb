@@ -90,14 +90,10 @@
   "kResendCodeIn": "Resend code in",
   "kResendCode": "Resend code",
   "kEditPhoto": "Edit photo",
-  "kWelcomeTitleStart": "Your ride,",
-  "kWelcomeTitleAccent": "planned ahead",
-  "kWelcomeSubtitle": "Schedule your pickup at least 2 hours in advance.",
   "kContinueWithEmail": "Continue with email",
   "kContinueWithApple": "Continue with Apple",
   "kContinueWithGoogle": "Continue with Google",
   "kOr": "OR",
-  "kOrContinueWith": "or continue with",
   "kApple": "Apple",
   "kGoogle": "Google",
   "kNoAccount": "Don't have an account?",
@@ -108,7 +104,6 @@
   "kCouldNotOpenLink": "Couldn't open the link",
   "kOpenInGoogleMaps": "Open in Google Maps",
   "kWelcomeBack": "Welcome back",
-  "kSignInSubtitle": "Sign in to start your next ride.",
   "kForgotPassword": "Forgot password?",
   "kLogin": "Login",
   "kPrivacyPolicy": "Privacy Policy",
@@ -133,8 +128,6 @@
   "kResetPasswordFootnote": "After resetting, sign in with your new password.",
   "kPasswordResetDone": "Your password has been reset. Please sign in.",
   "kPasswordChanged": "Your password has been changed.",
-  "kHome": "Home",
-  "kTripHistory": "Ride History",
   "kEarnings": "Earnings",
   "kWeeklyEarnings": "Weekly Earnings",
   "kLatestTransactions": "Latest Transactions",
@@ -182,13 +175,6 @@
   "kCancelRide": "Cancel Ride",
   "kCancelRideMessage": "Are you sure you want to cancel this ride?",
   "kYesCancel": "Yes, Cancel",
-  "kCancelRideTitle": "Cancel this scheduled ride?",
-  "kCancelRideSubtitle": "Review any cancellation fee before confirming.",
-  "kKeepMyRide": "Keep my ride",
-  "kConfirmCancellation": "Confirm Cancellation",
-  "kCancelledRide": "Cancelled Ride",
-  "kRideWasCancelled": "This ride was cancelled",
-  "kNoCancellationCharge": "No cancellation charge",
   "kBackToHome": "Back to Home",
   "kCopyright": "Copyright",
   "kHelp": "Help",
@@ -197,24 +183,6 @@
   "kPageNotFound": "Page not found",
   "kPageNotFoundMessage": "This page doesn't exist or is no longer available.",
   "kGoBack": "Go Back",
-  "kBackToPastRides": "Back to past rides",
-  "kViewReceipt": "View Receipt",
-  "kAmountPaid": "Amount paid",
-  "kTripCaption": "TRIP",
-  "kRideFare": "Ride fare",
-  "kTotalPaid": "Total paid",
-  "kReceiptHelp": "Need help with this charge? Contact support from your ride details.",
-  "kBookRouteAgain": "Book this route again",
-  "kDriverAssignmentPending": "Driver assignment pending",
-  "kDriverAssignmentPendingMessage": "Your request is received. We will notify you when a driver is assigned.",
-  "kGetHelpWithRide": "Get help with this ride",
-  "kRideSupport": "Ride Support",
-  "kHowCanWeHelp": "How can we help?",
-  "kSupportPickupOrDriver": "Pickup or driver issue",
-  "kSupportPickupOrDriverHint": "Get help with your scheduled ride.",
-  "kSupportFarePayment": "Fare, payment or cancellation",
-  "kSupportFarePaymentHint": "Include the booking reference with your support request.",
-  "kBackToTripDetails": "Back to ride details",
   "kMoreOptions": "More options",
   "kTripDurationDistance": "{minutes} min - {distance} Km",
   "@kTripDurationDistance": {
@@ -239,74 +207,22 @@
       }
     }
   },
-  "kProfile": "Profile",
   "kLogout": "Logout",
-  "kPersonalDetails": "Personal Details",
   "kEdit": "Edit",
-  "kEditProfile": "Edit Profile",
   "kSaveChanges": "Save Changes",
   "kProfileUpdated": "Your profile has been updated.",
   "kProfilePhotoUpdated": "Your profile photo has been updated.",
   "kVehicleDetailsUpdated": "Your vehicle details have been updated.",
-  "kAddAccount": "Add Account",
-  "kCardNumber": "Card Number",
-  "kCardNumberHint": "xxxx-xxxx-xxxx-xxxx",
-  "kCardHolderName": "Card Holder Name",
-  "kEnterCardHolderName": "Enter Card Holder Name",
-  "kExpiryDate": "Expiry Date",
-  "kExpiryDateHint": "MM-YYYY",
-  "kCvv": "CVV",
-  "kCvvHint": "xxx",
-  "kCardNumberRequired": "Card number is required",
-  "kInvalidCardNumber": "Please enter a valid card number",
-  "kCardHolderNameRequired": "Card holder name is required",
-  "kInvalidCardHolderName": "Please enter a valid card holder name",
-  "kExpiryDateRequired": "Expiry date is required",
-  "kInvalidExpiryDate": "Please enter the expiry date as MM-YYYY",
-  "kCardExpired": "This card has expired",
-  "kCvvRequired": "CVV is required",
-  "kInvalidCvv": "Please enter a valid CVV",
   "kChangePassword": "Change Password",
   "kCurrentPassword": "Current Password",
   "kNewPassword": "New Password",
   "kConfirmNewPassword": "Confirm New Password",
-  "kPayment": "Payment",
-  "kAddCard": "Add card",
-  "kNoSavedCards": "No Saved Cards",
-  "kNoSavedCardsMessage": "Add a card to pay for your rides faster",
-  "kAddYourCard": "Add your card",
   "kCardSchemeVisa": "Visa",
   "kCardSchemeMastercard": "Mastercard",
   "kCardSchemeAmex": "American Express",
   "kCardSchemeDiscover": "Discover",
   "kCardSchemeOther": "Card",
-  "kCardAdded": "Card added",
-  "kCardRemoved": "Card removed",
   "kRemove": "Remove",
-  "kRemoveCard": "Remove card",
-  "kRemoveCardTitle": "Remove Card?",
-  "kRemoveCardMessage": "Are you sure you want to remove this card?",
-  "kDefaultCard": "Default",
-  "kSetAsDefault": "Set as default",
-  "kDefaultCardSet": "Default card updated",
-  "kCardFundingCredit": "Credit",
-  "kCardFundingDebit": "Debit",
-  "kCardExpiresOn": "Expires {date}",
-  "@kCardExpiresOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "kCardExpiredOn": "Expired {date}",
-  "@kCardExpiredOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "kDeleteAccount": "Delete Account",
   "kDeleteAccountTitle": "Delete Account?",
   "kDeleteAccountMessage": "Are you sure you want to delete your account?",
@@ -316,26 +232,10 @@
   "kDriverDetails": "Driver Details",
   "kDisclaimer": "Disclaimer",
   "kTermsAndConditions": "Terms and Conditions",
-  "kGoodMorning": "Good Morning",
-  "kGoodAfternoon": "Good Afternoon",
-  "kGoodEvening": "Good Evening",
-  "kGreetingWithName": "{greeting}, {name}",
-  "kNotifications": "Notifications",
-  "kWhereTo": "Where to?",
-  "kEnterDropOffLocation": "Enter DropOff Location",
-  "kDropOffHintAirport": "Heading to the airport?",
-  "kDropOffHintHotel": "Back to your hotel?",
-  "kDropOffHintMeeting": "Off to a business meeting?",
-  "kDropOffHintDinner": "Dinner reservation tonight?",
   "kPickupDropOff": "Pickup / Drop Off",
   "kOptionForHourly": "Option for Hourly",
-  "kEnterPickupLocation": "Enter Pickup Location",
   "kSelectHours": "Select Hours",
-  "kSelectDateTime": "Select Date & Time",
   "kIncludingKidsBoosterSeat": "Including Kids booster seat",
-  "kIsAirportPickupLocation": "Is it Airport Pickup Location",
-  "kEnterTerminalNumber": "Enter Terminal Number",
-  "kEnterFlightNumber": "Enter Flight Number",
   "kMeetAndGreetService": "Meet & Greet Service",
   "kBookedHours": "Booked Hours",
   "kTerminalNumber": "Terminal Number",
@@ -343,62 +243,8 @@
   "kKidsBoosterSeat": "Kids Booster Seat",
   "kIncluded": "Included",
   "kContinue": "Continue",
-  "kChooseLocations": "Choose Locations",
-  "kChooseRide": "Choose Ride",
-  "kChooseYourRide": "Choose\nyour Ride",
-  "kRouteSummary": "{from} → {to} | {distance}km",
-  "@kRouteSummary": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      },
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
-  "kEstimatedFare": "(Estimated Fare)",
-  "kEstimatingFare": "Estimating fare…",
-  "kBookNow": "Book Now",
-  "kRideBooked": "Your {vehicle} Ride is booked.",
-  "@kRideBooked": {
-    "placeholders": {
-      "vehicle": {
-        "type": "String"
-      }
-    }
-  },
-  "kShareRide": "Share Ride",
-  "kPickupDate": "Pickup date",
-  "kBookACar": "Book a Car",
-  "kScheduleYourRideNow": "Schedule your ride now",
-  "kEvent": "Event:",
-  "kDateAtTime": "{date} at {time}",
-  "@kDateAtTime": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "kSchedule": "Schedule",
   "kPreviousMonth": "Previous month",
   "kNextMonth": "Next month",
-  "kCurrentLocation": "Current Location",
-  "kFetchingLocation": "Fetching location…",
-  "kWhereAreYouGoing": "Where are you going?",
-  "kRecentDestinations": "Recent Destinations",
-  "kRemoveAddressTitle": "Remove Address?",
-  "kRemoveAddressMessage": "Are you sure you want to remove this address from your recent destinations?",
-  "kAddressRemoved": "Address removed",
-  "kMap": "Map",
-  "kSelectYourLocation": "Select your location",
   "kChange": "Change",
   "kNewEmailAddress": "New email address",
   "kChangeEmailHint": "We'll send a code to your new email to verify it.",
@@ -410,9 +256,6 @@
   "kUpdateLater": "Update Later",
   "kEditNumber": "Edit number",
   "kEditEmail": "Edit email",
-  "kSelectPickup": "Select Pickup",
-  "kSelectDrop": "Select Drop",
-  "kAddressNotFound": "No address here. Move the pin a little.",
   "kMyLocation": "My location",
   "kRecenterMap": "Re-center map",
   "kLocationPermissionMessage": "Allow location access so dispatch can send you nearby rides and your rider can see you on the way.",
@@ -421,16 +264,6 @@
   "kLocationSharingChannel": "Location sharing",
   "kLocationSharingTitle": "Sharing your location",
   "kLocationSharingSubtitle": "You get nearby ride requests while you're signed in.",
-  "@kGreetingWithName": {
-    "placeholders": {
-      "greeting": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "@kEnterCodeSentTo": {
     "placeholders": {
       "length": {
@@ -475,14 +308,6 @@
       }
     }
   },
-  "kHourlyChargeTitle": "Charged for all booked hours",
-  "@kHourlyChargeTitle": {
-    "description": "Where to? (hourly): warning title."
-  },
-  "kHourlyChargeMessage": "Ending the ride early doesn't lower the price. Need more time? Extend the hours during the ride.",
-  "@kHourlyChargeMessage": {
-    "description": "Where to? (hourly): warning message."
-  },
   "kPickupLocationRequired": "Please select a pickup location",
   "@kPickupLocationRequired": {
     "description": "Where to?: pickup missing."
@@ -511,33 +336,9 @@
   "@kInvalidFlightNumber": {
     "description": "Where to?: flight number format."
   },
-  "kNoVehiclesTitle": "No rides available",
-  "@kNoVehiclesTitle": {
-    "description": "Choose your Ride: no vehicle for the trip."
-  },
-  "kNoVehiclesMessage": "No vehicles are available for this trip. Try another time or ride type.",
-  "@kNoVehiclesMessage": {
-    "description": "Choose your Ride: empty message."
-  },
   "kRetry": "Retry",
   "@kRetry": {
     "description": "Retry button."
-  },
-  "kAddCardToBook": "Add a payment card to book your ride.",
-  "@kAddCardToBook": {
-    "description": "Book Now without a default card."
-  },
-  "kCardHoldFailed": "We couldn't hold the fare on your card. Please choose another card and try again.",
-  "@kCardHoldFailed": {
-    "description": "Book Now: the card hold failed."
-  },
-  "kRideCancelledMessage": "Your ride has been cancelled.",
-  "@kRideCancelledMessage": {
-    "description": "Cancel Ride: success toast when the server sends no message."
-  },
-  "kRideSummary": "Ride Summary",
-  "@kRideSummary": {
-    "description": "Ride Summary: app bar title."
   },
   "kCustomerDetails": "Customer Details",
   "@kCustomerDetails": {
@@ -546,10 +347,6 @@
   "kCustomerName": "Customer name",
   "@kCustomerName": {
     "description": "Ride Summary: customer name field hint."
-  },
-  "kNotes": "Add a note for your driver (optional)",
-  "@kNotes": {
-    "description": "Ride Summary: note for the driver, field hint."
   },
   "kDriverWelcomeTagline": "Your premium ride experience starts here. Sign in to manage your rides with ease.",
   "@kDriverWelcomeTagline": {

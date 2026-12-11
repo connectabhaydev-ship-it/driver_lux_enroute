@@ -121,7 +121,7 @@ core/
 │   ├── realtime_service/ ✅ BaseRealtimeService + MqttRealtimeService (the only `mqtt_client` import: backoff reconnect, re-subscribe) + RealtimeConfig, RealtimeTopics (`lux/{env}/…`), RealtimeMessage, RealtimeConnectionManager (session / lifecycle / network and network switch → connect, foreground status), DriverLocationPublisher (driver's location every 4 s, retained, REST fallback, cleared on sign-out) + realtime_service.dart barrel
 │   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion, RouteProgress (forward-only route matching, shrinking line, reroute flag); `models/` request models (ComputeRoute, PlaceAutocomplete)
 │   ├── internet_service ✅, permission_service ✅
-│   └── file_picker_service, download_service   stubs (need file_picker / file saver packages)
+│   └── file_picker_service   stub (needs file_picker package)
 ├── utils/              utils.dart barrel
 │   ├── date_time_utils, enum_utils, svg_utils, ui_utils   ✅
 │   ├── geo_utils                                          ✅ GeoUtils (haversine distance, bearing, lerp, short-way turn, nearest point on a segment)

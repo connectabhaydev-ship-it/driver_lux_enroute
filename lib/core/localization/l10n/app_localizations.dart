@@ -463,24 +463,6 @@ abstract class AppLocalizations {
   /// **'Edit photo'**
   String get kEditPhoto;
 
-  /// No description provided for @kWelcomeTitleStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Your ride,'**
-  String get kWelcomeTitleStart;
-
-  /// No description provided for @kWelcomeTitleAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'planned ahead'**
-  String get kWelcomeTitleAccent;
-
-  /// No description provided for @kWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule your pickup at least 2 hours in advance.'**
-  String get kWelcomeSubtitle;
-
   /// No description provided for @kContinueWithEmail.
   ///
   /// In en, this message translates to:
@@ -504,12 +486,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OR'**
   String get kOr;
-
-  /// No description provided for @kOrContinueWith.
-  ///
-  /// In en, this message translates to:
-  /// **'or continue with'**
-  String get kOrContinueWith;
 
   /// No description provided for @kApple.
   ///
@@ -570,12 +546,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome back'**
   String get kWelcomeBack;
-
-  /// No description provided for @kSignInSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to start your next ride.'**
-  String get kSignInSubtitle;
 
   /// No description provided for @kForgotPassword.
   ///
@@ -720,18 +690,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password has been changed.'**
   String get kPasswordChanged;
-
-  /// No description provided for @kHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get kHome;
-
-  /// No description provided for @kTripHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride History'**
-  String get kTripHistory;
 
   /// No description provided for @kEarnings.
   ///
@@ -949,48 +907,6 @@ abstract class AppLocalizations {
   /// **'Yes, Cancel'**
   String get kYesCancel;
 
-  /// No description provided for @kCancelRideTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel this scheduled ride?'**
-  String get kCancelRideTitle;
-
-  /// No description provided for @kCancelRideSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Review any cancellation fee before confirming.'**
-  String get kCancelRideSubtitle;
-
-  /// No description provided for @kKeepMyRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep my ride'**
-  String get kKeepMyRide;
-
-  /// No description provided for @kConfirmCancellation.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Cancellation'**
-  String get kConfirmCancellation;
-
-  /// No description provided for @kCancelledRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled Ride'**
-  String get kCancelledRide;
-
-  /// No description provided for @kRideWasCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'This ride was cancelled'**
-  String get kRideWasCancelled;
-
-  /// No description provided for @kNoCancellationCharge.
-  ///
-  /// In en, this message translates to:
-  /// **'No cancellation charge'**
-  String get kNoCancellationCharge;
-
   /// No description provided for @kBackToHome.
   ///
   /// In en, this message translates to:
@@ -1039,114 +955,6 @@ abstract class AppLocalizations {
   /// **'Go Back'**
   String get kGoBack;
 
-  /// No description provided for @kBackToPastRides.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to past rides'**
-  String get kBackToPastRides;
-
-  /// No description provided for @kViewReceipt.
-  ///
-  /// In en, this message translates to:
-  /// **'View Receipt'**
-  String get kViewReceipt;
-
-  /// No description provided for @kAmountPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount paid'**
-  String get kAmountPaid;
-
-  /// No description provided for @kTripCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'TRIP'**
-  String get kTripCaption;
-
-  /// No description provided for @kRideFare.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride fare'**
-  String get kRideFare;
-
-  /// No description provided for @kTotalPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Total paid'**
-  String get kTotalPaid;
-
-  /// No description provided for @kReceiptHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Need help with this charge? Contact support from your ride details.'**
-  String get kReceiptHelp;
-
-  /// No description provided for @kBookRouteAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Book this route again'**
-  String get kBookRouteAgain;
-
-  /// No description provided for @kDriverAssignmentPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Driver assignment pending'**
-  String get kDriverAssignmentPending;
-
-  /// No description provided for @kDriverAssignmentPendingMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your request is received. We will notify you when a driver is assigned.'**
-  String get kDriverAssignmentPendingMessage;
-
-  /// No description provided for @kGetHelpWithRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Get help with this ride'**
-  String get kGetHelpWithRide;
-
-  /// No description provided for @kRideSupport.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride Support'**
-  String get kRideSupport;
-
-  /// No description provided for @kHowCanWeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'How can we help?'**
-  String get kHowCanWeHelp;
-
-  /// No description provided for @kSupportPickupOrDriver.
-  ///
-  /// In en, this message translates to:
-  /// **'Pickup or driver issue'**
-  String get kSupportPickupOrDriver;
-
-  /// No description provided for @kSupportPickupOrDriverHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Get help with your scheduled ride.'**
-  String get kSupportPickupOrDriverHint;
-
-  /// No description provided for @kSupportFarePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Fare, payment or cancellation'**
-  String get kSupportFarePayment;
-
-  /// No description provided for @kSupportFarePaymentHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Include the booking reference with your support request.'**
-  String get kSupportFarePaymentHint;
-
-  /// No description provided for @kBackToTripDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to ride details'**
-  String get kBackToTripDetails;
-
   /// No description provided for @kMoreOptions.
   ///
   /// In en, this message translates to:
@@ -1171,35 +979,17 @@ abstract class AppLocalizations {
   /// **'{date} · {time}'**
   String kTripDateTime(String date, String time);
 
-  /// No description provided for @kProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get kProfile;
-
   /// No description provided for @kLogout.
   ///
   /// In en, this message translates to:
   /// **'Logout'**
   String get kLogout;
 
-  /// No description provided for @kPersonalDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal Details'**
-  String get kPersonalDetails;
-
   /// No description provided for @kEdit.
   ///
   /// In en, this message translates to:
   /// **'Edit'**
   String get kEdit;
-
-  /// No description provided for @kEditProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Profile'**
-  String get kEditProfile;
 
   /// No description provided for @kSaveChanges.
   ///
@@ -1225,114 +1015,6 @@ abstract class AppLocalizations {
   /// **'Your vehicle details have been updated.'**
   String get kVehicleDetailsUpdated;
 
-  /// No description provided for @kAddAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Account'**
-  String get kAddAccount;
-
-  /// No description provided for @kCardNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Card Number'**
-  String get kCardNumber;
-
-  /// No description provided for @kCardNumberHint.
-  ///
-  /// In en, this message translates to:
-  /// **'xxxx-xxxx-xxxx-xxxx'**
-  String get kCardNumberHint;
-
-  /// No description provided for @kCardHolderName.
-  ///
-  /// In en, this message translates to:
-  /// **'Card Holder Name'**
-  String get kCardHolderName;
-
-  /// No description provided for @kEnterCardHolderName.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Card Holder Name'**
-  String get kEnterCardHolderName;
-
-  /// No description provided for @kExpiryDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Expiry Date'**
-  String get kExpiryDate;
-
-  /// No description provided for @kExpiryDateHint.
-  ///
-  /// In en, this message translates to:
-  /// **'MM-YYYY'**
-  String get kExpiryDateHint;
-
-  /// No description provided for @kCvv.
-  ///
-  /// In en, this message translates to:
-  /// **'CVV'**
-  String get kCvv;
-
-  /// No description provided for @kCvvHint.
-  ///
-  /// In en, this message translates to:
-  /// **'xxx'**
-  String get kCvvHint;
-
-  /// No description provided for @kCardNumberRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Card number is required'**
-  String get kCardNumberRequired;
-
-  /// No description provided for @kInvalidCardNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid card number'**
-  String get kInvalidCardNumber;
-
-  /// No description provided for @kCardHolderNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Card holder name is required'**
-  String get kCardHolderNameRequired;
-
-  /// No description provided for @kInvalidCardHolderName.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid card holder name'**
-  String get kInvalidCardHolderName;
-
-  /// No description provided for @kExpiryDateRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expiry date is required'**
-  String get kExpiryDateRequired;
-
-  /// No description provided for @kInvalidExpiryDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter the expiry date as MM-YYYY'**
-  String get kInvalidExpiryDate;
-
-  /// No description provided for @kCardExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'This card has expired'**
-  String get kCardExpired;
-
-  /// No description provided for @kCvvRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'CVV is required'**
-  String get kCvvRequired;
-
-  /// No description provided for @kInvalidCvv.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid CVV'**
-  String get kInvalidCvv;
-
   /// No description provided for @kChangePassword.
   ///
   /// In en, this message translates to:
@@ -1356,36 +1038,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm New Password'**
   String get kConfirmNewPassword;
-
-  /// No description provided for @kPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get kPayment;
-
-  /// No description provided for @kAddCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Add card'**
-  String get kAddCard;
-
-  /// No description provided for @kNoSavedCards.
-  ///
-  /// In en, this message translates to:
-  /// **'No Saved Cards'**
-  String get kNoSavedCards;
-
-  /// No description provided for @kNoSavedCardsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a card to pay for your rides faster'**
-  String get kNoSavedCardsMessage;
-
-  /// No description provided for @kAddYourCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your card'**
-  String get kAddYourCard;
 
   /// No description provided for @kCardSchemeVisa.
   ///
@@ -1417,83 +1069,11 @@ abstract class AppLocalizations {
   /// **'Card'**
   String get kCardSchemeOther;
 
-  /// No description provided for @kCardAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Card added'**
-  String get kCardAdded;
-
-  /// No description provided for @kCardRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Card removed'**
-  String get kCardRemoved;
-
   /// No description provided for @kRemove.
   ///
   /// In en, this message translates to:
   /// **'Remove'**
   String get kRemove;
-
-  /// No description provided for @kRemoveCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove card'**
-  String get kRemoveCard;
-
-  /// No description provided for @kRemoveCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove Card?'**
-  String get kRemoveCardTitle;
-
-  /// No description provided for @kRemoveCardMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to remove this card?'**
-  String get kRemoveCardMessage;
-
-  /// No description provided for @kDefaultCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get kDefaultCard;
-
-  /// No description provided for @kSetAsDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Set as default'**
-  String get kSetAsDefault;
-
-  /// No description provided for @kDefaultCardSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Default card updated'**
-  String get kDefaultCardSet;
-
-  /// No description provided for @kCardFundingCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit'**
-  String get kCardFundingCredit;
-
-  /// No description provided for @kCardFundingDebit.
-  ///
-  /// In en, this message translates to:
-  /// **'Debit'**
-  String get kCardFundingDebit;
-
-  /// No description provided for @kCardExpiresOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Expires {date}'**
-  String kCardExpiresOn(String date);
-
-  /// No description provided for @kCardExpiredOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired {date}'**
-  String kCardExpiredOn(String date);
 
   /// No description provided for @kDeleteAccount.
   ///
@@ -1549,72 +1129,6 @@ abstract class AppLocalizations {
   /// **'Terms and Conditions'**
   String get kTermsAndConditions;
 
-  /// No description provided for @kGoodMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good Morning'**
-  String get kGoodMorning;
-
-  /// No description provided for @kGoodAfternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good Afternoon'**
-  String get kGoodAfternoon;
-
-  /// No description provided for @kGoodEvening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good Evening'**
-  String get kGoodEvening;
-
-  /// No description provided for @kGreetingWithName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}, {name}'**
-  String kGreetingWithName(String greeting, String name);
-
-  /// No description provided for @kNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get kNotifications;
-
-  /// No description provided for @kWhereTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Where to?'**
-  String get kWhereTo;
-
-  /// No description provided for @kEnterDropOffLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter DropOff Location'**
-  String get kEnterDropOffLocation;
-
-  /// No description provided for @kDropOffHintAirport.
-  ///
-  /// In en, this message translates to:
-  /// **'Heading to the airport?'**
-  String get kDropOffHintAirport;
-
-  /// No description provided for @kDropOffHintHotel.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to your hotel?'**
-  String get kDropOffHintHotel;
-
-  /// No description provided for @kDropOffHintMeeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Off to a business meeting?'**
-  String get kDropOffHintMeeting;
-
-  /// No description provided for @kDropOffHintDinner.
-  ///
-  /// In en, this message translates to:
-  /// **'Dinner reservation tonight?'**
-  String get kDropOffHintDinner;
-
   /// No description provided for @kPickupDropOff.
   ///
   /// In en, this message translates to:
@@ -1627,47 +1141,17 @@ abstract class AppLocalizations {
   /// **'Option for Hourly'**
   String get kOptionForHourly;
 
-  /// No description provided for @kEnterPickupLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Pickup Location'**
-  String get kEnterPickupLocation;
-
   /// No description provided for @kSelectHours.
   ///
   /// In en, this message translates to:
   /// **'Select Hours'**
   String get kSelectHours;
 
-  /// No description provided for @kSelectDateTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Date & Time'**
-  String get kSelectDateTime;
-
   /// No description provided for @kIncludingKidsBoosterSeat.
   ///
   /// In en, this message translates to:
   /// **'Including Kids booster seat'**
   String get kIncludingKidsBoosterSeat;
-
-  /// No description provided for @kIsAirportPickupLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Is it Airport Pickup Location'**
-  String get kIsAirportPickupLocation;
-
-  /// No description provided for @kEnterTerminalNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Terminal Number'**
-  String get kEnterTerminalNumber;
-
-  /// No description provided for @kEnterFlightNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Flight Number'**
-  String get kEnterFlightNumber;
 
   /// No description provided for @kMeetAndGreetService.
   ///
@@ -1711,96 +1195,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get kContinue;
 
-  /// No description provided for @kChooseLocations.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Locations'**
-  String get kChooseLocations;
-
-  /// No description provided for @kChooseRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Ride'**
-  String get kChooseRide;
-
-  /// No description provided for @kChooseYourRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose\nyour Ride'**
-  String get kChooseYourRide;
-
-  /// No description provided for @kRouteSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{from} → {to} | {distance}km'**
-  String kRouteSummary(String from, String to, String distance);
-
-  /// No description provided for @kEstimatedFare.
-  ///
-  /// In en, this message translates to:
-  /// **'(Estimated Fare)'**
-  String get kEstimatedFare;
-
-  /// No description provided for @kEstimatingFare.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimating fare…'**
-  String get kEstimatingFare;
-
-  /// No description provided for @kBookNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Book Now'**
-  String get kBookNow;
-
-  /// No description provided for @kRideBooked.
-  ///
-  /// In en, this message translates to:
-  /// **'Your {vehicle} Ride is booked.'**
-  String kRideBooked(String vehicle);
-
-  /// No description provided for @kShareRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Share Ride'**
-  String get kShareRide;
-
-  /// No description provided for @kPickupDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Pickup date'**
-  String get kPickupDate;
-
-  /// No description provided for @kBookACar.
-  ///
-  /// In en, this message translates to:
-  /// **'Book a Car'**
-  String get kBookACar;
-
-  /// No description provided for @kScheduleYourRideNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule your ride now'**
-  String get kScheduleYourRideNow;
-
-  /// No description provided for @kEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Event:'**
-  String get kEvent;
-
-  /// No description provided for @kDateAtTime.
-  ///
-  /// In en, this message translates to:
-  /// **'{date} at {time}'**
-  String kDateAtTime(String date, String time);
-
-  /// No description provided for @kSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule'**
-  String get kSchedule;
-
   /// No description provided for @kPreviousMonth.
   ///
   /// In en, this message translates to:
@@ -1812,60 +1206,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next month'**
   String get kNextMonth;
-
-  /// No description provided for @kCurrentLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Current Location'**
-  String get kCurrentLocation;
-
-  /// No description provided for @kFetchingLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Fetching location…'**
-  String get kFetchingLocation;
-
-  /// No description provided for @kWhereAreYouGoing.
-  ///
-  /// In en, this message translates to:
-  /// **'Where are you going?'**
-  String get kWhereAreYouGoing;
-
-  /// No description provided for @kRecentDestinations.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent Destinations'**
-  String get kRecentDestinations;
-
-  /// No description provided for @kRemoveAddressTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove Address?'**
-  String get kRemoveAddressTitle;
-
-  /// No description provided for @kRemoveAddressMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to remove this address from your recent destinations?'**
-  String get kRemoveAddressMessage;
-
-  /// No description provided for @kAddressRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Address removed'**
-  String get kAddressRemoved;
-
-  /// No description provided for @kMap.
-  ///
-  /// In en, this message translates to:
-  /// **'Map'**
-  String get kMap;
-
-  /// No description provided for @kSelectYourLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Select your location'**
-  String get kSelectYourLocation;
 
   /// No description provided for @kChange.
   ///
@@ -1932,24 +1272,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit email'**
   String get kEditEmail;
-
-  /// No description provided for @kSelectPickup.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Pickup'**
-  String get kSelectPickup;
-
-  /// No description provided for @kSelectDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Drop'**
-  String get kSelectDrop;
-
-  /// No description provided for @kAddressNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No address here. Move the pin a little.'**
-  String get kAddressNotFound;
 
   /// No description provided for @kMyLocation.
   ///
@@ -2035,18 +1357,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Hourly · 1 hour} other{Hourly · {count} hours}}'**
   String kHourlyRideHours(int count);
 
-  /// Where to? (hourly): warning title.
-  ///
-  /// In en, this message translates to:
-  /// **'Charged for all booked hours'**
-  String get kHourlyChargeTitle;
-
-  /// Where to? (hourly): warning message.
-  ///
-  /// In en, this message translates to:
-  /// **'Ending the ride early doesn\'t lower the price. Need more time? Extend the hours during the ride.'**
-  String get kHourlyChargeMessage;
-
   /// Where to?: pickup missing.
   ///
   /// In en, this message translates to:
@@ -2089,47 +1399,11 @@ abstract class AppLocalizations {
   /// **'Enter a valid flight number, e.g. AA123'**
   String get kInvalidFlightNumber;
 
-  /// Choose your Ride: no vehicle for the trip.
-  ///
-  /// In en, this message translates to:
-  /// **'No rides available'**
-  String get kNoVehiclesTitle;
-
-  /// Choose your Ride: empty message.
-  ///
-  /// In en, this message translates to:
-  /// **'No vehicles are available for this trip. Try another time or ride type.'**
-  String get kNoVehiclesMessage;
-
   /// Retry button.
   ///
   /// In en, this message translates to:
   /// **'Retry'**
   String get kRetry;
-
-  /// Book Now without a default card.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a payment card to book your ride.'**
-  String get kAddCardToBook;
-
-  /// Book Now: the card hold failed.
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t hold the fare on your card. Please choose another card and try again.'**
-  String get kCardHoldFailed;
-
-  /// Cancel Ride: success toast when the server sends no message.
-  ///
-  /// In en, this message translates to:
-  /// **'Your ride has been cancelled.'**
-  String get kRideCancelledMessage;
-
-  /// Ride Summary: app bar title.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride Summary'**
-  String get kRideSummary;
 
   /// Ride Summary: section title.
   ///
@@ -2142,12 +1416,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer name'**
   String get kCustomerName;
-
-  /// Ride Summary: note for the driver, field hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a note for your driver (optional)'**
-  String get kNotes;
 
   /// Welcome: tagline under the logo.
   ///

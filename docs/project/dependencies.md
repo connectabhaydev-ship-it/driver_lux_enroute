@@ -24,7 +24,6 @@ Policy: use the **latest** versions. Add packages with `flutter pub add <pkg>` (
 | Loading UI | `skeletonizer`, `lottie` | 3.0.0, 3.8.2 |
 | SVG | `flutter_svg` | 2.5.1 |
 | Network image disk cache | `cached_network_image` (brings `flutter_cache_manager`, `sqflite`) | 4.1.1 |
-| Card network detection | `credit_card_type_detector` (pure Dart; imported only in `core/utils/card_utils.dart`) | 3.0.0 |
 | Neumorphic shadow | `flutter_neumorphism_ui` | 1.0.2 (only in `AppCircleButton`; shadows only — taps stay on `PressableContainer`) |
 | Push notifications | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` | 5.2.0, 17.1.0, 23.0.4 (only in `core/services/notification_service/` + `bootstrap.dart`; Android: Google services Gradle plugin 4.4.4, core library desugaring `desugar_jdk_libs` 2.1.5, `POST_NOTIFICATIONS`; iOS: `remote-notification` background mode) |
 | App icon badge | `app_badge_plus` | 1.4.0 (only in `core/services/app_badge_service/`; launcher permissions come from the plugin's manifest) |

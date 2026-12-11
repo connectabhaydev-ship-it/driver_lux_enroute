@@ -60,46 +60,5 @@ void main() {
       expect(AppValidators.required('   '), 'This field is required');
       expect(AppValidators.required('x'), isNull);
     });
-
-    test('cardNumber: known network, its length, Luhn', () {
-      expect(AppValidators.cardNumber(''), 'Card number is required');
-      expect(AppValidators.cardNumber('4242-4242-4242-4242'), isNull);
-      expect(AppValidators.cardNumber('5555 5555 5555 4444'), isNull);
-      expect(AppValidators.cardNumber('378282246310005'), isNull); // Amex 15
-      expect(AppValidators.cardNumber('4242-4242-4242-4241'), isNotNull);
-      expect(AppValidators.cardNumber('4242-4242'), isNotNull);
-      expect(AppValidators.cardNumber('0000-0000-0000-0000'), isNotNull);
-    });
-
-    test('cardExpiry: MM-YYYY, real month, not past', () {
-      final now = DateTime(2026, 12, 2);
-      expect(AppValidators.cardExpiry('', now: now), isNotNull);
-      expect(AppValidators.cardExpiry('13-2030', now: now), isNotNull);
-      expect(AppValidators.cardExpiry('1-2030', now: now), isNotNull);
-      expect(
-        AppValidators.cardExpiry('11-2026', now: now),
-        'This card has expired',
-      );
-      expect(AppValidators.cardExpiry('12-2026', now: now), isNull);
-      expect(AppValidators.cardExpiry('01-2030', now: now), isNull);
-    });
-
-    test('cvv: network length, else 3-4 digits', () {
-      expect(AppValidators.cvv(''), 'CVV is required');
-      expect(AppValidators.cvv('12'), isNotNull);
-      expect(AppValidators.cvv('12a'), isNotNull);
-      expect(AppValidators.cvv('123'), isNull);
-      expect(AppValidators.cvv('1234'), isNull);
-      expect(
-        AppValidators.cvv('1234', cardNumber: '4242424242424242'),
-        isNotNull,
-      );
-      expect(AppValidators.cvv('1234', cardNumber: '378282246310005'), isNull);
-    });
-
-    test('cardHolderName', () {
-      expect(AppValidators.cardHolderName(''), 'Card holder name is required');
-      expect(AppValidators.cardHolderName('Cameron Williamson'), isNull);
-    });
   });
 }

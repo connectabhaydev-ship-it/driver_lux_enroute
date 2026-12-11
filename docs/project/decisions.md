@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — Removed customer-only dead code
+Payment-card code (`CardUtils`, card validators, `GroupedDigitsFormatter`, card constants, `credit_card_type_detector`), unused customer enums (`CardFunding`, `GreetingPeriod`, `LocationField`, `PaymentCardAction`, `RideSupportTopic`), the unused `DownloadService` stub and 122 unreferenced ARB keys were removed; the 2026-12-02/03 card entries are history only.
+
 ## 2026-12-12 — Open in Google Maps over the map
 The active ride's maps button is an `AppCircleButton` above re-center (as in the customer app), with the in-house `directions.svg`. Target: pickup until on trip, then drop-off; an hourly ride on trip has none and opens the plain map (`UrlLauncherUtils.openMaps`).
 

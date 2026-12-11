@@ -215,16 +215,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kEditPhoto => 'Edit photo';
 
   @override
-  String get kWelcomeTitleStart => 'Your ride,';
-
-  @override
-  String get kWelcomeTitleAccent => 'planned ahead';
-
-  @override
-  String get kWelcomeSubtitle =>
-      'Schedule your pickup at least 2 hours in advance.';
-
-  @override
   String get kContinueWithEmail => 'Continue with email';
 
   @override
@@ -235,9 +225,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kOr => 'OR';
-
-  @override
-  String get kOrContinueWith => 'or continue with';
 
   @override
   String get kApple => 'Apple';
@@ -268,9 +255,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kWelcomeBack => 'Welcome back';
-
-  @override
-  String get kSignInSubtitle => 'Sign in to start your next ride.';
 
   @override
   String get kForgotPassword => 'Forgot password?';
@@ -352,12 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kPasswordChanged => 'Your password has been changed.';
-
-  @override
-  String get kHome => 'Home';
-
-  @override
-  String get kTripHistory => 'Ride History';
 
   @override
   String get kEarnings => 'Earnings';
@@ -474,28 +452,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kYesCancel => 'Yes, Cancel';
 
   @override
-  String get kCancelRideTitle => 'Cancel this scheduled ride?';
-
-  @override
-  String get kCancelRideSubtitle =>
-      'Review any cancellation fee before confirming.';
-
-  @override
-  String get kKeepMyRide => 'Keep my ride';
-
-  @override
-  String get kConfirmCancellation => 'Confirm Cancellation';
-
-  @override
-  String get kCancelledRide => 'Cancelled Ride';
-
-  @override
-  String get kRideWasCancelled => 'This ride was cancelled';
-
-  @override
-  String get kNoCancellationCharge => 'No cancellation charge';
-
-  @override
   String get kBackToHome => 'Back to Home';
 
   @override
@@ -521,63 +477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kGoBack => 'Go Back';
 
   @override
-  String get kBackToPastRides => 'Back to past rides';
-
-  @override
-  String get kViewReceipt => 'View Receipt';
-
-  @override
-  String get kAmountPaid => 'Amount paid';
-
-  @override
-  String get kTripCaption => 'TRIP';
-
-  @override
-  String get kRideFare => 'Ride fare';
-
-  @override
-  String get kTotalPaid => 'Total paid';
-
-  @override
-  String get kReceiptHelp =>
-      'Need help with this charge? Contact support from your ride details.';
-
-  @override
-  String get kBookRouteAgain => 'Book this route again';
-
-  @override
-  String get kDriverAssignmentPending => 'Driver assignment pending';
-
-  @override
-  String get kDriverAssignmentPendingMessage =>
-      'Your request is received. We will notify you when a driver is assigned.';
-
-  @override
-  String get kGetHelpWithRide => 'Get help with this ride';
-
-  @override
-  String get kRideSupport => 'Ride Support';
-
-  @override
-  String get kHowCanWeHelp => 'How can we help?';
-
-  @override
-  String get kSupportPickupOrDriver => 'Pickup or driver issue';
-
-  @override
-  String get kSupportPickupOrDriverHint => 'Get help with your scheduled ride.';
-
-  @override
-  String get kSupportFarePayment => 'Fare, payment or cancellation';
-
-  @override
-  String get kSupportFarePaymentHint =>
-      'Include the booking reference with your support request.';
-
-  @override
-  String get kBackToTripDetails => 'Back to ride details';
-
-  @override
   String get kMoreOptions => 'More options';
 
   @override
@@ -594,19 +493,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kProfile => 'Profile';
-
-  @override
   String get kLogout => 'Logout';
 
   @override
-  String get kPersonalDetails => 'Personal Details';
-
-  @override
   String get kEdit => 'Edit';
-
-  @override
-  String get kEditProfile => 'Edit Profile';
 
   @override
   String get kSaveChanges => 'Save Changes';
@@ -622,60 +512,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your vehicle details have been updated.';
 
   @override
-  String get kAddAccount => 'Add Account';
-
-  @override
-  String get kCardNumber => 'Card Number';
-
-  @override
-  String get kCardNumberHint => 'xxxx-xxxx-xxxx-xxxx';
-
-  @override
-  String get kCardHolderName => 'Card Holder Name';
-
-  @override
-  String get kEnterCardHolderName => 'Enter Card Holder Name';
-
-  @override
-  String get kExpiryDate => 'Expiry Date';
-
-  @override
-  String get kExpiryDateHint => 'MM-YYYY';
-
-  @override
-  String get kCvv => 'CVV';
-
-  @override
-  String get kCvvHint => 'xxx';
-
-  @override
-  String get kCardNumberRequired => 'Card number is required';
-
-  @override
-  String get kInvalidCardNumber => 'Please enter a valid card number';
-
-  @override
-  String get kCardHolderNameRequired => 'Card holder name is required';
-
-  @override
-  String get kInvalidCardHolderName => 'Please enter a valid card holder name';
-
-  @override
-  String get kExpiryDateRequired => 'Expiry date is required';
-
-  @override
-  String get kInvalidExpiryDate => 'Please enter the expiry date as MM-YYYY';
-
-  @override
-  String get kCardExpired => 'This card has expired';
-
-  @override
-  String get kCvvRequired => 'CVV is required';
-
-  @override
-  String get kInvalidCvv => 'Please enter a valid CVV';
-
-  @override
   String get kChangePassword => 'Change Password';
 
   @override
@@ -686,21 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kConfirmNewPassword => 'Confirm New Password';
-
-  @override
-  String get kPayment => 'Payment';
-
-  @override
-  String get kAddCard => 'Add card';
-
-  @override
-  String get kNoSavedCards => 'No Saved Cards';
-
-  @override
-  String get kNoSavedCardsMessage => 'Add a card to pay for your rides faster';
-
-  @override
-  String get kAddYourCard => 'Add your card';
 
   @override
   String get kCardSchemeVisa => 'Visa';
@@ -718,47 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kCardSchemeOther => 'Card';
 
   @override
-  String get kCardAdded => 'Card added';
-
-  @override
-  String get kCardRemoved => 'Card removed';
-
-  @override
   String get kRemove => 'Remove';
-
-  @override
-  String get kRemoveCard => 'Remove card';
-
-  @override
-  String get kRemoveCardTitle => 'Remove Card?';
-
-  @override
-  String get kRemoveCardMessage => 'Are you sure you want to remove this card?';
-
-  @override
-  String get kDefaultCard => 'Default';
-
-  @override
-  String get kSetAsDefault => 'Set as default';
-
-  @override
-  String get kDefaultCardSet => 'Default card updated';
-
-  @override
-  String get kCardFundingCredit => 'Credit';
-
-  @override
-  String get kCardFundingDebit => 'Debit';
-
-  @override
-  String kCardExpiresOn(String date) {
-    return 'Expires $date';
-  }
-
-  @override
-  String kCardExpiredOn(String date) {
-    return 'Expired $date';
-  }
 
   @override
   String get kDeleteAccount => 'Delete Account';
@@ -790,66 +571,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kTermsAndConditions => 'Terms and Conditions';
 
   @override
-  String get kGoodMorning => 'Good Morning';
-
-  @override
-  String get kGoodAfternoon => 'Good Afternoon';
-
-  @override
-  String get kGoodEvening => 'Good Evening';
-
-  @override
-  String kGreetingWithName(String greeting, String name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String get kNotifications => 'Notifications';
-
-  @override
-  String get kWhereTo => 'Where to?';
-
-  @override
-  String get kEnterDropOffLocation => 'Enter DropOff Location';
-
-  @override
-  String get kDropOffHintAirport => 'Heading to the airport?';
-
-  @override
-  String get kDropOffHintHotel => 'Back to your hotel?';
-
-  @override
-  String get kDropOffHintMeeting => 'Off to a business meeting?';
-
-  @override
-  String get kDropOffHintDinner => 'Dinner reservation tonight?';
-
-  @override
   String get kPickupDropOff => 'Pickup / Drop Off';
 
   @override
   String get kOptionForHourly => 'Option for Hourly';
 
   @override
-  String get kEnterPickupLocation => 'Enter Pickup Location';
-
-  @override
   String get kSelectHours => 'Select Hours';
 
   @override
-  String get kSelectDateTime => 'Select Date & Time';
-
-  @override
   String get kIncludingKidsBoosterSeat => 'Including Kids booster seat';
-
-  @override
-  String get kIsAirportPickupLocation => 'Is it Airport Pickup Location';
-
-  @override
-  String get kEnterTerminalNumber => 'Enter Terminal Number';
-
-  @override
-  String get kEnterFlightNumber => 'Enter Flight Number';
 
   @override
   String get kMeetAndGreetService => 'Meet & Greet Service';
@@ -873,89 +604,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kContinue => 'Continue';
 
   @override
-  String get kChooseLocations => 'Choose Locations';
-
-  @override
-  String get kChooseRide => 'Choose Ride';
-
-  @override
-  String get kChooseYourRide => 'Choose\nyour Ride';
-
-  @override
-  String kRouteSummary(String from, String to, String distance) {
-    return '$from → $to | ${distance}km';
-  }
-
-  @override
-  String get kEstimatedFare => '(Estimated Fare)';
-
-  @override
-  String get kEstimatingFare => 'Estimating fare…';
-
-  @override
-  String get kBookNow => 'Book Now';
-
-  @override
-  String kRideBooked(String vehicle) {
-    return 'Your $vehicle Ride is booked.';
-  }
-
-  @override
-  String get kShareRide => 'Share Ride';
-
-  @override
-  String get kPickupDate => 'Pickup date';
-
-  @override
-  String get kBookACar => 'Book a Car';
-
-  @override
-  String get kScheduleYourRideNow => 'Schedule your ride now';
-
-  @override
-  String get kEvent => 'Event:';
-
-  @override
-  String kDateAtTime(String date, String time) {
-    return '$date at $time';
-  }
-
-  @override
-  String get kSchedule => 'Schedule';
-
-  @override
   String get kPreviousMonth => 'Previous month';
 
   @override
   String get kNextMonth => 'Next month';
-
-  @override
-  String get kCurrentLocation => 'Current Location';
-
-  @override
-  String get kFetchingLocation => 'Fetching location…';
-
-  @override
-  String get kWhereAreYouGoing => 'Where are you going?';
-
-  @override
-  String get kRecentDestinations => 'Recent Destinations';
-
-  @override
-  String get kRemoveAddressTitle => 'Remove Address?';
-
-  @override
-  String get kRemoveAddressMessage =>
-      'Are you sure you want to remove this address from your recent destinations?';
-
-  @override
-  String get kAddressRemoved => 'Address removed';
-
-  @override
-  String get kMap => 'Map';
-
-  @override
-  String get kSelectYourLocation => 'Select your location';
 
   @override
   String get kChange => 'Change';
@@ -992,15 +644,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kEditEmail => 'Edit email';
-
-  @override
-  String get kSelectPickup => 'Select Pickup';
-
-  @override
-  String get kSelectDrop => 'Select Drop';
-
-  @override
-  String get kAddressNotFound => 'No address here. Move the pin a little.';
 
   @override
   String get kMyLocation => 'My location';
@@ -1067,13 +710,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kHourlyChargeTitle => 'Charged for all booked hours';
-
-  @override
-  String get kHourlyChargeMessage =>
-      'Ending the ride early doesn\'t lower the price. Need more time? Extend the hours during the ride.';
-
-  @override
   String get kPickupLocationRequired => 'Please select a pickup location';
 
   @override
@@ -1095,36 +731,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kInvalidFlightNumber => 'Enter a valid flight number, e.g. AA123';
 
   @override
-  String get kNoVehiclesTitle => 'No rides available';
-
-  @override
-  String get kNoVehiclesMessage =>
-      'No vehicles are available for this trip. Try another time or ride type.';
-
-  @override
   String get kRetry => 'Retry';
-
-  @override
-  String get kAddCardToBook => 'Add a payment card to book your ride.';
-
-  @override
-  String get kCardHoldFailed =>
-      'We couldn\'t hold the fare on your card. Please choose another card and try again.';
-
-  @override
-  String get kRideCancelledMessage => 'Your ride has been cancelled.';
-
-  @override
-  String get kRideSummary => 'Ride Summary';
 
   @override
   String get kCustomerDetails => 'Customer Details';
 
   @override
   String get kCustomerName => 'Customer name';
-
-  @override
-  String get kNotes => 'Add a note for your driver (optional)';
 
   @override
   String get kDriverWelcomeTagline =>

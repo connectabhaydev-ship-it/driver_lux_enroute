@@ -86,15 +86,7 @@ abstract final class AppConstants {
   static const Duration otpResendWait = Duration(seconds: 30);
   static const Duration countdownTick = Duration(seconds: 1);
 
-  // Payment cards
-  /// Digit groups of a card number (`1234-5678-9012-3456`) and an expiry
-  /// (`MM-YYYY`).
-  static const List<int> cardNumberGroups = [4, 4, 4, 4];
-  static const List<int> cardExpiryGroups = [2, 4];
-  static const int cvvMinLength = 3;
-  static const int cvvMaxLength = 4;
-
-  /// Skeleton rows shown while a list (saved cards …) first loads.
+  /// Skeleton rows shown while a list first loads.
   static const int skeletonItemCount = 2;
 
   // Text fields
