@@ -18,6 +18,7 @@ import '../../../rides/domain/entities/ride.dart';
 import '../../../rides/presentation/bloc/ride_list/ride_list_cubit.dart';
 import '../../../rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import '../../../rides/presentation/widgets/active_ride_resumer.dart';
+import '../../../rides/presentation/widgets/ride_offer_gate.dart';
 import '../widgets/on_trip_cards.dart';
 
 /// Signed-in shell: hosts the tab pages ([navigationShell], kept alive by
@@ -107,7 +108,7 @@ class _DashboardShellState extends State<DashboardShell> {
           context.read<StaleHistoryCubit>().rideEnded();
           context.read<StaleEarningsCubit>().rideEnded();
         },
-        child: ActiveRideResumer(child: _scaffold(l10n)),
+        child: ActiveRideResumer(child: RideOfferGate(child: _scaffold(l10n))),
       ),
     );
   }

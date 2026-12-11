@@ -12,7 +12,7 @@ final class WebPageArgs {
   final String title;
   final String url;
 
-  /// [url] is a public PDF. Android's WebView can't show one, so it opens
-  /// there in `DocumentViewerEndpoints.pdf`.
+  /// [url] is a public PDF. Android's WebView can't show one (nor can iOS in
+  /// Lockdown Mode), so it opens there in `DocumentViewerEndpoints.pdf`.
   final bool isPdf;
 }

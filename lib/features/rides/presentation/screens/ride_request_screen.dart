@@ -23,6 +23,7 @@ import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_vehicle_row.dart';
 import '../widgets/ride_watch.dart';
+import 'active_ride_screen.dart';
 import 'ride_details_screen.dart';
 
 /// Ride Request (design: Ride Request): route map, then everything the
@@ -32,21 +33,24 @@ import 'ride_details_screen.dart';
 /// booking choices and the fare breakdown. Then the time left to answer,
 /// "Accept" and "Reject" (after a confirm). When the offer runs out it returns
 /// to Upcoming Rides. On success it hands the answer to [onAnswer] (Upcoming Rides
-/// updates without a refetch) and is replaced by Ride Details for the
-/// answered ride, so back returns to the list.
+/// updates without a refetch) and is replaced, so back returns to the list: by
+/// Active Ride once accepted, or by Ride Details when rejected or while
+/// another ride is under way ([hasOtherUnderway]).
 class RideRequestScreen extends StatelessWidget {
   const RideRequestScreen({
     required this.ride,
     this.onAnswer,
     this.onProgress,
+    this.hasOtherUnderway,
     super.key,
   });
 
   final Ride ride;
   final ValueChanged<RideAssignmentState>? onAnswer;
 
-  /// Handed on to Ride Details (and from there to Active Ride).
+  /// Handed on to Active Ride (or Ride Details).
   final ValueChanged<Ride>? onProgress;
+  final ValueGetter<bool>? hasOtherUnderway;
 
   static const String path = 'request';
   static const String routeName = '${RoutePaths.history}/$path';
@@ -57,8 +61,13 @@ class RideRequestScreen extends StatelessWidget {
     child: RideAssignmentListener(
       onSuccess: (answer) {
         onAnswer?.call(answer);
+        final opensActive =
+            (answer.answeredRide?.canProgress ?? false) &&
+            !(hasOtherUnderway?.call() ?? false);
         context.pushReplacement(
-          RideDetailsScreen.routeName,
+          opensActive
+              ? ActiveRideScreen.routeName
+              : RideDetailsScreen.routeName,
           extra: RideArgs(
             ride: answer.updatedRide ?? ride,
             onAnswer: onAnswer,
@@ -89,7 +98,7 @@ class _RideRequestView extends StatelessWidget {
   /// The offer ran out. A failed answer has already said why.
   void _onExpired(BuildContext context) {
     final answer = context.read<RideAssignmentCubit>().state.apiStatus;
-    // Answered in time: Ride Details is replacing this screen.
+    // Answered in time: another screen is replacing this one.
     if (answer.isSuccess) return;
     RideWatch.leave(
       context,

@@ -61,6 +61,24 @@ abstract final class SettingsWidgetKeys {
   /// "Terms and Conditions" row | SettingsMenuTile | tap | added 2026-12-08
   static const termsTile = ValueKey<String>('settings_settings_termsTile');
 
+  /// "Privacy Policy" row | SettingsMenuTile | tap | added 2026-12-11
+  static const privacyPolicyTile = ValueKey<String>(
+    'settings_settings_privacyPolicyTile',
+  );
+
+  /// "Refund Policy" row | SettingsMenuTile | tap | added 2026-12-11
+  static const refundPolicyTile = ValueKey<String>(
+    'settings_settings_refundPolicyTile',
+  );
+
+  /// "Copyright" row | SettingsMenuTile | tap | added 2026-12-11
+  static const copyrightTile = ValueKey<String>(
+    'settings_settings_copyrightTile',
+  );
+
+  /// "Help" row | SettingsMenuTile | tap | added 2026-12-11
+  static const helpTile = ValueKey<String>('settings_settings_helpTile');
+
   /// "Delete Account" row, opens the confirm dialog | SettingsMenuTile | tap | added 2026-12-08
   static const deleteAccountTile = ValueKey<String>(
     'settings_settings_deleteAccountTile',

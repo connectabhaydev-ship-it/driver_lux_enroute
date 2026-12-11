@@ -20,6 +20,7 @@ class RideVehicleRow extends StatelessWidget {
     this.fare,
     this.minutes = 0,
     this.miles = 0,
+    this.compact = false,
     super.key,
   });
 
@@ -30,12 +31,17 @@ class RideVehicleRow extends StatelessWidget {
   final int minutes;
   final num miles;
 
+  /// Smaller name and fare, and no empty image box (ride offer dialog).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final text = context.text;
     final muted = context.colors.onSurfaceVariant;
     final imageUrl = this.imageUrl;
     final fare = this.fare;
+    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
+    final titleStyle = compact ? text.titleMedium : text.headlineSmall;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Narrow screens: the image shrinks (same ratio) and the fare scales
@@ -44,26 +50,28 @@ class RideVehicleRow extends StatelessWidget {
         final thumbWidth = math.min(AppSizes.vehicleThumbWidth, sideMax);
         return Row(
           children: [
-            AppIconBox(
-              size: thumbWidth,
-              height:
-                  thumbWidth *
-                  AppSizes.vehicleThumbHeight /
-                  AppSizes.vehicleThumbWidth,
-              elevated: false,
-              // TODO(icon): vehicle placeholder image when the ride has none.
-              child: imageUrl == null || imageUrl.isEmpty
-                  ? const SizedBox.shrink()
-                  : UniversalImage.network(imageUrl, fit: BoxFit.contain),
-            ),
-            AppSpacing.hGapMd,
+            if (hasImage || !compact) ...[
+              AppIconBox(
+                size: thumbWidth,
+                height:
+                    thumbWidth *
+                    AppSizes.vehicleThumbHeight /
+                    AppSizes.vehicleThumbWidth,
+                elevated: false,
+                // TODO(icon): vehicle placeholder image when the ride has none.
+                child: hasImage
+                    ? UniversalImage.network(imageUrl, fit: BoxFit.contain)
+                    : const SizedBox.shrink(),
+              ),
+              AppSpacing.hGapMd,
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     name,
-                    style: text.headlineSmall,
+                    style: titleStyle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -106,7 +114,7 @@ class RideVehicleRow extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: Text(
                     CurrencyUtils.format(fare, currencyCode: currencyCode),
-                    style: text.headlineSmall,
+                    style: titleStyle,
                     maxLines: 1,
                   ),
                 ),

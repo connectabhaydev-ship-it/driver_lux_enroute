@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/motion/motion.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
@@ -12,13 +13,17 @@ import '../../../../generated/assets.gen.dart';
 class EarningsBanner extends StatelessWidget {
   const EarningsBanner({
     required this.total,
+    required this.format,
     this.summary,
     this.loading = false,
     super.key,
   });
 
-  /// The formatted total, e.g. `$600`.
-  final String total;
+  /// The total; counts up from zero, then between weeks.
+  final num total;
+
+  /// Turns the total into text, e.g. `$600`.
+  final String Function(num value) format;
 
   /// What the total is for, under "Weekly Earnings"; null without weeks.
   final Widget? summary;
@@ -65,10 +70,10 @@ class EarningsBanner extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
+                  child: CountUpText(
                     total,
                     key: EarningsWidgetKeys.totalEarningsText,
-                    maxLines: 1,
+                    format: format,
                     style: text.headlineSmall?.copyWith(color: onBanner),
                   ),
                 ).skeletonize(loading: loading),

@@ -303,8 +303,9 @@ class AppDialogFrame extends StatelessWidget {
     this.onClose,
     this.closeKey,
     this.showClose = true,
+    this.compact = false,
     super.key,
-  });
+  }) : assert(!compact || icon == null, 'A compact dialog has no badge');
 
   final String title;
   final String? message;
@@ -326,10 +327,15 @@ class AppDialogFrame extends StatelessWidget {
   /// False hides the close ✕ (blocking dialogs); the top padding stays.
   final bool showClose;
 
+  /// For a dialog with a lot of content (ride offer): title and message at
+  /// the start, pinned beside the ✕, no badge, and narrower side padding.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
-    final message = this.message;
+    final side = compact ? AppSpacing.md : AppSpacing.lg;
+    final footer = this.footer;
     return Dialog(
       key: CommonWidgetKeys.dialog,
       // The close ✕ sits in its own fixed row above the scrolling content, so
@@ -338,73 +344,98 @@ class AppDialogFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!showClose)
+          if (compact)
+            _compactHeader(context)
+          else if (!showClose)
             AppSpacing.vGapLg
           else
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child:
-                  AppCircleButton.close(
-                    key: closeKey,
-                    onTap: onClose ?? () => Navigator.of(context).pop(),
-                  ).withPadding(
-                    const EdgeInsetsDirectional.only(
-                      top: AppSpacing.md,
-                      end: AppSpacing.md,
-                    ),
-                  ),
+              child: _closeButton(context).withPadding(
+                const EdgeInsetsDirectional.only(
+                  top: AppSpacing.md,
+                  end: AppSpacing.md,
+                ),
+              ),
             ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+              // Above a footer the gap is split with the footer's own top
+              // padding, so scrolled content never touches it.
+              padding: EdgeInsets.fromLTRB(
+                side,
                 AppSpacing.none,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                side,
+                footer == null ? side : AppSpacing.sm,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (icon != null) ...[Center(child: icon), AppSpacing.vGapLg],
-                  Text(
-                    title,
-                    key: CommonWidgetKeys.dialogTitle,
-                    textAlign: TextAlign.center,
-                    style: context.text.headlineSmall,
-                  ),
-                  if (message != null) ...[
-                    AppSpacing.vGapSm,
-                    Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: context.text.bodyMedium?.copyWith(
-                        color: context.colors.onSurfaceVariant,
-                      ),
-                    ),
+                  if (!compact) ...[
+                    if (icon != null) ...[
+                      Center(child: icon),
+                      AppSpacing.vGapLg,
+                    ],
+                    ..._titles(context),
+                    AppSpacing.vGapLg,
                   ],
-                  AppSpacing.vGapLg,
                   child,
                 ],
               ),
             ),
           ),
-          if (footer case final footer?)
+          if (footer != null)
             footer.withPadding(
-              const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.none,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
+              EdgeInsets.fromLTRB(side, AppSpacing.sm, side, side),
             ),
         ],
       ),
     );
   }
+
+  Widget _closeButton(BuildContext context) => AppCircleButton.close(
+    key: closeKey,
+    onTap: onClose ?? () => Navigator.of(context).pop(),
+  );
+
+  /// Title and message beside the close ✕, pinned above the content.
+  Widget _compactHeader(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: _titles(context),
+        ),
+      ),
+      if (showClose) ...[AppSpacing.hGapSm, _closeButton(context)],
+    ],
+  ).withPadding(AppSpacing.allMd);
+
+  List<Widget> _titles(BuildContext context) {
+    final align = compact ? TextAlign.start : TextAlign.center;
+    return [
+      Text(
+        title,
+        key: CommonWidgetKeys.dialogTitle,
+        textAlign: align,
+        style: context.text.headlineSmall,
+      ),
+      if (message case final message?) ...[
+        compact ? AppSpacing.vGapXxs : AppSpacing.vGapSm,
+        Text(
+          message,
+          textAlign: align,
+          style: context.text.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ];
+  }
 }
 
-/// Icon in a tinted circle, optionally with an inner ring.
 /// The dialog's round icon badge: a pale [tone] circle (with an inner ring
 /// when [ringed]) holding the tinted [icon]. Used by [AppDialog] and by
 /// dialogs built on [AppDialogFrame].

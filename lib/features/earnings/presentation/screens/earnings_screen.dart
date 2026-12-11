@@ -128,7 +128,8 @@ class _EarningsView extends StatelessWidget {
                       a.overview?.selected != b.overview?.selected ||
                       a.showSkeleton != b.showSkeleton,
                   builder: (context, state) => EarningsBanner(
-                    total: _money(state.overview?.total ?? 0),
+                    total: state.overview?.total ?? 0,
+                    format: _money,
                     loading: state.showSkeleton,
                     // What the total and the list are for; none without weeks.
                     summary: switch (state.overview?.selected) {

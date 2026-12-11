@@ -11,7 +11,6 @@ import '../../../../core/network/network.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
@@ -175,9 +174,7 @@ class _RideOfferViewState extends State<_RideOfferView> {
               title: l10n.kNewRideRequestTitle,
               message: (state.ride.type ?? BookingType.pointToPoint)
                   .requestTitle(l10n),
-              icon: AppDialogBadge(
-                icon: UniversalImage(path: Assets.svgs.bookRide.path),
-              ),
+              compact: true,
               closeKey: RidesWidgetKeys.offerCloseButton,
               onClose: () {
                 if (!_sending) _close();
@@ -219,8 +216,8 @@ class _RideOfferViewState extends State<_RideOfferView> {
       );
 }
 
-/// What the driver needs to decide: pickup time, route, earning, vehicle
-/// with the trip's time, distance and fare.
+/// What the driver needs to decide, most important first: pickup time and
+/// earning, route, then the vehicle with the trip's time, distance and fare.
 class _OfferDetails extends StatelessWidget {
   const _OfferDetails({required this.ride});
 
@@ -239,20 +236,13 @@ class _OfferDetails extends StatelessWidget {
             null => AppStrings.emptyValue,
           },
           key: RidesWidgetKeys.offerDateTimeText,
-          textAlign: TextAlign.center,
           style: context.text.titleMedium,
         ),
-        AppSpacing.vGapMd,
-        RouteCard(
-          key: RidesWidgetKeys.offerRouteBox,
-          pickup: ride.pickup ?? AppStrings.emptyValue,
-          dropOff: ride.dropOff,
-          addressMaxLines: AppConstants.addressPreviewMaxLines,
-        ),
         if (earning != null && earning > 0) ...[
-          AppSpacing.vGapMd,
+          AppSpacing.vGapXs,
           AppDetailRow(
             key: RidesWidgetKeys.offerEarningRow,
+            emphasized: true,
             label: context.l10n.kYourEarning,
             value: CurrencyUtils.format(
               earning,
@@ -260,6 +250,13 @@ class _OfferDetails extends StatelessWidget {
             ),
           ),
         ],
+        AppSpacing.vGapMd,
+        RouteCard(
+          key: RidesWidgetKeys.offerRouteBox,
+          pickup: ride.pickup ?? AppStrings.emptyValue,
+          dropOff: ride.dropOff,
+          addressMaxLines: AppConstants.addressPreviewMaxLines,
+        ),
         if (vehicle != null) ...[
           AppSpacing.vGapMd,
           RideVehicleRow(
@@ -270,6 +267,7 @@ class _OfferDetails extends StatelessWidget {
             currencyCode: ride.currencyCode,
             minutes: ride.tripMinutes,
             miles: ride.tripMiles,
+            compact: true,
           ),
         ],
       ],

@@ -123,6 +123,31 @@ void main() {
     expect(platform.loads.single.toString(), _url);
   });
 
+  testWidgets('a PDF iOS refuses (Lockdown Mode) opens in the web viewer', (
+    tester,
+  ) async {
+    const refused = WebResourceError(
+      errorCode: 102,
+      description: 'Frame load interrupted',
+      isForMainFrame: true,
+    );
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await open(tester, isPdf: true);
+    platform.delegate.resourceError(refused);
+    await tester.pump();
+    debugDefaultTargetPlatformOverride = null;
+    expect(platform.loads, hasLength(2));
+    expect(platform.loads.last.host, 'docs.google.com');
+    expect(platform.loads.last.queryParameters['url'], _url);
+    expect(error, findsNothing);
+
+    // Refused there too: the error shows, with no reload loop.
+    platform.delegate.resourceError(refused);
+    await tester.pump();
+    expect(platform.loads, hasLength(2));
+    expect(error, findsOneWidget);
+  });
+
   testWidgets('shows the loader until the page finishes', (tester) async {
     await open(tester);
     expect(find.byKey(CommonWidgetKeys.webPageView), findsOneWidget);

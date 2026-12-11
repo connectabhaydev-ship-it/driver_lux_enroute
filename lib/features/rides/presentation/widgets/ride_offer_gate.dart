@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/ride_offer/ride_offer_cubit.dart';
+import 'open_upcoming_ride.dart';
 import 'ride_offer_dialog.dart';
 
 /// Shows [RideOfferDialog] for each new ride offer, once per offer and one at
-/// a time. Placed around the signed-in shell (`DashboardRoutes`), which stays
-/// mounted under every screen; the dialog opens on the root navigator, so it
+/// a time; an accepted one opens Active Ride. Placed in the signed-in shell
+/// (`DashboardShell`, under its `UpcomingRidesCubit`), which stays mounted
+/// under every screen; the dialog opens on the root navigator, so it
 /// appears over whichever screen is open.
 class RideOfferGate extends StatelessWidget {
   const RideOfferGate({required this.child, super.key});
@@ -19,12 +21,20 @@ class RideOfferGate extends StatelessWidget {
 
   Future<void> _show(BuildContext context, Ride ride) async {
     final cubit = context.read<RideOfferCubit>();
+    Ride? accepted;
     await RideOfferDialog.show(
       context,
       ride: ride,
-      onAnswer: cubit.applyAnswer,
+      onAnswer: (answer) {
+        accepted = answer.answeredRide;
+        cubit.applyAnswer(answer);
+      },
       onError: () => cubit.recheck(ride.id),
     );
+    if (context.mounted && context.openAcceptedRide(accepted)) {
+      // The next offer's dialog must open above Active Ride, not under it.
+      await WidgetsBinding.instance.endOfFrame;
+    }
     cubit.showNext();
   }
 

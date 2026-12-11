@@ -40,6 +40,7 @@ abstract final class RidesRoutes {
           ride: args.ride,
           onAnswer: args.onAnswer,
           onProgress: args.onProgress,
+          hasOtherUnderway: args.hasOtherUnderway,
         );
       },
     ),

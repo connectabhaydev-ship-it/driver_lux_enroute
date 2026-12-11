@@ -49,16 +49,11 @@ class EarningsWeekSummary extends StatelessWidget {
           ),
           AppSpacing.vGapXxs,
           if (status != null)
-            // Shrinks rather than overflows with large text.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: AppToneBadge(
-                key: EarningsWidgetKeys.weekStatusBadge,
-                label: status.label(l10n),
-                tone: status.tone,
-                // Solid: the light tint is unreadable on black.
-                filled: true,
-              ),
+            // Dot and text, like the ride cards below.
+            AppStatusLabel(
+              key: EarningsWidgetKeys.weekStatusBadge,
+              text: status.label(l10n),
+              tone: status.tone,
             ),
         ],
       ),

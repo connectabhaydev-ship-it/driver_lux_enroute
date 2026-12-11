@@ -10,15 +10,20 @@ import 'package:driver_lux_enroute/features/rides/domain/entities/ride_offer.dar
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_update.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_vehicle.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/args/ride_args.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_offer/ride_offer_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_route/ride_route_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_watch/ride_watch_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_details_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_offer_gate.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_request_card.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/widgets/upcoming_rides_list.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,7 +94,13 @@ void main() {
         navigatorKey: navigator,
         theme: AppLightTheme.theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const RideOfferGate(child: Scaffold()),
+        home: BlocProvider(
+          create: (_) => UpcomingRidesCubit(
+            ridesUseCase: RidesUseCase(FakeRidesRepository()),
+            rideUpdates: fakeRideUpdates(updates),
+          ),
+          child: const RideOfferGate(child: Scaffold()),
+        ),
       ),
     );
     navigator.currentState!.push(
@@ -340,5 +351,121 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('upcoming'), findsOneWidget);
     expect(rides.calls, isEmpty);
+  });
+
+  group('accepting opens Active Ride', () {
+    Ride scheduled(String id) => Ride(
+      id: id,
+      status: BookingStatus.scheduled,
+      pickup: 'Pickup $id',
+      scheduledAt: DateTime(2026, 12, 28),
+      dispatch: const RideDispatch(driverStatus: DriverStatus.assigned),
+    );
+    const underway = Ride(
+      id: 'now',
+      status: BookingStatus.onTrip,
+      dispatch: RideDispatch(driverStatus: DriverStatus.accept),
+    );
+
+    Future<void> pumpApp(
+      WidgetTester tester,
+      List<Ride> listed, {
+      Widget home = const UpcomingRidesList(),
+    }) async {
+      await pumpGate(tester);
+      getIt
+        ..registerLazySingleton<BaseMapsService>(FakeMapsService.new)
+        ..registerFactoryParam<RideRouteCubit, String, void>(
+          (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
+        );
+      final list = UpcomingRidesCubit(
+        ridesUseCase: RidesUseCase(FakeRidesRepository(rides: listed)),
+        rideUpdates: fakeRideUpdates(updates),
+      );
+      addTearDown(list.close);
+      await list.load();
+      Widget stub(String name, GoRouterState state) =>
+          Scaffold(body: Text('$name ${(state.extra! as RideArgs).ride.id}'));
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider.value(
+              value: list,
+              child: RideOfferGate(child: Scaffold(body: home)),
+            ),
+          ),
+          GoRoute(
+            path: RideRequestScreen.routeName,
+            builder: (_, state) {
+              final args = state.extra! as RideArgs;
+              return RideRequestScreen(
+                ride: args.ride,
+                onAnswer: args.onAnswer,
+                onProgress: args.onProgress,
+                hasOtherUnderway: args.hasOtherUnderway,
+              );
+            },
+          ),
+          GoRoute(
+            path: ActiveRideScreen.routeName,
+            builder: (_, state) => stub('active', state),
+          ),
+          GoRoute(
+            path: RideDetailsScreen.routeName,
+            builder: (_, state) => stub('details', state),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppLightTheme.theme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, Key key) async {
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    for (final busy in [false, true]) {
+      final when = busy ? 'not while another ride is under way' : 'when free';
+      List<Ride> listed() => [if (busy) underway, scheduled('a')];
+
+      testWidgets('card, $when', (tester) async {
+        await pumpApp(tester, listed());
+        await tap(tester, RidesWidgetKeys.acceptButton('a'));
+        expect(rides.calls, ['accept:a']);
+        expect(find.text('active a'), busy ? findsNothing : findsOneWidget);
+      });
+
+      testWidgets('Ride Request, $when', (tester) async {
+        await pumpApp(tester, listed());
+        await tap(tester, RidesWidgetKeys.rideCard('a'));
+        await tap(tester, RidesWidgetKeys.requestAcceptButton);
+        expect(rides.calls, ['accept:a']);
+        expect(find.text(busy ? 'details a' : 'active a'), findsOneWidget);
+      });
+
+      testWidgets('offer dialog, $when; the next offer shows on top', (
+        tester,
+      ) async {
+        await pumpApp(tester, listed(), home: const SizedBox.shrink());
+        await offer(tester, scheduled('a'));
+        await offer(tester, scheduled('b'));
+        await tap(tester, RidesWidgetKeys.offerAcceptButton);
+        expect(rides.calls, ['accept:a']);
+        expect(find.text('active a'), busy ? findsNothing : findsOneWidget);
+        expect(dialog.hitTestable(), findsOneWidget);
+        expect(find.text('Pickup b'), findsOneWidget);
+      });
+    }
   });
 }

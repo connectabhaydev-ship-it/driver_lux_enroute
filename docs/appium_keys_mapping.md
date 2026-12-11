@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-11 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-12 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**269 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
+**273 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -41,6 +41,10 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-11 | added | `rides_rideOffer_countdownText` | Rides | Ride offer dialog | Time left to answer | `Text` | read | `RidesWidgetKeys.offerCountdownText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_rejectButton` | Rides | Ride offer dialog | Reject | `AppButton` | tap | `RidesWidgetKeys.offerRejectButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_acceptButton` | Rides | Ride offer dialog | Accept | `AppButton` | tap | `RidesWidgetKeys.offerAcceptButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
+| 2026-12-11 | added | `settings_settings_privacyPolicyTile` | Settings | Settings | "Privacy Policy" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.privacyPolicyTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-11 | added | `settings_settings_refundPolicyTile` | Settings | Settings | "Refund Policy" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.refundPolicyTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-11 | added | `settings_settings_copyrightTile` | Settings | Settings | "Copyright" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.copyrightTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
+| 2026-12-11 | added | `settings_settings_helpTile` | Settings | Settings | "Help" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.helpTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-11 | removed (Upcoming Rides moved into History) | `common_bottomNav_tab_rides` | Common | Bottom navigation |  |  |  |  | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
 | 2026-12-11 | removed (History's Ongoing tab is now common_segmentedControl_option_upcoming) | `common_segmentedControl_option_ongoing` | Common | Segmented control |  |  |  |  | `lib/core/widgets/segmented/app_segmented_control.dart` |
 | 2026-12-11 | removed (no status filter any more) | `earnings_earnings_selectedFilterText` | Earnings | Earnings |  |  |  |  | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -162,7 +166,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `earnings_earnings_latestTransactionsTitle` | Earnings | Earnings | "Latest Transactions" title (latest week with rides only) | `Text` | read | `EarningsWidgetKeys.latestTransactionsTitle` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `earnings_earnings_weekSummary` | Earnings | Earnings | Selected week (opens the filter sheet) | `EarningsWeekSummary` | tap | `EarningsWidgetKeys.weekSummary` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `earnings_earnings_selectedWeekText` | Earnings | Earnings | Selected week's dates | `Text` | read | `EarningsWidgetKeys.selectedWeekText` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
-| 2026-12-08 | added | `earnings_earnings_weekStatusBadge` | Earnings | Earnings | Selected week's payout status (Paid / Pending) | `AppToneBadge` | read | `EarningsWidgetKeys.weekStatusBadge` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
+| 2026-12-08 | added | `earnings_earnings_weekStatusBadge` | Earnings | Earnings | Selected week's payout status (Paid / Pending) | `AppStatusLabel` | read | `EarningsWidgetKeys.weekStatusBadge` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `earnings_earnings_emptyState` | Earnings | Earnings | No transactions yet | `AppEmptyState` | read | `EarningsWidgetKeys.emptyState` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `earnings_earnings_transactionCard_<id>` | Earnings | Earnings | Transaction card by booking id | `EarningsTransactionCard` | read | `EarningsWidgetKeys.transactionCard(String id)` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-08 | added | `earnings_earnings_transactionAmountText_<id>` | Earnings | Earnings | Transaction amount by booking id | `Text` | read | `EarningsWidgetKeys.transactionAmountText(String id)` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -681,7 +685,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | "Latest Transactions" title (latest week with rides only) | `Text` | read | `earnings_earnings_latestTransactionsTitle` | `EarningsWidgetKeys.latestTransactionsTitle` |
 | Selected week (opens the filter sheet) | `EarningsWeekSummary` | tap | `earnings_earnings_weekSummary` | `EarningsWidgetKeys.weekSummary` |
 | Selected week's dates | `Text` | read | `earnings_earnings_selectedWeekText` | `EarningsWidgetKeys.selectedWeekText` |
-| Selected week's payout status (Paid / Pending) | `AppToneBadge` | read | `earnings_earnings_weekStatusBadge` | `EarningsWidgetKeys.weekStatusBadge` |
+| Selected week's payout status (Paid / Pending) | `AppStatusLabel` | read | `earnings_earnings_weekStatusBadge` | `EarningsWidgetKeys.weekStatusBadge` |
 | No transactions yet | `AppEmptyState` | read | `earnings_earnings_emptyState` | `EarningsWidgetKeys.emptyState` |
 | Transaction card by booking id | `EarningsTransactionCard` | read | `earnings_earnings_transactionCard_<id>` | `EarningsWidgetKeys.transactionCard(String id)` |
 | Transaction amount by booking id | `Text` | read | `earnings_earnings_transactionAmountText_<id>` | `EarningsWidgetKeys.transactionAmountText(String id)` |
@@ -879,6 +883,10 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | "Change Password" row | `SettingsMenuTile` | tap | `settings_settings_changePasswordTile` | `SettingsWidgetKeys.changePasswordTile` |
 | "Disclaimer" row | `SettingsMenuTile` | tap | `settings_settings_disclaimerTile` | `SettingsWidgetKeys.disclaimerTile` |
 | "Terms and Conditions" row | `SettingsMenuTile` | tap | `settings_settings_termsTile` | `SettingsWidgetKeys.termsTile` |
+| "Privacy Policy" row | `SettingsMenuTile` | tap | `settings_settings_privacyPolicyTile` | `SettingsWidgetKeys.privacyPolicyTile` |
+| "Refund Policy" row | `SettingsMenuTile` | tap | `settings_settings_refundPolicyTile` | `SettingsWidgetKeys.refundPolicyTile` |
+| "Copyright" row | `SettingsMenuTile` | tap | `settings_settings_copyrightTile` | `SettingsWidgetKeys.copyrightTile` |
+| "Help" row | `SettingsMenuTile` | tap | `settings_settings_helpTile` | `SettingsWidgetKeys.helpTile` |
 | "Delete Account" row, opens the confirm dialog | `SettingsMenuTile` | tap | `settings_settings_deleteAccountTile` | `SettingsWidgetKeys.deleteAccountTile` |
 | "Logout" row, opens the confirm dialog | `SettingsMenuTile` | tap | `settings_settings_logoutButton` | `SettingsWidgetKeys.logoutButton` |
 

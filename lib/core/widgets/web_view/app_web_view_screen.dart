@@ -39,11 +39,16 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
   /// iOS `NSURLErrorCancelled`: a newer navigation replaced this one.
   static const int _cancelledError = -999;
 
+  /// iOS WebKit "frame load interrupted": it refused to show the file, as
+  /// Lockdown Mode does for every PDF.
+  static const int _loadInterruptedError = 102;
+
   /// URLs that answered with an HTTP error since the last [_load]. Android
   /// reports images and scripts too, so the page is judged once it finishes.
   final Set<String> _httpErrorUrls = {};
 
-  late final Uri? _uri = _pageUri(widget.args);
+  /// Moves to the web viewer when iOS refuses a PDF ([_openInViewer]).
+  late Uri? _uri = _pageUri(widget.args);
 
   /// Null when the URL isn't a web page; the screen then shows the error.
   late final WebViewController? _controller = _uri == null
@@ -120,10 +125,25 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
             'Page failed to load: ${error.errorType} ${error.errorCode}',
             tag: _tag,
           );
+          if (error.errorCode == _loadInterruptedError && _openInViewer()) {
+            return;
+          }
           _status.value = WebPageStatus.failed;
         },
       ),
     );
+
+  /// Loads a PDF the WebView refused in the web viewer. False when the page
+  /// isn't a PDF or is already there.
+  bool _openInViewer() {
+    final uri = _webUri(widget.args.url);
+    if (!widget.args.isPdf || uri == null) return false;
+    final viewer = DocumentViewerEndpoints.pdf(uri);
+    if (_uri == viewer) return false;
+    _uri = viewer;
+    _load();
+    return true;
+  }
 
   NavigationDecision _onNavigationRequest(NavigationRequest request) {
     final uri = Uri.tryParse(request.url);
@@ -175,6 +195,8 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
         key: CommonWidgetKeys.webPagePage,
         appBar: AppAppBar(title: widget.args.title),
         padded: false,
+        // The page runs behind the transparent system navigation bar.
+        safeBottom: false,
         body: ValueListenableBuilder<WebPageStatus>(
           valueListenable: _status,
           // The WebView stays mounted; the loader and the error sit on top.

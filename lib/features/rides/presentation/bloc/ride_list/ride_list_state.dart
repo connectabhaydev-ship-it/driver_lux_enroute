@@ -39,6 +39,9 @@ class RideListState extends Equatable {
       if (r.isInProgress) r,
   ];
 
+  /// A ride other than [rideId] is under way.
+  bool hasOtherUnderway(String rideId) => underway.any((r) => r.id != rideId);
+
   /// [rides] with the open ride requests on top; each group keeps its order.
   /// For display only: [rides] stays in the server's order for paging.
   List<Ride> get requestsFirst {

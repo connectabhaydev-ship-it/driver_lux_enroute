@@ -51,6 +51,10 @@ void main() {
       SettingsWidgetKeys.changePasswordTile,
       SettingsWidgetKeys.disclaimerTile,
       SettingsWidgetKeys.termsTile,
+      SettingsWidgetKeys.privacyPolicyTile,
+      SettingsWidgetKeys.refundPolicyTile,
+      SettingsWidgetKeys.copyrightTile,
+      SettingsWidgetKeys.helpTile,
       SettingsWidgetKeys.deleteAccountTile,
       SettingsWidgetKeys.logoutButton,
     ]) {

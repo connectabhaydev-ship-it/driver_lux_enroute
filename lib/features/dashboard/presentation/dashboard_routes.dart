@@ -6,7 +6,6 @@ import '../../../core/services/navigation_service/router.dart';
 import '../../earnings/presentation/screens/earnings_screen.dart';
 import '../../history/presentation/screens/history_screen.dart';
 import '../../rides/presentation/rides_routes.dart';
-import '../../rides/presentation/widgets/ride_offer_gate.dart';
 import '../../settings/presentation/screens/settings_screen.dart';
 import '../../settings/presentation/settings_routes.dart';
 import 'screens/dashboard_shell.dart';
@@ -19,7 +18,7 @@ abstract final class DashboardRoutes {
 
   static final StatefulShellRoute shell = StatefulShellRoute.indexedStack(
     builder: (_, _, navigationShell) =>
-        RideOfferGate(child: DashboardShell(navigationShell: navigationShell)),
+        DashboardShell(navigationShell: navigationShell),
     branches: [
       _branch(
         HistoryScreen.routeName,

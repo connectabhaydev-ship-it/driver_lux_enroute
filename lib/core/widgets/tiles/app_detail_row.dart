@@ -9,10 +9,18 @@ import '../../extensions/context_extensions.dart';
 /// on the end (Ride Summary trip details). The value uses all the space the
 /// label leaves free and wraps only when that is full.
 class AppDetailRow extends StatelessWidget {
-  const AppDetailRow({required this.label, required this.value, super.key});
+  const AppDetailRow({
+    required this.label,
+    required this.value,
+    this.emphasized = false,
+    super.key,
+  });
 
   final String label;
   final String value;
+
+  /// Larger value, for the one amount that matters most (ride offer earning).
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +30,9 @@ class AppDetailRow extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: emphasized
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Expanded(child: Text(label, style: labelStyle)),
           AppSpacing.hGapMd,
@@ -37,7 +47,7 @@ class AppDetailRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: text.labelLarge,
+              style: emphasized ? text.headlineSmall : text.labelLarge,
             ),
           ),
         ],

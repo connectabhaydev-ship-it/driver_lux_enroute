@@ -23,7 +23,7 @@ import 'upcoming_ride_card.dart';
 
 /// History's Upcoming list: the driver's open ride requests (dispatch offers)
 /// on top, then their upcoming and active rides, each by pickup time. A request has
-/// Reject / Accept and opens Ride Request; a ride opens Active Ride or Ride
+/// Reject / Accept (which opens Active Ride) and opens Ride Request; a ride opens Active Ride or Ride
 /// Details. Reads the dashboard's [UpcomingRidesCubit].
 class UpcomingRidesList extends StatelessWidget {
   const UpcomingRidesList({super.key});
@@ -35,7 +35,10 @@ class UpcomingRidesList extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<RideAssignmentCubit>(),
       child: RideAssignmentListener(
-        onSuccess: rides.applyAnswer,
+        onSuccess: (answer) {
+          rides.applyAnswer(answer);
+          context.openAcceptedRide(answer.answeredRide);
+        },
         // The offer may have expired or been taken by another driver.
         onError: rides.refresh,
         child: RideListView<UpcomingRidesCubit>(

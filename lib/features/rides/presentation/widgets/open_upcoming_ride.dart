@@ -15,6 +15,19 @@ extension OpenUpcomingRideX on BuildContext {
     push(routeName, extra: RideArgs.fromList(ride, read<UpcomingRidesCubit>()));
   }
 
+  /// Opens Active Ride for the [ride] the driver just accepted. False (and
+  /// nothing opens) when it can't move on, or while another ride is under
+  /// way: Active Ride would take over that ride's shared location.
+  bool openAcceptedRide(Ride? ride) {
+    if (ride == null ||
+        !ride.canProgress ||
+        read<UpcomingRidesCubit>().state.hasOtherUnderway(ride.id)) {
+      return false;
+    }
+    openUpcomingRide(ActiveRideScreen.routeName, ride);
+    return true;
+  }
+
   /// Opens Active Ride for [ride] at once, then checks it with the server: a
   /// cached ride may have ended while the app was closed.
   void openUnderwayRide(Ride ride) {

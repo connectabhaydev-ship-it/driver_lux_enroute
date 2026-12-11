@@ -1,6 +1,6 @@
 # Lux Enroute Driver App — Knowledge Base
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
 
@@ -34,7 +34,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Folder structure, `core/` (tokens, theme, widgets, network, services, motion, enums, l10n) | Done — same as the customer app |
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
 | App update check (launch, optional / forced prompt; shared with customer) | Done — needs `APP_STORE_ID` per flavor for iOS |
-| In-app web pages (static pages API) + full-screen image viewer | Done — URL from `GET /api/webview?status=`; opened from Login (Terms, Privacy) and Settings (Disclaimer, Terms) |
+| In-app web pages (static pages API) + full-screen image viewer | Done — URL from `GET /api/webview?status=`; opened from Login (Terms, Privacy) and Settings (all six pages) |
 | Appium widget keys | Done — `common_` + splash keyed; every new UI adds keys |
 | Launcher icons / native splash | Done — driver icon (`assets/ic_launcher/`), logo on black |
 | Splash | Done (signed out → Welcome; signed in → dashboard) |

@@ -109,6 +109,32 @@ class _SettingsView extends StatelessWidget {
         l10n.kTermsAndConditions,
         () => _openStaticPage(context, StaticPage.termsAndConditions),
       ),
+      // TODO(icon): privacy policy, refund policy, copyright and help icons;
+      // the document icon stands in until they are provided.
+      (
+        SettingsWidgetKeys.privacyPolicyTile,
+        Assets.svgs.termsAndConditions.path,
+        l10n.kPrivacyPolicy,
+        () => _openStaticPage(context, StaticPage.privacyPolicy),
+      ),
+      (
+        SettingsWidgetKeys.refundPolicyTile,
+        Assets.svgs.termsAndConditions.path,
+        l10n.kRefundPolicy,
+        () => _openStaticPage(context, StaticPage.refundPolicy),
+      ),
+      (
+        SettingsWidgetKeys.copyrightTile,
+        Assets.svgs.termsAndConditions.path,
+        l10n.kCopyright,
+        () => _openStaticPage(context, StaticPage.copyright),
+      ),
+      (
+        SettingsWidgetKeys.helpTile,
+        Assets.svgs.termsAndConditions.path,
+        l10n.kHelp,
+        () => _openStaticPage(context, StaticPage.help),
+      ),
     ];
     return BlocListener<DeleteAccountCubit, DeleteAccountState>(
       listenWhen: (previous, current) => previous != current,

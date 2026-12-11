@@ -44,7 +44,7 @@ abstract final class EarningsWidgetKeys {
 
   // removed 2026-12-11: earnings_earnings_selectedFilterText (no status filter any more)
 
-  /// Selected week's payout status (Paid / Pending) | AppToneBadge | read | added 2026-12-08
+  /// Selected week's payout status (Paid / Pending) | AppStatusLabel | read | added 2026-12-08
   static const weekStatusBadge = ValueKey<String>(
     'earnings_earnings_weekStatusBadge',
   );
