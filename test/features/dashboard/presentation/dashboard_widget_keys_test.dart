@@ -11,6 +11,7 @@ import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_we
 import 'package:driver_lux_enroute/features/earnings/domain/entities/earnings_week_details.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
+import 'package:driver_lux_enroute/features/earnings/presentation/bloc/stale_earnings_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/stale_history_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
@@ -140,11 +141,14 @@ void main() {
     ).bottom;
     expect(padded, greaterThanOrEqualTo(bare + tester.getSize(card).height));
 
+    final staleEarnings = context.read<StaleEarningsCubit>();
+    expect(staleEarnings.state, isTrue);
     for (final id in ['earnings', 'settings']) {
       await tester.tap(find.byKey(CommonWidgetKeys.bottomNavTab(id)));
       await tester.pumpAndSettle();
       expect(card, findsOneWidget, reason: id);
     }
+    expect(staleEarnings.state, isFalse);
 
     // Ended: no card, and the other History tabs are due a reload.
     updates.add(RideChanged(underway('a').withStatus(BookingStatus.completed)));
@@ -155,6 +159,11 @@ void main() {
       context.read<StaleHistoryCubit>().state,
       contains(TripHistoryTab.completed),
     );
+    // Earnings too, reloaded once its tab shows again.
+    expect(staleEarnings.state, isTrue);
+    await tester.tap(nav);
+    await tester.pumpAndSettle();
+    expect(staleEarnings.state, isFalse);
   });
 
   for (final count in [0, 1, 2]) {

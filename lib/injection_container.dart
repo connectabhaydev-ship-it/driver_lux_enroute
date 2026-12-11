@@ -15,6 +15,7 @@ import 'features/earnings/inject_earnings.dart';
 import 'features/history/inject_history.dart';
 import 'features/rides/inject_rides.dart';
 import 'features/settings/inject_settings.dart';
+import 'features/static_pages/inject_static_pages.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -82,7 +83,6 @@ class ServiceLocator {
       ..registerLazySingleton<BaseFileUploadService>(
         () => S3FileUploadService(getIt()),
       )
-      ..registerLazySingleton<BaseCardTokenService>(StripeCardTokenService.new)
       ..registerLazySingleton<LocalNotificationService>(
         LocalNotificationService.new,
       )
@@ -128,6 +128,7 @@ class ServiceLocator {
     injectAppUpdate();
     injectAuth();
     injectSettings();
+    injectStaticPages();
     injectEarnings();
     injectRides();
     injectHistory();
@@ -173,7 +174,6 @@ class ServiceLocator {
       _line<BaseMapsService>(_ServiceLabel.maps, lazy: true),
       _line<BaseFilePickerService>(_ServiceLabel.filePicker, lazy: true),
       _line<BaseFileUploadService>(_ServiceLabel.fileUpload, lazy: true),
-      _line<BaseCardTokenService>(_ServiceLabel.cardToken, lazy: true),
       _line<BaseNotificationService>(_ServiceLabel.notifications, lazy: true),
       _line<BaseAppBadgeService>(_ServiceLabel.badge, lazy: true),
       _line<BaseRealtimeService>(
@@ -318,7 +318,6 @@ abstract final class _ServiceLabel {
   static const String maps = 'Maps';
   static const String filePicker = 'File picker';
   static const String fileUpload = 'File upload';
-  static const String cardToken = 'Card tokens';
   static const String notifications = 'Notifications';
   static const String badge = 'App badge';
   static const String realtime = 'Realtime (MQTT)';

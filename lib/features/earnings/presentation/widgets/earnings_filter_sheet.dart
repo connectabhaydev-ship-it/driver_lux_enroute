@@ -11,13 +11,13 @@ import '../../../../core/motion/motion.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/earnings_overview.dart';
+import '../../domain/entities/earnings_week.dart';
 import '../bloc/earnings_cubit.dart';
 import '../bloc/earnings_state.dart';
 import 'earnings_week_summary.dart';
 
-/// Earnings filters: payout status (All / Pending / Paid) and the week.
-/// Picks are a draft until "Apply filters"; a picked status loads its weeks
-/// here without changing the screen. "Clear filters" resets at once.
+/// Earnings week picker: every week with its payout status. The pick is a
+/// draft until "Show earnings"; "Latest week" goes back at once.
 class EarningsFilterSheet extends StatefulWidget {
   const EarningsFilterSheet({super.key});
 
@@ -43,40 +43,29 @@ class EarningsFilterSheet extends StatefulWidget {
 }
 
 class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
-  /// Placeholder chips while a status's weeks load.
+  /// Placeholder chips while the weeks load.
   static const int _placeholderWeeks = 4;
 
   // Visual-only drafts: nothing reads them until Apply.
   late final EarningsState _applied = context.read<EarningsCubit>().state;
-  late final _status = ValueNotifier<EarningsFilter>(_applied.filter);
 
-  /// Null = the status's latest week.
+  /// Null = the latest week.
   late final _week = ValueNotifier<String?>(_applied.overview?.selectedWeek);
 
   @override
   void dispose() {
-    _status.dispose();
     _week.dispose();
     super.dispose();
   }
 
-  void _pickStatus(EarningsFilter status) {
-    if (status == _status.value) return;
-    _status.value = status;
-    _week.value = null;
-    context.read<EarningsCubit>().preload(status);
-  }
-
   void _apply() {
-    context.read<EarningsCubit>().applyFilters(
-      _status.value,
-      week: _week.value,
-    );
+    final week = _week.value;
+    if (week != null) context.read<EarningsCubit>().selectWeek(week);
     Navigator.of(context).pop();
   }
 
   void _clear() {
-    context.read<EarningsCubit>().clearFilters();
+    context.read<EarningsCubit>().showLatestWeek();
     Navigator.of(context).pop();
   }
 
@@ -95,49 +84,29 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text(l10n.kFilter, style: context.text.titleMedium),
+                  child: Text(
+                    l10n.kChooseWeek,
+                    style: context.text.titleMedium,
+                  ),
                 ),
-                // Only when a status or an older week is applied.
-                if (!_applied.isDefaultFilter)
+                // Only on an older week.
+                if (!(_applied.overview?.isOnLatestWeek ?? true))
                   AppTextLink(
                     key: EarningsWidgetKeys.clearFiltersButton,
-                    text: l10n.kClearFilters,
+                    text: l10n.kLatestWeek,
                     onTap: _clear,
                   ),
               ],
             ),
             AppSpacing.vGapMd,
-            FieldTitle(l10n.kStatus),
-            ValueListenableBuilder<EarningsFilter>(
-              valueListenable: _status,
-              builder: (_, status, _) => AppSegmentedControl<EarningsFilter>(
-                key: EarningsWidgetKeys.statusSegmented,
-                selected: status,
-                onChanged: _pickStatus,
-                segments: [
-                  for (final f in EarningsFilter.values)
-                    AppSegment(value: f, label: f.label(l10n), id: f.name),
-                ],
-              ),
-            ),
-            AppSpacing.vGapLg,
-            FieldTitle(l10n.kWeek),
-            ValueListenableBuilder<EarningsFilter>(
-              valueListenable: _status,
-              builder: (_, status, _) =>
-                  BlocBuilder<EarningsCubit, EarningsState>(
-                    buildWhen: (a, b) =>
-                        a.overviews[status] != b.overviews[status] ||
-                        a.loading.contains(status) !=
-                            b.loading.contains(status),
-                    builder: (context, state) =>
-                        _weeks(state.overviews[status]),
-                  ),
+            BlocSelector<EarningsCubit, EarningsState, EarningsOverview?>(
+              selector: (state) => state.overview,
+              builder: (_, overview) => _weeks(overview),
             ),
             AppSpacing.vGapXl,
             AppButton.primary(
               key: EarningsWidgetKeys.applyFiltersButton,
-              label: l10n.kApplyFilters,
+              label: l10n.kShowEarnings,
               onPressed: _apply,
             ),
           ],
@@ -146,8 +115,8 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
     );
   }
 
-  /// The status's week chips in one horizontal row (like the customer
-  /// app's time slots); placeholders until its weeks load.
+  /// The week chips in one horizontal row (like the customer app's time
+  /// slots); placeholders until they load.
   Widget _weeks(EarningsOverview? overview) => SkeletonSwitcher(
     loading: overview == null,
     skeleton: _WeekRow(
@@ -162,6 +131,15 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
     ).skeletonize(),
     child: overview == null ? const SizedBox.shrink() : _loadedWeeks(overview),
   );
+
+  /// `Dec 7 – Dec 13, 2026 · Pending`; only the dates without a status.
+  String _label(EarningsWeek week) {
+    final dates = EarningsWeekSummary.label(week);
+    final status = week.status;
+    return status == null
+        ? dates
+        : context.l10n.kWeekWithStatus(dates, status.label(context.l10n));
+  }
 
   Widget _loadedWeeks(EarningsOverview overview) {
     if (overview.weeks.isEmpty) {
@@ -183,7 +161,7 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
             for (final w in overview.weeks)
               _WeekChip(
                 key: EarningsWidgetKeys.weekChip(w.weekString),
-                label: EarningsWeekSummary.label(w),
+                label: _label(w),
                 selected: w.weekString == selected,
                 onTap: () => _week.value = w.weekString,
               ),

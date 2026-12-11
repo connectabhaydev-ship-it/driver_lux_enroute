@@ -6,7 +6,6 @@ abstract interface class EnvValues {
   String get debugPassword;
   String get googleMapsApiKeyAndroid;
   String get googleMapsApiKeyIos;
-  String get stripePublishableKey;
   String get mqttHost;
   String get mqttPort;
   String get mqttUseTls;

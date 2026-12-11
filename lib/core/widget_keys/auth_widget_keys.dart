@@ -65,7 +65,7 @@ abstract final class AuthWidgetKeys {
   /// "Sign Up" link | AppTextLink | tap | added 2026-12-04
   static const loginSignUpLink = ValueKey<String>('auth_login_signUpLink');
 
-  /// "Terms of Service" | AppTextLink | tap | added 2026-12-04
+  /// "Terms and Conditions" | AppTextLink | tap | added 2026-12-04
   static const termsLink = ValueKey<String>('auth_legal_termsLink');
 
   /// "Privacy Policy" | AppTextLink | tap | added 2026-12-04

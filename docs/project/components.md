@@ -68,7 +68,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides"); centred in the space left (rules → "Empty states") |
 | `SliverEmptyFill` | Puts an `AppEmptyState` in a `CustomScrollView`, filling the space left (`bottom:` keeps the nav bar clear) so it's centred |
 | `PageNotFoundScreen` | Shown by the router for an unknown location (`errorBuilder`): message + "Go Back", or "Back to Home" ("Back to login" when signed out) when there is no previous screen. Never opened directly |
-| `AppWebViewScreen` | In-app web page: `context.push(AppWebViewScreen.routeName, extra: WebPageArgs.staticPage(StaticPage.x, l10n))` (or any `WebPageArgs(title, url)`). Loader, error + retry (HTTP errors too), back steps through page history, non-web links open outside |
+| `AppWebViewScreen` | In-app web page: `context.push(AppWebViewScreen.routeName, extra: WebPageArgs(title, url, isPdf))`. Backend static pages: `context.push(StaticPageScreen.routeName, extra: StaticPage.x)` (`features/static_pages`). Loader, error + retry (HTTP errors too), back steps through page history, non-web links open outside |
 | `ImageViewerScreen` | Full-screen photo, pinch zoom, app bar with only the back button: `context.push(ImageViewerScreen.routeName, extra: ImageViewerArgs(path: url))`; keeps `UniversalImage`'s disk cache |
 | `AppDividerText` | "OR" / "or continue with" separators (with or without lines) |
 | `AppSectionCard` | Light-gray rounded box with a hairline border grouping card content (earnings transaction card; customer `TripSection` look) |

@@ -583,12 +583,6 @@ abstract class AppLocalizations {
   /// **'Login'**
   String get kLogin;
 
-  /// No description provided for @kTermsOfService.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms of Service'**
-  String get kTermsOfService;
-
   /// No description provided for @kPrivacyPolicy.
   ///
   /// In en, this message translates to:
@@ -622,13 +616,13 @@ abstract class AppLocalizations {
   /// No description provided for @kAgreeToTerms.
   ///
   /// In en, this message translates to:
-  /// **'I agree to the Terms of Service and Privacy Policy.'**
+  /// **'I agree to the Terms and Conditions and Privacy Policy.'**
   String get kAgreeToTerms;
 
   /// No description provided for @kAcceptTermsRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please accept the Terms of Service and Privacy Policy.'**
+  /// **'Please accept the Terms and Conditions and Privacy Policy.'**
   String get kAcceptTermsRequired;
 
   /// No description provided for @kCreateAccount.
@@ -739,23 +733,17 @@ abstract class AppLocalizations {
   /// **'Earnings'**
   String get kEarnings;
 
-  /// No description provided for @kTotalEarnings.
+  /// No description provided for @kWeeklyEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Total Earnings'**
-  String get kTotalEarnings;
+  /// **'Weekly Earnings'**
+  String get kWeeklyEarnings;
 
   /// No description provided for @kLatestTransactions.
   ///
   /// In en, this message translates to:
   /// **'Latest Transactions'**
   String get kLatestTransactions;
-
-  /// No description provided for @kAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get kAll;
 
   /// No description provided for @kPending.
   ///
@@ -775,35 +763,29 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get kFilter;
 
-  /// No description provided for @kClearFilters.
+  /// No description provided for @kChooseWeek.
   ///
   /// In en, this message translates to:
-  /// **'Clear filters'**
-  String get kClearFilters;
+  /// **'Choose week'**
+  String get kChooseWeek;
 
-  /// No description provided for @kApplyFilters.
+  /// No description provided for @kLatestWeek.
   ///
   /// In en, this message translates to:
-  /// **'Apply filters'**
-  String get kApplyFilters;
+  /// **'Latest week'**
+  String get kLatestWeek;
 
-  /// No description provided for @kStatus.
+  /// No description provided for @kShowEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Status'**
-  String get kStatus;
+  /// **'Show earnings'**
+  String get kShowEarnings;
 
-  /// No description provided for @kWeek.
+  /// A week in the Earnings week picker: its dates and payout status (Pending / Paid).
   ///
   /// In en, this message translates to:
-  /// **'Week'**
-  String get kWeek;
-
-  /// Under the selected week on Earnings: the applied status filter (All / Pending / Paid).
-  ///
-  /// In en, this message translates to:
-  /// **'Filter: {value}'**
-  String kFilterValue(String value);
+  /// **'{week} · {status}'**
+  String kWeekWithStatus(String week, String status);
 
   /// No description provided for @kNoWeeks.
   ///

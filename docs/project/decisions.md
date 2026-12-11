@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-11 — Stripe removed
+Drivers never add cards, so the card token service, `flutter_stripe`, its ProGuard rules and `STRIPE_PUBLISHABLE_KEY` are gone (approved). The card enums stay: rides show how they were paid. `FlutterFragmentActivity` and the AppCompat themes stay (the photo cropper needs AppCompat). The unused `TERMS_URL` / `PRIVACY_URL` env keys are removed too.
+
+## 2026-12-11 — Static pages get their URL from the API
+Ported from the customer app: `features/static_pages` calls `GET /api/webview?status=` and opens the returned `url`, instead of loading the `/:status` redirect (removed, with `EnvironmentConfig.apiUrl`). The URL is cached per page and checked on every open, since a new file means new terms. A `url` without a scheme gets `https://`; an empty `data` shows the error with Retry. The pages are PDFs, which Android's WebView can't show, so there they open in Google's web viewer (`DocumentViewerEndpoints`, public files only); iOS loads them directly. Used by Login (Terms, Privacy) and Settings (Disclaimer, Terms). Both apps show the same documents; they apply to drivers too (developer confirmed). The page is called "Terms and Conditions" everywhere, like the document (the customer app says "Terms of Service").
+
+## 2026-12-11 — Earnings: week in the banner, reload after a ride
+The API has only weekly totals (no all-time one), so the banner names its week: dates and payout status sit under the label instead of in a card below. Cached earnings never learned of new rides: when a ride leaves Upcoming, `StaleEarningsCubit` (like `StaleHistoryCubit`) marks them, and the tab reloads silently when it next shows. A refresh on the latest week moves on to a newer one. A payout marked paid by the admin still needs a pull to refresh. The sheet always lists every week: filtering by status hid weeks and could disagree with the banner. Status buttons linked to the week moved it by themselves, so there are none: each week shows its own status, and no `status` is sent to the API. The label is "Weekly Earnings" (design: "Total Earnings"), as the amount is one week's.
+
 ## 2026-12-11 — Ride requests on top of Upcoming
 Open requests show above the other rides so a new offer is seen at once; once accepted, the ride drops to its pickup-time place. Only the display order changes (`RideListState.requestsFirst`): the stored list keeps the server's order, so paging is unaffected. A request on a page not loaded yet moves up only when that page loads.
 
@@ -12,7 +21,7 @@ The offer dialog, the request card and Ride Request show "Respond in 00:20" with
 `driver_marker.png` (car) and `pickup_marker.png` (yellow dot) are the customer app's images, and the pickup / drop-off dots are 16 wide (`AppSizes.mapStopMarker`) instead of 24. The location pin and the car's length are unchanged.
 
 ## 2026-12-11 — In-app web pages and image viewer
-Ported from the customer app. Static pages load `GET /api/webview/:status` in `AppWebViewScreen` (`webview_flutter`, approved); the `TERMS_URL` / `PRIVACY_URL` env keys are gone, the backend is the single source. Opened from Login (Terms, Privacy) and Settings (Disclaimer, Terms). Chat photos open in `ImageViewerScreen`, which is not a WebView: that would bypass the image disk cache. Fixed on the way (`customer-fixes.md`): HTTP errors show the error state instead of raw JSON, page events after closing are ignored, a cancelled iOS load isn't an error, and the viewer uses light navigation bar icons. The viewer has the standard app bar with only the back button, instead of the customer app's ✕ over the photo.
+Ported from the customer app. Static pages load `GET /api/webview/:status` (replaced, see the entry above) in `AppWebViewScreen` (`webview_flutter`, approved); the `TERMS_URL` / `PRIVACY_URL` env keys are gone, the backend is the single source. Opened from Login (Terms, Privacy) and Settings (Disclaimer, Terms). Chat photos open in `ImageViewerScreen`, which is not a WebView: that would bypass the image disk cache. Fixed on the way (`customer-fixes.md`): HTTP errors show the error state instead of raw JSON, page events after closing are ignored, a cancelled iOS load isn't an error, and the viewer uses light navigation bar icons. The viewer has the standard app bar with only the back button, instead of the customer app's ✕ over the photo.
 
 ## 2026-12-11 — Larger text: buttons grow, app bar actions stop at 2×
 `AppButton`'s 52 is a minimum, so its label is no longer cut off at larger text (`customer-fixes.md` #40); it keeps the label's space while loading. An `AppAppBar` action ("Filter") scales up to 2× (`AppSizes.appBarActionMaxTextScale`): the bar's height is fixed, and Material caps its title the same way.
@@ -161,7 +170,7 @@ Same structure, rules, core, tooling and KB as `customer_lux_enroute`; customer 
 - `NotificationNavigator` takes `bool Function() isSignedIn` instead of `BaseAuthService`, so it works before an auth service is registered. `resolveNotificationRoute` returns null (no destinations yet). Follow-up: mirror the `isSignedIn` change in the customer app.
 - Router has only `/splash`; auth redirect and dashboard shell return with those features (`TODO(auth)`, `TODO(dashboard)`).
 - App name `Lux Enroute Driver` (+ ` Dev` / ` Stg`), so both apps are told apart on a device.
-- Kept from the customer app but likely customer-only (review when the driver features are built): Stripe card token service and card enums, customer ARB strings, `PushNotificationType` values (customer push types), `STRIPE_PUBLISHABLE_KEY`.
+- Kept from the customer app but likely customer-only (review when the driver features are built): card enums, customer ARB strings, `PushNotificationType` values (customer push types). The Stripe service was removed on 2026-12-11.
 - Env files copied from the customer app (same backend); `DEBUG_EMAIL` / `DEBUG_PASSWORD` cleared.
 
 

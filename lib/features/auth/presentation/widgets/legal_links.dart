@@ -7,16 +7,15 @@ import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../static_pages/presentation/screens/static_page_screen.dart';
 
-/// "Terms of Service · Privacy Policy" opening the backend's static pages in
+/// "Terms and Conditions · Privacy Policy" opening the backend's static pages in
 /// the in-app web page.
 class LegalLinks extends StatelessWidget {
   const LegalLinks({super.key});
 
-  void _open(BuildContext context, StaticPage page) => context.push(
-    AppWebViewScreen.routeName,
-    extra: WebPageArgs.staticPage(page, context.l10n),
-  );
+  void _open(BuildContext context, StaticPage page) =>
+      context.push(StaticPageScreen.routeName, extra: page);
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +28,7 @@ class LegalLinks extends StatelessWidget {
       children: [
         AppTextLink(
           key: AuthWidgetKeys.termsLink,
-          text: context.l10n.kTermsOfService,
+          text: context.l10n.kTermsAndConditions,
           color: gray,
           style: style,
           onTap: () => _open(context, StaticPage.termsAndConditions),

@@ -13,6 +13,9 @@ class FakeEarningsRepository implements EarningsRepository {
   final Map<String, EarningsWeekDetails> details;
   final List<String> calls = [];
 
+  /// Weeks whose details call fails.
+  final Set<String> failing = {};
+
   @override
   Future<Either<Exception, List<EarningsWeek>>> getWeeklySummary({
     DriverPayoutStatus? status,
@@ -30,6 +33,7 @@ class FakeEarningsRepository implements EarningsRepository {
     DriverPayoutStatus? status,
   }) async {
     calls.add('details:$weekString');
+    if (failing.contains(weekString)) return Left(Exception(weekString));
     return Right(
       details[weekString] ?? EarningsWeekDetails(weekString: weekString),
     );

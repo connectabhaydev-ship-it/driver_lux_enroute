@@ -1,14 +1,9 @@
-import 'package:driver_lux_enroute/config/env/app_environment.dart';
-import 'package:driver_lux_enroute/config/env/environment_config.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
-import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/l10n/app_localizations.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../support/fake_env_values.dart';
 
 Widget _app(Widget home) => MaterialApp(
   theme: AppLightTheme.theme,
@@ -18,33 +13,6 @@ Widget _app(Widget home) => MaterialApp(
 );
 
 void main() {
-  group('WebPageArgs.staticPage', () {
-    setUp(
-      () => EnvironmentConfig.initialize(
-        environment: AppEnvironment.development,
-        values: const FakeEnvValues(apiBaseUrl: 'https://api.test/'),
-      ),
-    );
-
-    test('loads the API redirect path for the page', () async {
-      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      final args = WebPageArgs.staticPage(StaticPage.privacyPolicy, l10n);
-      expect(args.url, 'https://api.test/api/webview/privacyPolicy');
-      expect(args.title, l10n.kPrivacyPolicy);
-    });
-
-    test('every page has the API status value', () {
-      expect(StaticPage.values.map((p) => p.apiValue), [
-        'termsNConditions',
-        'privacyPolicy',
-        'copyRight',
-        'help',
-        'refundPolicy',
-        'disclaimer',
-      ]);
-    });
-  });
-
   testWidgets('CommonWidgetKeys are wired: Web page (not a web URL)', (
     tester,
   ) async {

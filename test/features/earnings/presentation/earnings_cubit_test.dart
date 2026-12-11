@@ -59,23 +59,6 @@ void main() {
     await cubit.close();
   });
 
-  test('filters fetch once each; switching back never refetches', () async {
-    final r = repo();
-    final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
-    await cubit.load();
-    await cubit.selectFilter(EarningsFilter.paid);
-    expect(cubit.state.overview?.weeks.single.weekString, 'w1');
-    await cubit.selectFilter(EarningsFilter.all);
-    await cubit.selectFilter(EarningsFilter.paid);
-    expect(r.calls, ['summary', 'details:w2', 'summary:paid', 'details:w1']);
-
-    // Every filter's data is cached; the restored state starts on All.
-    final restored = cubit.fromJson(cubit.toJson(cubit.state)!);
-    expect(restored?.filter, EarningsFilter.all);
-    expect(restored?.overviews.keys, {EarningsFilter.all, EarningsFilter.paid});
-    await cubit.close();
-  });
-
   test('weeks: fetched once each, refresh keeps the selected week', () async {
     final r = repo();
     final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
@@ -92,53 +75,56 @@ void main() {
     await cubit.close();
   });
 
-  test('clear filters: back to All on its latest week', () async {
+  test('refresh on the latest week moves to a newer one', () async {
+    final weeks = [const EarningsWeek(weekString: 'w1')];
+    final r = FakeEarningsRepository(weeks: weeks);
+    final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
+    await cubit.load();
+    weeks.insert(0, const EarningsWeek(weekString: 'w2'));
+    await cubit.refresh();
+    expect(cubit.state.overview?.selectedWeek, 'w2');
+    await cubit.close();
+  });
+
+  test('latest week: back to it without a new call', () async {
     final r = repo();
     final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
     await cubit.load();
     await cubit.selectWeek('w1');
-    await cubit.selectFilter(EarningsFilter.paid);
-    expect(cubit.state.isDefaultFilter, isFalse);
-
-    await cubit.clearFilters();
-    expect(cubit.state.filter, EarningsFilter.all);
+    await cubit.showLatestWeek();
     expect(cubit.state.overview?.selectedWeek, 'w2');
-    expect(cubit.state.isDefaultFilter, isTrue);
-    // w2's rides were cached: no extra call.
-    expect(r.calls, [
-      'summary',
-      'details:w2',
-      'details:w1',
-      'summary:paid',
-      'details:w1',
-    ]);
+    expect(r.calls, ['summary', 'details:w2', 'details:w1']);
     await cubit.close();
   });
 
-  test('preload loads a status without showing it; apply shows it', () async {
+  test('a week picked during a refresh is kept and loaded', () async {
     final r = repo();
     final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
     await cubit.load();
-    await cubit.preload(EarningsFilter.paid);
-    expect(cubit.state.filter, EarningsFilter.all);
-    expect(cubit.state.overviews.containsKey(EarningsFilter.paid), isTrue);
-
-    await cubit.applyFilters(EarningsFilter.paid, week: 'w1');
-    expect(cubit.state.filter, EarningsFilter.paid);
+    final refreshing = cubit.refresh();
+    await cubit.selectWeek('w1');
     expect(cubit.state.overview?.selectedWeek, 'w1');
-    // Paid was preloaded: applying made no new call.
-    expect(r.calls, ['summary', 'details:w2', 'summary:paid', 'details:w1']);
+    await refreshing;
+    expect(cubit.state.overview?.selectedWeek, 'w1');
+    expect(cubit.state.overview?.shown, isNotNull);
+    expect(r.calls.last, 'details:w1');
+    await cubit.close();
+  });
+
+  test('a week that fails to load goes back to the previous one', () async {
+    final r = repo()..failing.add('w1');
+    final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(r));
+    await cubit.load();
+    await cubit.selectWeek('w1');
+    expect(cubit.state.overview?.selectedWeek, 'w2');
+    expect(cubit.state.errorMessage, isNotNull);
+    expect(r.calls, ['summary', 'details:w2', 'details:w1']);
     await cubit.close();
   });
 
   test('bad cached data starts fresh', () async {
     final cubit = EarningsCubit(earningsUseCase: EarningsUseCase(repo()));
-    expect(
-      cubit.fromJson({
-        'overviews': {'all': 'x'},
-      }),
-      isNull,
-    );
+    expect(cubit.fromJson({'overview': 'x'}), isNull);
     await cubit.close();
   });
 

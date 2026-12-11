@@ -12,6 +12,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
+import '../../../earnings/presentation/bloc/stale_earnings_cubit.dart';
 import '../../../history/presentation/bloc/stale_history_cubit.dart';
 import '../../../rides/domain/entities/ride.dart';
 import '../../../rides/presentation/bloc/ride_list/ride_list_cubit.dart';
@@ -98,10 +99,14 @@ class _DashboardShellState extends State<DashboardShell> {
           create: (_) => getIt<UpcomingRidesCubit>()..load(),
         ),
         BlocProvider(create: (_) => getIt<StaleHistoryCubit>()),
+        BlocProvider(create: (_) => getIt<StaleEarningsCubit>()),
       ],
       child: BlocListener<UpcomingRidesCubit, RideListState>(
         listenWhen: _rideLeft,
-        listener: (context, _) => context.read<StaleHistoryCubit>().rideEnded(),
+        listener: (context, _) {
+          context.read<StaleHistoryCubit>().rideEnded();
+          context.read<StaleEarningsCubit>().rideEnded();
+        },
         child: ActiveRideResumer(child: _scaffold(l10n)),
       ),
     );

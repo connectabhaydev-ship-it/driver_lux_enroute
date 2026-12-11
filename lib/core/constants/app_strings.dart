@@ -8,7 +8,7 @@ abstract final class AppStrings {
   /// Placeholder shown in an empty OTP box.
   static const String otpPlaceholder = '—';
 
-  /// Separator between inline links ("Terms of Service · Privacy Policy").
+  /// Separator between inline links ("Terms and Conditions · Privacy Policy").
   static const String dotSeparator = '·';
 
   /// Shown when a value is missing (e.g. no user name).

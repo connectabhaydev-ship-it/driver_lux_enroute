@@ -36,7 +36,6 @@ env/.env.<flavor>
 | `API_BASE_URL` | `EnvironmentConfig.apiBaseUrl` → Dio `baseUrl` (set in `DioApiService`) | — | — |
 | `GOOGLE_MAPS_API_KEY_ANDROID` | `EnvironmentConfig.googleMapsApiKey` on Android → `GoogleMapsService` (Geocoding, Places (New), Routes; masked in logs) | `manifestPlaceholders["googleMapsApiKey"]` → `com.google.android.geo.API_KEY` meta-data | — |
 | `GOOGLE_MAPS_API_KEY_IOS` | `EnvironmentConfig.googleMapsApiKey` on iOS → `GoogleMapsService` | — | `NATIVE_KEYS` → `GMSApiKey = $(GOOGLE_MAPS_API_KEY_IOS)` in Info.plist → `GMSServices.provideAPIKey` in `AppDelegate` |
-| `STRIPE_PUBLISHABLE_KEY` | `EnvironmentConfig.stripePublishableKey` → `StripeCardTokenService` (set on first card add, not at startup) | — | — |
 | `MQTT_HOST`, `MQTT_PORT` (default 1883), `MQTT_USE_TLS` | `EnvironmentConfig.mqttHost` / `mqttPort` / `mqttUseTls` → `RealtimeConfig` → `MqttRealtimeService` (chat). Empty host = realtime off | — | — |
 | `MQTT_USERNAME`, `MQTT_PASSWORD` | The broker login shared by every client (from the backend team); never logged | — | — |
 | `MQTT_TOPIC_ENV` | The server's `environment` (`dev` …): topics are `lux/{env}/…`. Empty = realtime off | — | — |

@@ -4,7 +4,6 @@ export 'alert_service/alert_service.dart';
 export 'app_badge_service/app_badge_service.dart';
 export 'app_info_service/app_info_service.dart';
 export 'auth_service/base_auth_service.dart';
-export 'card_token_service/card_token_service.dart';
 export 'dialog_service/dialog_service.dart';
 export 'download_service.dart';
 export 'file_picker_service/file_picker_service.dart';

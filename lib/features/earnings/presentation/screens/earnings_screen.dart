@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,22 +8,25 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/motion/motion.dart';
+import '../../../../core/network/network.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../../rides/domain/entities/ride.dart';
-import '../../domain/entities/earnings_week.dart';
 import '../bloc/earnings_cubit.dart';
 import '../bloc/earnings_state.dart';
+import '../bloc/stale_earnings_cubit.dart';
 import '../widgets/earnings_banner.dart';
 import '../widgets/earnings_filter_sheet.dart';
 import '../widgets/earnings_transaction_card.dart';
 import '../widgets/earnings_week_summary.dart';
 
-/// Earnings tab: the selected week's total, the week and filter shown, then
-/// its rides (Latest Transactions on the latest week). Cached; fetched once, then on pull to refresh.
+/// Earnings tab: the banner (the selected week's total, its dates and
+/// payout status), then its rides (Latest Transactions on the latest week). Cached;
+/// fetched once, then on pull to refresh or after a ride ended
+/// ([StaleEarningsCubit]).
 class EarningsScreen extends StatelessWidget {
   const EarningsScreen({super.key});
 
@@ -30,15 +35,58 @@ class EarningsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     // The dashboard keeps this tab alive, so the cubit outlives tab switches.
-    create: (_) => getIt<EarningsCubit>()..load(),
+    create: (_) => getIt<EarningsCubit>(),
     child: BlocListener<EarningsCubit, EarningsState>(
       listenWhen: (a, b) => a.errorMessage != b.errorMessage,
       listener: (_, state) {
         final message = state.errorMessage;
         if (message != null) alertService.showErrorMessage(message);
       },
-      child: const _EarningsView(),
+      child: const _EarningsLoader(child: _EarningsView()),
     ),
+  );
+}
+
+/// Loads the earnings each time the tab shows: the cached data, or a silent
+/// reload when a ride ended since.
+class _EarningsLoader extends StatefulWidget {
+  const _EarningsLoader({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_EarningsLoader> createState() => _EarningsLoaderState();
+}
+
+class _EarningsLoaderState extends State<_EarningsLoader> {
+  bool _visible = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The dashboard turns tickers off on the tabs that aren't showing.
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible == _visible) return;
+    _visible = visible;
+    if (visible) unawaited(_load());
+  }
+
+  /// A failed reload stays due for the next time the tab shows.
+  Future<void> _load() async {
+    final stale = context.read<StaleEarningsCubit>();
+    final earnings = context.read<EarningsCubit>();
+    if (!stale.state) return earnings.load();
+    await earnings.refresh();
+    if (!stale.isClosed && earnings.state.apiStatus.isSuccess) {
+      stale.reloaded();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<StaleEarningsCubit, bool>(
+    listenWhen: (_, stale) => stale && _visible,
+    listener: (_, _) => unawaited(_load()),
+    child: widget.child,
   );
 }
 
@@ -77,42 +125,22 @@ class _EarningsView extends StatelessWidget {
                 child: BlocBuilder<EarningsCubit, EarningsState>(
                   buildWhen: (a, b) =>
                       a.overview?.total != b.overview?.total ||
+                      a.overview?.selected != b.overview?.selected ||
                       a.showSkeleton != b.showSkeleton,
-                  builder: (_, state) => EarningsBanner(
+                  builder: (context, state) => EarningsBanner(
                     total: _money(state.overview?.total ?? 0),
                     loading: state.showSkeleton,
+                    // What the total and the list are for; none without weeks.
+                    summary: switch (state.overview?.selected) {
+                      final week? => EarningsWeekSummary(
+                        key: EarningsWidgetKeys.weekSummary,
+                        week: week,
+                        onTap: () => EarningsFilterSheet.show(context),
+                      ),
+                      null => null,
+                    },
                   ),
                 ),
-              ),
-              // The selected week and filter, so the driver knows what the
-              // total and the list are for; hidden without weeks.
-              SliverToBoxAdapter(
-                child:
-                    BlocSelector<
-                      EarningsCubit,
-                      EarningsState,
-                      (EarningsWeek?, EarningsFilter)
-                    >(
-                      selector: (state) =>
-                          (state.overview?.selected, state.filter),
-                      builder: (context, selection) {
-                        final (week, filter) = selection;
-                        if (week == null) return const SizedBox.shrink();
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppSpacing.vGapMd,
-                            EarningsWeekSummary(
-                              key: EarningsWidgetKeys.weekSummary,
-                              week: week,
-                              filter: filter,
-                              onTap: () => EarningsFilterSheet.show(context),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
               ),
               // "Latest Transactions" only on the latest week, and only with
               // rides; otherwise just the gap.

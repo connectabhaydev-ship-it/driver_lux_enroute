@@ -2,6 +2,7 @@ import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/localization/l10n/app_localizations.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 // The test seam of webview_flutter (its own transitive package).
@@ -92,14 +93,14 @@ void main() {
 
   setUp(() => WebViewPlatform.instance = platform = _FakePlatform());
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool isPdf = false}) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppLightTheme.theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AppWebViewScreen(
-          args: WebPageArgs(title: 'Terms', url: _url),
+        home: AppWebViewScreen(
+          args: WebPageArgs(title: 'Terms', url: _url, isPdf: isPdf),
         ),
       ),
     );
@@ -108,6 +109,19 @@ void main() {
 
   final error = find.byKey(CommonWidgetKeys.webPageErrorState);
   final loader = find.byType(AppLoadingIndicator);
+
+  testWidgets('a PDF opens in the web viewer on Android', (tester) async {
+    await open(tester, isPdf: true);
+    expect(platform.loads.single.host, 'docs.google.com');
+    expect(platform.loads.single.queryParameters['url'], _url);
+  });
+
+  testWidgets('a PDF loads directly on iOS', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await open(tester, isPdf: true);
+    debugDefaultTargetPlatformOverride = null;
+    expect(platform.loads.single.toString(), _url);
+  });
 
   testWidgets('shows the loader until the page finishes', (tester) async {
     await open(tester);

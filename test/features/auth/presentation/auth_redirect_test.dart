@@ -52,7 +52,7 @@ void main() {
   });
 
   test('shared screens open signed in or out', () {
-    for (final path in ['/web-page', '/image-viewer']) {
+    for (final path in ['/static-page', '/web-page', '/image-viewer']) {
       expect(authRedirect(location: path, signedIn: false), isNull);
       expect(authRedirect(location: path, signedIn: true), isNull);
     }

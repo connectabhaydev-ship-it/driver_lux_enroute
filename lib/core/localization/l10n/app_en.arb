@@ -110,14 +110,13 @@
   "kSignInSubtitle": "Sign in to start your next ride.",
   "kForgotPassword": "Forgot password?",
   "kLogin": "Login",
-  "kTermsOfService": "Terms of Service",
   "kPrivacyPolicy": "Privacy Policy",
   "kCreateYourAccount": "Create your account",
   "kCreateAccountSubtitle": "A few details, then you're ready to drive.",
   "kFullName": "Full name",
   "kEnterFullName": "Enter your full name",
-  "kAgreeToTerms": "I agree to the Terms of Service and Privacy Policy.",
-  "kAcceptTermsRequired": "Please accept the Terms of Service and Privacy Policy.",
+  "kAgreeToTerms": "I agree to the Terms and Conditions and Privacy Policy.",
+  "kAcceptTermsRequired": "Please accept the Terms and Conditions and Privacy Policy.",
   "kCreateAccount": "Create Account",
   "kVerifyYourEmail": "Verify your email",
   "kVerifyYourPhone": "Verify your phone",
@@ -136,21 +135,22 @@
   "kHome": "Home",
   "kTripHistory": "Ride History",
   "kEarnings": "Earnings",
-  "kTotalEarnings": "Total Earnings",
+  "kWeeklyEarnings": "Weekly Earnings",
   "kLatestTransactions": "Latest Transactions",
-  "kAll": "All",
   "kPending": "Pending",
   "kPaid": "Paid",
   "kFilter": "Filter",
-  "kClearFilters": "Clear filters",
-  "kApplyFilters": "Apply filters",
-  "kStatus": "Status",
-  "kWeek": "Week",
-  "kFilterValue": "Filter: {value}",
-  "@kFilterValue": {
-    "description": "Under the selected week on Earnings: the applied status filter (All / Pending / Paid).",
+  "kChooseWeek": "Choose week",
+  "kLatestWeek": "Latest week",
+  "kShowEarnings": "Show earnings",
+  "kWeekWithStatus": "{week} · {status}",
+  "@kWeekWithStatus": {
+    "description": "A week in the Earnings week picker: its dates and payout status (Pending / Paid).",
     "placeholders": {
-      "value": {
+      "week": {
+        "type": "String"
+      },
+      "status": {
         "type": "String"
       }
     }

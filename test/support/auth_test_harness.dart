@@ -18,6 +18,7 @@ import 'package:driver_lux_enroute/features/chat/domain/use_cases/chat_use_case.
 import 'package:driver_lux_enroute/features/chat/presentation/bloc/unread_chats/unread_chats_cubit.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
+import 'package:driver_lux_enroute/features/earnings/presentation/bloc/stale_earnings_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/stale_history_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
@@ -218,6 +219,7 @@ Future<RecordingAuthRepository> setUpAuthScreens([
       ),
     )
     ..registerFactory(StaleHistoryCubit.new)
+    ..registerFactory(StaleEarningsCubit.new)
     ..registerFactoryParam<HistoryRidesCubit, TripHistoryTab, void>(
       (tab, _) => HistoryRidesCubit(
         tab: tab,

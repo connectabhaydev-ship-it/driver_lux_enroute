@@ -276,9 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kLogin => 'Login';
 
   @override
-  String get kTermsOfService => 'Terms of Service';
-
-  @override
   String get kPrivacyPolicy => 'Privacy Policy';
 
   @override
@@ -296,11 +293,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kAgreeToTerms =>
-      'I agree to the Terms of Service and Privacy Policy.';
+      'I agree to the Terms and Conditions and Privacy Policy.';
 
   @override
   String get kAcceptTermsRequired =>
-      'Please accept the Terms of Service and Privacy Policy.';
+      'Please accept the Terms and Conditions and Privacy Policy.';
 
   @override
   String get kCreateAccount => 'Create Account';
@@ -363,13 +360,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kEarnings => 'Earnings';
 
   @override
-  String get kTotalEarnings => 'Total Earnings';
+  String get kWeeklyEarnings => 'Weekly Earnings';
 
   @override
   String get kLatestTransactions => 'Latest Transactions';
-
-  @override
-  String get kAll => 'All';
 
   @override
   String get kPending => 'Pending';
@@ -381,20 +375,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kFilter => 'Filter';
 
   @override
-  String get kClearFilters => 'Clear filters';
+  String get kChooseWeek => 'Choose week';
 
   @override
-  String get kApplyFilters => 'Apply filters';
+  String get kLatestWeek => 'Latest week';
 
   @override
-  String get kStatus => 'Status';
+  String get kShowEarnings => 'Show earnings';
 
   @override
-  String get kWeek => 'Week';
-
-  @override
-  String kFilterValue(String value) {
-    return 'Filter: $value';
+  String kWeekWithStatus(String week, String status) {
+    return '$week · $status';
   }
 
   @override

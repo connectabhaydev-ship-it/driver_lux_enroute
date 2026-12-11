@@ -7,19 +7,18 @@ import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/earnings_week.dart';
+import 'earnings_banner.dart';
 
-/// What Earnings is showing: the selected week's dates, the applied status
-/// filter and the week's payout status. Tapping opens the filters.
+/// What the [EarningsBanner] total is for, on its black card: the selected
+/// week's dates and its payout status. Tapping opens the week picker.
 class EarningsWeekSummary extends StatelessWidget {
   const EarningsWeekSummary({
     required this.week,
-    required this.filter,
     required this.onTap,
     super.key,
   });
 
   final EarningsWeek week;
-  final EarningsFilter filter;
   final VoidCallback onTap;
 
   /// The week as shown to the driver: `Sep 28 – Oct 4, 2026`, else the API's
@@ -34,44 +33,34 @@ class EarningsWeekSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final text = context.text;
     final status = week.status;
     return PressableContainer(
       onTap: onTap,
-      child: AppSectionCard(
-        color: context.colors.surface,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label(week),
-                    key: EarningsWidgetKeys.selectedWeekText,
-                    style: text.labelLarge,
-                  ),
-                  AppSpacing.vGapXxs,
-                  Text(
-                    l10n.kFilterValue(filter.label(l10n)),
-                    key: EarningsWidgetKeys.selectedFilterText,
-                    style: text.bodySmall?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (status != null) ...[
-              AppSpacing.hGapSm,
-              AppToneBadge(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label(week),
+            key: EarningsWidgetKeys.selectedWeekText,
+            style: text.labelMedium?.copyWith(color: colors.tertiary),
+          ),
+          AppSpacing.vGapXxs,
+          if (status != null)
+            // Shrinks rather than overflows with large text.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AppToneBadge(
                 key: EarningsWidgetKeys.weekStatusBadge,
                 label: status.label(l10n),
                 tone: status.tone,
+                // Solid: the light tint is unreadable on black.
+                filled: true,
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

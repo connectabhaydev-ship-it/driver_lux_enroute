@@ -42,16 +42,6 @@ final class EnvironmentConfig {
   String get appName => values.appName;
   String get apiBaseUrl => values.apiBaseUrl;
 
-  /// Absolute URL of the API [path] (an `ApiEndpoints` value), for screens
-  /// that load an endpoint outside Dio (e.g. a static page in a WebView).
-  /// Joined as text: `Uri.resolve` would drop a base URL's own path.
-  String apiUrl(String path) {
-    final base = apiBaseUrl.endsWith('/')
-        ? apiBaseUrl.substring(0, apiBaseUrl.length - 1)
-        : apiBaseUrl;
-    return '$base${path.startsWith('/') ? path : '/$path'}';
-  }
-
   /// Numeric App Store ID (`APP_STORE_ID`) for the update prompt's store
   /// link on iOS; empty until the app is listed.
   String get appStoreId => values.appStoreId.trim();
@@ -63,10 +53,6 @@ final class EnvironmentConfig {
   String get googleMapsApiKey => defaultTargetPlatform == TargetPlatform.iOS
       ? values.googleMapsApiKeyIos
       : values.googleMapsApiKeyAndroid;
-
-  /// Stripe publishable key (`pk_…`): tokenizes cards on the device before
-  /// they are saved (`POST /api/card`).
-  String get stripePublishableKey => values.stripePublishableKey;
 
   /// MQTT broker for realtime chat (`MQTT_HOST`); empty turns realtime off.
   String get mqttHost => values.mqttHost.trim();

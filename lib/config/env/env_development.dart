@@ -29,10 +29,6 @@ final class EnvDevelopment implements EnvValues {
   static final String _googleMapsApiKeyIos =
       _EnvDevelopment._googleMapsApiKeyIos;
 
-  @EnviedField(varName: EnvKeys.stripePublishableKey)
-  static final String _stripePublishableKey =
-      _EnvDevelopment._stripePublishableKey;
-
   @EnviedField(varName: EnvKeys.mqttHost)
   static final String _mqttHost = _EnvDevelopment._mqttHost;
 
@@ -71,9 +67,6 @@ final class EnvDevelopment implements EnvValues {
 
   @override
   String get googleMapsApiKeyIos => _googleMapsApiKeyIos;
-
-  @override
-  String get stripePublishableKey => _stripePublishableKey;
 
   @override
   String get mqttHost => _mqttHost;

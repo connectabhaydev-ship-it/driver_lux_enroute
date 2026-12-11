@@ -20,6 +20,7 @@ import '../../../auth/presentation/screens/vehicle_details_screen.dart';
 import '../../../chat/presentation/bloc/unread_chats/unread_chats_cubit.dart';
 import '../../../chat/presentation/screens/conversations_screen.dart';
 import '../../../chat/presentation/widgets/chat_unread_badge.dart';
+import '../../../static_pages/presentation/screens/static_page_screen.dart';
 import '../bloc/delete_account/delete_account_cubit.dart';
 import '../bloc/settings/settings_cubit.dart';
 import '../widgets/settings_header.dart';
@@ -57,12 +58,8 @@ class SettingsScreen extends StatelessWidget {
 class _SettingsView extends StatelessWidget {
   const _SettingsView();
 
-  void _openStaticPage(BuildContext context, StaticPage page) => unawaited(
-    context.push(
-      AppWebViewScreen.routeName,
-      extra: WebPageArgs.staticPage(page, context.l10n),
-    ),
-  );
+  void _openStaticPage(BuildContext context, StaticPage page) =>
+      unawaited(context.push(StaticPageScreen.routeName, extra: page));
 
   @override
   Widget build(BuildContext context) {

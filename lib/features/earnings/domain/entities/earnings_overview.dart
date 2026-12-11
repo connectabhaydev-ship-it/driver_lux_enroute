@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 import 'earnings_week.dart';
 import 'earnings_week_details.dart';
 
-/// What the Earnings tab shows for one filter: every week from the summary,
+/// What the Earnings tab shows: every week from the summary,
 /// the selected week (the latest by default) and the details of each week
 /// opened so far, by `weekString`.
 @immutable
@@ -32,8 +32,11 @@ class EarningsOverview extends Equatable {
       selectedWeek == null ? null : details[selectedWeek];
 
   /// The selected week's summary item, or null.
-  EarningsWeek? get selected =>
-      weeks.where((w) => w.weekString == selectedWeek).firstOrNull;
+  EarningsWeek? get selected => weekOf(selectedWeek);
+
+  /// The summary item of [weekString], or null.
+  EarningsWeek? weekOf(String? weekString) =>
+      weeks.where((w) => w.weekString == weekString).firstOrNull;
 
   /// The banner total: the selected week's details total, else its summary
   /// total, else the sum of its rides (0 without weeks).

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -7,15 +8,15 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../injection_container.dart';
 import '../../enums/enums.dart';
 import '../../extensions/extensions.dart';
+import '../../network/constants/document_viewer_endpoints.dart';
 import '../../services/logger_service/app_logger.dart';
 import '../../utils/url_launcher_utils.dart';
 import '../../widget_keys/widget_keys.dart';
 import '../app_bars/app_bars.dart';
-import '../app_empty_state.dart';
 import '../app_loading_indicator.dart';
 import '../app_scaffold.dart';
-import '../buttons/app_button.dart';
 import 'web_page_args.dart';
+import 'web_page_error.dart';
 
 /// In-app web page (static pages such as Terms and Privacy). Loads http(s)
 /// only; other links (`mailto:`, `tel:` …) open outside the app. Back goes
@@ -42,7 +43,7 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
   /// reports images and scripts too, so the page is judged once it finishes.
   final Set<String> _httpErrorUrls = {};
 
-  late final Uri? _uri = _webUri(widget.args.url);
+  late final Uri? _uri = _pageUri(widget.args);
 
   /// Null when the URL isn't a web page; the screen then shows the error.
   late final WebViewController? _controller = _uri == null
@@ -67,6 +68,13 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
   void dispose() {
     _status.dispose();
     super.dispose();
+  }
+
+  static Uri? _pageUri(WebPageArgs args) {
+    final uri = _webUri(args.url);
+    final needsViewer =
+        args.isPdf && defaultTargetPlatform == TargetPlatform.android;
+    return uri != null && needsViewer ? DocumentViewerEndpoints.pdf(uri) : uri;
   }
 
   static Uri? _webUri(String url) {
@@ -157,7 +165,6 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final controller = _controller;
     return PopScope(
       canPop: false,
@@ -179,17 +186,8 @@ class _AppWebViewScreenState extends State<AppWebViewScreen> {
               if (status.isFailed)
                 ColoredBox(
                   color: context.colors.surface,
-                  child: AppEmptyState(
-                    key: CommonWidgetKeys.webPageErrorState,
-                    title: l10n.kPageLoadFailed,
-                    message: l10n.kSomethingWentWrong,
-                    action: controller == null
-                        ? null
-                        : AppButton.primary(
-                            key: CommonWidgetKeys.webPageRetryButton,
-                            label: l10n.kRetry,
-                            onPressed: _load,
-                          ),
+                  child: WebPageError(
+                    onRetry: controller == null ? null : _load,
                   ),
                 ),
             ],
