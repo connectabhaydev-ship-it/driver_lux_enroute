@@ -303,6 +303,9 @@ void main() {
   ) async {
     final repo = await setUpAuthScreens();
     await tester.pumpWidget(authApp(const LoginScreen()));
+    // Debug builds prefill the test login; clear it.
+    await tester.enterText(find.byKey(AuthWidgetKeys.loginEmailField), '');
+    await tester.enterText(find.byKey(AuthWidgetKeys.loginPasswordField), '');
     await tester.dragUntilVisible(
       find.byKey(AuthWidgetKeys.loginButton),
       find.byType(Scrollable).first,

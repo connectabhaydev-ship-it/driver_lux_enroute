@@ -15,12 +15,6 @@ final class EnvDevelopment implements EnvValues {
   @EnviedField(varName: EnvKeys.apiBaseUrl)
   static final String _apiBaseUrl = _EnvDevelopment._apiBaseUrl;
 
-  @EnviedField(varName: EnvKeys.debugEmail)
-  static final String _debugEmail = _EnvDevelopment._debugEmail;
-
-  @EnviedField(varName: EnvKeys.debugPassword)
-  static final String _debugPassword = _EnvDevelopment._debugPassword;
-
   @EnviedField(varName: EnvKeys.googleMapsApiKeyAndroid)
   static final String _googleMapsApiKeyAndroid =
       _EnvDevelopment._googleMapsApiKeyAndroid;
@@ -55,12 +49,6 @@ final class EnvDevelopment implements EnvValues {
 
   @override
   String get apiBaseUrl => _apiBaseUrl;
-
-  @override
-  String get debugEmail => _debugEmail;
-
-  @override
-  String get debugPassword => _debugPassword;
 
   @override
   String get googleMapsApiKeyAndroid => _googleMapsApiKeyAndroid;

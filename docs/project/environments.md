@@ -40,7 +40,6 @@ env/.env.<flavor>
 | `MQTT_USERNAME`, `MQTT_PASSWORD` | The broker login shared by every client (from the backend team); never logged | — | — |
 | `MQTT_TOPIC_ENV` | The server's `environment` (`dev` …): topics are `lux/{env}/…`. Empty = realtime off | — | — |
 | `APP_STORE_ID` | `EnvironmentConfig.appStoreId` → `AppUpdateGate`: iOS "Update Now" opens `apps.apple.com/app/id<ID>` (Android uses the package name). Empty = no iOS link | — | — |
-| `DEBUG_EMAIL`, `DEBUG_PASSWORD` | `EnvironmentConfig.debugEmail` / `debugPassword`: test login prefilled on Login; debug builds only, empty in production | — | — |
 
 ## Android
 

@@ -5,8 +5,6 @@ class FakeEnvValues implements EnvValues {
   const FakeEnvValues({
     this.appName = 'Lux Enroute Test',
     this.apiBaseUrl = 'https://test.invalid',
-    this.debugEmail = '',
-    this.debugPassword = '',
     this.googleMapsApiKeyAndroid = '',
     this.googleMapsApiKeyIos = '',
     this.mqttHost = '',
@@ -23,12 +21,6 @@ class FakeEnvValues implements EnvValues {
 
   @override
   final String apiBaseUrl;
-
-  @override
-  final String debugEmail;
-
-  @override
-  final String debugPassword;
 
   @override
   final String googleMapsApiKeyAndroid;

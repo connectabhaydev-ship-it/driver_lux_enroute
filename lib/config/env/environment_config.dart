@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/constants/app_constants.dart';
 import 'app_environment.dart';
 import 'env_values.dart';
 
@@ -32,10 +33,10 @@ final class EnvironmentConfig {
   /// locked to the default country (United States).
   bool get canChangePhoneCountry => !isProduction;
 
-  /// Test login prefilled on Login (`DEBUG_EMAIL` / `DEBUG_PASSWORD`).
-  /// Empty outside debug builds and in production, whatever the env file says.
-  String get debugEmail => _debugOnly(values.debugEmail);
-  String get debugPassword => _debugOnly(values.debugPassword);
+  /// Test login prefilled on Login (`AppConstants.debugEmail` / `debugPassword`).
+  /// Empty outside debug builds and in production.
+  String get debugEmail => _debugOnly(AppConstants.debugEmail);
+  String get debugPassword => _debugOnly(AppConstants.debugPassword);
 
   String _debugOnly(String value) => kDebugMode && !isProduction ? value : '';
 

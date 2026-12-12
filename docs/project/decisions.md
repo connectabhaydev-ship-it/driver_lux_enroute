@@ -788,3 +788,6 @@ The publisher already sends the customer's full payload; it now drops NaN readin
 
 ## 2026-12-12 — iOS production bundle ID is `com.luxdc.ios`
 The driver app already exists in App Store Connect (Apple ID 6454786994, SKU LuxEnrouteDriver) under `com.luxdc.ios`, so the iOS production configs use it. Android and the dev/staging iOS IDs stay on `com.luxenroute.driver*`.
+
+## 2026-12-12 — Debug login moved out of env
+`DEBUG_EMAIL` / `DEBUG_PASSWORD` left the env files; the test login is `AppConstants.debugEmail` / `debugPassword`, still gated by `EnvironmentConfig` (debug, non-production only), so changing it needs no build_runner. Mirrors the customer app.
