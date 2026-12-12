@@ -169,6 +169,8 @@ Future<RecordingAuthRepository> setUpAuthScreens([
   final useCase = AuthUseCase(repo);
   getIt
     ..registerSingleton<BaseAlertService>(SilentAlertService())
+    // As in the app (inject_auth): the dashboard reads the driver's photo.
+    ..registerSingleton<AuthUseCase>(useCase)
     ..registerFactory(() => LoginBloc(authUseCase: useCase))
     ..registerFactory(() => SignUpBloc(authUseCase: useCase))
     ..registerFactory(() => VerifyOtpBloc(authUseCase: useCase))

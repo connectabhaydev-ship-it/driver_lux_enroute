@@ -29,6 +29,11 @@ abstract final class EarningsWidgetKeys {
     'earnings_earnings_totalEarningsText',
   );
 
+  /// Total earnings loading dots | LoadingDots | read | added 2026-12-12
+  static const totalEarningsLoading = ValueKey<String>(
+    'earnings_earnings_totalEarningsLoading',
+  );
+
   /// "Latest Transactions" title (latest week with rides only) | Text | read | added 2026-12-08
   static const latestTransactionsTitle = ValueKey<String>(
     'earnings_earnings_latestTransactionsTitle',

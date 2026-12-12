@@ -49,6 +49,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `showDatePicker` | Dialog date picker, themed by `CustomDatePickerTheme`. No package. |
 | `EntranceAnimation`, `AppAnimatedSwitcher` (`core/motion`) | Entrance and state-change animations |
 | `SkeletonSwitcher` (`core/motion`) | Swaps a separate skeleton (placeholder list) for the content without a flash; `.sliver` inside a `CustomScrollView`. `skeletonize(loading:)` uses it. `EntranceAnimation` skips its entrance after a skeleton |
+| `LoadingDots` (`core/motion`) | Three pulsing dots in place of a value that is loading (Earnings total), in the value's own text style; not a skeleton over the card |
 | `TypewriterText` (`core/motion`) | Text typed in once, character by character, no layout jump (Home greeting) |
 | `CountUpText` (`core/motion`) | Number counts up to its value, then animates between values (Earnings banner total) |
 | `VerticalTextCycler` (`core/motion`) | Texts that slide up one after another on a loop (rotating hints); pauses offstage, static with reduce motion |

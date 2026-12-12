@@ -28,7 +28,7 @@ class EarningsBanner extends StatelessWidget {
   /// What the total is for, under "Weekly Earnings"; null without weeks.
   final Widget? summary;
 
-  /// Shows a skeleton over the amount while it loads.
+  /// Shows pulsing dots in place of the amount while it loads.
   final bool loading;
 
   static const double _artWidth =
@@ -67,16 +67,25 @@ class EarningsBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CountUpText(
-                    total,
-                    key: EarningsWidgetKeys.totalEarningsText,
-                    format: format,
+                // Pulsing dots in place of the amount while it loads, not a
+                // skeleton over the card: a bare "\$0" read as real.
+                if (loading)
+                  LoadingDots(
+                    key: EarningsWidgetKeys.totalEarningsLoading,
+                    semanticLabel: context.l10n.kPleaseWait,
                     style: text.headlineSmall?.copyWith(color: onBanner),
+                  )
+                else
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CountUpText(
+                      total,
+                      key: EarningsWidgetKeys.totalEarningsText,
+                      format: format,
+                      style: text.headlineSmall?.copyWith(color: onBanner),
+                    ),
                   ),
-                ).skeletonize(loading: loading),
                 Text(
                   context.l10n.kWeeklyEarnings,
                   style: text.bodyMedium?.copyWith(color: onBanner),

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**274 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
+**275 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12 | added | `earnings_earnings_totalEarningsLoading` | Earnings | Earnings | Total earnings loading dots | `LoadingDots` | read | `EarningsWidgetKeys.totalEarningsLoading` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-12 | added | `rides_activeRide_openInMapsButton` | Rides | Active Ride | Open directions in Google Maps | `AppCircleButton` | tap | `RidesWidgetKeys.activeOpenInMapsButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_page` | Common | Page not found | Page not found root (unknown route) | `AppScaffold` | wait | `CommonWidgetKeys.pageNotFoundPage` | `lib/core/widgets/page_not_found_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_backButton` | Common | Page not found | "Go Back" / "Back to Home" | `AppButton` | tap | `CommonWidgetKeys.pageNotFoundBackButton` | `lib/core/widgets/page_not_found_screen.dart` |
@@ -683,6 +684,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Filter action (opens the filter sheet) | `AppTextLink` | tap | `earnings_earnings_filterButton` | `EarningsWidgetKeys.filterButton` |
 | Scrollable content | `CustomScrollView` | scroll | `earnings_earnings_scrollView` | `EarningsWidgetKeys.scrollView` |
 | Total earnings amount | `Text` | read | `earnings_earnings_totalEarningsText` | `EarningsWidgetKeys.totalEarningsText` |
+| Total earnings loading dots | `LoadingDots` | read | `earnings_earnings_totalEarningsLoading` | `EarningsWidgetKeys.totalEarningsLoading` |
 | "Latest Transactions" title (latest week with rides only) | `Text` | read | `earnings_earnings_latestTransactionsTitle` | `EarningsWidgetKeys.latestTransactionsTitle` |
 | Selected week (opens the filter sheet) | `EarningsWeekSummary` | tap | `earnings_earnings_weekSummary` | `EarningsWidgetKeys.weekSummary` |
 | Selected week's dates | `Text` | read | `earnings_earnings_selectedWeekText` | `EarningsWidgetKeys.selectedWeekText` |

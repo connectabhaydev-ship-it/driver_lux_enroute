@@ -14,6 +14,9 @@ abstract final class AppStrings {
   /// Shown when a value is missing (e.g. no user name).
   static const String emptyValue = '--';
 
+  /// One dot of [LoadingDots] (a value that is still loading).
+  static const String loadingDot = '.';
+
   /// Cut-off mark for text drawn on a canvas (map labels).
   static const String ellipsis = '…';
 

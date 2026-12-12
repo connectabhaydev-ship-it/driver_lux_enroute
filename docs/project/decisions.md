@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — Earnings total loading dots; Settings photo warmed
+While Earnings loads, the banner shows `LoadingDots` (new, `core/motion`) in place of the amount instead of a skeleton, which read as a real "$0". The dashboard precaches the driver's photo (`UiUtils.precacheNetworkImage`) so Settings doesn't show a placeholder; the test harness registers `AuthUseCase` as the app does. Customer app: customer-fixes.md #1, #2.
+
 ## 2026-12-12 — Connectivity alerts wait for a settled status
 `InternetService` alerts only after the status holds for `AppConstants.connectivityAlertDelay` (2 s), and "back online" only after an offline alert, so the launch-time none → wifi flap shows no toast. "Back online" also needs a TCP connect to the API host (`apiBaseUrl`, `AppConstants.reachabilityTimeout`): a network type doesn't guarantee internet access. Requests are still blocked immediately on a drop. No new package. Ported from the customer app.
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +31,18 @@ abstract final class UiUtils {
           _logPrecacheFailure(path, e, s);
         }
       }),
+    );
+  }
+
+  /// Warms a network photo (disk cache, then memory) before a screen shows
+  /// it, e.g. the driver's photo in the Settings header: the same provider
+  /// `UniversalImage` uses, so the screen hits the memory cache instead of
+  /// showing a placeholder. Never throws (failures are logged).
+  static Future<void> precacheNetworkImage(String? url) async {
+    if (url == null || url.isEmpty) return;
+    await _precacheImage(
+      CachedNetworkImageProvider(url),
+      _imageConfiguration(),
     );
   }
 

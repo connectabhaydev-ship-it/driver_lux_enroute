@@ -46,5 +46,8 @@ abstract final class AppOpacity {
   static const double toneBorder = 0.24;
 
   /// Fully see-through (keeps layout, e.g. the not-yet-typed part of `TypewriterText`).
+  /// Fully visible (the bright end of a pulse).
+  static const double opaque = 1;
+
   static const double invisible = 0;
 }

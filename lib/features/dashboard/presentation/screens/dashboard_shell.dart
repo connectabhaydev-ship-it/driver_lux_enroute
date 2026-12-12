@@ -8,10 +8,12 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/services/services.dart';
+import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
+import '../../../auth/domain/use_cases/auth_use_case.dart';
 import '../../../earnings/presentation/bloc/stale_earnings_cubit.dart';
 import '../../../history/presentation/bloc/stale_history_cubit.dart';
 import '../../../rides/domain/entities/ride.dart';
@@ -49,6 +51,13 @@ class _DashboardShellState extends State<DashboardShell> {
     // the dialogs show over it.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_requestPermissions()),
+    );
+    // The Settings header shows this photo: load it now, so opening the tab
+    // doesn't show a placeholder while it downloads or decodes.
+    unawaited(
+      UiUtils.precacheNetworkImage(
+        getIt<AuthUseCase>().currentDriver?.profilePic,
+      ),
     );
   }
 
