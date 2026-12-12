@@ -785,3 +785,6 @@ The publisher already sends the customer's full payload; it now drops NaN readin
 - **2026-12-12 — Content runs behind the home indicator.** `AppScaffold` no longer wraps a scrollable body in a bottom `SafeArea` (that left an empty band above the gesture handle). The scroll view pads `context.bottomInset` itself, and a `bottomAction` gets its own bottom `SafeArea`. Non-scrollable bodies keep the `SafeArea`.
 
 - **2026-12-12 — Route stop dot alignment.** `RouteStops` centres each `RouteDot` in a box one caption line tall (`TextPainter` + text scaler), so it stays on the caption line at any font size; matches the customer app (driver-fixes #25).
+
+## 2026-12-12 — iOS production bundle ID is `com.luxdc.ios`
+The driver app already exists in App Store Connect (Apple ID 6454786994, SKU LuxEnrouteDriver) under `com.luxdc.ios`, so the iOS production configs use it. Android and the dev/staging iOS IDs stay on `com.luxenroute.driver*`.

@@ -54,7 +54,7 @@ Re-run `build_runner` whenever you change an env file or add assets/fonts.
 |---|---|---|---|
 | development | `com.luxenroute.driver.dev` | `lib/main_development.dart` | `env/.env.development` |
 | staging | `com.luxenroute.driver.staging` | `lib/main_staging.dart` | `env/.env.staging` |
-| production | `com.luxenroute.driver` | `lib/main_production.dart` | `env/.env.production` |
+| production | `com.luxenroute.driver` (iOS `com.luxdc.ios`) | `lib/main_production.dart` | `env/.env.production` |
 
 All three can be installed side by side.
 
