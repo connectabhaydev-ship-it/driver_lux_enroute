@@ -20,21 +20,45 @@ import 'realtime_topics.dart';
 ///
 /// - A fresh client per attempt; late callbacks from a replaced client are
 ///   ignored (`identical(_client, client)`).
+/// - Every client runs in a guarded zone: socket errors the package leaves
+///   unhandled (a write to a dead socket fails `Socket.done`) are logged and
+///   handled as a lost connection, never reaching the app's zone handler.
 /// - The app owns reconnection (the package's auto-reconnect is off): 1 s,
 ///   2 s, 4 s … 30 s ±20 %, retrying until [disconnect]. An auth rejection
 ///   waits the full 30 s.
 /// - Subscribed topics are kept and re-subscribed on every connect; frames
 ///   published while offline are not replayed (callers re-read over REST).
 /// - Logs topics and states only, never payloads (chat text) or the login.
+/// Builds the MQTT client (host, client id, port); swapped in tests.
+typedef MqttClientFactory = MqttServerClient Function(
+  String host,
+  String clientId,
+  int port,
+);
+
 class MqttRealtimeService implements BaseRealtimeService {
-  MqttRealtimeService(this._config, this._auth, {Random? random})
-    : _random = random ?? Random();
+  MqttRealtimeService(
+    this._config,
+    this._auth, {
+    Random? random,
+    @visibleForTesting MqttClientFactory? clientFactory,
+  }) : _random = random ?? Random(),
+       _clientFactory = clientFactory ?? MqttServerClient.withPort;
 
   static const String _tag = 'MQTT';
 
   final RealtimeConfig _config;
   final BaseAuthService _auth;
   final Random _random;
+  final MqttClientFactory _clientFactory;
+
+  /// Catches async socket errors of the clients created inside it.
+  late final Zone _guard = Zone.current.fork(
+    specification: ZoneSpecification(
+      handleUncaughtError: (_, _, _, error, stack) =>
+          _onSocketError(error, stack),
+    ),
+  );
 
   final StreamController<bool> _connection = StreamController.broadcast();
   final StreamController<RealtimeMessage> _messages =
@@ -63,6 +87,10 @@ class MqttRealtimeService implements BaseRealtimeService {
   bool get isConnected =>
       _client?.connectionStatus?.state == MqttConnectionState.connected;
 
+  /// A retry is waiting on its backoff timer.
+  @visibleForTesting
+  bool get isRetryScheduled => _retryTimer?.isActive ?? false;
+
   @override
   Stream<bool> get connectionChanges => _connection.stream;
 
@@ -80,7 +108,9 @@ class MqttRealtimeService implements BaseRealtimeService {
     }
     _wanted = true;
     if (isConnected) return Future.value();
-    return _connecting ??= _connect().whenComplete(() => _connecting = null);
+    return _connecting ??= _connectGuarded().whenComplete(
+      () => _connecting = null,
+    );
   }
 
   @override
@@ -199,6 +229,39 @@ class MqttRealtimeService implements BaseRealtimeService {
     }
   }
 
+  /// Runs [_connect] in [_guard] (the socket is created there, so its late
+  /// errors land in [_onSocketError]). The result is handed back through a
+  /// completer of the caller's zone: a future can't cross error zones.
+  Future<void> _connectGuarded() {
+    final done = Completer<void>();
+    _guard.run(
+      () => _connect().then(
+        (_) => done.complete(),
+        onError: (Object e, StackTrace s) {
+          _onSocketError(e, s);
+          done.complete();
+        },
+      ),
+    );
+    return done.future;
+  }
+
+  /// A socket error nobody awaited (connection abort, no route to host …):
+  /// log it and treat it as a lost connection. Never rethrown.
+  void _onSocketError(Object error, StackTrace stack) {
+    AppLogger.warning(
+      'Socket error',
+      tag: _tag,
+      error: error,
+      stackTrace: stack,
+    );
+    // A pending attempt reports its own failure; a live client is still fine.
+    if (_connecting != null || isConnected || !_wanted) return;
+    _release();
+    _emit(false);
+    _scheduleRetry();
+  }
+
   Future<void> _connect() async {
     _retryTimer?.cancel();
     _retryTimer = null;
@@ -213,16 +276,15 @@ class MqttRealtimeService implements BaseRealtimeService {
     final clientId =
         '${RealtimeConstants.clientIdPrefix}-$userId-'
         '${DateTime.now().millisecondsSinceEpoch}';
-    final client =
-        MqttServerClient.withPort(_config.host, clientId, _config.port)
-          ..secure = _config.useTls
-          ..keepAlivePeriod = RealtimeConstants.keepAlive.inSeconds
-          ..disconnectOnNoResponsePeriod =
-              RealtimeConstants.noResponseTimeout.inSeconds
-          ..autoReconnect = false
-          ..connectionMessage = MqttConnectMessage()
-              .withClientIdentifier(clientId)
-              .startClean();
+    final client = _clientFactory(_config.host, clientId, _config.port)
+      ..secure = _config.useTls
+      ..keepAlivePeriod = RealtimeConstants.keepAlive.inSeconds
+      ..disconnectOnNoResponsePeriod =
+          RealtimeConstants.noResponseTimeout.inSeconds
+      ..autoReconnect = false
+      ..connectionMessage = MqttConnectMessage()
+          .withClientIdentifier(clientId)
+          .startClean();
     client
       ..setProtocolV311()
       ..logging(on: false)
@@ -274,7 +336,15 @@ class MqttRealtimeService implements BaseRealtimeService {
     if (!identical(_client, client)) return;
     _attempt = 0;
     unawaited(_updates?.cancel());
-    _updates = client.updates?.listen(_onFrames);
+    _updates = client.updates?.listen(
+      _onFrames,
+      onError: (Object e, StackTrace s) => AppLogger.warning(
+        'Updates stream error',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      ),
+    );
     for (final entry in _topicQos.entries) {
       client.subscribe(entry.key, _mqttQos(entry.value));
     }

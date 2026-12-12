@@ -160,6 +160,9 @@ class DriverLocationPublisher implements BaseLocationSharing {
       try {
         final fix = await _location.readFix();
         if (fix != null) _latest = fix;
+      } on Object catch (e) {
+        // Runs unawaited from a timer: a failed read must not escape.
+        AppLogger.warning('Location read failed: ${e.runtimeType}', tag: _tag);
       } finally {
         _reading = false;
       }

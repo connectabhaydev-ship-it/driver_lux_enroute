@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-12 — MQTT socket errors stay inside the realtime service (QA H4)
+`mqtt_client` leaves some socket errors unhandled (a write to a dead socket fails `Socket.done`), so losing the network sent a `SocketException` to the bootstrap zone handler. `MqttRealtimeService` now creates each client in a guarded zone: those errors are logged (`MQTT`, warning) and handled as a lost connection with the usual backoff retry. The updates stream has an `onError`; a test injects a fake client. The driver heartbeat also catches a failed location read; the REST fallback was already caught and throttled.
+
 ## 2026-12-12 — Earnings total loading dots; Settings photo warmed
 While Earnings loads, the banner shows `LoadingDots` (new, `core/motion`) in place of the amount instead of a skeleton, which read as a real "$0". The dashboard precaches the driver's photo (`UiUtils.precacheNetworkImage`) so Settings doesn't show a placeholder; the test harness registers `AuthUseCase` as the app does. Customer app: customer-fixes.md #1, #2.
 
