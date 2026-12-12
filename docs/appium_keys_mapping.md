@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**275 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
+**277 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12 | added | `auth_signUp_photoErrorText` | Auth | Sign up | Missing photo error | `Text` | read | `AuthWidgetKeys.signUpPhotoErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-12 | added | `auth_signUp_termsErrorText` | Auth | Sign up | Terms not accepted error | `Text` | read | `AuthWidgetKeys.signUpTermsErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `earnings_earnings_totalEarningsLoading` | Earnings | Earnings | Total earnings loading dots | `LoadingDots` | read | `EarningsWidgetKeys.totalEarningsLoading` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
 | 2026-12-12 | added | `rides_activeRide_openInMapsButton` | Rides | Active Ride | Open directions in Google Maps | `AppCircleButton` | tap | `RidesWidgetKeys.activeOpenInMapsButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-11 | added | `common_pageNotFound_page` | Common | Page not found | Page not found root (unknown route) | `AppScaffold` | wait | `CommonWidgetKeys.pageNotFoundPage` | `lib/core/widgets/page_not_found_screen.dart` |
@@ -544,11 +546,13 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 |---|---|---|---|---|
 | Page root | `Scaffold` | wait | `auth_signUp_page` | `AuthWidgetKeys.signUpPage` |
 | Profile photo (edit badge: CommonWidgetKeys.avatarEditButton) | `AppAvatar` | read | `auth_signUp_photoImage` | `AuthWidgetKeys.signUpPhotoImage` |
+| Missing photo error | `Text` | read | `auth_signUp_photoErrorText` | `AuthWidgetKeys.signUpPhotoErrorText` |
 | Full name | `CustomFormField` | type | `auth_signUp_fullNameField` | `AuthWidgetKeys.signUpFullNameField` |
 | Email | `EmailField` | type | `auth_signUp_emailField` | `AuthWidgetKeys.signUpEmailField` |
 | Phone number | `PhoneField` | type | `auth_signUp_phoneField` | `AuthWidgetKeys.signUpPhoneField` |
 | Password | `PasswordField` | type | `auth_signUp_passwordField` | `AuthWidgetKeys.signUpPasswordField` |
 | Accept terms | `AppCheckbox` | tap | `auth_signUp_termsCheckbox` | `AuthWidgetKeys.signUpTermsCheckbox` |
+| Terms not accepted error | `Text` | read | `auth_signUp_termsErrorText` | `AuthWidgetKeys.signUpTermsErrorText` |
 | "Create Account" | `AppButton` | tap | `auth_signUp_createAccountButton` | `AuthWidgetKeys.signUpCreateAccountButton` |
 | "Log in" link | `AppTextLink` | tap | `auth_signUp_loginLink` | `AuthWidgetKeys.signUpLoginLink` |
 

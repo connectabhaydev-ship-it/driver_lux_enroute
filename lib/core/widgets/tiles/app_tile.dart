@@ -110,7 +110,9 @@ class AppTile extends StatelessWidget {
                     Flexible(
                       child: Text(
                         title,
-                        maxLines: 1,
+                        // Two lines, so long labels ("Terms and Conditions")
+                        // stay whole on narrow screens and with large text.
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style:
                             (isPill

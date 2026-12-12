@@ -1,6 +1,8 @@
 import 'package:location/location.dart';
 
+import '../../../generated/assets.gen.dart';
 import '../../localization/app_l10n.dart';
+import '../../widgets/universal_image.dart';
 import '../logger_service/logger_service.dart';
 import '../permission_service.dart';
 import 'base_location_service.dart';
@@ -204,6 +206,13 @@ class DeviceLocationService implements BaseLocationService {
   Future<bool> _hasPermission() async {
     var status = await _location.hasPermission();
     if (status == PermissionStatus.denied) {
+      // Why first, then the system prompt (whoever asks first: the
+      // dashboard or the location publisher; they share this request).
+      await _permissionService.explain(
+        icon: UniversalImage(path: Assets.svgs.locationPin.path),
+        title: appL10n.kLocationRationaleTitle,
+        message: appL10n.kLocationRationaleMessage,
+      );
       status = await _location.requestPermission();
     }
     if (status == PermissionStatus.deniedForever &&

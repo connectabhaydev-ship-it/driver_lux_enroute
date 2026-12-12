@@ -23,8 +23,12 @@ abstract final class DateTimeUtils {
   }
 
   /// Formats [date] with an `intl` [pattern] in [locale] (default: current Intl locale).
+  /// Spaces inside the result are non-breaking, so a date or time never
+  /// wraps mid-way ("3:00 / pm"); lines break only at the separators around it.
   static String format(DateTime date, String pattern, {String? locale}) =>
-      DateFormat(pattern, locale).format(date);
+      DateFormat(pattern, locale).format(date).replaceAll(' ', _nbsp);
+
+  static const String _nbsp = '\u00A0';
 
   /// A day range: `Sep 28 – Oct 4, 2026`, with both years when they differ
   /// (`Dec 28, 2026 – Jan 3, 2027`).

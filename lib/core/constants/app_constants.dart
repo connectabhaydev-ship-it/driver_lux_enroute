@@ -160,6 +160,9 @@ abstract final class AppConstants {
   /// Currency of every fare (the API sends amounts without one).
   static const String currencyCode = 'USD';
 
+  /// Decimal places every money amount is rounded to and shown with.
+  static const int currencyDecimals = 2;
+
   /// Kilometres in a mile (the API meters trips in miles; the app shows km).
   static const double kmPerMile = 1.609344;
 

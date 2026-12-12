@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kTripDurationDistance(int minutes, String distance) {
-    return '$minutes min - $distance Km';
+    return '$minutes min - $distance Km';
   }
 
   @override
@@ -602,6 +602,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kContinue => 'Continue';
+
+  @override
+  String get kLocationRationaleTitle => 'Share your location';
+
+  @override
+  String get kLocationRationaleMessage =>
+      'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a trip.';
+
+  @override
+  String get kNotificationRationaleTitle => 'Turn on notifications';
+
+  @override
+  String get kNotificationRationaleMessage =>
+      'Notifications tell you about new ride offers, trip updates and rider messages, even when the app is closed.';
 
   @override
   String get kPreviousMonth => 'Previous month';

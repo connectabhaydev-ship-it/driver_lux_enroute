@@ -77,8 +77,8 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
-    expect(find.text(r'$600'), findsOneWidget);
-    expect(find.text(r'$80'), findsOneWidget);
+    expect(find.text(r'$600.00'), findsOneWidget);
+    expect(find.text(r'$80.00'), findsOneWidget);
     // The ride's payout status, not its trip status.
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Completed'), findsNothing);
@@ -117,15 +117,14 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
-    // Two short weeks fit: side by side, sharing the row's full width.
+    // Weeks are stacked full width, newest first.
     final w2 = tester.getRect(find.byKey(EarningsWidgetKeys.weekChip('w2')));
     final w1 = tester.getRect(find.byKey(EarningsWidgetKeys.weekChip('w1')));
-    final row = tester.getRect(find.byKey(EarningsWidgetKeys.weekList));
-    expect(w1.top, w2.top);
-    expect(w1.left, greaterThan(w2.right));
+    final list = tester.getRect(find.byKey(EarningsWidgetKeys.weekList));
+    expect(w1.top, greaterThan(w2.bottom));
+    expect(w2.left, list.left);
+    expect(w2.right, list.right);
     expect(w1.width, w2.width);
-    expect(w2.left, row.left);
-    expect(w1.right, row.right);
     // Each week shows its own payout status.
     expect(find.text('w2 · Pending'), findsOneWidget);
     expect(find.text('w1 · Paid'), findsOneWidget);
@@ -244,7 +243,7 @@ void main() {
       find.byKey(EarningsWidgetKeys.latestTransactionsTitle),
       findsNothing,
     );
-    expect(find.text(r'$0'), findsOneWidget);
+    expect(find.text(r'$0.00'), findsOneWidget);
     expect(repo.calls, ['summary']);
 
     await tester.tap(find.byKey(EarningsWidgetKeys.filterButton));

@@ -39,13 +39,18 @@ class AppChip extends StatelessWidget {
           ),
           // Centred, but as wide as its label in any parent (an `alignment`
           // would make it fill the width a Wrap or Column offers).
+          // Scales down rather than losing words on narrow screens or with
+          // large text (one line, fixed height).
           child: Center(
             widthFactor: 1,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: context.text.labelLarge?.copyWith(
-                color: selected ? colors.onTertiary : colors.onSurface,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: context.text.labelLarge?.copyWith(
+                  color: selected ? colors.onTertiary : colors.onSurface,
+                ),
               ),
             ),
           ),

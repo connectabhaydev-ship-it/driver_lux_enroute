@@ -78,6 +78,11 @@ abstract final class AuthWidgetKeys {
   /// Profile photo (edit badge: CommonWidgetKeys.avatarEditButton) | AppAvatar | read | added 2026-12-08
   static const signUpPhotoImage = ValueKey<String>('auth_signUp_photoImage');
 
+  /// Missing photo error | Text | read | added 2026-12-12
+  static const signUpPhotoErrorText = ValueKey<String>(
+    'auth_signUp_photoErrorText',
+  );
+
   /// Full name | CustomFormField | type | added 2026-12-04
   static const signUpFullNameField = ValueKey<String>(
     'auth_signUp_fullNameField',
@@ -97,6 +102,11 @@ abstract final class AuthWidgetKeys {
   /// Accept terms | AppCheckbox | tap | added 2026-12-04
   static const signUpTermsCheckbox = ValueKey<String>(
     'auth_signUp_termsCheckbox',
+  );
+
+  /// Terms not accepted error | Text | read | added 2026-12-12
+  static const signUpTermsErrorText = ValueKey<String>(
+    'auth_signUp_termsErrorText',
   );
 
   /// "Create Account" | AppButton | tap | added 2026-12-04

@@ -33,6 +33,7 @@ import '../../../support/auth_test_harness.dart';
 import '../../../support/fake_earnings_repository.dart';
 import '../../../support/fake_map_services.dart';
 import '../../../support/fake_notification_service.dart';
+import '../../../support/fake_permission_service.dart';
 import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
@@ -62,6 +63,7 @@ void main() {
       ..registerSingleton<BaseNavigationService>(navigation)
       // The dashboard asks for location, then notification permission.
       ..registerLazySingleton<BaseLocationService>(FakeLocationService.new)
+      ..registerLazySingleton<PermissionService>(FakePermissionService.new)
       ..registerLazySingleton<BaseNotificationService>(
         FakeNotificationService.new,
       );

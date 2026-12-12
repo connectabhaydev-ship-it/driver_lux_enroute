@@ -130,6 +130,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/clock.svg
   SvgGenImage get clock => const SvgGenImage('assets/svgs/clock.svg');
 
+  /// File path: assets/svgs/complete_trip.svg
+  SvgGenImage get completeTrip => const SvgGenImage('assets/svgs/complete_trip.svg');
+
   /// File path: assets/svgs/copyright.svg
   SvgGenImage get copyright => const SvgGenImage('assets/svgs/copyright.svg');
 
@@ -276,6 +279,7 @@ class $AssetsSvgsGen {
     carPlaceholder,
     check,
     clock,
+    completeTrip,
     copyright,
     cross,
     defaultAvatar,

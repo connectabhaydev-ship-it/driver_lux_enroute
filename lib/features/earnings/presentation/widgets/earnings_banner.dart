@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
@@ -35,7 +37,20 @@ class EarningsBanner extends StatelessWidget {
       AppSizes.earningsBannerArtHeight * AppSizes.earningsBannerArtAspectRatio;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Full size on wide screens; on narrow ones the art shrinks (same
+      // ratio) to its share of the width, so the text isn't squeezed.
+      final artWidth = math.min(
+        _artWidth,
+        constraints.maxWidth * AppSizes.earningsBannerArtMaxFactor,
+      );
+      final artHeight = artWidth / AppSizes.earningsBannerArtAspectRatio;
+      return _build(context, artWidth, artHeight);
+    },
+  );
+
+  Widget _build(BuildContext context, double artWidth, double artHeight) {
     final colors = context.colors;
     final text = context.text;
     final onBanner = colors.onInverseSurface;
@@ -43,10 +58,8 @@ class EarningsBanner extends StatelessWidget {
       children: [
         Padding(
           // The artwork rises this much above the card.
-          padding: const EdgeInsets.only(
-            top:
-                AppSizes.earningsBannerArtHeight -
-                AppSizes.earningsBannerHeight,
+          padding: EdgeInsets.only(
+            top: math.max(0, artHeight - AppSizes.earningsBannerHeight),
           ),
           child: Container(
             constraints: const BoxConstraints(
@@ -56,9 +69,9 @@ class EarningsBanner extends StatelessWidget {
               color: colors.inverseSurface,
               borderRadius: AppRadius.tripCard,
             ),
-            padding: const EdgeInsetsDirectional.only(
+            padding: EdgeInsetsDirectional.only(
               start: AppSpacing.mlg,
-              end: _artWidth,
+              end: artWidth,
               top: AppSpacing.smd,
               bottom: AppSpacing.smd,
             ),
@@ -101,8 +114,8 @@ class EarningsBanner extends StatelessWidget {
         PositionedDirectional(
           end: 0,
           bottom: 0,
-          width: _artWidth,
-          height: AppSizes.earningsBannerArtHeight,
+          width: artWidth,
+          height: artHeight,
           child: UniversalImage(
             path: Assets.images.earningsBanner.path,
             fit: BoxFit.contain,

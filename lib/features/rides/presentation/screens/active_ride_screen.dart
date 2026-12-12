@@ -558,11 +558,12 @@ class _StepButton extends StatelessWidget {
     return AppDialog.show(
       context,
       key: RidesWidgetKeys.completeTripDialog,
+      icon: UniversalImage(path: Assets.svgs.completeTrip.path),
       title: l10n.kCompleteTrip,
       message: l10n.kCompleteTripMessage,
       confirmLabel: l10n.kYesComplete,
       confirmKey: RidesWidgetKeys.completeTripConfirmButton,
-      tone: AppDialogTone.accent,
+      tone: AppDialogTone.neutral,
     );
   }
 

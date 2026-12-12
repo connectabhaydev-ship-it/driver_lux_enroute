@@ -184,7 +184,7 @@
   "kPageNotFoundMessage": "This page doesn't exist or is no longer available.",
   "kGoBack": "Go Back",
   "kMoreOptions": "More options",
-  "kTripDurationDistance": "{minutes} min - {distance} Km",
+  "kTripDurationDistance": "{minutes}\u00A0min - {distance}\u00A0Km",
   "@kTripDurationDistance": {
     "placeholders": {
       "minutes": {
@@ -243,6 +243,10 @@
   "kKidsBoosterSeat": "Kids Booster Seat",
   "kIncluded": "Included",
   "kContinue": "Continue",
+  "kLocationRationaleTitle": "Share your location",
+  "kLocationRationaleMessage": "Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a trip.",
+  "kNotificationRationaleTitle": "Turn on notifications",
+  "kNotificationRationaleMessage": "Notifications tell you about new ride offers, trip updates and rider messages, even when the app is closed.",
   "kPreviousMonth": "Previous month",
   "kNextMonth": "Next month",
   "kChange": "Change",

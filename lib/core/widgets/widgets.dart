@@ -36,3 +36,4 @@ export 'tiles/tiles.dart';
 export 'universal_image.dart';
 export 'vehicle_image.dart';
 export 'web_view/web_view.dart';
+export 'word_fit_text.dart';

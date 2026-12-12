@@ -73,4 +73,6 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `ImageViewerScreen` | Full-screen photo, pinch zoom, app bar with only the back button: `context.push(ImageViewerScreen.routeName, extra: ImageViewerArgs(path: url))`; keeps `UniversalImage`'s disk cache |
 | `AppDividerText` | "OR" / "or continue with" separators (with or without lines) |
 | `AppSectionCard` | Light-gray rounded box with a hairline border grouping card content (earnings transaction card; customer `TripSection` look) |
+| `SkeletonSwitcher(fade: false)` | Swap at once when the skeleton can't match the content's layout (reversed chat list) |
 | `UniversalImage`, `CommonDivider` | Images from any source; divider |
+| `WordFitText` | Text that wraps between words but shrinks a word too wide for its space (vehicle names) instead of splitting it |

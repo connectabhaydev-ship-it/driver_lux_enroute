@@ -181,8 +181,11 @@ class _Messages extends StatelessWidget {
         a.messages != b.messages || a.loadingMore != b.loadingMore,
     builder: (context, state) {
       final messages = state.messages;
+      // The list is reversed (bottom-anchored), so a fading skeleton would
+      // sit over the bubbles: swap at once.
       return SkeletonSwitcher(
         loading: messages == null,
+        fade: false,
         skeleton: const _Skeleton(),
         child: _list(context, messages ?? const [], state.loadingMore),
       );

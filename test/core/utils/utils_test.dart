@@ -31,14 +31,14 @@ void main() {
           DateTime(2026, 9, 28),
           DateTime(2026, 10, 4),
         ),
-        'Sep 28 – Oct 4, 2026',
+        'Sep\u00A028 – Oct\u00A04,\u00A02026',
       );
       expect(
         DateTimeUtils.formatDayRange(
           DateTime(2026, 12, 28),
           DateTime(2027, 1, 3),
         ),
-        'Dec 28, 2026 – Jan 3, 2027',
+        'Dec\u00A028,\u00A02026 – Jan\u00A03,\u00A02027',
       );
     });
     test('formatSeconds / formatDuration', () {

@@ -67,14 +67,18 @@ class AppSegmentedControl<T> extends StatelessWidget {
                       width: AppSizes.borderThin,
                     ),
                   ),
-                  child: Text(
-                    segment.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.labelLarge?.copyWith(
-                      color: segment.value == selected
-                          ? colors.onPrimary
-                          : colors.onSurface,
+                  // Narrow screens and large text scale the label down to
+                  // fit, so every option stays readable (no "Upcomi…").
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      segment.label,
+                      maxLines: 1,
+                      style: context.text.labelLarge?.copyWith(
+                        color: segment.value == selected
+                            ? colors.onPrimary
+                            : colors.onSurface,
+                      ),
                     ),
                   ),
                 ),

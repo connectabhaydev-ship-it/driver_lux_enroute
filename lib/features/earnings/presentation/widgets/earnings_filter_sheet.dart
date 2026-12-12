@@ -172,39 +172,26 @@ class _EarningsFilterSheetState extends State<EarningsFilterSheet> {
   }
 }
 
-/// Chips side by side, all as wide as the widest. When they fit, they
-/// stretch to share the full width; when they don't, the row scrolls
-/// horizontally.
+/// Week chips stacked full width, newest first: every week is readable
+/// and nothing is cut off at the edge, at any screen size or text scale.
 class _WeekRow extends StatelessWidget {
   const _WeekRow({required this.children, super.key});
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (_, constraints) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: ConstrainedBox(
-        // At least the sheet's width, so few chips fill it.
-        constraints: BoxConstraints(minWidth: constraints.maxWidth),
-        // The row's natural width (equal chips, sized by the widest), or the
-        // minimum above when that's wider; a handful of chips, so cheap.
-        child: IntrinsicWidth(
-          child: Row(
-            children: [
-              for (final (i, chip) in children.indexed) ...[
-                if (i > 0) AppSpacing.hGapSmd,
-                Expanded(child: chip),
-              ],
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, chip) in children.indexed) ...[
+        if (i > 0) AppSpacing.vGapSm,
+        chip,
+      ],
+    ],
   );
 }
 
-/// A week chip that scrolls itself into view of the row when it is the
+/// A week chip that scrolls itself into view of the sheet when it is the
 /// selected one: on open (jump) and when the selection changes (animated).
 /// Same as the customer app's time slot chip.
 class _WeekChip extends StatefulWidget {
@@ -236,12 +223,12 @@ class _WeekChipState extends State<_WeekChip> {
     if (widget.selected && !oldWidget.selected) _reveal(animate: true);
   }
 
-  /// Centres this chip in the week row only (not the sheet).
+  /// Centres this chip in the sheet's scroll view.
   void _reveal({required bool animate}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final box = context.findRenderObject();
-      final scrollable = Scrollable.maybeOf(context, axis: Axis.horizontal);
+      final scrollable = Scrollable.maybeOf(context, axis: Axis.vertical);
       if (box == null || scrollable == null) return;
       final reduceMotion = MediaQuery.disableAnimationsOf(context);
       // Not awaited: a scroll the user interrupts needs no follow-up.

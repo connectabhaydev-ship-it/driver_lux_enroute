@@ -166,6 +166,10 @@ abstract final class AppSizes {
   static const double earningsBannerArtHeight = 132;
   static const double earningsBannerArtAspectRatio = 651 / 504;
 
+  /// Largest share of the banner's width the artwork takes; on narrow screens
+  /// it shrinks (same ratio) so the text keeps the room.
+  static const double earningsBannerArtMaxFactor = 0.35;
+
   /// Narrow screens: the car image and the fare each take at most this share
   /// of the vehicle row, so the vehicle name keeps room.
   static const double vehicleRowSideFactor = 0.3;

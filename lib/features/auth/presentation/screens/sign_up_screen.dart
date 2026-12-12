@@ -48,6 +48,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   /// Terms checkbox: widget-local form input (no setState).
   final _acceptedTerms = ValueNotifier<bool>(false);
 
+  /// Create Account was tapped: the photo and terms show their errors
+  /// inline from now on, with the fields' own errors.
+  final _showErrors = ValueNotifier<bool>(false);
+
   @override
   void dispose() {
     _name.dispose();
@@ -61,6 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _country.dispose();
     _photo.dispose();
     _acceptedTerms.dispose();
+    _showErrors.dispose();
     super.dispose();
   }
 
@@ -74,17 +79,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _submit(BuildContext context) {
     context.unfocus();
-    if (!_formKey.currentState!.validate()) return;
-    if (_photo.value == null) {
-      alertService.showErrorMessage(
-        context.l10n.kDocumentRequired(context.l10n.kProfilePhoto),
-      );
-      return;
-    }
-    if (!_acceptedTerms.value) {
-      alertService.showErrorMessage(context.l10n.kAcceptTermsRequired);
-      return;
-    }
+    // Everything is checked in one pass, so all missing items show at once.
+    _showErrors.value = true;
+    final fieldsValid = _formKey.currentState!.validate();
+    if (!fieldsValid || _photo.value == null || !_acceptedTerms.value) return;
     context.read<SignUpBloc>().add(SignUpSubmitted(_params));
   }
 
@@ -144,6 +142,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ),
               ),
+              _InlineError(
+                textKey: AuthWidgetKeys.signUpPhotoErrorText,
+                listenable: Listenable.merge([_showErrors, _photo]),
+                visible: () => _showErrors.value && _photo.value == null,
+                message: l10n.kDocumentRequired(l10n.kProfilePhoto),
+                center: true,
+              ),
               AppSpacing.vGapLg,
               FieldTitle(l10n.kFullName),
               NameField(
@@ -188,6 +193,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   onChanged: (value) => _acceptedTerms.value = value,
                 ),
               ),
+              _InlineError(
+                textKey: AuthWidgetKeys.signUpTermsErrorText,
+                listenable: Listenable.merge([_showErrors, _acceptedTerms]),
+                visible: () => _showErrors.value && !_acceptedTerms.value,
+                message: l10n.kAcceptTermsRequired,
+              ),
               AppSpacing.vGapMd,
               BlocBuilder<SignUpBloc, SignUpState>(
                 buildWhen: (a, b) => a.apiStatus != b.apiStatus,
@@ -211,4 +222,41 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
+}
+
+/// A required item's error under it (photo, terms), shown like a field's
+/// validator error once Create Account was tapped.
+class _InlineError extends StatelessWidget {
+  const _InlineError({
+    required this.listenable,
+    required this.visible,
+    required this.message,
+    required this.textKey,
+    this.center = false,
+  });
+
+  /// On the error text, so it is found only while the error shows.
+  final Key textKey;
+  final Listenable listenable;
+  final bool Function() visible;
+  final String message;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: listenable,
+    builder: (context, _) => visible()
+        ? Padding(
+            padding: AppSpacing.vXs,
+            child: Text(
+              message,
+              key: textKey,
+              textAlign: center ? TextAlign.center : TextAlign.start,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.error,
+              ),
+            ),
+          )
+        : const SizedBox.shrink(),
+  );
 }

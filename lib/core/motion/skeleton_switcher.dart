@@ -19,6 +19,7 @@ class SkeletonSwitcher extends StatefulWidget {
     required this.loading,
     required this.skeleton,
     required this.child,
+    this.fade = true,
     super.key,
   }) : _sliver = false;
 
@@ -27,12 +28,17 @@ class SkeletonSwitcher extends StatefulWidget {
     required this.loading,
     required this.skeleton,
     required this.child,
+    this.fade = true,
     super.key,
   }) : _sliver = true;
 
   final bool loading;
   final Widget skeleton;
   final Widget child;
+
+  /// False swaps at once, for a [child] whose layout the skeleton can't
+  /// match (a reversed chat list): a fading skeleton would show over it.
+  final bool fade;
   final bool _sliver;
 
   /// Whether [context] is inside a switcher that has shown its skeleton.
@@ -57,7 +63,7 @@ class _SkeletonSwitcherState extends State<SkeletonSwitcher> {
   Widget build(BuildContext context) => _SkeletonSwitcherScope(
     shown: _shown,
     child: AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: !widget.fade || MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : AppMotion.normal,
       transitionBuilder: widget._sliver ? _sliverFade : _boxFade,

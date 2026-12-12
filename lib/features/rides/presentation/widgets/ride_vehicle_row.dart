@@ -66,7 +66,7 @@ class RideVehicleRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordFitText(
                     name,
                     style: titleStyle,
                     maxLines: 2,

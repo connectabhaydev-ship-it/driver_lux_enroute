@@ -35,7 +35,7 @@ class RideRiderHeader extends StatelessWidget {
                 style: context.text.labelLarge?.copyWith(
                   fontWeight: AppFonts.semiBold,
                 ),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               if (rating != null && rating > 0) ...[

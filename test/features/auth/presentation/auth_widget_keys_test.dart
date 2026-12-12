@@ -83,6 +83,34 @@ void main() {
     ]),
   );
 
+  testWidgets('Sign up: an empty submit marks the photo and terms at once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(authApp(const SignUpScreen()));
+    await tester.pump();
+    expect(find.byKey(AuthWidgetKeys.signUpPhotoErrorText), findsNothing);
+    expect(find.byKey(AuthWidgetKeys.signUpTermsErrorText), findsNothing);
+    final button = find.byKey(AuthWidgetKeys.signUpCreateAccountButton);
+    await tester.dragUntilVisible(
+      button,
+      find.byType(Scrollable).first,
+      const Offset(0, -200),
+    );
+    await tester.tap(button);
+    await tester.pump();
+    for (final key in [
+      AuthWidgetKeys.signUpTermsErrorText,
+      AuthWidgetKeys.signUpPhotoErrorText,
+    ]) {
+      await tester.dragUntilVisible(
+        find.byKey(key),
+        find.byType(Scrollable).first,
+        const Offset(0, 200),
+      );
+      expect(find.byKey(key), findsOneWidget, reason: '$key');
+    }
+  });
+
   testWidgets(
     'AuthWidgetKeys are wired: Verify code',
     (tester) => expectKeys(

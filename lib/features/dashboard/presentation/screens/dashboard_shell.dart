@@ -83,10 +83,21 @@ class _DashboardShellState extends State<DashboardShell> {
   /// location publisher's open request), precise location (live tracking),
   /// then notifications (ride offers and updates; the settings dialog when
   /// they're off). Android and iOS ask the same way.
+  /// Location explains itself before its prompt (`BaseLocationService`);
+  /// notifications are explained here, only while their prompt can show.
   Future<void> _requestPermissions() async {
+    final l10n = context.l10n;
     final location = getIt<BaseLocationService>();
     if (await location.requestPermission()) {
       await location.requestPreciseAccuracy();
+    }
+    final permissions = getIt<PermissionService>();
+    if (await permissions.canAskNotifications()) {
+      await permissions.explain(
+        icon: UniversalImage(path: Assets.svgs.bell.path),
+        title: l10n.kNotificationRationaleTitle,
+        message: l10n.kNotificationRationaleMessage,
+      );
     }
     await getIt<BaseNotificationService>().requestPermission();
   }

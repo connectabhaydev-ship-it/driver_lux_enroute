@@ -964,7 +964,7 @@ abstract class AppLocalizations {
   /// No description provided for @kTripDurationDistance.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} min - {distance} Km'**
+  /// **'{minutes} min - {distance} Km'**
   String kTripDurationDistance(int minutes, String distance);
 
   /// No description provided for @kYourEarning.
@@ -1194,6 +1194,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get kContinue;
+
+  /// No description provided for @kLocationRationaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location'**
+  String get kLocationRationaleTitle;
+
+  /// No description provided for @kLocationRationaleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a trip.'**
+  String get kLocationRationaleMessage;
+
+  /// No description provided for @kNotificationRationaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get kNotificationRationaleTitle;
+
+  /// No description provided for @kNotificationRationaleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications tell you about new ride offers, trip updates and rider messages, even when the app is closed.'**
+  String get kNotificationRationaleMessage;
 
   /// No description provided for @kPreviousMonth.
   ///

@@ -55,7 +55,7 @@ class SettingsMenuTile extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.text.bodyLarge?.copyWith(
                   color: colors.onSurface,

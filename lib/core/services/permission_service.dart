@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../generated/assets.gen.dart';
 import '../localization/app_l10n.dart';
 import '../widgets/dialogs/app_dialog.dart';
+import '../widgets/universal_image.dart';
 import 'dialog_service/dialog_service.dart';
 
 /// Runtime permissions. When one isn't granted, offers to open the app
@@ -29,6 +31,29 @@ class PermissionService {
         await isGranted(permission);
   }
 
+  /// True when the system notification prompt would still show (not yet
+  /// granted and not permanently denied): the moment for an in-app
+  /// explanation first.
+  Future<bool> canAskNotifications() => _canAsk(Permission.notification);
+
+  /// A short in-app explanation before a system permission prompt, so the
+  /// user knows why to allow; Continue (or closing it) goes on to the prompt.
+  /// [icon] is its badge, like the app's other dialogs.
+  Future<void> explain({
+    required Widget icon,
+    required String title,
+    required String message,
+  }) => _dialogService.confirm(
+    icon: icon,
+    title: title,
+    message: message,
+    confirmLabel: appL10n.kContinue,
+    tone: AppDialogTone.neutral,
+  );
+
+  Future<bool> _canAsk(Permission permission) async =>
+      (await permission.status).isDenied;
+
   Future<bool> isGranted(Permission permission) async {
     final status = await permission.status;
     return status.isGranted || status.isLimited;
@@ -40,6 +65,7 @@ class PermissionService {
   Future<bool> showOpenSettingsDialog({String? title, String? message}) async {
     final l10n = appL10n;
     final openSettings = await _dialogService.confirm(
+      icon: UniversalImage(path: Assets.svgs.warning.path),
       title: title ?? l10n.kPermissionRequired,
       message: message ?? l10n.kPermissionRequiredDescription,
       confirmLabel: l10n.kOpenSettings,
