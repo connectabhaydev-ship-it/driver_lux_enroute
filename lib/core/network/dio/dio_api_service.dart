@@ -216,7 +216,7 @@ class DioApiService implements ApiService {
           case HttpStatus.notFound:
             return NotFoundException(message);
           case HttpStatus.conflict:
-            return ConflictException(message);
+            return ConflictException(message, ApiErrorParser.code(response));
           case HttpStatus.requestEntityTooLarge:
             return RequestEntityTooLargeException(message);
           case HttpStatus.unprocessableEntity:

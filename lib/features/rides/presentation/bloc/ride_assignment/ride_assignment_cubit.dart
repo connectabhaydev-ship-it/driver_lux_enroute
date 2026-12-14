@@ -16,10 +16,11 @@ part 'ride_assignment_state.dart';
 /// The driver's answer on a ride (`PUT /api/booking/driver/assignment/status`):
 /// accept or reject an open offer, or cancel an accepted ride. One at a time.
 ///
-/// The server refusing an answer on an open offer means the offer is gone
-/// (expired, or a broadcast offer another driver accepted first): the ride is
-/// removed like a cancellation ([RideRemovalReason.unavailable]), so every
-/// screen showing it closes or drops it, without a refetch.
+/// The server refusing an answer on an open offer means the offer is gone: the
+/// ride is removed like a cancellation, so every screen showing it closes or
+/// drops it, without a refetch. A 409 with an offer `code` (`OFFER_TAKEN`,
+/// `OFFER_EXPIRED`, `OFFER_WITHDRAWN`) gives the reason and the text to show
+/// (`data`); any other refusal is [RideRemovalReason.unavailable].
 // cache: off — one-off action, nothing to persist
 class RideAssignmentCubit extends Cubit<RideAssignmentState> {
   RideAssignmentCubit({
@@ -39,6 +40,25 @@ class RideAssignmentCubit extends Cubit<RideAssignmentState> {
       e is NotFoundException ||
       e is ConflictException ||
       e is ValidationException;
+
+  /// The offer is gone when the server says so (a 409 offer `code`) or
+  /// refuses the answer on an open offer; null for any other failure.
+  static RideRemoved? _offerGone(Ride ride, Exception e) {
+    final reason = e is ConflictException
+        ? RideRemovalReason.fromOfferCode(e.code)
+        : null;
+    if (reason != null) {
+      final message = e.toString();
+      return RideRemoved(
+        ride.id,
+        reason,
+        message: message.isEmpty ? null : message,
+      );
+    }
+    return ride.isRequest && _isRefusal(e)
+        ? RideRemoved(ride.id, RideRemovalReason.unavailable)
+        : null;
+  }
 
   Future<void> accept(Ride ride) =>
       _update(ride, DriverStatus.accept, _rides.accept);
@@ -75,19 +95,17 @@ class RideAssignmentCubit extends Cubit<RideAssignmentState> {
         if (e is RequestCancelledException) {
           return emit(const RideAssignmentState());
         }
-        final offerGone = ride.isRequest && _isRefusal(e);
+        final gone = _offerGone(ride, e);
         emit(
           RideAssignmentState(
             ride: ride,
             action: action,
             apiStatus: ApiStatus.error,
             errorMessage: e.toString(),
-            offerGone: offerGone,
+            gone: gone,
           ),
         );
-        if (offerGone) {
-          _updates.publish(RideRemoved(ride.id, RideRemovalReason.unavailable));
-        }
+        if (gone != null) _updates.publish(gone);
       },
       (answer) => emit(
         RideAssignmentState(

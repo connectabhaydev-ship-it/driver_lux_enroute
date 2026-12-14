@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-14 — Ride offers close on `rideOfferClosed` and on 409
+New silent push `rideOfferClosed` (`reason`: taken / expired / withdrawn) is a ride removal: the offer dialog, Ride Details and the list drop the ride, and the `offer_<bookingId>` notification is removed (Android: by tag through flutter_local_notifications; iOS: by collapse id through the `com.luxenroute.driver/notifications` channel in `AppDelegate`, which the plugin can't address). The background handler does the same and passes the push to the running app over an `IsolateNameServer` port, so an open offer closes while the app is in the background. A 409 on `PUT …/assignment/status` with an `OFFER_*` `code` (`ConflictException.code`) closes the offer with that reason and toasts the server's `data`. The list drops the ride locally instead of refetching (same result; a list that isn't open reloads when it opens). Still open: a push that arrives while the app is terminated only removes the notification, so a cached "taken" offer stays in the list until the next load.
+
 ## 2026-12-14 — Ride Request screen merged into Ride Details
 `RideRequestScreen` is deleted: an open offer (`Ride.isRequest`) opens `RideDetailsScreen` (`/history/details`), so both look the same. Offer mode adds the booking-type title, "Your earning", name/photo only (no chat/call) and a pinned countdown + Accept + red Reject (confirm); expiry returns to Upcoming Rides, and an answer replaces the screen (Active Ride when it can start and nothing else is under way, else Ride Details). Airport details (customer name, terminal, flight) are in their own card under the trip card. Offer mode keeps the `rides_rideRequest_*` keys, so no Appium key was removed.
 

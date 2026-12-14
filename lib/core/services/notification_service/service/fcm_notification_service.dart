@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:isolate';
+import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -26,7 +28,8 @@ import 'local_notification_service.dart';
 /// | Background | shown by the OS             | `onMessageOpenedApp`    |
 /// | Terminated | shown by the OS             | `getInitialMessage`     |
 ///
-/// Data-only pushes in the background: `firebaseMessagingBackgroundHandler`.
+/// Data-only pushes in the background: `firebaseMessagingBackgroundHandler`;
+/// it hands `rideOfferClosed` back to the running app ([_listenToBackground]).
 class FcmNotificationService implements BaseNotificationService {
   FcmNotificationService(
     this._local,
@@ -58,6 +61,9 @@ class FcmNotificationService implements BaseNotificationService {
   StreamSubscription<RemoteMessage>? _onMessageSub;
   StreamSubscription<RemoteMessage>? _onOpenedSub;
   StreamSubscription<String>? _tokenRefreshSub;
+
+  /// Receives pushes from the background handler while the app runs.
+  ReceivePort? _backgroundPort;
 
   /// Pushes already published, so a repeat (FCM resend, or the tap on a
   /// push received in the foreground) is handled once.
@@ -103,6 +109,7 @@ class FcmNotificationService implements BaseNotificationService {
       await _configureIosForeground(); // 2️⃣ iOS foreground presentation
       _listenForTokenRefresh(); // 3️⃣ Keep the token current
       _onMessage(); // 4️⃣ Foreground messages
+      _listenToBackground(); // 4️⃣➕ Background pushes for the running app
       _onMessageOpenedApp(); // 5️⃣ Taps while in background
       await _processInitialMessage(); // 6️⃣ Tap that launched the app
       AppLogger.debug('✅ Init FCM done', tag: _tag);
@@ -337,6 +344,15 @@ class FcmNotificationService implements BaseNotificationService {
         // 🔁 FCM can deliver the same message twice: show it once.
         if (!_publish(push)) return;
 
+        // 🔕 An offer closed: its notification goes too. Silent, nothing to
+        //    show.
+        if (push.type == PushNotificationType.rideOfferClosed) {
+          if (push.offerNotificationTag case final tag?) {
+            await _local.removeTagged(tag);
+          }
+          return;
+        }
+
         // The chat it's about is open: the message is already on screen.
         final inOpenChat =
             push.type == PushNotificationType.newMessage &&
@@ -353,6 +369,30 @@ class FcmNotificationService implements BaseNotificationService {
         stackTrace: stackTrace,
       ),
     );
+  }
+
+  /// ==============================================================
+  /// 🌙 Pushes Handled By The Background Handler
+  /// ==============================================================
+  /// In the background (app still running), FCM sends data pushes to
+  /// `firebaseMessagingBackgroundHandler`, not `onMessage`. It passes
+  /// `rideOfferClosed` on here (as [PushNotificationModel.toPayload]), so an
+  /// open offer screen closes too.
+  void _listenToBackground() {
+    if (_backgroundPort != null) return;
+    final port = ReceivePort();
+    const name = LocalNotificationService.backgroundPushPort;
+    // A port left by an earlier run (hot restart) would never answer.
+    IsolateNameServer.removePortNameMapping(name);
+    IsolateNameServer.registerPortWithName(port.sendPort, name);
+    _backgroundPort = port;
+    port.listen((payload) {
+      if (payload is! String) return;
+      final push = PushNotificationModel.fromPayload(payload);
+      if (push == null) return;
+      AppLogger.debug('🌙 Background push: ${push.type.name}', tag: _tag);
+      _publish(push);
+    });
   }
 
   /// =============================================================
@@ -413,6 +453,13 @@ class FcmNotificationService implements BaseNotificationService {
     await _onMessageSub?.cancel();
     await _onOpenedSub?.cancel();
     await _tokenRefreshSub?.cancel();
+    _backgroundPort?.close();
+    if (_backgroundPort != null) {
+      IsolateNameServer.removePortNameMapping(
+        LocalNotificationService.backgroundPushPort,
+      );
+    }
+    _backgroundPort = null;
     _onMessageSub = null;
     _onOpenedSub = null;
     _tokenRefreshSub = null;

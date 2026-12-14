@@ -141,6 +141,10 @@ abstract final class AppConstants {
   /// Offers remembered as already shown, so the dialog never shows one twice.
   static const int seenRideOffersLimit = 100;
 
+  /// Android notification tag / iOS collapse id of an offer push:
+  /// `offer_<bookingId>`. `rideOfferClosed` removes it by this id.
+  static const String offerNotificationTagPrefix = 'offer_';
+
   // Booking
   /// Gap between pickup time slots (10:30 am · 11:00 am …).
   static const Duration pickupSlotInterval = Duration(minutes: 30);

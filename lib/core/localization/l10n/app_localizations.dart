@@ -1771,11 +1771,23 @@ abstract class AppLocalizations {
   /// **'This ride was given to another driver.'**
   String get kRideReassignedNotice;
 
-  /// Toast when a ride the driver has open can no longer be seen (an offer another driver took).
+  /// Toast when a ride the driver has open can no longer be seen, or a ride offer was withdrawn (cancelled or assigned by the admin).
   ///
   /// In en, this message translates to:
   /// **'This ride is no longer available.'**
   String get kRideUnavailableNotice;
+
+  /// Toast when the open ride offer closes because another driver accepted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Another driver accepted this ride first.'**
+  String get kRideOfferTakenNotice;
+
+  /// Toast when the open ride offer closes because its time ran out.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride offer has expired.'**
+  String get kRideOfferExpiredNotice;
 
   /// Ride Details: Booking ID.
   ///

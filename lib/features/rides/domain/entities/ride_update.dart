@@ -25,9 +25,13 @@ final class RideChanged extends RideUpdate {
 
 /// The ride is no longer the driver's ([reason]).
 final class RideRemoved extends RideUpdate {
-  const RideRemoved(this.rideId, this.reason);
+  const RideRemoved(this.rideId, this.reason, {this.message});
 
   @override
   final String rideId;
   final RideRemovalReason reason;
+
+  /// The server's readable text for it (a 409's `data`); null → the
+  /// [reason]'s own message.
+  final String? message;
 }

@@ -942,6 +942,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kRideUnavailableNotice => 'This ride is no longer available.';
 
   @override
+  String get kRideOfferTakenNotice =>
+      'Another driver accepted this ride first.';
+
+  @override
+  String get kRideOfferExpiredNotice => 'This ride offer has expired.';
+
+  @override
   String get kBookingId => 'Booking ID';
 
   @override

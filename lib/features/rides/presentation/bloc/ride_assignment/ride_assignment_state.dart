@@ -8,7 +8,7 @@ class RideAssignmentState extends Equatable {
     this.apiStatus = ApiStatus.initial,
     this.errorMessage,
     this.successMessage,
-    this.offerGone = false,
+    this.gone,
   });
 
   /// The ride being answered; after a success, the booking the server
@@ -23,9 +23,11 @@ class RideAssignmentState extends Equatable {
   /// The server's readable message; empty when it sent only "Success".
   final String? successMessage;
 
-  /// The answer failed because the offer is gone (expired or taken by
-  /// another driver); the ride has been removed everywhere.
-  final bool offerGone;
+  /// Set when the answer failed because the offer is gone (taken by another
+  /// driver, expired or withdrawn); the ride has been removed everywhere.
+  final RideRemoved? gone;
+
+  bool get offerGone => gone != null;
 
   /// The answer being sent for [rideId], or null when none is.
   DriverStatus? sendingFor(String rideId) =>
@@ -52,6 +54,6 @@ class RideAssignmentState extends Equatable {
     apiStatus,
     errorMessage,
     successMessage,
-    offerGone,
+    gone,
   ];
 }

@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 
-import '../../../../../core/enums/enums.dart';
 import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_update.dart';
 import '../../../domain/use_cases/ride_updates_use_case.dart';
@@ -25,8 +24,8 @@ class RideWatchCubit extends Cubit<RideWatchState> {
   void _onUpdate(RideUpdate update) {
     if (state.removed != null) return;
     switch (update) {
-      case RideRemoved(:final reason):
-        emit(RideWatchState(ride: state.ride, removed: reason));
+      case final RideRemoved removed:
+        emit(RideWatchState(ride: state.ride, removed: removed));
       case RideChanged(:final ride):
         emit(RideWatchState(ride: ride.withListDetailsFrom(state.ride)));
     }

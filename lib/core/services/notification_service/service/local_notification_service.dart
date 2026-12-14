@@ -1,10 +1,14 @@
+import 'dart:ui';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../../enums/notification_channel_kind.dart';
+import '../../../enums/push_notification_type.dart';
 import '../../../localization/l10n/app_localizations.dart';
 import '../../logger_service/logger_service.dart';
 import '../model/push_notification_model.dart';
@@ -20,6 +24,17 @@ class LocalNotificationService {
 
   /// Small status-bar icon (Android drawable / mipmap resource).
   static const String _androidIcon = '@drawable/ic_notification';
+
+  /// iOS only (`AppDelegate`): removes a delivered notification by its
+  /// string id (the APNs collapse id), which this plugin can't address.
+  static const MethodChannel _iosChannel = MethodChannel(
+    'com.luxenroute.driver/notifications',
+  );
+  static const String _removeDelivered = 'removeDelivered';
+
+  /// Name of the port the running app listens on for pushes that reached
+  /// [firebaseMessagingBackgroundHandler] instead of `onMessage`.
+  static const String backgroundPushPort = 'background_push_port';
 
   /// ==============================================================
   /// 🛠️ Local Notifications Initialization
@@ -101,9 +116,12 @@ class LocalNotificationService {
     //   isolate, before the first app launch), so the id stands in for it.
     // • importance / priority → high gives a heads-up pop-up.
     // • BigTextStyle → long messages expand instead of being cut off.
+    // • tag → an offer uses `offer_<bookingId>`, so `rideOfferClosed` can
+    //   remove it ([removeTagged]).
     final android = AndroidNotificationDetails(
       kind.androidId,
       kind.androidId,
+      tag: push.offerNotificationTag,
       importance: kind.importance,
       priority: kind.priority,
       styleInformation: BigTextStyleInformation(
@@ -141,6 +159,33 @@ class LocalNotificationService {
       payload: push.toPayload(),
     );
     AppLogger.debug('📢 Local notification shown (${kind.name})', tag: _tag);
+  }
+
+  /// ==============================================================
+  /// 🧹 Remove A Notification By Tag
+  /// ==============================================================
+  /// Removes the notification tagged [tag] if it is still showing:
+  /// - Android: every active one with that tag, ours or the one FCM posted
+  ///   itself (id 0).
+  /// - iOS: the delivered one whose id (APNs collapse id) is [tag].
+  /// Never throws: a missing notification is not an error.
+  Future<void> removeTagged(String tag) async {
+    try {
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.android:
+          final active = await _plugin.getActiveNotifications();
+          for (final notification in active.where((n) => n.tag == tag)) {
+            await _plugin.cancel(id: notification.id ?? 0, tag: tag);
+          }
+        case TargetPlatform.iOS:
+          await _iosChannel.invokeMethod<void>(_removeDelivered, tag);
+        default:
+          return;
+      }
+      AppLogger.debug('🧹 Notification removed ($tag)', tag: _tag);
+    } on Exception catch (e) {
+      AppLogger.warning('❌ Notification not removed', tag: _tag, error: e);
+    }
   }
 
   /// =============================================================
@@ -190,6 +235,9 @@ class LocalNotificationService {
 /// lives in this file: it builds its own [LocalNotificationService] here.
 /// ❌ Do NOT navigate or touch app state; taps are handled on launch
 ///    (`getInitialMessage` / [LocalNotificationService.launchPayload]).
+///    The one exception, `rideOfferClosed`, is sent to the running app over
+///    [LocalNotificationService.backgroundPushPort]. Android runs this in a
+///    separate isolate; iOS in the app's own.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -200,6 +248,22 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     tag: LocalNotificationService._tag,
   );
 
+  final push = PushNotificationModel.fromRemoteMessage(message);
+
+  // 🔕 An offer closed: remove its notification and tell the running app (if
+  //    any), so an open offer screen closes. Nothing to show.
+  if (push.type == PushNotificationType.rideOfferClosed) {
+    if (push.offerNotificationTag case final tag?) {
+      final local = LocalNotificationService();
+      await local.init();
+      await local.removeTagged(tag);
+    }
+    IsolateNameServer.lookupPortByName(
+      LocalNotificationService.backgroundPushPort,
+    )?.send(push.toPayload());
+    return;
+  }
+
   // ✅ The OS already showed a notification payload.
   if (message.notification != null) return;
 
@@ -208,5 +272,5 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (defaultTargetPlatform != TargetPlatform.android) return;
   final local = LocalNotificationService();
   await local.init();
-  await local.show(PushNotificationModel.fromRemoteMessage(message));
+  await local.show(push);
 }

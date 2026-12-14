@@ -47,4 +47,21 @@ void main() {
     );
     expect(_parse('oops'), isNull);
   });
+
+  test('reads the machine-readable `code`', () {
+    String? code(Object? data) => ApiErrorParser.code(
+      Response<dynamic>(requestOptions: RequestOptions(), data: data),
+    );
+    expect(
+      code({
+        'statusCode': 409,
+        'message': 'Failure',
+        'code': 'OFFER_TAKEN',
+        'data': 'Another driver accepted this ride.',
+      }),
+      'OFFER_TAKEN',
+    );
+    expect(code({'message': 'Failure'}), isNull);
+    expect(code('oops'), isNull);
+  });
 }

@@ -13,6 +13,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../../domain/entities/ride_update.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../bloc/ride_watch/ride_watch_cubit.dart';
 import 'cancel_ride_dialog.dart';
@@ -20,6 +21,7 @@ import 'decline_ride_link.dart';
 import 'ride_assignment_listener.dart';
 import 'ride_offer_countdown.dart';
 import 'ride_vehicle_row.dart';
+import 'ride_watch.dart';
 
 /// A new ride offer over any screen: vehicle and fare, then pickup time,
 /// earning and route, the time left to answer, Accept and a red Reject link
@@ -112,12 +114,12 @@ class _RideOfferViewState extends State<_RideOfferView> {
 
   void _onExpired() {
     // The server decides on an answer already on its way.
-    if (!_sending) _closeGone(RideRemovalReason.unavailable);
+    if (!_sending) _closeGone(RideRemoved(_ride.id, RideRemovalReason.expired));
   }
 
   void _onWatch(BuildContext context, RideWatchState state) {
-    if (state.removed case final reason?) {
-      _closeGone(reason);
+    if (state.removed case final removed?) {
+      _closeGone(removed);
     } else if (!state.ride.isRequest) {
       _close();
     } else {
@@ -139,9 +141,9 @@ class _RideOfferViewState extends State<_RideOfferView> {
   }
 
   /// Closes because the offer is gone, saying why.
-  void _closeGone(RideRemovalReason reason) {
+  void _closeGone(RideRemoved removed) {
     if (_close() && !_failed) {
-      alertService.showAlert(reason.message(context.l10n));
+      alertService.showAlert(removed.notice(context.l10n));
     }
   }
 

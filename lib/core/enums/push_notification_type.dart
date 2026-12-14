@@ -12,6 +12,10 @@ enum PushNotificationType {
   /// (`assigned` = this driver's previous answer). Treated as a cancel.
   rideCancelledToAdmin,
 
+  /// Silent, data only: an offer this driver was shown is closed (`reason`:
+  /// `taken`, `expired` or `withdrawn`). Not sent to the driver who got it.
+  rideOfferClosed,
+
   /// The customer extended an hourly ride (`extendedHours`).
   rideHoursExtended,
 
@@ -43,7 +47,9 @@ enum PushNotificationType {
 
   /// The ride is no longer this driver's: screens drop it, no reload.
   bool get isRideRemoval =>
-      this == rideCancelledToDriver || this == rideCancelledToAdmin;
+      this == rideCancelledToDriver ||
+      this == rideCancelledToAdmin ||
+      this == rideOfferClosed;
 
   /// Any push about one of the driver's rides.
   bool get isRideUpdate => isRideChange || isRideRemoval;

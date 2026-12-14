@@ -8,7 +8,7 @@ class RideWatchState extends Equatable {
   final Ride ride;
 
   /// Set once the ride is no longer the driver's: the screen closes.
-  final RideRemovalReason? removed;
+  final RideRemoved? removed;
 
   @override
   List<Object?> get props => [ride, removed];

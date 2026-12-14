@@ -40,7 +40,10 @@ class NotFoundException extends AppExceptions {
 
 /// 409
 class ConflictException extends AppExceptions {
-  const ConflictException([String? message]) : super(message ?? '');
+  const ConflictException([String? message, this.code]) : super(message ?? '');
+
+  /// The body's `code` (e.g. `OFFER_TAKEN`), when it sent one.
+  final String? code;
 }
 
 /// 413

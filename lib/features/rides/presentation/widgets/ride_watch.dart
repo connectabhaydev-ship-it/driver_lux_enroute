@@ -5,9 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../../domain/entities/ride_update.dart';
 import '../bloc/ride_watch/ride_watch_cubit.dart';
+
+/// The toast when a ride on screen goes away: the server's text, else the
+/// reason's own.
+extension RideRemovedNotice on RideRemoved {
+  String notice(AppLocalizations l10n) => message ?? reason.message(l10n);
+}
 
 /// Keeps an open ride screen in step with pushes about [ride]:
 /// - a change rebuilds [builder] with the new ride and calls [onChanged];
@@ -29,16 +37,16 @@ class RideWatch extends StatelessWidget {
   /// Rides.
   static void leave(
     BuildContext context,
-    RideRemovalReason reason, {
+    RideRemoved removed, {
     bool silent = false,
   }) {
-    if (!silent) alertService.showAlert(reason.message(context.l10n));
+    if (!silent) alertService.showAlert(removed.notice(context.l10n));
     context.go(RoutePaths.upcomingRides);
   }
 
   void _onUpdate(BuildContext context, RideWatchState state) {
-    if (state.removed case final reason?) {
-      leave(context, reason);
+    if (state.removed case final removed?) {
+      leave(context, removed);
       return;
     }
     onChanged?.call(state.ride);

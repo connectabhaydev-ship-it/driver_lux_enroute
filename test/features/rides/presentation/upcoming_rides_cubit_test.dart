@@ -131,6 +131,32 @@ void main() {
     await cubit.close();
   });
 
+  test('a 409 offer code closes the offer with its reason and text', () async {
+    for (final (code, reason) in [
+      ('OFFER_TAKEN', RideRemovalReason.taken),
+      ('OFFER_EXPIRED', RideRemovalReason.expired),
+      ('OFFER_WITHDRAWN', RideRemovalReason.withdrawn),
+    ]) {
+      final updates = FakeRideUpdatesRepository();
+      final published = <RideUpdate>[];
+      final sub = updates.updates.listen(published.add);
+      final cubit = RideAssignmentCubit(
+        ridesUseCase: RidesUseCase(
+          FakeRidesRepository(error: ConflictException('Too late', code)),
+        ),
+        rideUpdates: fakeRideUpdates(updates),
+      );
+      // Applies to accept and decline alike.
+      await cubit.reject(rides[1]);
+      final removed = published.single as RideRemoved;
+      expect(removed.reason, reason);
+      expect(removed.message, 'Too late');
+      expect(cubit.state.gone, same(removed));
+      await sub.cancel();
+      await cubit.close();
+    }
+  });
+
   test('a network failure keeps the offer', () async {
     final updates = FakeRideUpdatesRepository();
     final published = <RideUpdate>[];

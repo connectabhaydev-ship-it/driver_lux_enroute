@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:meta/meta.dart';
 
+import '../../../constants/app_constants.dart';
 import '../../../enums/driver_status.dart';
 import '../../../enums/notification_channel_kind.dart';
 import '../../../enums/push_notification_type.dart';
+import '../../../enums/ride_removal_reason.dart';
 import '../../../utils/json_utils.dart';
 
 /// One push notification, from FCM ([PushNotificationModel.fromRemoteMessage])
@@ -36,6 +38,7 @@ class PushNotificationModel {
     this.changedBy,
     this.destName,
     this.assigned,
+    this.offerClosedReason,
     this.data = const <String, dynamic>{},
   });
 
@@ -82,6 +85,9 @@ class PushNotificationModel {
       changedBy: _text(flat[_Keys.changedBy]),
       destName: _text(flat[_Keys.destName]),
       assigned: DriverStatus.fromApi(_text(flat[_Keys.assigned])),
+      offerClosedReason: RideRemovalReason.fromOfferClosed(
+        _text(flat[_Keys.reason]),
+      ),
       data: flat,
     );
   }
@@ -141,9 +147,28 @@ class PushNotificationModel {
   /// `rideCancelledToAdmin`: this driver's answer before the ride moved.
   final DriverStatus? assigned;
 
+  /// `rideOfferClosed`: why the offer closed (`reason`: `taken`, `expired`,
+  /// `withdrawn`); null when unknown.
+  final RideRemovalReason? offerClosedReason;
+
   /// A dispatch offer rather than an admin assignment.
   bool get isOffer =>
       type == PushNotificationType.driverAssigned && offerExpiresAt != null;
+
+  /// Why the ride left this driver, for a removal push; null otherwise.
+  RideRemovalReason? get removalReason =>
+      type == PushNotificationType.rideOfferClosed
+      ? offerClosedReason ?? RideRemovalReason.unavailable
+      : RideRemovalReason.fromPush(type);
+
+  /// The system notification of the offer this push is about
+  /// (`offer_<bookingId>`: Android tag, iOS collapse id): set on an offer
+  /// and on `rideOfferClosed`, which removes it.
+  String? get offerNotificationTag => switch (bookingId) {
+    final id? when isOffer || type == PushNotificationType.rideOfferClosed =>
+      '${AppConstants.offerNotificationTagPrefix}$id',
+    _ => null,
+  };
 
   /// Every `data` field, nested JSON decoded and flattened.
   final Map<String, dynamic> data;
@@ -234,6 +259,7 @@ abstract final class _Keys {
   static const String changedBy = 'changedBy';
   static const String destName = 'destName';
   static const String assigned = 'assigned';
+  static const String reason = 'reason';
   static const String data = 'data';
 }
 

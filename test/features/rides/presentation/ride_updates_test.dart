@@ -90,24 +90,33 @@ void main() {
       await sub.cancel();
     });
 
-    test(
-      'cancel and reassign remove without a call; chat is ignored',
-      () async {
-        final updates = <RideUpdate>[];
-        final sub = repo.updates.listen(updates.add);
-        notifications.pushController
-          ..add(_push('rideCancelledToDriver', 'b1'))
-          ..add(_push('rideCancelledToAdmin', 'b2'))
-          ..add(_push('newMessage', 'b3'));
-        await pumpEventQueue();
-        expect(rides.calls, isEmpty);
-        expect(
-          [for (final u in updates) (u as RideRemoved).reason],
-          [RideRemovalReason.cancelled, RideRemovalReason.reassigned],
+    test('cancel, reassign and a closed offer remove without a call; chat is '
+        'ignored', () async {
+      final updates = <RideUpdate>[];
+      final sub = repo.updates.listen(updates.add);
+      notifications.pushController
+        ..add(_push('rideCancelledToDriver', 'b1'))
+        ..add(_push('rideCancelledToAdmin', 'b2'))
+        ..add(_push('newMessage', 'b3'))
+        ..add(
+          PushNotificationModel.fromData(const {
+            'type': 'rideOfferClosed',
+            'bookingId': 'b4',
+            'reason': 'taken',
+          }),
         );
-        await sub.cancel();
-      },
-    );
+      await pumpEventQueue();
+      expect(rides.calls, isEmpty);
+      expect(
+        [for (final u in updates) (u as RideRemoved).reason],
+        [
+          RideRemovalReason.cancelled,
+          RideRemovalReason.reassigned,
+          RideRemovalReason.taken,
+        ],
+      );
+      await sub.cancel();
+    });
   });
 
   group('screens follow updates', () {
@@ -160,7 +169,7 @@ void main() {
       expect(watch.state.ride.pickup, 'A2');
       expect(watch.state.removed, isNull);
       updates.add(const RideRemoved('b1', RideRemovalReason.reassigned));
-      expect(watch.state.removed, RideRemovalReason.reassigned);
+      expect(watch.state.removed?.reason, RideRemovalReason.reassigned);
       await watch.close();
     });
 

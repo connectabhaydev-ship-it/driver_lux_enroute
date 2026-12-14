@@ -45,6 +45,13 @@ abstract final class ApiErrorParser {
     return null;
   }
 
+  /// The body's machine-readable `code` (e.g. `OFFER_TAKEN`), else null.
+  static String? code(Response<dynamic>? response) {
+    final data = response?.data;
+    final code = data is Map ? data['code'] : null;
+    return code is String && code.trim().isNotEmpty ? code.trim() : null;
+  }
+
   static String _first(Object? value) => value is List && value.isNotEmpty
       ? value.first.toString()
       : value.toString();

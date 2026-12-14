@@ -14,7 +14,8 @@ import '../../domain/repositories/rides_repository.dart';
 /// - A change (`driverAssigned`, `rideHoursExtended`, `rideDestUpdated`) →
 ///   the ride is fetched (`GET /api/booking?bookingId=`), never trusted from
 ///   the push. A ride the driver can't see any more is a removal.
-/// - A removal (`rideCancelledToDriver`, `rideCancelledToAdmin`) → no call.
+/// - A removal (`rideCancelledToDriver`, `rideCancelledToAdmin`,
+///   `rideOfferClosed`) → no call. A list not open reloads when it opens.
 ///
 /// No list listening: it reloads when it opens ([takeMissed]). A new offer is
 /// still fetched for [offerUpdates], at once or when something listens to it.
@@ -60,7 +61,7 @@ class RideUpdatesRepositoryImpl implements RideUpdatesRepository {
     if (rideId == null || !push.type.isRideUpdate) return;
     final listOpen = _updates.hasListener;
     if (!listOpen) _missed = true;
-    if (RideRemovalReason.fromPush(push.type) case final reason?) {
+    if (push.removalReason case final reason?) {
       _missedOffers.remove(rideId);
       publish(RideRemoved(rideId, reason));
       return;

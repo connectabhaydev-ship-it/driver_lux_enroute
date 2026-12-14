@@ -12,6 +12,7 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
+import '../../domain/entities/ride_update.dart';
 import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
@@ -130,7 +131,7 @@ class _RideDetailsView extends StatelessWidget {
     if (answer.isSuccess) return;
     RideWatch.leave(
       context,
-      RideRemovalReason.unavailable,
+      RideRemoved(ride.id, RideRemovalReason.expired),
       silent: answer.isError,
     );
   }

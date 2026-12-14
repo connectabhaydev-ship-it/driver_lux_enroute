@@ -6,6 +6,7 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
 import '../../../../injection_container.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'ride_watch.dart';
 
 /// Toasts the driver's answer on a ride (accept / reject / cancel): the
 /// server's message, else the action's own; failures show the error. Then
@@ -27,7 +28,7 @@ class RideAssignmentListener extends StatelessWidget {
   /// ride is already removed everywhere, so there is nothing to retry.
   final VoidCallback? onError;
 
-  /// Toasts "no longer available" for a gone offer. False on screens that
+  /// Toasts why an offer is gone ([RideRemovedNotice]). False on screens that
   /// watch the ride ([RideWatch], the offer dialog): they toast it on close.
   final bool announceOfferGone;
 
@@ -46,11 +47,9 @@ class RideAssignmentListener extends StatelessWidget {
                   : message,
             );
             onSuccess?.call(state);
-          } else if (state.offerGone) {
+          } else if (state.gone case final gone?) {
             if (announceOfferGone) {
-              alertService.showAlert(
-                RideRemovalReason.unavailable.message(context.l10n),
-              );
+              alertService.showAlert(gone.notice(context.l10n));
             }
           } else if (state.errorMessage case final message?) {
             alertService.showErrorMessage(message);

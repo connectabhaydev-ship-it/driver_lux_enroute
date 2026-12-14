@@ -510,7 +510,15 @@
   },
   "kRideUnavailableNotice": "This ride is no longer available.",
   "@kRideUnavailableNotice": {
-    "description": "Toast when a ride the driver has open can no longer be seen (an offer another driver took)."
+    "description": "Toast when a ride the driver has open can no longer be seen, or a ride offer was withdrawn (cancelled or assigned by the admin)."
+  },
+  "kRideOfferTakenNotice": "Another driver accepted this ride first.",
+  "@kRideOfferTakenNotice": {
+    "description": "Toast when the open ride offer closes because another driver accepted it."
+  },
+  "kRideOfferExpiredNotice": "This ride offer has expired.",
+  "@kRideOfferExpiredNotice": {
+    "description": "Toast when the open ride offer closes because its time ran out."
   },
   "kBookingId": "Booking ID",
   "@kBookingId": {

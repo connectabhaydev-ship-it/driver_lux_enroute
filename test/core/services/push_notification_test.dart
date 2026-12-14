@@ -121,9 +121,43 @@ void main() {
         {
           PushNotificationType.rideCancelledToDriver,
           PushNotificationType.rideCancelledToAdmin,
+          PushNotificationType.rideOfferClosed,
         },
       );
       expect(PushNotificationType.newMessage.isRideUpdate, isFalse);
+    });
+
+    test('rideOfferClosed: typed reason, offer tag, removal reason', () {
+      PushNotificationModel closed(String? reason) =>
+          PushNotificationModel.fromData({
+            'type': 'rideOfferClosed',
+            'bookingId': 'b-7',
+            'ticketId': 'T-7',
+            'receiverId': 'd-1',
+            'reason': ?reason,
+          });
+      expect(closed('taken').offerClosedReason, RideRemovalReason.taken);
+      expect(closed('expired').removalReason, RideRemovalReason.expired);
+      expect(closed('withdrawn').removalReason, RideRemovalReason.withdrawn);
+      expect(closed('odd').removalReason, RideRemovalReason.unavailable);
+      expect(closed(null).offerNotificationTag, 'offer_b-7');
+      expect(closed('taken').hasContent, isFalse);
+
+      final offer = PushNotificationModel.fromData(const {
+        'type': 'driverAssigned',
+        'bookingId': 'b-8',
+        'offerExpiresAt': '1800000000',
+      });
+      expect(offer.offerNotificationTag, 'offer_b-8');
+      expect(offer.removalReason, isNull);
+      // An admin assignment (no offer timing) has no offer notification.
+      expect(
+        PushNotificationModel.fromData(const {
+          'type': 'driverAssigned',
+          'bookingId': 'b-9',
+        }).offerNotificationTag,
+        isNull,
+      );
     });
 
     test('payload round-trips', () {
