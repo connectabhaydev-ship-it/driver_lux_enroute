@@ -26,7 +26,6 @@ import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rid
 import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/rate_rider_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_details_screen.dart';
-import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/active_ride_resumer.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/upcoming_rides_list.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
@@ -209,7 +208,11 @@ void main() {
       hasBoosterSeat: true,
       fare: const RideFare(bookedHours: 2),
       vehicle: const RideVehicle(id: 'v1', name: 'First Class'),
-      rider: const RideRider(firstName: 'Sam Rider', mobile: '+15550100'),
+      rider: const RideRider(
+        id: 'r1',
+        firstName: 'Sam Rider',
+        mobile: '+15550100',
+      ),
       fareDetails: const FareDetails(
         total: 60,
         subtotal: 70,
@@ -226,10 +229,13 @@ void main() {
       RidesWidgetKeys.detailsDateTimeText,
       RidesWidgetKeys.detailsStatusLabel,
       RidesWidgetKeys.detailsRiderTile,
+      RidesWidgetKeys.detailsChatButton,
+      RidesWidgetKeys.detailsCallButton,
       RidesWidgetKeys.detailsVehicleRow,
       RidesWidgetKeys.detailsRouteBox,
       RidesWidgetKeys.detailsBookingIdRow,
       RidesWidgetKeys.detailsHoursRow,
+      RidesWidgetKeys.detailsAirportCard,
       RidesWidgetKeys.detailsTerminalRow,
       RidesWidgetKeys.detailsFlightNumberRow,
       RidesWidgetKeys.detailsMeetAndGreetRow,
@@ -396,7 +402,7 @@ void main() {
             GoRoute(
               path: '/',
               builder: (_, _) =>
-                  RideRequestScreen(ride: request, onAnswer: answers.add),
+                  RideDetailsScreen(ride: request, onAnswer: answers.add),
             ),
             GoRoute(
               path: RideDetailsScreen.routeName,

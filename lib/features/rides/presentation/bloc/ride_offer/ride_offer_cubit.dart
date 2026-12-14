@@ -12,9 +12,12 @@ import '../ride_assignment/ride_assignment_cubit.dart';
 
 part 'ride_offer_state.dart';
 
-/// Which ride offer the dialog shows. Each offer (by booking id) is shown
-/// once, also across restarts: only the ids already shown are cached. Offers
-/// that arrive while one is open wait for their turn.
+/// Which ride offer the dialog shows. Each offer ([Ride.offerKey]: the
+/// booking and its dispatch round) is shown once, also across restarts: only
+/// the keys already shown are cached. A later round of the same booking is a
+/// new offer and shows again. Offers come from ride pushes and from each
+/// Upcoming list load ([offerFromList]); those that arrive while one is open
+/// wait for their turn.
 class RideOfferCubit extends HydratedCubit<RideOfferState> {
   RideOfferCubit({required RideUpdatesUseCase rideUpdates})
     : _updates = rideUpdates,
@@ -30,12 +33,26 @@ class RideOfferCubit extends HydratedCubit<RideOfferState> {
 
   void _onUpdate(RideUpdate update) {
     _waiting.removeWhere((ride) => ride.id == update.rideId);
-    if (update is! RideChanged ||
-        !update.ride.isOpenRequest ||
-        state.seenIds.contains(update.rideId)) {
+    if (update is RideChanged) _queue(update.ride);
+  }
+
+  /// The Upcoming list was fetched: its open offers not shown yet get the
+  /// dialog too (a later round whose push was missed or never sent).
+  void offerFromList(List<Ride> rides) {
+    for (final ride in rides) {
+      if (!ride.isOpenRequest) continue;
+      _waiting.removeWhere((r) => r.id == ride.id);
+      _queue(ride);
+    }
+  }
+
+  void _queue(Ride ride) {
+    if (isClosed ||
+        !ride.isOpenRequest ||
+        state.seenOffers.contains(ride.offerKey)) {
       return;
     }
-    _waiting.add(update.ride);
+    _waiting.add(ride);
     if (state.offer == null) showNext();
   }
 
@@ -45,17 +62,19 @@ class RideOfferCubit extends HydratedCubit<RideOfferState> {
     while (_waiting.isNotEmpty) {
       final ride = _waiting.removeAt(0);
       if (!ride.isOpenRequest) continue;
-      final seen = [...state.seenIds, ride.id];
+      // Waiting may have outlived a dialog of the same offer.
+      if (state.seenOffers.contains(ride.offerKey)) continue;
+      final seen = [...state.seenOffers, ride.offerKey];
       final extra = seen.length - AppConstants.seenRideOffersLimit;
       emit(
         RideOfferState(
           offer: ride,
-          seenIds: extra > 0 ? seen.sublist(extra) : seen,
+          seenOffers: extra > 0 ? seen.sublist(extra) : seen,
         ),
       );
       return;
     }
-    emit(RideOfferState(seenIds: state.seenIds));
+    emit(RideOfferState(seenOffers: state.seenOffers));
   }
 
   /// Passes the driver's answer on to the ride list, without a refetch.
@@ -71,15 +90,15 @@ class RideOfferCubit extends HydratedCubit<RideOfferState> {
 
   @override
   RideOfferState? fromJson(Map<String, dynamic> json) {
-    final ids = json['seenIds'];
-    return ids is List
-        ? RideOfferState(seenIds: ids.whereType<String>().toList())
+    final keys = json['seenOffers'];
+    return keys is List
+        ? RideOfferState(seenOffers: keys.whereType<String>().toList())
         : null;
   }
 
   @override
   Map<String, dynamic>? toJson(RideOfferState state) => {
-    'seenIds': state.seenIds,
+    'seenOffers': state.seenOffers,
   };
 
   @override

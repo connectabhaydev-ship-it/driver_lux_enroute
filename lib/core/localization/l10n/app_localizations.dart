@@ -1777,6 +1777,12 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get kNotesTitle;
 
+  /// Ride Details: heading of the airport card (customer name, terminal, flight).
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Details'**
+  String get kAirportDetails;
+
   /// Ride Details: Fare Breakdown.
   ///
   /// In en, this message translates to:
@@ -1830,6 +1836,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hourly Ride'**
   String get kRideRequestHourly;
+
+  /// Ride Details / Ride Request: label before the booking id (ends with a space).
+  ///
+  /// In en, this message translates to:
+  /// **'Booking ID: '**
+  String get kBookingIdLabel;
 
   /// Ride Request: heading above the rider's note.
   ///

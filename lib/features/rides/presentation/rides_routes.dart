@@ -8,7 +8,6 @@ import 'args/ride_args.dart';
 import 'screens/active_ride_screen.dart';
 import 'screens/rate_rider_screen.dart';
 import 'screens/ride_details_screen.dart';
-import 'screens/ride_request_screen.dart';
 
 /// Rides sub-screens, nested under the History tab. They open on the
 /// root navigator so they cover the bottom nav; [RideArgs] is the `extra`.
@@ -24,19 +23,6 @@ abstract final class RidesRoutes {
       builder: (_, state) {
         final args = state.extra! as RideArgs;
         return RideDetailsScreen(
-          ride: args.ride,
-          onAnswer: args.onAnswer,
-          onProgress: args.onProgress,
-        );
-      },
-    ),
-    appRoute(
-      path: RideRequestScreen.path,
-      parentNavigatorKey: navigationService.navigatorStateKey,
-      redirect: requireExtra<RideArgs>(RoutePaths.upcomingRides),
-      builder: (_, state) {
-        final args = state.extra! as RideArgs;
-        return RideRequestScreen(
           ride: args.ride,
           onAnswer: args.onAnswer,
           onProgress: args.onProgress,

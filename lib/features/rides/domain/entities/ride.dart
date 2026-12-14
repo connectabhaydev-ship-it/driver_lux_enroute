@@ -211,6 +211,18 @@ class Ride extends Equatable {
   bool get isOpenRequest =>
       isRequest && (dispatch.offerEndsAt?.isAfter(DateTime.now()) ?? true);
 
+  /// Names this offer, not just the booking: dispatch offers a booking again
+  /// in later rounds, and each round is a new offer to show. Built from
+  /// server values only, so fetching the same offer again keeps the key.
+  String get offerKey {
+    final stamp =
+        dispatch.offer?.startedAt ??
+        dispatch.offer?.expiresAt ??
+        dispatch.offerExpiresAt ??
+        dispatch.driverStatusModifiedAt;
+    return '$id#${dispatch.round}#${stamp?.millisecondsSinceEpoch ?? ''}';
+  }
+
   /// The driver accepted this ride and can still move it on (Active Ride):
   /// scheduled, on the way, arrived or on the trip.
   bool get canProgress =>

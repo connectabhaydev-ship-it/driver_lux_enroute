@@ -18,7 +18,6 @@ import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_watch/r
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_details_screen.dart';
-import 'package:driver_lux_enroute/features/rides/presentation/screens/ride_request_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_offer_gate.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/ride_request_card.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/upcoming_rides_list.dart';
@@ -33,7 +32,7 @@ import '../../../support/fake_map_services.dart';
 import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
-Ride _offer(String id, {Duration? expiresIn}) => Ride(
+Ride _offer(String id, {Duration? expiresIn, int round = 0}) => Ride(
   id: id,
   pickup: 'Pickup $id',
   dropOff: 'Drop',
@@ -41,6 +40,7 @@ Ride _offer(String id, {Duration? expiresIn}) => Ride(
   vehicle: const RideVehicle(id: 'v1', name: 'Sedan'),
   dispatch: RideDispatch(
     driverStatus: DriverStatus.assigned,
+    round: round,
     offerExpiresAt: expiresIn == null ? null : DateTime.now().add(expiresIn),
   ),
 );
@@ -67,8 +67,19 @@ void main() {
   tearDown(getIt.reset);
 
   /// The gate under a pushed screen, as when e.g. a chat is open.
-  Future<void> pumpGate(WidgetTester tester, {Exception? error}) async {
+  late UpcomingRidesCubit upcoming;
+
+  Future<void> pumpGate(
+    WidgetTester tester, {
+    Exception? error,
+    List<Ride> listed = const [],
+  }) async {
     rides = FakeRidesRepository(error: error);
+    upcoming = UpcomingRidesCubit(
+      ridesUseCase: RidesUseCase(FakeRidesRepository(rides: listed)),
+      rideUpdates: fakeRideUpdates(updates),
+    );
+    addTearDown(upcoming.close);
     void drop<T extends Object>() {
       if (getIt.isRegistered<T>()) getIt.unregister<T>();
     }
@@ -94,11 +105,8 @@ void main() {
         navigatorKey: navigator,
         theme: AppLightTheme.theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: BlocProvider(
-          create: (_) => UpcomingRidesCubit(
-            ridesUseCase: RidesUseCase(FakeRidesRepository()),
-            rideUpdates: fakeRideUpdates(updates),
-          ),
+        home: BlocProvider.value(
+          value: upcoming,
           child: const RideOfferGate(child: Scaffold()),
         ),
       ),
@@ -153,6 +161,45 @@ void main() {
 
     await pumpGate(tester);
     await offer(tester, _offer('a'));
+    expect(dialog, findsNothing);
+  });
+
+  testWidgets('a later dispatch round of the same ride shows again, once', (
+    tester,
+  ) async {
+    await pumpGate(tester);
+    await offer(tester, _offer('a'));
+    await tester.tap(find.byKey(RidesWidgetKeys.offerCloseButton));
+    await tester.pumpAndSettle();
+    await offer(tester, _offer('a', round: 1));
+    expect(dialog, findsOneWidget);
+    await tester.tap(find.byKey(RidesWidgetKeys.offerCloseButton));
+    await tester.pumpAndSettle();
+    await offer(tester, _offer('a', round: 1));
+    expect(dialog, findsNothing);
+  });
+
+  testWidgets('a fetched Upcoming list shows its open offers not seen yet', (
+    tester,
+  ) async {
+    await pumpGate(
+      tester,
+      listed: [
+        _offer('a', round: 1),
+        _offer('old', expiresIn: const Duration(minutes: -1)),
+      ],
+    );
+    await offer(tester, _offer('a'));
+    await tester.tap(find.byKey(RidesWidgetKeys.offerCloseButton));
+    await tester.pumpAndSettle();
+    await upcoming.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('Pickup a'), findsOneWidget);
+    await tester.tap(find.byKey(RidesWidgetKeys.offerCloseButton));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    await upcoming.refresh();
+    await tester.pumpAndSettle();
     expect(dialog, findsNothing);
   });
 
@@ -320,7 +367,7 @@ void main() {
         GoRoute(
           path: '/request',
           builder: (_, _) =>
-              RideRequestScreen(ride: _timedOffer('a', seconds: 5)),
+              RideDetailsScreen(ride: _timedOffer('a', seconds: 5)),
         ),
         GoRoute(
           path: Uri.parse(RoutePaths.upcomingRides).path,
@@ -396,25 +443,25 @@ void main() {
               child: RideOfferGate(child: Scaffold(body: home)),
             ),
           ),
-          GoRoute(
-            path: RideRequestScreen.routeName,
-            builder: (_, state) {
-              final args = state.extra! as RideArgs;
-              return RideRequestScreen(
-                ride: args.ride,
-                onAnswer: args.onAnswer,
-                onProgress: args.onProgress,
-                hasOtherUnderway: args.hasOtherUnderway,
-              );
-            },
-          ),
+
           GoRoute(
             path: ActiveRideScreen.routeName,
             builder: (_, state) => stub('active', state),
           ),
+          // An open offer opens the real screen; an answered ride a stub.
           GoRoute(
             path: RideDetailsScreen.routeName,
-            builder: (_, state) => stub('details', state),
+            builder: (_, state) {
+              final args = state.extra! as RideArgs;
+              return args.ride.isRequest
+                  ? RideDetailsScreen(
+                      ride: args.ride,
+                      onAnswer: args.onAnswer,
+                      onProgress: args.onProgress,
+                      hasOtherUnderway: args.hasOtherUnderway,
+                    )
+                  : stub('details', state);
+            },
           ),
         ],
       );
@@ -447,7 +494,7 @@ void main() {
         expect(find.text('active a'), busy ? findsNothing : findsOneWidget);
       });
 
-      testWidgets('Ride Request, $when', (tester) async {
+      testWidgets('Ride Details offer, $when', (tester) async {
         await pumpApp(tester, listed());
         await tap(tester, RidesWidgetKeys.rideCard('a'));
         await tap(tester, RidesWidgetKeys.requestAcceptButton);

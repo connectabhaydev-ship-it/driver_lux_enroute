@@ -504,6 +504,10 @@
   "@kNotesTitle": {
     "description": "Ride Details: Notes."
   },
+  "kAirportDetails": "Airport Details",
+  "@kAirportDetails": {
+    "description": "Ride Details: heading of the airport card (customer name, terminal, flight)."
+  },
   "kFareBreakdown": "Fare Breakdown",
   "@kFareBreakdown": {
     "description": "Ride Details: Fare Breakdown."
@@ -539,6 +543,10 @@
   "kRideRequestHourly": "Hourly Ride",
   "@kRideRequestHourly": {
     "description": "Ride Request: title for an hourly ride."
+  },
+  "kBookingIdLabel": "Booking ID: ",
+  "@kBookingIdLabel": {
+    "description": "Ride Details / Ride Request: label before the booking id (ends with a space)."
   },
   "kNoteLabel": "Note:",
   "@kNoteLabel": {

@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-14 — Ride Request screen merged into Ride Details
+`RideRequestScreen` is deleted: an open offer (`Ride.isRequest`) opens `RideDetailsScreen` (`/history/details`), so both look the same. Offer mode adds the booking-type title, "Your earning", name/photo only (no chat/call) and a pinned countdown + Accept + red Reject (confirm); expiry returns to Upcoming Rides, and an answer replaces the screen (Active Ride when it can start and nothing else is under way, else Ride Details). Airport details (customer name, terminal, flight) are in their own card under the trip card. Offer mode keeps the `rides_rideRequest_*` keys, so no Appium key was removed.
+
 ## 2026-12-14 — Customer driver-fix sheet items 1, 2, 4, 5 applied; 3 skipped
 Applied: `AppScaffold.overlayStyle` defaults to dark (Active Ride wraps its map `Scaffold` the same way), `AppDraggableSheet` reports controller size changes, `AppTextStyles.display` → `displaySmall`, and the session-ended dialog uses the `account_logged_out` illustration with "Log In Again". Item 3 (Profile redesign) is skipped: the driver Settings tab keeps its own design (glow icons, avatar beside the name).
 
@@ -830,3 +833,9 @@ Mirrored from the customer app: a fit requested while a closing screen still cov
 
 ### 2026-12-14 — Ride offer dialog restyle
 New design: vehicle card on top, pickup time + earning inside the route card (`RouteCard.header`), countdown left-aligned with a green bar, full-width Accept with a red Reject link (`DeclineRideLink`, same key). `RideAnswerButtons` removed; the offer dialog now follows the cancel/reject link rule.
+
+## 2026-12-14 — Re-offered rides show the offer dialog again
+Dispatch offers a booking up to 3 rounds (30 s each, 120 s apart); the dialog remembered shown offers by booking id, so later rounds only showed on the History card. Shown offers are now keyed by `Ride.offerKey` (id + `dispatchRound` + `offerStartedAt`, server values only, cache key `seenOffers`), and each Upcoming list fetch also feeds its open offers to the dialog, since offers have no MQTT topic and a re-offer push can be missed. The unused `booking/{id}` topic (customer tracking only) was removed from `RealtimeTopics`.
+
+## 2026-12-14 — Ride Details and Ride Request share one layout
+Both use `RideOverviewCard` (rider + vehicle in a white inner card + booking ID) and `RideTripCard` (date with status/earning/cancellation lines, stops, then note and booster seat). The booking choices (`RideExtraDetails`: hours, terminal, flight, sign name) sit inside the trip card after the stops, styled like a stop (accent caption over the value, dividers); booking ID moved out of it; booster seat and meet & greet are read-only ticks under the note; keys kept. Chat/call on Ride Details only when `showsRiderDetails` (shared `rideContactActions`, also used by Active Ride); Ride Request stays name and photo only.

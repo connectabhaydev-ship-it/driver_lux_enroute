@@ -28,7 +28,4 @@ class RealtimeTopics {
 
   /// A driver's live location (driver publishes, retained).
   String driverLocation(String driverId) => '$_base/driverLocation/$driverId';
-
-  /// A ride's state, published by the server (retained while open).
-  String booking(String bookingId) => '$_base/booking/$bookingId';
 }

@@ -12,7 +12,7 @@ import 'ride_offer_countdown.dart';
 
 /// A ride request (open dispatch offer) in Upcoming Rides: route, pickup
 /// time, a "New request" badge, the time left to answer, Accept and a red
-/// Reject link. Tapping the card opens Ride Request. [sending] is the answer in flight for this ride, if any.
+/// Reject link. Tapping the card opens Ride Details (offer mode). [sending] is the answer in flight for this ride, if any.
 class RideRequestCard extends StatelessWidget {
   const RideRequestCard({
     required this.ride,

@@ -88,9 +88,19 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_cancellationReasonRow',
   );
 
-  /// Rider | AppTile | read | added 2026-12-09
+  /// Rider | RideRiderHeader | read | added 2026-12-09
   static const detailsRiderTile = ValueKey<String>(
     'rides_rideDetails_riderTile',
+  );
+
+  /// Chat with rider | AppCircleButton | tap | added 2026-12-14
+  static const detailsChatButton = ValueKey<String>(
+    'rides_rideDetails_chatButton',
+  );
+
+  /// Call rider | AppCircleButton | tap | added 2026-12-14
+  static const detailsCallButton = ValueKey<String>(
+    'rides_rideDetails_callButton',
   );
 
   /// Vehicle | Row | read | added 2026-12-09
@@ -98,38 +108,43 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_vehicleRow',
   );
 
-  /// Pickup / drop-off | RouteCard | read | added 2026-12-09
+  /// Trip card (time, stops, note) | RideTripCard | read | added 2026-12-09
   static const detailsRouteBox = ValueKey<String>('rides_rideDetails_routeBox');
 
-  /// Booking ID | AppDetailRow | read | added 2026-12-09
+  /// Booking ID | Text.rich | read | added 2026-12-09
   static const detailsBookingIdRow = ValueKey<String>(
     'rides_rideDetails_bookingIdRow',
   );
 
-  /// Booked hours | AppDetailRow | read | added 2026-12-09
+  /// Booked hours | Text (trip card) | read | added 2026-12-09
   static const detailsHoursRow = ValueKey<String>('rides_rideDetails_hoursRow');
 
-  /// Terminal number | AppDetailRow | read | added 2026-12-09
+  /// Airport details | AppSectionCard | read | added 2026-12-14
+  static const detailsAirportCard = ValueKey<String>(
+    'rides_rideDetails_airportCard',
+  );
+
+  /// Terminal number | Text (trip card) | read | added 2026-12-09
   static const detailsTerminalRow = ValueKey<String>(
     'rides_rideDetails_terminalRow',
   );
 
-  /// Flight number | AppDetailRow | read | added 2026-12-09
+  /// Flight number | Text (trip card) | read | added 2026-12-09
   static const detailsFlightNumberRow = ValueKey<String>(
     'rides_rideDetails_flightNumberRow',
   );
 
-  /// Meet & greet | AppDetailRow | read | added 2026-12-09
+  /// Meet & greet | AppCheckbox | read | added 2026-12-09
   static const detailsMeetAndGreetRow = ValueKey<String>(
     'rides_rideDetails_meetAndGreetRow',
   );
 
-  /// Meet & greet name | AppDetailRow | read | added 2026-12-09
+  /// Meet & greet name | Text (trip card) | read | added 2026-12-09
   static const detailsMeetAndGreetNameRow = ValueKey<String>(
     'rides_rideDetails_meetAndGreetNameRow',
   );
 
-  /// Kids booster seat | AppDetailRow | read | added 2026-12-09
+  /// Kids booster seat | AppCheckbox | read | added 2026-12-09
   static const detailsBoosterSeatRow = ValueKey<String>(
     'rides_rideDetails_boosterSeatRow',
   );
@@ -186,7 +201,7 @@ abstract final class RidesWidgetKeys {
     'rides_rejectRide_confirmButton',
   );
 
-  // ── Screen: Ride Request | lib/features/rides/presentation/screens/ride_request_screen.dart
+  // ── Screen: Ride Request (Ride Details, open offer) | lib/features/rides/presentation/screens/ride_details_screen.dart
   /// Page root | Scaffold | wait | added 2026-12-09
   static const requestPage = ValueKey<String>('rides_rideRequest_page');
 
@@ -203,7 +218,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideRequest_earningRow',
   );
 
-  /// Rider | RideRiderTile | read | added 2026-12-09
+  /// Rider | RideRiderHeader | read | added 2026-12-09
   static const requestRiderTile = ValueKey<String>(
     'rides_rideRequest_riderTile',
   );
@@ -213,7 +228,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideRequest_vehicleRow',
   );
 
-  /// Pickup / drop-off | RouteCard | read | added 2026-12-09
+  /// Trip card (time, stops, note) | RideTripCard | read | added 2026-12-09
   static const requestRouteBox = ValueKey<String>('rides_rideRequest_routeBox');
 
   /// Rider's note | Text | read | added 2026-12-09

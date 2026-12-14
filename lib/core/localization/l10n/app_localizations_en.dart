@@ -940,6 +940,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kNotesTitle => 'Notes';
 
   @override
+  String get kAirportDetails => 'Airport Details';
+
+  @override
   String get kFareBreakdown => 'Fare Breakdown';
 
   @override
@@ -965,6 +968,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kRideRequestHourly => 'Hourly Ride';
+
+  @override
+  String get kBookingIdLabel => 'Booking ID: ';
 
   @override
   String get kNoteLabel => 'Note:';

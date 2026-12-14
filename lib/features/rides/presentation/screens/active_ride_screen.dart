@@ -18,8 +18,6 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
-import '../../../chat/presentation/args/chat_args.dart';
-import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../domain/entities/ride.dart';
 import '../args/ride_args.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
@@ -29,6 +27,7 @@ import '../bloc/ride_tracking/ride_tracking_cubit.dart';
 import '../widgets/cancel_ride_dialog.dart';
 import '../widgets/cancel_ride_link.dart';
 import '../widgets/ride_assignment_listener.dart';
+import '../widgets/ride_contact_actions.dart';
 import '../widgets/ride_rider_header.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_start_gate.dart';
@@ -350,29 +349,12 @@ class _RideSheet extends StatelessWidget {
               RideRiderHeader(
                 key: RidesWidgetKeys.activeRiderHeader,
                 rider: rider,
-                actions: [
-                  if (rider.id case final riderId?)
-                    AppCircleButton(
-                      key: RidesWidgetKeys.activeChatButton,
-                      icon: UniversalImage(path: Assets.svgs.message.path),
-                      semanticLabel: l10n.kChatWithRider,
-                      onTap: () => context.push(
-                        ChatScreen.routeName,
-                        extra: ChatArgs(
-                          peerId: riderId,
-                          name: rider.firstName,
-                          imageUrl: rider.profilePicUrl,
-                        ),
-                      ),
-                    ),
-                  if (rider.mobile case final mobile? when mobile.isNotEmpty)
-                    AppCircleButton(
-                      key: RidesWidgetKeys.activeCallButton,
-                      icon: UniversalImage(path: Assets.svgs.call.path),
-                      semanticLabel: l10n.kCallRider,
-                      onTap: () => _call(context, mobile),
-                    ),
-                ],
+                actions: rideContactActions(
+                  context,
+                  rider,
+                  chatKey: RidesWidgetKeys.activeChatButton,
+                  callKey: RidesWidgetKeys.activeCallButton,
+                ),
               ),
             ],
             AppSpacing.vGapMd,
@@ -392,13 +374,6 @@ class _RideSheet extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _call(BuildContext context, String mobile) async {
-    final message = context.l10n.kCouldNotCall;
-    if (!await UrlLauncherUtils.open('tel:$mobile')) {
-      alertService.showErrorMessage(message);
-    }
   }
 }
 

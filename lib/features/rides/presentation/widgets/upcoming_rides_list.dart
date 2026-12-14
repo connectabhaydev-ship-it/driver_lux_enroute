@@ -13,7 +13,6 @@ import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import '../screens/active_ride_screen.dart';
 import '../screens/ride_details_screen.dart';
-import '../screens/ride_request_screen.dart';
 import 'cancel_ride_dialog.dart';
 import 'open_upcoming_ride.dart';
 import 'ride_assignment_listener.dart';
@@ -23,7 +22,7 @@ import 'upcoming_ride_card.dart';
 
 /// History's Upcoming list: the driver's open ride requests (dispatch offers)
 /// on top, then their upcoming and active rides, each by pickup time. A request has
-/// Reject / Accept (which opens Active Ride) and opens Ride Request; a ride opens Active Ride or Ride
+/// Reject / Accept (which opens Active Ride) and opens Ride Details (offer mode); a ride opens Active Ride or Ride
 /// Details. Reads the dashboard's [UpcomingRidesCubit].
 class UpcomingRidesList extends StatelessWidget {
   const UpcomingRidesList({super.key});
@@ -84,7 +83,7 @@ class _RideItem extends StatelessWidget {
 }
 
 /// An open ride request: Reject (after a confirm) / Accept in place, or the
-/// card opens Ride Request. It leaves the list when the offer runs out. Only this card rebuilds while its answer is sent.
+/// card opens Ride Details (offer mode). It leaves the list when the offer runs out. Only this card rebuilds while its answer is sent.
 class _RequestItem extends StatelessWidget {
   const _RequestItem({required this.ride});
 
@@ -105,7 +104,7 @@ class _RequestItem extends StatelessWidget {
           ride: ride,
           sending: sending,
           onTap: () =>
-              context.openUpcomingRide(RideRequestScreen.routeName, ride),
+              context.openUpcomingRide(RideDetailsScreen.routeName, ride),
           onAccept: () => context.read<RideAssignmentCubit>().accept(ride),
           onReject: () => _reject(context),
           onExpired: () => context.read<UpcomingRidesCubit>().remove(ride.id),

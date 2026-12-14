@@ -21,6 +21,7 @@ class RideVehicleRow extends StatelessWidget {
     this.minutes = 0,
     this.miles = 0,
     this.compact = false,
+    this.fareBelowName = false,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class RideVehicleRow extends StatelessWidget {
   /// Smaller name and fare, and no empty image box (ride offer dialog).
   final bool compact;
 
+  /// The fare sits under the name instead of at the end (Ride Details and
+  /// Ride Request overview card).
+  final bool fareBelowName;
+
   @override
   Widget build(BuildContext context) {
     final text = context.text;
@@ -41,7 +46,9 @@ class RideVehicleRow extends StatelessWidget {
     final imageUrl = this.imageUrl;
     final fare = this.fare;
     final hasImage = imageUrl != null && imageUrl.isNotEmpty;
-    final titleStyle = compact ? text.titleMedium : text.headlineSmall;
+    final titleStyle = compact || fareBelowName
+        ? text.titleMedium
+        : text.headlineSmall;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Narrow screens: the image shrinks (same ratio) and the fare scales
@@ -72,6 +79,15 @@ class RideVehicleRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (fareBelowName && fare != null) ...[
+                    AppSpacing.vGapXxs,
+                    Text(
+                      CurrencyUtils.format(fare, currencyCode: currencyCode),
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: AppFonts.semiBold,
+                      ),
+                    ),
+                  ],
                   if (minutes > 0 || miles > 0) ...[
                     AppSpacing.vGapXxs,
                     Row(
@@ -101,7 +117,7 @@ class RideVehicleRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (fare != null) ...[
+            if (fare != null && !fareBelowName) ...[
               AppSpacing.hGapSm,
               // Natural width up to its share; shrinks to fit, never cuts.
               ConstrainedBox(
