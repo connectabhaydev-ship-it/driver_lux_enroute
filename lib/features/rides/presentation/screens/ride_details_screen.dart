@@ -333,16 +333,25 @@ class _RideDetailsView extends StatelessWidget {
               RideStartGate(
                 ride: ride,
                 hintKey: RidesWidgetKeys.detailsStartAtText,
-                builder: (context, canStart) => AppButton.primary(
-                  key: RidesWidgetKeys.detailsGoToRideButton,
-                  label: l10n.kGoToRide,
-                  onPressed: canStart
-                      ? () => context.pushReplacement(
-                          ActiveRideScreen.routeName,
-                          extra: args,
-                        )
-                      : null,
-                ),
+                // Locked while a cancel is being sent (opposite action).
+                builder: (context, canStart) =>
+                    BlocSelector<
+                      RideAssignmentCubit,
+                      RideAssignmentState,
+                      bool
+                    >(
+                      selector: (state) => state.apiStatus.isLoading,
+                      builder: (context, cancelling) => AppButton.primary(
+                        key: RidesWidgetKeys.detailsGoToRideButton,
+                        label: l10n.kGoToRide,
+                        onPressed: canStart && !cancelling
+                            ? () => context.pushReplacement(
+                                ActiveRideScreen.routeName,
+                                extra: args,
+                              )
+                            : null,
+                      ),
+                    ),
               ),
             ],
             if (status?.canCancel ?? false) ...[

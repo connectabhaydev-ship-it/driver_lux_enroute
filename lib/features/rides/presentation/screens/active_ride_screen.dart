@@ -559,12 +559,19 @@ class _StepButton extends StatelessWidget {
         builder: (context, state) {
           final next = state.nextStep;
           if (next == null) return const SizedBox.shrink();
-          Widget button({bool enabled = true}) => AppButton.primary(
-            key: RidesWidgetKeys.activeStepButton,
-            label: next.stepLabel(context.l10n),
-            isLoading: state.apiStatus.isLoading,
-            onPressed: enabled ? () => _advance(context, next) : null,
-          );
+          // Locked while a cancel is being sent (opposite action).
+          Widget button({bool enabled = true}) =>
+              BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
+                selector: (s) => s.apiStatus.isLoading,
+                builder: (context, cancelling) => AppButton.primary(
+                  key: RidesWidgetKeys.activeStepButton,
+                  label: next.stepLabel(context.l10n),
+                  isLoading: state.apiStatus.isLoading,
+                  onPressed: enabled && !cancelling
+                      ? () => _advance(context, next)
+                      : null,
+                ),
+              );
           // Starting (Enroute) waits for the ride's start window.
           if (next != BookingStatus.enRoute) return button();
           return RideStartGate(
@@ -588,9 +595,15 @@ class _CancelLink extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => CancelRideLink(
-    linkKey: RidesWidgetKeys.activeCancelLink,
-    label: context.l10n.kCancelRide,
-    onTap: () => _cancel(context),
-  );
+  Widget build(BuildContext context) =>
+      // Locked while the next step (start, arrive …) is being sent.
+      BlocSelector<RideProgressCubit, RideProgressState, bool>(
+        selector: (state) => state.apiStatus.isLoading,
+        builder: (context, advancing) => CancelRideLink(
+          linkKey: RidesWidgetKeys.activeCancelLink,
+          label: context.l10n.kCancelRide,
+          enabled: !advancing,
+          onTap: () => _cancel(context),
+        ),
+      );
 }

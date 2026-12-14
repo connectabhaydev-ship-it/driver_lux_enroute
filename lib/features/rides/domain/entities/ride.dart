@@ -300,9 +300,12 @@ class Ride extends Equatable {
   Ride withStatus(BookingStatus status) => _copy(status: status);
 
   /// This ride (an update answer, e.g. accept) with the list-only parts it
-  /// lacks taken from [listed]: driver details, payout, ratings, chat and the
-  /// fare / cancellation breakdowns.
+  /// lacks taken from [listed]: driver details, payout, ratings, chat, the
+  /// fare / cancellation breakdowns and the start window (`canStartRide`,
+  /// `rideStartAllowedAt`), so Go to Ride is enabled right after accepting.
   Ride withListDetailsFrom(Ride listed) => _copy(
+    canStartRide: canStartRide || listed.canStartRide,
+    rideStartAllowedAt: rideStartAllowedAt ?? listed.rideStartAllowedAt,
     driverPaymentStatus: driverPaymentStatus ?? listed.driverPaymentStatus,
     paidOutAt: paidOutAt ?? listed.paidOutAt,
     rider: rider ?? listed.rider,
@@ -327,6 +330,8 @@ class Ride extends Equatable {
     String? conversationId,
     FareDetails? fareDetails,
     CancellationBreakdown? cancellationBreakdown,
+    bool? canStartRide,
+    DateTime? rideStartAllowedAt,
   }) => Ride(
     id: id,
     ticketId: ticketId,
@@ -368,8 +373,8 @@ class Ride extends Equatable {
     isRatingSkippedByDriver: isRatingSkippedByDriver,
     isDefaultBooking: isDefaultBooking,
     isOverdue: isOverdue,
-    canStartRide: canStartRide,
-    rideStartAllowedAt: rideStartAllowedAt,
+    canStartRide: canStartRide ?? this.canStartRide,
+    rideStartAllowedAt: rideStartAllowedAt ?? this.rideStartAllowedAt,
     useReferralCode: useReferralCode,
     referralCode: referralCode,
     couponCode: couponCode,
