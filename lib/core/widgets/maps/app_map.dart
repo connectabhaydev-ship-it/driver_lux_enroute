@@ -200,6 +200,18 @@ class AppMap extends StatefulWidget {
 /// moving sheet) can call [recenter] through a `GlobalKey<AppMapState>`.
 class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
   GoogleMapController? _controller;
+
+  /// The route this map sits on; a fit waits until no screen covers it.
+  ModalRoute<Object?>? _route;
+
+  /// The covering screen's transition a queued fit is waiting on.
+  Animation<double>? _coveredBy;
+
+  /// A fit is already scheduled for after the next frame.
+  bool _fitQueued = false;
+
+  /// What the label chips were drawn with; they redraw only when it changes.
+  Object? _labelLook;
   late LatLng _center = _latLng(
     widget.initialTarget ??
         (widget.markers.isEmpty
@@ -291,6 +303,16 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    final look = (
+      _labelStyle,
+      _detailStyle,
+      context.colors,
+      MediaQuery.textScalerOf(context),
+      MediaQuery.devicePixelRatioOf(context),
+    );
+    if (look == _labelLook) return;
+    _labelLook = look;
     _labelRoom = _measureLabelRoom();
     _labels.value = const {};
     unawaited(_drawLabels());
@@ -382,7 +404,37 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
       _labelRoom = _measureLabelRoom();
       unawaited(_drawLabels());
     }
-    if (moved) unawaited(_fitContent());
+    if (moved) _queueFit();
+  }
+
+  /// Fits after the frame (so new label padding is applied) and once the
+  /// map is uncovered: a camera move on a map still hidden behind a closing
+  /// screen is lost or misplaced.
+  void _queueFit() {
+    if (_fitQueued) return;
+    _fitQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fitQueued = false;
+      if (!mounted) return;
+      final covered = _route?.secondaryAnimation;
+      if (covered == null || covered.isDismissed) {
+        unawaited(_fitContent());
+        return;
+      }
+      if (_coveredBy != null) return;
+      _coveredBy = covered..addStatusListener(_onCoverChanged);
+    });
+  }
+
+  void _onCoverChanged(AnimationStatus status) {
+    if (!status.isDismissed) return;
+    _stopWaitingForCover();
+    _queueFit();
+  }
+
+  void _stopWaitingForCover() {
+    _coveredBy?.removeStatusListener(_onCoverChanged);
+    _coveredBy = null;
   }
 
   /// Markers that stay put (pins); moving ones never move the camera.
@@ -477,6 +529,7 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _stopWaitingForCover();
     _controller?.dispose();
     _labels.dispose();
     _ticker.dispose();

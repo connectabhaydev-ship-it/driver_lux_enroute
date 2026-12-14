@@ -16,6 +16,8 @@ class RideOfferCountdown extends StatefulWidget {
     required this.offer,
     required this.textKey,
     this.onExpired,
+    this.textAlign = TextAlign.center,
+    this.barColor,
     super.key,
   });
 
@@ -24,6 +26,12 @@ class RideOfferCountdown extends StatefulWidget {
   /// Appium key of the text.
   final Key textKey;
   final VoidCallback? onExpired;
+
+  /// Text alignment: centred, or at the start (ride offer dialog).
+  final TextAlign textAlign;
+
+  /// Colour of the time left; the accent (`tertiary`) when null.
+  final Color? barColor;
 
   @override
   State<RideOfferCountdown> createState() => _RideOfferCountdownState();
@@ -111,12 +119,15 @@ class _RideOfferCountdownState extends State<RideOfferCountdown> {
           Text(
             context.l10n.kRespondIn(DateTimeUtils.formatSeconds(seconds)),
             key: widget.textKey,
-            textAlign: TextAlign.center,
+            textAlign: widget.textAlign,
             style: context.text.labelLarge,
           ),
           if (total > 0) ...[
             AppSpacing.vGapSm,
-            _TimeLeftBar(fraction: (seconds / total).clamp(0, 1).toDouble()),
+            _TimeLeftBar(
+              fraction: (seconds / total).clamp(0, 1).toDouble(),
+              color: widget.barColor,
+            ),
           ],
         ],
       );
@@ -126,9 +137,10 @@ class _RideOfferCountdownState extends State<RideOfferCountdown> {
 
 /// The share of the offer's time still left, emptying towards the start.
 class _TimeLeftBar extends StatelessWidget {
-  const _TimeLeftBar({required this.fraction});
+  const _TimeLeftBar({required this.fraction, this.color});
 
   final double fraction;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +157,7 @@ class _TimeLeftBar extends StatelessWidget {
                 : AppMotion.normal,
             alignment: AlignmentDirectional.centerStart,
             widthFactor: fraction,
-            child: ColoredBox(color: colors.tertiary),
+            child: ColoredBox(color: color ?? colors.tertiary),
           ),
         ),
       ),

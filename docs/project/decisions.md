@@ -824,3 +824,9 @@ The driver app already exists in App Store Connect (Apple ID 6454786994, SKU Lux
 - Driver: permission explanations before the system prompts (`PermissionService.explain`; location inside `DeviceLocationService`, so it shows whoever asks first); sign-up marks the photo and terms inline in one pass; earnings weeks are a vertical list.
 - Customer: past trips reuse the cached route (no request); the booking sheet opens to fit its form (`AppDraggableSheet.openToContent`); the plate stays on finished rides.
 - Open (backend): the "You will be charged" capital Y is the server's cancellation text (L6); older bookings keep their saved "Sector 70, Sector 70" address.
+
+## 2026-12-14 — Map fit waits until the map is uncovered
+Mirrored from the customer app: a fit requested while a closing screen still covers the map was lost (points overlapping, zoomed far out). `AppMap` now fits after the frame (new label padding applied) and, if a screen still covers its route, when that transition ends. Labels redraw only when their look changes.
+
+### 2026-12-14 — Ride offer dialog restyle
+New design: vehicle card on top, pickup time + earning inside the route card (`RouteCard.header`), countdown left-aligned with a green bar, full-width Accept with a red Reject link (`DeclineRideLink`, same key). `RideAnswerButtons` removed; the offer dialog now follows the cancel/reject link rule.

@@ -16,13 +16,14 @@ import '../../domain/entities/ride.dart';
 import '../bloc/ride_assignment/ride_assignment_cubit.dart';
 import '../bloc/ride_watch/ride_watch_cubit.dart';
 import 'cancel_ride_dialog.dart';
-import 'ride_answer_buttons.dart';
+import 'decline_ride_link.dart';
 import 'ride_assignment_listener.dart';
 import 'ride_offer_countdown.dart';
 import 'ride_vehicle_row.dart';
 
-/// A new ride offer over any screen: pickup time, route, earning, vehicle,
-/// the time left to answer and Reject (after a confirm) / Accept. The ✕, back or a tap outside closes it
+/// A new ride offer over any screen: vehicle and fare, then pickup time,
+/// earning and route, the time left to answer, Accept and a red Reject link
+/// (after a confirm). The ✕, back or a tap outside closes it
 /// without answering (the offer stays in Upcoming Rides), except while an
 /// answer is being sent. It closes by itself when the offer expires or is
 /// taken away. Shown by `RideOfferGate`.
@@ -189,6 +190,8 @@ class _RideOfferViewState extends State<_RideOfferView> {
                       offer: offer,
                       textKey: RidesWidgetKeys.offerCountdownText,
                       onExpired: _onExpired,
+                      textAlign: TextAlign.start,
+                      barColor: context.colors.secondary,
                     ),
                     AppSpacing.vGapMd,
                   ],
@@ -206,18 +209,31 @@ class _RideOfferViewState extends State<_RideOfferView> {
   Widget _buttons() =>
       BlocSelector<RideAssignmentCubit, RideAssignmentState, DriverStatus?>(
         selector: (state) => state.apiStatus.isLoading ? state.action : null,
-        builder: (context, sending) => RideAnswerButtons(
-          acceptKey: RidesWidgetKeys.offerAcceptButton,
-          rejectKey: RidesWidgetKeys.offerRejectButton,
-          sending: sending,
-          onAccept: () => context.read<RideAssignmentCubit>().accept(_ride),
-          onReject: _reject,
+        builder: (context, sending) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppButton.success(
+              key: RidesWidgetKeys.offerAcceptButton,
+              label: context.l10n.kAccept,
+              isLoading: sending == DriverStatus.accept,
+              onPressed: sending == null
+                  ? () => context.read<RideAssignmentCubit>().accept(_ride)
+                  : null,
+            ),
+            DeclineRideLink(
+              linkKey: RidesWidgetKeys.offerRejectButton,
+              label: context.l10n.kReject,
+              loading: sending == DriverStatus.reject,
+              onTap: sending == null ? _reject : null,
+            ),
+          ],
         ),
       );
 }
 
-/// What the driver needs to decide, most important first: pickup time and
-/// earning, route, then the vehicle with the trip's time, distance and fare.
+/// What the driver needs to decide: the vehicle and fare on top, then one
+/// card with the pickup time, earning and route.
 class _OfferDetails extends StatelessWidget {
   const _OfferDetails({required this.ride});
 
@@ -230,46 +246,52 @@ class _OfferDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          switch (ride.shownAt) {
-            final at? => context.pickupDateTime(at),
-            null => AppStrings.emptyValue,
-          },
-          key: RidesWidgetKeys.offerDateTimeText,
-          style: context.text.titleMedium,
-        ),
-        if (earning != null && earning > 0) ...[
-          AppSpacing.vGapXs,
-          AppDetailRow(
-            key: RidesWidgetKeys.offerEarningRow,
-            emphasized: true,
-            label: context.l10n.kYourEarning,
-            value: CurrencyUtils.format(
-              earning,
+        if (vehicle != null) ...[
+          AppSectionCard(
+            child: RideVehicleRow(
+              key: RidesWidgetKeys.offerVehicleRow,
+              name: vehicle.name ?? AppStrings.emptyValue,
+              imageUrl: vehicle.imageUrl,
+              fare: ride.fareTotal,
               currencyCode: ride.currencyCode,
+              minutes: ride.tripMinutes,
+              miles: ride.tripMiles,
+              compact: true,
             ),
           ),
+          AppSpacing.vGapMd,
         ],
-        AppSpacing.vGapMd,
         RouteCard(
           key: RidesWidgetKeys.offerRouteBox,
           pickup: ride.pickup ?? AppStrings.emptyValue,
           dropOff: ride.dropOff,
           addressMaxLines: AppConstants.addressPreviewMaxLines,
-        ),
-        if (vehicle != null) ...[
-          AppSpacing.vGapMd,
-          RideVehicleRow(
-            key: RidesWidgetKeys.offerVehicleRow,
-            name: vehicle.name ?? AppStrings.emptyValue,
-            imageUrl: vehicle.imageUrl,
-            fare: ride.fareTotal,
-            currencyCode: ride.currencyCode,
-            minutes: ride.tripMinutes,
-            miles: ride.tripMiles,
-            compact: true,
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                switch (ride.shownAt) {
+                  final at? => context.pickupDateTime(at),
+                  null => AppStrings.emptyValue,
+                },
+                key: RidesWidgetKeys.offerDateTimeText,
+                style: context.text.titleMedium,
+              ),
+              if (earning != null && earning > 0) ...[
+                AppSpacing.vGapXs,
+                AppDetailRow(
+                  key: RidesWidgetKeys.offerEarningRow,
+                  emphasized: true,
+                  label: context.l10n.kYourEarning,
+                  value: CurrencyUtils.format(
+                    earning,
+                    currencyCode: ride.currencyCode,
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ],
     );
   }

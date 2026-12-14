@@ -330,7 +330,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideOffer_countdownText',
   );
 
-  /// Reject | AppButton | tap | added 2026-12-11
+  /// Reject | DeclineRideLink | tap | added 2026-12-11
   static const offerRejectButton = ValueKey<String>(
     'rides_rideOffer_rejectButton',
   );

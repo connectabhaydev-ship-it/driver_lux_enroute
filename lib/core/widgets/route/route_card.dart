@@ -8,14 +8,15 @@ import 'route_stops.dart';
 /// Bordered card with the PICKUP / DROP-OFF stops (pickup only when
 /// [dropOff] is null or empty, e.g. hourly). White inside another card
 /// ([onCard]), light gray on its own (trip details, Choose Ride).
-/// [footer] sits under the stops after a divider (Ride Request: note and
-/// booking choices).
+/// [header] sits above the stops (ride offer: pickup time); [footer] sits
+/// under them after a divider (Ride Request: note and booking choices).
 class RouteCard extends StatelessWidget {
   const RouteCard({
     required this.pickup,
     this.dropOff,
     this.onCard = false,
     this.addressMaxLines,
+    this.header,
     this.footer,
     super.key,
   });
@@ -27,6 +28,9 @@ class RouteCard extends StatelessWidget {
   /// See [RouteStops.addressMaxLines].
   final int? addressMaxLines;
 
+  /// Extra content above the stops.
+  final Widget? header;
+
   /// Extra content below the stops, after a divider.
   final Widget? footer;
 
@@ -35,6 +39,7 @@ class RouteCard extends StatelessWidget {
     final colors = context.colors;
     final l10n = context.l10n;
     final dropOff = this.dropOff;
+    final header = this.header;
     final footer = this.footer;
     final stops = RouteStops(
       accentCaptions: true,
@@ -56,16 +61,19 @@ class RouteCard extends StatelessWidget {
           width: AppSizes.borderThin,
         ),
       ),
-      child: footer == null
+      child: header == null && footer == null
           ? stops
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (header != null) ...[header, AppSpacing.vGapMd],
                 stops,
-                AppSpacing.vGapSmd,
-                const CommonDivider(),
-                AppSpacing.vGapSmd,
-                footer,
+                if (footer != null) ...[
+                  AppSpacing.vGapSmd,
+                  const CommonDivider(),
+                  AppSpacing.vGapSmd,
+                  footer,
+                ],
               ],
             ),
     );

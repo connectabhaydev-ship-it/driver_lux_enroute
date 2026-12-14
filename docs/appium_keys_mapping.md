@@ -47,7 +47,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-11 | added | `rides_rideOffer_earningRow` | Rides | Ride offer dialog | Your earning | `AppDetailRow` | read | `RidesWidgetKeys.offerEarningRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_vehicleRow` | Rides | Ride offer dialog | Vehicle, trip and fare | `RideVehicleRow` | read | `RidesWidgetKeys.offerVehicleRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_countdownText` | Rides | Ride offer dialog | Time left to answer | `Text` | read | `RidesWidgetKeys.offerCountdownText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
-| 2026-12-11 | added | `rides_rideOffer_rejectButton` | Rides | Ride offer dialog | Reject | `AppButton` | tap | `RidesWidgetKeys.offerRejectButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
+| 2026-12-11 | added | `rides_rideOffer_rejectButton` | Rides | Ride offer dialog | Reject | `DeclineRideLink` | tap | `RidesWidgetKeys.offerRejectButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_acceptButton` | Rides | Ride offer dialog | Accept | `AppButton` | tap | `RidesWidgetKeys.offerAcceptButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `settings_settings_privacyPolicyTile` | Settings | Settings | "Privacy Policy" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.privacyPolicyTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
 | 2026-12-11 | added | `settings_settings_refundPolicyTile` | Settings | Settings | "Refund Policy" row | `SettingsMenuTile` | tap | `SettingsWidgetKeys.refundPolicyTile` | `lib/features/settings/presentation/screens/settings_screen.dart` |
@@ -851,7 +851,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Your earning | `AppDetailRow` | read | `rides_rideOffer_earningRow` | `RidesWidgetKeys.offerEarningRow` |
 | Vehicle, trip and fare | `RideVehicleRow` | read | `rides_rideOffer_vehicleRow` | `RidesWidgetKeys.offerVehicleRow` |
 | Time left to answer | `Text` | read | `rides_rideOffer_countdownText` | `RidesWidgetKeys.offerCountdownText` |
-| Reject | `AppButton` | tap | `rides_rideOffer_rejectButton` | `RidesWidgetKeys.offerRejectButton` |
+| Reject | `DeclineRideLink` | tap | `rides_rideOffer_rejectButton` | `RidesWidgetKeys.offerRejectButton` |
 | Accept | `AppButton` | tap | `rides_rideOffer_acceptButton` | `RidesWidgetKeys.offerAcceptButton` |
 
 ### Complete trip dialog
