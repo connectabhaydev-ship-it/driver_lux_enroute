@@ -6,8 +6,14 @@ enum DistanceUnit {
   miles,
   kilometres;
 
+  /// Metres in a mile.
+  static const double metersPerMile = 1609.344;
+
   /// Kilometres in a mile.
-  static const double _kmPerMile = 1.609344;
+  static const double _kmPerMile = metersPerMile / 1000;
+
+  /// [meters] (e.g. a Google route's length) in miles.
+  static num milesFromMeters(num meters) => meters / metersPerMile;
 
   /// [miles] (the API's value) in this unit.
   num fromMiles(num miles) => switch (this) {

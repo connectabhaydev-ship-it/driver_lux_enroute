@@ -31,7 +31,8 @@ abstract final class GoogleMapsEndpoints {
   static const String iosBundleHeader = 'X-Ios-Bundle-Identifier';
   static const String keyParam = 'key';
   static const String placeFields = 'displayName,formattedAddress,location';
-  static const String routeFields = 'routes.polyline.encodedPolyline';
+  static const String routeFields =
+      'routes.polyline.encodedPolyline,routes.distanceMeters,routes.duration';
   static const String travelModeDrive = 'DRIVE';
 
   /// Full-detail route line: the default (`OVERVIEW`) is simplified and cuts

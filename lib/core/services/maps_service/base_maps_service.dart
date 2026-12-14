@@ -1,4 +1,5 @@
 import '../location_service/geo_point.dart';
+import 'driving_route.dart';
 import 'place_address.dart';
 import 'place_suggestion.dart';
 
@@ -14,6 +15,7 @@ abstract interface class BaseMapsService {
   /// Name, address and position of a [PlaceSuggestion.placeId].
   Future<PlaceAddress?> place(String placeId);
 
-  /// Driving path from [from] to [to] (empty when no route is found).
-  Future<List<GeoPoint>> route(GeoPoint from, GeoPoint to);
+  /// Driving route from [from] to [to]: path, distance and drive time
+  /// ([DrivingRoute.none] when no route is found).
+  Future<DrivingRoute> route(GeoPoint from, GeoPoint to);
 }

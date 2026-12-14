@@ -9,8 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_env_values.dart';
 
-/// Records the headers of the last `POST` and answers with no routes.
+/// Records the headers of the last `POST` and answers with [response]
+/// (no routes by default).
 class _FakeApiService implements ApiService {
+  _FakeApiService([this.response = const <String, dynamic>{}]);
+
+  final Map<String, dynamic> response;
   Map<String, dynamic>? headers;
 
   @override
@@ -21,7 +25,7 @@ class _FakeApiService implements ApiService {
     CancelToken? cancelToken,
   }) async {
     this.headers = headers;
-    return const <String, dynamic>{};
+    return response;
   }
 
   @override
@@ -88,5 +92,33 @@ void main() {
       api.headers?.containsKey(GoogleMapsEndpoints.androidCertHeader),
       isFalse,
     );
+  });
+
+  test('route reads the path, distance and drive time', () async {
+    final api = _FakeApiService(const {
+      'routes': [
+        {
+          // (38.5, -120.2) → (40.7, -120.95)
+          'polyline': {'encodedPolyline': '_p~iF~ps|U_ulLnnqC'},
+          'distanceMeters': 3219,
+          'duration': '725s',
+        },
+      ],
+    });
+    final route = await GoogleMapsService(
+      api,
+      const _FakeAppInfo(null),
+    ).route(a, b);
+    expect(route.points, hasLength(2));
+    expect(route.minutes, 12);
+    expect(route.miles, closeTo(2, 0.01));
+  });
+
+  test('route without routes is none', () async {
+    final route = await GoogleMapsService(
+      _FakeApiService(),
+      const _FakeAppInfo(null),
+    ).route(a, b);
+    expect(route, DrivingRoute.none);
   });
 }

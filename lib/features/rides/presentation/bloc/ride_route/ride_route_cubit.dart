@@ -153,7 +153,7 @@ class RideRouteCubit extends HydratedCubit<RideRouteState> {
     }
     _fetching[leg] = to;
     try {
-      final points = await _maps.route(from, to);
+      final points = (await _maps.route(from, to)).points;
       // A newer end for this leg was asked for meanwhile: this one is stale.
       if (isClosed || points.isEmpty || _fetching[leg] != to) return;
       emit(

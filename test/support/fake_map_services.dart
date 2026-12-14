@@ -2,6 +2,7 @@ import 'package:driver_lux_enroute/core/services/location_service/base_location_
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/location_service/location_fix.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/base_maps_service.dart';
+import 'package:driver_lux_enroute/core/services/maps_service/driving_route.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/place_address.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/place_suggestion.dart';
 import 'package:driver_lux_enroute/core/services/realtime_service/base_location_sharing.dart';
@@ -104,5 +105,6 @@ class FakeMapsService implements BaseMapsService {
   );
 
   @override
-  Future<List<GeoPoint>> route(GeoPoint from, GeoPoint to) async => [from, to];
+  Future<DrivingRoute> route(GeoPoint from, GeoPoint to) async =>
+      DrivingRoute(points: [from, to]);
 }

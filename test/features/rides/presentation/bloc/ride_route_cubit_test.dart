@@ -31,9 +31,11 @@ class _CountingMaps implements BaseMapsService {
   final List<(GeoPoint, GeoPoint)> calls = [];
 
   @override
-  Future<List<GeoPoint>> route(GeoPoint from, GeoPoint to) async {
+  Future<DrivingRoute> route(GeoPoint from, GeoPoint to) async {
     calls.add((from, to));
-    return [for (var i = 0; i <= 10; i++) GeoUtils.lerp(from, to, i / 10)];
+    return DrivingRoute(
+      points: [for (var i = 0; i <= 10; i++) GeoUtils.lerp(from, to, i / 10)],
+    );
   }
 
   @override
