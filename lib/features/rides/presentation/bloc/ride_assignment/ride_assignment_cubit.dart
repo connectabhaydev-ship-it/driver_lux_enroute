@@ -7,19 +7,38 @@ import '../../../../../core/enums/enums.dart';
 import '../../../../../core/network/network.dart';
 import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_assignment_result.dart';
+import '../../../domain/entities/ride_update.dart';
+import '../../../domain/use_cases/ride_updates_use_case.dart';
 import '../../../domain/use_cases/rides_use_case.dart';
 
 part 'ride_assignment_state.dart';
 
 /// The driver's answer on a ride (`PUT /api/booking/driver/assignment/status`):
 /// accept or reject an open offer, or cancel an accepted ride. One at a time.
+///
+/// The server refusing an answer on an open offer means the offer is gone
+/// (expired, or a broadcast offer another driver accepted first): the ride is
+/// removed like a cancellation ([RideRemovalReason.unavailable]), so every
+/// screen showing it closes or drops it, without a refetch.
 // cache: off — one-off action, nothing to persist
 class RideAssignmentCubit extends Cubit<RideAssignmentState> {
-  RideAssignmentCubit({required RidesUseCase ridesUseCase})
-    : _rides = ridesUseCase,
-      super(const RideAssignmentState());
+  RideAssignmentCubit({
+    required RidesUseCase ridesUseCase,
+    required RideUpdatesUseCase rideUpdates,
+  }) : _rides = ridesUseCase,
+       _updates = rideUpdates,
+       super(const RideAssignmentState());
 
   final RidesUseCase _rides;
+  final RideUpdatesUseCase _updates;
+
+  /// The server answered and said no (not a transport failure).
+  static bool _isRefusal(Exception e) =>
+      e is BadRequestException ||
+      e is ForbiddenException ||
+      e is NotFoundException ||
+      e is ConflictException ||
+      e is ValidationException;
 
   Future<void> accept(Ride ride) =>
       _update(ride, DriverStatus.accept, _rides.accept);
@@ -51,17 +70,25 @@ class RideAssignmentCubit extends Cubit<RideAssignmentState> {
     final result = await call(ride);
     if (isClosed) return;
     result.fold(
-      (e) => emit(
+      (e) {
         // A cancelled request is not an error.
-        e is RequestCancelledException
-            ? const RideAssignmentState()
-            : RideAssignmentState(
-                ride: ride,
-                action: action,
-                apiStatus: ApiStatus.error,
-                errorMessage: e.toString(),
-              ),
-      ),
+        if (e is RequestCancelledException) {
+          return emit(const RideAssignmentState());
+        }
+        final offerGone = ride.isRequest && _isRefusal(e);
+        emit(
+          RideAssignmentState(
+            ride: ride,
+            action: action,
+            apiStatus: ApiStatus.error,
+            errorMessage: e.toString(),
+            offerGone: offerGone,
+          ),
+        );
+        if (offerGone) {
+          _updates.publish(RideRemoved(ride.id, RideRemovalReason.unavailable));
+        }
+      },
       (answer) => emit(
         RideAssignmentState(
           // The booking as the server now holds it (it lacks the list-only

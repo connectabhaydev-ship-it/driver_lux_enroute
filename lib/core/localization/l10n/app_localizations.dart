@@ -886,7 +886,7 @@ abstract class AppLocalizations {
   /// No description provided for @kTripOnTrip.
   ///
   /// In en, this message translates to:
-  /// **'On trip'**
+  /// **'On ride'**
   String get kTripOnTrip;
 
   /// No description provided for @kTripCompleted.
@@ -982,14 +982,32 @@ abstract class AppLocalizations {
   /// No description provided for @kTripDurationDistance.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} min - {distance} Km'**
-  String kTripDurationDistance(int minutes, String distance);
+  /// **'{minutes} min - {distance} {unit}'**
+  String kTripDurationDistance(int minutes, String distance, String unit);
+
+  /// No description provided for @kDistanceUnitMiles.
+  ///
+  /// In en, this message translates to:
+  /// **'mi'**
+  String get kDistanceUnitMiles;
+
+  /// No description provided for @kDistanceUnitKilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'Km'**
+  String get kDistanceUnitKilometres;
 
   /// No description provided for @kYourEarning.
   ///
   /// In en, this message translates to:
   /// **'Your earning'**
   String get kYourEarning;
+
+  /// Hourly ride: pickup date and time, then the booked hours, e.g. "Tue, 13 Oct · 9:00 AM · 3 hours".
+  ///
+  /// In en, this message translates to:
+  /// **'{dateTime} · {hours}'**
+  String kTripDateTimeHours(String dateTime, String hours);
 
   /// No description provided for @kTripDateTime.
   ///
@@ -1177,12 +1195,6 @@ abstract class AppLocalizations {
   /// **'Meet & Greet Service'**
   String get kMeetAndGreetService;
 
-  /// No description provided for @kBookedHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Booked Hours'**
-  String get kBookedHours;
-
   /// No description provided for @kTerminalNumber.
   ///
   /// In en, this message translates to:
@@ -1222,7 +1234,7 @@ abstract class AppLocalizations {
   /// No description provided for @kLocationRationaleMessage.
   ///
   /// In en, this message translates to:
-  /// **'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a trip.'**
+  /// **'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a ride.'**
   String get kLocationRationaleMessage;
 
   /// No description provided for @kNotificationRationaleTitle.
@@ -1234,7 +1246,7 @@ abstract class AppLocalizations {
   /// No description provided for @kNotificationRationaleMessage.
   ///
   /// In en, this message translates to:
-  /// **'Notifications tell you about new ride offers, trip updates and rider messages, even when the app is closed.'**
+  /// **'Notifications tell you about new ride offers, ride updates and rider messages, even when the app is closed.'**
   String get kNotificationRationaleMessage;
 
   /// No description provided for @kPreviousMonth.
@@ -1843,6 +1855,12 @@ abstract class AppLocalizations {
   /// **'Booking ID: '**
   String get kBookingIdLabel;
 
+  /// Ride Details: label before the booking date in the overview card, below the booking ID (the date follows in bold; ends with a space).
+  ///
+  /// In en, this message translates to:
+  /// **'Booked On: '**
+  String get kBookedOnLabel;
+
   /// Ride Request: heading above the rider's note.
   ///
   /// In en, this message translates to:
@@ -1921,25 +1939,25 @@ abstract class AppLocalizations {
   /// **'Arrived'**
   String get kArrived;
 
-  /// Active Ride: button that starts the trip once the rider is on board.
+  /// Active Ride: button that starts the ride once the rider is on board.
   ///
   /// In en, this message translates to:
-  /// **'Start Trip'**
+  /// **'Start Ride'**
   String get kStartTrip;
 
-  /// Active Ride: button (and confirm dialog title) that ends the trip.
+  /// Active Ride: button (and confirm dialog title) that ends the ride.
   ///
   /// In en, this message translates to:
-  /// **'Complete Trip'**
+  /// **'Complete Ride'**
   String get kCompleteTrip;
 
-  /// Active Ride: Complete Trip confirmation message.
+  /// Active Ride: Complete Ride confirmation message.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to complete this trip? The rider will be charged the final fare.'**
+  /// **'Are you sure you want to complete this ride? The rider will be charged the final fare.'**
   String get kCompleteTripMessage;
 
-  /// Active Ride: confirms completing the trip.
+  /// Active Ride: confirms completing the ride.
   ///
   /// In en, this message translates to:
   /// **'Yes, Complete'**
@@ -1957,16 +1975,16 @@ abstract class AppLocalizations {
   /// **'Marked as arrived'**
   String get kRideArrivedDone;
 
-  /// Active Ride: toast after Start Trip, when the server sends only Success.
+  /// Active Ride: toast after Start Ride, when the server sends only Success.
   ///
   /// In en, this message translates to:
-  /// **'Trip started'**
+  /// **'Ride started'**
   String get kRideStartedDone;
 
-  /// Active Ride: toast after Complete Trip, when the server sends only Success.
+  /// Active Ride: toast after Complete Ride, when the server sends only Success.
   ///
   /// In en, this message translates to:
-  /// **'Trip completed'**
+  /// **'Ride completed'**
   String get kRideCompletedDone;
 
   /// Active Ride: fallback toast after a ride status change.

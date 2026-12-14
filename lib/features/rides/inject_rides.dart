@@ -40,7 +40,9 @@ void injectRides() {
       () => UpcomingRidesCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
     )
     ..registerFactory(() => RideOfferCubit(rideUpdates: getIt()))
-    ..registerFactory(() => RideAssignmentCubit(ridesUseCase: getIt()))
+    ..registerFactory(
+      () => RideAssignmentCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
+    )
     ..registerFactoryParam<RideRouteCubit, String, void>(
       (id, _) => RideRouteCubit(rideId: id, mapsService: getIt()),
     )

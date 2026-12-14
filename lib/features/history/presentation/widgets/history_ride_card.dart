@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
-import '../../../../core/enums/enums.dart';
-import '../../../../core/extensions/extensions.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../rides/domain/entities/ride.dart';
+import '../../../rides/presentation/widgets/ride_status_label.dart';
 
 /// A ride on History's Completed / Cancelled tab: route, pickup time, the
 /// ride's status and its total from the fare breakdown (else the estimate; hidden without either). Tapping it calls [onTap]
@@ -26,10 +25,9 @@ class HistoryRideCard extends StatelessWidget {
       dropOff: ride.dropOff,
       at: ride.shownAt,
       status: switch (status) {
-        final status? => AppStatusLabel(
-          key: HistoryWidgetKeys.statusLabel(ride.id),
-          text: status.label(context.l10n),
-          tone: status.tone,
+        final status? => RideStatusLabel(
+          status: status,
+          labelKey: HistoryWidgetKeys.statusLabel(ride.id),
         ),
         null => null,
       },

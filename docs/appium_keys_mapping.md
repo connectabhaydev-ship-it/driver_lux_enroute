@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**284 keys** · 34 of them are key builders that end with an id (shown as `<id>`).
+**285 keys** · 35 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,13 +17,16 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14 | added | `rides_upcomingRides_statusLabel_<id>` | Rides | Upcoming Rides | Ride status by booking id | `AppStatusLabel` | read | `RidesWidgetKeys.statusLabel(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-14 | added | `rides_upcomingRides_overdueBadge_<id>` | Rides | Upcoming Rides | "Overdue" chip by booking id | `AppToneBadge` | read | `RidesWidgetKeys.overdueBadge(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-14 | added | `rides_rideDetails_overdueBadge` | Rides | Ride Details | "Overdue" chip | `AppToneBadge` | read | `RidesWidgetKeys.detailsOverdueBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-14 | added | `rides_rideDetails_chatButton` | Rides | Ride Details | Chat with rider | `AppCircleButton` | tap | `RidesWidgetKeys.detailsChatButton` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-14 | added | `rides_rideDetails_callButton` | Rides | Ride Details | Call rider | `AppCircleButton` | tap | `RidesWidgetKeys.detailsCallButton` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-14 | added | `rides_rideDetails_bookedOnRow` | Rides | Ride Details | "Booked On: …" below the booking ID | `Text.rich` | read | `RidesWidgetKeys.detailsBookedOnRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-14 | added | `rides_rideDetails_airportCard` | Rides | Ride Details | Airport details | `AppSectionCard` | read | `RidesWidgetKeys.detailsAirportCard` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-14 | added | `rides_rideDetails_startAtText` | Rides | Ride Details | "You can start at 1:30 PM" under a disabled Go to Ride | `Text` | read | `RidesWidgetKeys.detailsStartAtText` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-14 | added | `rides_activeRide_startAtText` | Rides | Active Ride | "You can start at 1:30 PM" under a disabled Enroute | `Text` | read | `RidesWidgetKeys.activeStartAtText` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
+| 2026-12-14 | removed (booked hours moved into the date line) | `rides_rideDetails_hoursRow` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_photoErrorText` | Auth | Sign up | Missing photo error | `Text` | read | `AuthWidgetKeys.signUpPhotoErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_termsErrorText` | Auth | Sign up | Terms not accepted error | `Text` | read | `AuthWidgetKeys.signUpTermsErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `earnings_earnings_totalEarningsLoading` | Earnings | Earnings | Total earnings loading dots | `LoadingDots` | read | `EarningsWidgetKeys.totalEarningsLoading` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -110,7 +113,6 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `rides_rideDetails_vehicleRow` | Rides | Ride Details | Vehicle | `Row` | read | `RidesWidgetKeys.detailsVehicleRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_routeBox` | Rides | Ride Details | Trip card (time, stops, note) | `RideTripCard` | read | `RidesWidgetKeys.detailsRouteBox` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_bookingIdRow` | Rides | Ride Details | Booking ID | `Text.rich` | read | `RidesWidgetKeys.detailsBookingIdRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
-| 2026-12-09 | added | `rides_rideDetails_hoursRow` | Rides | Ride Details | Booked hours | `Text (trip card)` | read | `RidesWidgetKeys.detailsHoursRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_terminalRow` | Rides | Ride Details | Terminal number | `Text (trip card)` | read | `RidesWidgetKeys.detailsTerminalRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_flightNumberRow` | Rides | Ride Details | Flight number | `Text (trip card)` | read | `RidesWidgetKeys.detailsFlightNumberRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_meetAndGreetRow` | Rides | Ride Details | Meet & greet | `AppCheckbox` | read | `RidesWidgetKeys.detailsMeetAndGreetRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -147,7 +149,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `rides_activeRide_bookedOnText` | Rides | Active Ride | Booked on | `Text` | read | `RidesWidgetKeys.activeBookedOnText` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-09 | added | `rides_activeRide_pickupTimeRow` | Rides | Active Ride | Pickup time | `AppDetailRow` | read | `RidesWidgetKeys.activePickupTimeRow` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-09 | added | `rides_activeRide_routeBox` | Rides | Active Ride | Pickup and drop-off | `RouteCard` | read | `RidesWidgetKeys.activeRouteBox` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
-| 2026-12-09 | added | `rides_activeRide_stepButton` | Rides | Active Ride | Next step (Enroute / Arrived / Start Trip / Complete Trip) | `AppButton` | tap, read | `RidesWidgetKeys.activeStepButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
+| 2026-12-09 | added | `rides_activeRide_stepButton` | Rides | Active Ride | Next step (Enroute / Arrived / Start Ride / Complete Ride) | `AppButton` | tap, read | `RidesWidgetKeys.activeStepButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-09 | added | `rides_activeRide_cancelLink` | Rides | Active Ride | Cancel ride | `AppTextLink` | tap | `RidesWidgetKeys.activeCancelLink` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-09 | added | `rides_completeTrip_dialog` | Rides | Complete trip dialog | Dialog root | `AppDialog` | wait | `RidesWidgetKeys.completeTripDialog` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-09 | added | `rides_completeTrip_confirmButton` | Rides | Complete trip dialog | Yes, Complete | `AppButton` | tap | `RidesWidgetKeys.completeTripConfirmButton` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
@@ -745,6 +747,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | No upcoming rides | `AppEmptyState` | read | `rides_upcomingRides_emptyState` | `RidesWidgetKeys.emptyState` |
 | Ride card by booking id | `RideSummaryCard` | tap, read | `rides_upcomingRides_rideCard_<id>` | `RidesWidgetKeys.rideCard(String id)` |
 | View ride details link by booking id | `AppTextLink` | tap | `rides_upcomingRides_viewDetailsLink_<id>` | `RidesWidgetKeys.viewDetailsLink(String id)` |
+| Ride status by booking id | `AppStatusLabel` | read | `rides_upcomingRides_statusLabel_<id>` | `RidesWidgetKeys.statusLabel(String id)` |
 | "Overdue" chip by booking id | `AppToneBadge` | read | `rides_upcomingRides_overdueBadge_<id>` | `RidesWidgetKeys.overdueBadge(String id)` |
 | New request badge by booking id | `AppToneBadge` | read | `rides_upcomingRides_requestBadge_<id>` | `RidesWidgetKeys.requestBadge(String id)` |
 | Time left to answer by booking id | `Text` | read | `rides_upcomingRides_countdownText_<id>` | `RidesWidgetKeys.requestCardCountdownText(String id)` |
@@ -771,7 +774,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Vehicle | `Row` | read | `rides_rideDetails_vehicleRow` | `RidesWidgetKeys.detailsVehicleRow` |
 | Trip card (time, stops, note) | `RideTripCard` | read | `rides_rideDetails_routeBox` | `RidesWidgetKeys.detailsRouteBox` |
 | Booking ID | `Text.rich` | read | `rides_rideDetails_bookingIdRow` | `RidesWidgetKeys.detailsBookingIdRow` |
-| Booked hours | `Text (trip card)` | read | `rides_rideDetails_hoursRow` | `RidesWidgetKeys.detailsHoursRow` |
+| "Booked On: …" below the booking ID | `Text.rich` | read | `rides_rideDetails_bookedOnRow` | `RidesWidgetKeys.detailsBookedOnRow` |
 | Airport details | `AppSectionCard` | read | `rides_rideDetails_airportCard` | `RidesWidgetKeys.detailsAirportCard` |
 | Terminal number | `Text (trip card)` | read | `rides_rideDetails_terminalRow` | `RidesWidgetKeys.detailsTerminalRow` |
 | Flight number | `Text (trip card)` | read | `rides_rideDetails_flightNumberRow` | `RidesWidgetKeys.detailsFlightNumberRow` |
@@ -840,7 +843,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Pickup time | `AppDetailRow` | read | `rides_activeRide_pickupTimeRow` | `RidesWidgetKeys.activePickupTimeRow` |
 | Pickup and drop-off | `RouteCard` | read | `rides_activeRide_routeBox` | `RidesWidgetKeys.activeRouteBox` |
 | Open directions in Google Maps | `AppCircleButton` | tap | `rides_activeRide_openInMapsButton` | `RidesWidgetKeys.activeOpenInMapsButton` |
-| Next step (Enroute / Arrived / Start Trip / Complete Trip) | `AppButton` | tap, read | `rides_activeRide_stepButton` | `RidesWidgetKeys.activeStepButton` |
+| Next step (Enroute / Arrived / Start Ride / Complete Ride) | `AppButton` | tap, read | `rides_activeRide_stepButton` | `RidesWidgetKeys.activeStepButton` |
 | "You can start at 1:30 PM" under a disabled Enroute | `Text` | read | `rides_activeRide_startAtText` | `RidesWidgetKeys.activeStartAtText` |
 | Cancel ride | `AppTextLink` | tap | `rides_activeRide_cancelLink` | `RidesWidgetKeys.activeCancelLink` |
 

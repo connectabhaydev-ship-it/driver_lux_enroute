@@ -89,7 +89,10 @@ void main() {
     drop<RideWatchCubit>();
     getIt
       ..registerFactory(
-        () => RideAssignmentCubit(ridesUseCase: RidesUseCase(rides)),
+        () => RideAssignmentCubit(
+          ridesUseCase: RidesUseCase(rides),
+          rideUpdates: fakeRideUpdates(),
+        ),
       )
       ..registerFactory(
         () => RideOfferCubit(rideUpdates: fakeRideUpdates(updates)),

@@ -3,6 +3,7 @@ import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/network/network.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.dart';
+import 'package:driver_lux_enroute/features/rides/domain/entities/ride_update.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
@@ -52,7 +53,10 @@ void main() {
       ridesUseCase: RidesUseCase(repo),
       rideUpdates: fakeRideUpdates(),
     );
-    final answers = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    final answers = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.load();
     expect(cubit.state.rides?.map((r) => r.id), ['b1', 'b2']);
     expect(cubit.state.requestsFirst.map((r) => r.id), ['b2', 'b1']);
@@ -82,7 +86,10 @@ void main() {
 
   test('cancel rejects an open offer and cancels an accepted ride', () async {
     final repo = FakeRidesRepository();
-    final cubit = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.cancel(rides[0]);
     await cubit.cancel(rides[1]);
     expect(repo.calls, ['cancel:b1', 'reject:b2']);
@@ -93,13 +100,53 @@ void main() {
 
   test('accept and reject send the answer for an open offer', () async {
     final repo = FakeRidesRepository();
-    final cubit = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     await cubit.accept(rides[1]);
     expect(cubit.state.action, DriverStatus.accept);
     expect(cubit.state.answeredRide?.isRequest, isFalse);
     await cubit.reject(rides[1]);
     expect(cubit.state.answeredRide, isNull);
     expect(repo.calls, ['accept:b2', 'reject:b2']);
+  });
+
+  test('a refused answer on an open offer removes the ride', () async {
+    final updates = FakeRideUpdatesRepository();
+    final published = <RideUpdate>[];
+    final sub = updates.updates.listen(published.add);
+    final cubit = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(
+        FakeRidesRepository(error: const ConflictException('Already taken')),
+      ),
+      rideUpdates: fakeRideUpdates(updates),
+    );
+    await cubit.accept(rides[1]);
+    expect(cubit.state.offerGone, isTrue);
+    final removed = published.single as RideRemoved;
+    expect(removed.rideId, 'b2');
+    expect(removed.reason, RideRemovalReason.unavailable);
+    await sub.cancel();
+    await cubit.close();
+  });
+
+  test('a network failure keeps the offer', () async {
+    final updates = FakeRideUpdatesRepository();
+    final published = <RideUpdate>[];
+    final sub = updates.updates.listen(published.add);
+    final cubit = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(
+        FakeRidesRepository(error: const FetchDataException('Offline')),
+      ),
+      rideUpdates: fakeRideUpdates(updates),
+    );
+    await cubit.accept(rides[1]);
+    expect(cubit.state.offerGone, isFalse);
+    expect(cubit.state.apiStatus, ApiStatus.error);
+    expect(published, isEmpty);
+    await sub.cancel();
+    await cubit.close();
   });
 
   test(
@@ -110,7 +157,10 @@ void main() {
         ridesUseCase: RidesUseCase(repo),
         rideUpdates: fakeRideUpdates(),
       );
-      final answers = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+      final answers = RideAssignmentCubit(
+        ridesUseCase: RidesUseCase(repo),
+        rideUpdates: fakeRideUpdates(),
+      );
       await list.load();
       expect(list.state.rides?.last.isRequest, isTrue);
 

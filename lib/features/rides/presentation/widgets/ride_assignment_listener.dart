@@ -16,12 +16,20 @@ class RideAssignmentListener extends StatelessWidget {
     required this.child,
     this.onSuccess,
     this.onError,
+    this.announceOfferGone = true,
     super.key,
   });
 
   final Widget child;
   final ValueChanged<RideAssignmentState>? onSuccess;
+
+  /// Any failure but a gone offer ([RideAssignmentState.offerGone]): that
+  /// ride is already removed everywhere, so there is nothing to retry.
   final VoidCallback? onError;
+
+  /// Toasts "no longer available" for a gone offer. False on screens that
+  /// watch the ride ([RideWatch], the offer dialog): they toast it on close.
+  final bool announceOfferGone;
 
   @override
   Widget build(BuildContext context) =>
@@ -38,6 +46,12 @@ class RideAssignmentListener extends StatelessWidget {
                   : message,
             );
             onSuccess?.call(state);
+          } else if (state.offerGone) {
+            if (announceOfferGone) {
+              alertService.showAlert(
+                RideRemovalReason.unavailable.message(context.l10n),
+              );
+            }
           } else if (state.errorMessage case final message?) {
             alertService.showErrorMessage(message);
             onError?.call();

@@ -9,14 +9,16 @@ import 'ride_rider_header.dart';
 import 'ride_vehicle_row.dart';
 
 /// One card with the rider (photo, name, rating and [riderActions]), the
-/// vehicle in a white inner card, then the booking ID (design: Ride Details /
-/// Ride Request). Each part shows only when the ride has it; hidden when none.
+/// vehicle in a white inner card, then the booking ID with the booked-on date
+/// below it (design: Ride Details / Ride Request; same as the customer app's
+/// Trip Details). Each part shows only when the ride has it; hidden when none.
 class RideOverviewCard extends StatelessWidget {
   const RideOverviewCard({
     required this.ride,
     required this.riderKey,
     required this.vehicleKey,
     required this.bookingIdKey,
+    this.bookedOnKey,
     this.showRider = true,
     this.riderActions = const [],
     super.key,
@@ -26,6 +28,7 @@ class RideOverviewCard extends StatelessWidget {
   final Key riderKey;
   final Key vehicleKey;
   final Key bookingIdKey;
+  final Key? bookedOnKey;
 
   /// Off when the rider's details are private for this ride.
   final bool showRider;
@@ -34,12 +37,12 @@ class RideOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = context.text;
     final colors = context.colors;
     final rider = showRider ? ride.rider : null;
     final vehicle = ride.vehicle;
     final ticketId = ride.ticketId;
     final hasTicket = ticketId != null && ticketId.isNotEmpty;
+    final bookedAt = ride.createdAt;
     final parts = <Widget>[
       if (rider != null)
         RideRiderHeader(key: riderKey, rider: rider, actions: riderActions),
@@ -54,22 +57,26 @@ class RideOverviewCard extends StatelessWidget {
             currencyCode: ride.currencyCode,
             minutes: ride.tripMinutes,
             miles: ride.tripMiles,
-            fareBelowName: true,
           ),
         ),
-      if (hasTicket)
-        Text.rich(
-          key: bookingIdKey,
-          TextSpan(
-            text: l10n.kBookingIdLabel,
-            style: text.bodyMedium,
-            children: [
-              TextSpan(
-                text: ticketId,
-                style: text.titleSmall?.copyWith(fontWeight: AppFonts.semiBold),
+      if (hasTicket || bookedAt != null)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (hasTicket)
+              _LabelValue(
+                key: bookingIdKey,
+                label: l10n.kBookingIdLabel,
+                value: ticketId,
               ),
-            ],
-          ),
+            if (hasTicket && bookedAt != null) AppSpacing.vGapXs,
+            if (bookedAt != null)
+              _LabelValue(
+                key: bookedOnKey,
+                label: l10n.kBookedOnLabel,
+                value: context.pickupDateTime(bookedAt),
+              ),
+          ],
         ),
     ];
     if (parts.isEmpty) return const SizedBox.shrink();
@@ -81,6 +88,31 @@ class RideOverviewCard extends StatelessWidget {
             part,
             if (part != parts.last) AppSpacing.vGapMd,
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Label: **value**" line (booking ID, booked on).
+class _LabelValue extends StatelessWidget {
+  const _LabelValue({required this.label, required this.value, super.key});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.text;
+    return Text.rich(
+      TextSpan(
+        text: label,
+        style: text.bodyMedium,
+        children: [
+          TextSpan(
+            text: value,
+            style: text.titleSmall?.copyWith(fontWeight: AppFonts.semiBold),
+          ),
         ],
       ),
     );

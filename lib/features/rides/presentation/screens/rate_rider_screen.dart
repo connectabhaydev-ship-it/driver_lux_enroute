@@ -14,7 +14,7 @@ import '../../domain/entities/ride.dart';
 import '../bloc/rate_rider/rate_rider_cubit.dart';
 import '../widgets/ride_rider_header.dart';
 
-/// Rate Rider, after Complete Trip (Review design, reworded for the
+/// Rate Rider, after Complete Ride (Review design, reworded for the
 /// driver): "Your ride is complete!", booked on, stars, the rider and
 /// optional feedback; Submit, or Skip in the app bar. The driver API has no
 /// tip and no question chips, so the design's "Tip for Driver" is left

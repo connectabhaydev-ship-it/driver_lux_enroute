@@ -24,6 +24,7 @@ import '../widgets/ride_offer_countdown.dart';
 import '../widgets/ride_overview_card.dart';
 import '../widgets/ride_route_map.dart';
 import '../widgets/ride_start_gate.dart';
+import '../widgets/ride_status_label.dart';
 import '../widgets/ride_trip_card.dart';
 import '../widgets/ride_watch.dart';
 import 'active_ride_screen.dart';
@@ -86,6 +87,7 @@ class RideDetailsScreen extends StatelessWidget {
     create: (_) => getIt<RideAssignmentCubit>(),
     child: RideAssignmentListener(
       onSuccess: (answer) => _onSuccess(context, answer),
+      announceOfferGone: false,
       // A push may change the ride, or take it away (closes the screen).
       child: RideWatch(
         ride: ride,
@@ -220,6 +222,7 @@ class _RideDetailsView extends StatelessWidget {
                 ? RidesWidgetKeys.requestVehicleRow
                 : RidesWidgetKeys.detailsVehicleRow,
             bookingIdKey: RidesWidgetKeys.detailsBookingIdRow,
+            bookedOnKey: RidesWidgetKeys.detailsBookedOnRow,
             riderActions: switch (ride.rider) {
               final rider? when !isOffer => rideContactActions(
                 context,
@@ -249,24 +252,12 @@ class _RideDetailsView extends StatelessWidget {
             details: [
               if (status != null) ...[
                 AppSpacing.vGapXs,
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xxs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    AppStatusLabel(
-                      key: RidesWidgetKeys.detailsStatusLabel,
-                      text: status.label(l10n),
-                      tone: status.tone,
-                      style: text.titleMedium,
-                    ),
-                    if (ride.showsOverdue)
-                      AppToneBadge(
-                        key: RidesWidgetKeys.detailsOverdueBadge,
-                        label: l10n.kOverdue,
-                        tone: AppTone.warning,
-                      ),
-                  ],
+                RideStatusLabel(
+                  status: status,
+                  style: text.titleMedium,
+                  overdue: ride.showsOverdue,
+                  labelKey: RidesWidgetKeys.detailsStatusLabel,
+                  overdueKey: RidesWidgetKeys.detailsOverdueBadge,
                 ),
               ],
               if (isOffer && earning != null && earning > 0) ...[

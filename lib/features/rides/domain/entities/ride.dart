@@ -185,16 +185,21 @@ class Ride extends Equatable {
   /// The time shown on the card: the pickup time, else when the ride started.
   DateTime? get shownAt => scheduledAt ?? rideStartAt;
 
-  /// Trip length in minutes: the actual one once the ride ends, else the
-  /// estimate; 0 while unknown.
+  /// Trip length in minutes (`timeTaken` is in seconds, e.g. 709 → 12): the
+  /// actual one once the ride ends, else `estimatedTimeTaken`; 0 while unknown.
+  /// The API sends the actual value as 0 until then, so 0 falls back too.
   int get tripMinutes =>
-      ((fare.timeTakenSecs ?? fare.estimatedTimeTakenSecs ?? 0) /
+      (_known(fare.timeTakenSecs, fare.estimatedTimeTakenSecs) /
               Duration.secondsPerMinute)
           .round();
 
-  /// Trip distance in miles (the API's unit), actual else estimated; 0 while
-  /// unknown.
-  num get tripMiles => fare.milesCovered ?? fare.estimatedMilesCovered ?? 0;
+  /// Trip distance in miles (the API's unit), actual else
+  /// `estimatedMilesCovered`; 0 while unknown.
+  num get tripMiles => _known(fare.milesCovered, fare.estimatedMilesCovered);
+
+  /// [actual] when the API has set it (above 0), else [estimate], else 0.
+  static num _known(num? actual, num? estimate) =>
+      (actual != null && actual > 0) ? actual : (estimate ?? 0);
 
   /// The ride's total: the fare breakdown's total, else the estimate.
   num? get fareTotal => fareDetails?.total ?? fare.estimatedAmount;

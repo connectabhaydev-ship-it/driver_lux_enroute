@@ -218,6 +218,7 @@ Future<RecordingAuthRepository> setUpAuthScreens([
     ..registerFactory(
       () => RideAssignmentCubit(
         ridesUseCase: RidesUseCase(FakeRidesRepository()),
+        rideUpdates: fakeRideUpdates(),
       ),
     )
     ..registerFactory(StaleHistoryCubit.new)

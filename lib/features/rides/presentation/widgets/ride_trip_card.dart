@@ -6,13 +6,12 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/ride.dart';
-import 'ride_extra_details.dart';
 
 /// The trip card (design: Ride Details / Ride Request): pickup date and time
-/// with [details] under it, the PICKUP / DROP-OFF stops, then after a divider
-/// the booked hours ([RideExtraDetails], styled like the stops), the booster
-/// seat and meet & greet as read-only ticks, then the meet & greet customer
-/// name, airport terminal, flight number and the rider's note (label + text).
+/// (plus the booked hours on an hourly ride) with [details] under it, the
+/// PICKUP / DROP-OFF stops, then the booster seat and meet & greet as
+/// read-only ticks, then the meet & greet customer name, airport terminal,
+/// flight number and the rider's note (label + text).
 class RideTripCard extends StatelessWidget {
   const RideTripCard({
     required this.ride,
@@ -40,10 +39,14 @@ class RideTripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = context.text;
-    final hasExtras = RideExtraDetails.hasAny(ride);
     final airport = ride.isAirportBooking;
     final airportRows = airport && showAirportDetails;
     final signName = ride.meetAndGreetUserName;
+    final hours = ride.fare.bookedHours;
+    final dateTime = switch (ride.shownAt) {
+      final at? => context.pickupDateTime(at),
+      null => AppStrings.emptyValue,
+    };
     final rest = [
       if (ride.hasBoosterSeat)
         AppCheckbox(
@@ -92,26 +95,22 @@ class RideTripCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            switch (ride.shownAt) {
-              final at? => context.pickupDateTime(at),
-              null => AppStrings.emptyValue,
-            },
+            hours != null && hours > 0
+                ? l10n.kTripDateTimeHours(
+                    dateTime,
+                    l10n.kHoursOption(hours.toInt()),
+                  )
+                : dateTime,
             key: dateTimeKey,
             style: text.titleMedium,
           ),
           ...details,
         ],
       ),
-      footer: hasExtras || rest.isNotEmpty
+      footer: rest.isNotEmpty
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (hasExtras) RideExtraDetails(ride: ride),
-                if (hasExtras && rest.isNotEmpty) ...[
-                  AppSpacing.vGapSm,
-                  const CommonDivider(),
-                  AppSpacing.vGapSmd,
-                ],
                 for (final (i, item) in rest.indexed) ...[
                   if (i > 0) AppSpacing.vGapSm,
                   item,

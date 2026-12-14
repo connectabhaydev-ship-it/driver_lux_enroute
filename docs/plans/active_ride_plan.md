@@ -3,7 +3,7 @@
 Date: 2026-12-09 · Branch: `feature/2026-12-09-active-ride` · Status: Integrated
 
 ## Goal
-The driver takes an accepted ride through its steps on one map screen: Enroute → Arrived → Start Trip → Complete Trip. Then the driver rates the rider.
+The driver takes an accepted ride through its steps on one map screen: Enroute → Arrived → Start Ride → Complete Ride. Then the driver rates the rider.
 
 ## Scope
 - **In:**
@@ -39,11 +39,11 @@ The driver takes an accepted ride through its steps on one map screen: Enroute �
 ## Structure
 - `features/rides`: `RideProgressCubit` (HydratedCubit, `id` = ride id) and `RateRiderCubit` (`// cache: off — form`), with use cases, repository and data-source methods.
 - Routes `/history/active` and `/history/rate`.
-- GPS trail: `RideTrackingCubit` (HydratedCubit per ride) records from `onTrip`, so a restart doesn't lose the points; cleared after `completed`. Complete Trip asks for confirmation.
+- GPS trail: `RideTrackingCubit` (HydratedCubit per ride) records from `onTrip`, so a restart doesn't lose the points; cleared after `completed`. Complete Ride asks for confirmation.
 - Upcoming list is updated through the `RideArgs` callback, with no refetch.
 
 ## Open
-- The `onTrip` step has no design. Button "Complete Trip", same sheet.
+- The `onTrip` step has no design. Button "Complete Ride", same sheet.
 - Call uses `tel:` with the rider's `mobile` (shown only once the ride is accepted).
 - How the backend should treat a launch-time resume when several rides are active (assume the earliest).
 

@@ -64,7 +64,10 @@ void main() {
         ),
       )
       ..registerFactory(
-        () => RideAssignmentCubit(ridesUseCase: RidesUseCase(repo)),
+        () => RideAssignmentCubit(
+          ridesUseCase: RidesUseCase(repo),
+          rideUpdates: fakeRideUpdates(),
+        ),
       )
       ..registerLazySingleton<BaseMapsService>(FakeMapsService.new)
       ..registerFactoryParam<RideRouteCubit, String, void>(
@@ -181,6 +184,7 @@ void main() {
     await tester.pumpWidget(authApp(upcomingRides()));
     await tester.pumpAndSettle();
     expect(find.byKey(RidesWidgetKeys.overdueBadge(id)), findsOneWidget);
+    expect(find.byKey(RidesWidgetKeys.statusLabel(id)), findsOneWidget);
 
     await tester.pumpWidget(authApp(RideDetailsScreen(ride: overdue)));
     await tester.pumpAndSettle();
@@ -200,6 +204,7 @@ void main() {
       dropOff: 'Drop-off',
       dropOffLocation: const GeoPoint(40.76, -73.97),
       scheduledAt: DateTime(2026, 12, 28, 17, 30),
+      createdAt: DateTime(2026, 12, 20, 9),
       isAirportBooking: true,
       isMeetAndGreetService: true,
       meetAndGreetUserName: 'Sam',
@@ -234,7 +239,7 @@ void main() {
       RidesWidgetKeys.detailsVehicleRow,
       RidesWidgetKeys.detailsRouteBox,
       RidesWidgetKeys.detailsBookingIdRow,
-      RidesWidgetKeys.detailsHoursRow,
+      RidesWidgetKeys.detailsBookedOnRow,
       RidesWidgetKeys.detailsAirportCard,
       RidesWidgetKeys.detailsTerminalRow,
       RidesWidgetKeys.detailsFlightNumberRow,
@@ -542,7 +547,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, isEmpty);
 
-    // Start Trip: the step reaches the list; no Cancel once on the trip.
+    // Start Ride: the step reaches the list; no Cancel once on the trip.
     final step = find.byKey(RidesWidgetKeys.activeStepButton);
     await tester.ensureVisible(step);
     await tester.pump();
@@ -552,7 +557,7 @@ void main() {
     expect(steps.single.status, BookingStatus.onTrip);
     expect(find.byKey(RidesWidgetKeys.activeCancelLink), findsNothing);
 
-    // Complete Trip asks first, then Rate Rider replaces Active Ride.
+    // Complete Ride asks first, then Rate Rider replaces Active Ride.
     await tester.ensureVisible(step);
     await tester.pump();
     await tester.tap(step);

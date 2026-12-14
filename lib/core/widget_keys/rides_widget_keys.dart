@@ -29,6 +29,10 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> viewDetailsLink(String id) =>
       ValueKey<String>('rides_upcomingRides_viewDetailsLink_$id');
 
+  /// Ride status by booking id | AppStatusLabel | read | added 2026-12-14
+  static ValueKey<String> statusLabel(String id) =>
+      ValueKey<String>('rides_upcomingRides_statusLabel_$id');
+
   /// "Overdue" chip by booking id | AppToneBadge | read | added 2026-12-14
   static ValueKey<String> overdueBadge(String id) =>
       ValueKey<String>('rides_upcomingRides_overdueBadge_$id');
@@ -116,8 +120,12 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_bookingIdRow',
   );
 
-  /// Booked hours | Text (trip card) | read | added 2026-12-09
-  static const detailsHoursRow = ValueKey<String>('rides_rideDetails_hoursRow');
+  /// "Booked On: …" below the booking ID | Text.rich | read | added 2026-12-14
+  static const detailsBookedOnRow = ValueKey<String>(
+    'rides_rideDetails_bookedOnRow',
+  );
+
+  // removed 2026-12-14: rides_rideDetails_hoursRow (booked hours moved into the date line)
 
   /// Airport details | AppSectionCard | read | added 2026-12-14
   static const detailsAirportCard = ValueKey<String>(
@@ -302,7 +310,7 @@ abstract final class RidesWidgetKeys {
     'rides_activeRide_openInMapsButton',
   );
 
-  /// Next step (Enroute / Arrived / Start Trip / Complete Trip) | AppButton | tap, read | added 2026-12-09
+  /// Next step (Enroute / Arrived / Start Ride / Complete Ride) | AppButton | tap, read | added 2026-12-09
   static const activeStepButton = ValueKey<String>(
     'rides_activeRide_stepButton',
   );

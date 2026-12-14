@@ -37,7 +37,7 @@ import 'rate_rider_screen.dart';
 /// Active Ride: full-bleed map (route, pins and the driver's position) with
 /// the ride in a sheet: title, rider (call), booking ID, booked on, pickup
 /// time, route and one button for the next step — Enroute → Arrived →
-/// Start Trip → Complete Trip (after a confirm). "Cancel" gives the ride up
+/// Start Ride → Complete Ride (after a confirm). "Cancel" gives the ride up
 /// until the trip starts. Each step updates the list through [onProgress];
 /// a completed trip is replaced by Rate Rider.
 class ActiveRideScreen extends StatelessWidget {
@@ -522,7 +522,7 @@ class _LabeledValue extends StatelessWidget {
   }
 }
 
-/// Sends the ride's next step; Complete Trip asks first.
+/// Sends the ride's next step; Complete Ride asks first.
 class _StepButton extends StatelessWidget {
   const _StepButton();
 

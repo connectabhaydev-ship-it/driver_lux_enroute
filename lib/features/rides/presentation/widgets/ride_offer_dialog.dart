@@ -164,6 +164,7 @@ class _RideOfferViewState extends State<_RideOfferView> {
         _close();
       },
       onError: _onError,
+      announceOfferGone: false,
       child: BlocSelector<RideAssignmentCubit, RideAssignmentState, bool>(
         selector: (state) => state.apiStatus.isLoading,
         builder: (context, sending) => PopScope(

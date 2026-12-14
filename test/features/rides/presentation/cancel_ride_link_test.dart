@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
 /// Holds the answer back until [answer] completes.
@@ -32,7 +33,10 @@ void main() {
     tester,
   ) async {
     final repo = _SlowRidesRepository();
-    final cubit = RideAssignmentCubit(ridesUseCase: RidesUseCase(repo));
+    final cubit = RideAssignmentCubit(
+      ridesUseCase: RidesUseCase(repo),
+      rideUpdates: fakeRideUpdates(),
+    );
     addTearDown(cubit.close);
     var taps = 0;
     await tester.pumpWidget(

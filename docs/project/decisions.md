@@ -742,7 +742,7 @@ Requested by the developer: copy everything in `pcs/lib/core` that isn't project
 - `AppAvatar` is a rounded square (`size × AppRadius.avatarRatio`); with no photo it shows the provided `default_avatar.svg` on the yellow tone (`colors.tertiary`). The edit badge is `edit_avatar.svg` on a soft yellow circle (`AppOpacity.badgeTint`), overlapping the bottom-right corner.
 
 ## 2026-12-09 — Upcoming Rides
-- **"Ride" is the driver app's word** for the job (list, card, details, cancel); "trip" only for the in-progress phase (`onTrip`, "On trip"); "booking" stays an API/data term. Copied customer strings were reworded (Ride History, ride details, empty states, sign-up subtitle, notification channel).
+- **"Ride" is the driver app's word** for the job (list, card, details, cancel); UI text never says "trip" (Start/Complete Ride, "On ride"; `onTrip` stays a code name); "booking" stays an API/data term. Copied customer strings were reworded (Ride History, ride details, empty states, sign-up subtitle, notification channel).
 - **One `Ride` model.** The booking shape earnings already parsed moved to `features/rides` (`Ride`, `RideModel`) and gained the booking-list fields; earnings imports it. `driverDetails` is typed (`RideDriver`); `ratingByDriver` / `ratingByUser` stay raw maps (no example of their shape).
 - **`time=future`, no status filter** (developer's call): active rides and open offers show too. **Cancel** sends `reject` for an open offer (`assigned`) and `cancel` otherwise (the API doc says `cancel` applies after accepting); the ride is removed locally, no refetch.
 - **`FareChargeKey`** holds the charge keys seen in responses (the API doc lists none); `FareCharge.key` stays raw so unknown keys survive the cache.
@@ -839,3 +839,19 @@ Dispatch offers a booking up to 3 rounds (30 s each, 120 s apart); the dialog re
 
 ## 2026-12-14 — Ride Details and Ride Request share one layout
 Both use `RideOverviewCard` (rider + vehicle in a white inner card + booking ID) and `RideTripCard` (date with status/earning/cancellation lines, stops, then note and booster seat). The booking choices (`RideExtraDetails`: hours, terminal, flight, sign name) sit inside the trip card after the stops, styled like a stop (accent caption over the value, dividers); booking ID moved out of it; booster seat and meet & greet are read-only ticks under the note; keys kept. Chat/call on Ride Details only when `showsRiderDetails` (shared `rideContactActions`, also used by Active Ride); Ride Request stays name and photo only.
+
+## 2026-12-14 — A refused answer on an offer removes it
+A broadcast offer goes to several drivers and the first `accept` wins; the server sends the others no push, so their dialog and countdown keep running. When the server refuses an answer on an open offer (400/403/404/409/422, not a network failure), `RideAssignmentCubit` publishes `RideRemoved(unavailable)`: the dialog and Ride Details close with "This ride is no longer available.", the list drops it, with no refetch. Asked the backend for a push to the other drivers and a fixed error code.
+
+### 2026-12-14 — Booked hours styled like the note
+On Ride Details / the offer, booked hours show in `RideTripCard` as a label + text row like the note (first footer row, key `rides_rideDetails_hoursRow` kept), replacing the stop-styled `RideExtraDetails` (removed).
+
+### 2026-12-14 — "Ride" wording everywhere
+UI strings no longer say "trip": Start Ride, Complete Ride, Ride started/completed, status "On ride", permission rationales. ARB key names (`kStartTrip` …) and widget keys unchanged.
+
+### 2026-12-14 — Distinct ride status colours
+Live statuses were all gray (`info` = gray, no blue in the stylesheet). Palette only: request yellow, accepted gray, on the way / at pickup black (`inverse`), on ride and completed green (different lists), cancelled / rejected red.
+
+### 2026-12-14 — Ride Details vehicle row matches the customer layout
+- The overview card's vehicle row now shows the fare at the end of the row with the large title (car image · name · "12 min - 4.6 Km" · fare), like the customer's `TripVehicleRow`. The fare-under-name variant (`fareBelowName`) is removed.
+- Trip distance is shown in the API's unit, miles (`2.32 mi`), with up to 2 decimals. The unit is configurable via `AppConstants.distanceUnit` (`DistanceUnit.miles` / `.kilometres`); `DistanceUnit.fromMiles` converts and `label(l10n)` gives the unit text. Time is `estimatedTimeTaken` (seconds) rounded to minutes; the actual `timeTaken` / `milesCovered` win only when above 0.

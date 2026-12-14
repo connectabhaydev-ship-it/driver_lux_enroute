@@ -7,8 +7,10 @@ import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../domain/entities/ride.dart';
+import 'ride_status_label.dart';
 
-/// An upcoming ride: route, pickup time and a "View ride details ›" link
+/// An upcoming ride: route, pickup time, the ride's status (plus the
+/// "Overdue" chip) and a "View ride details ›" link
 /// (same link as the customer's trip card). The link opens Ride Details
 /// ([onViewDetails]); the card runs [onTap] (Active Ride for an accepted
 /// ride), else the link's action.
@@ -31,13 +33,15 @@ class UpcomingRideCard extends StatelessWidget {
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,
       at: ride.scheduledAt,
-      status: ride.showsOverdue
-          ? AppToneBadge(
-              key: RidesWidgetKeys.overdueBadge(ride.id),
-              label: context.l10n.kOverdue,
-              tone: AppTone.warning,
-            )
-          : null,
+      status: switch (ride.tripStatus) {
+        final status? => RideStatusLabel(
+          status: status,
+          overdue: ride.showsOverdue,
+          labelKey: RidesWidgetKeys.statusLabel(ride.id),
+          overdueKey: RidesWidgetKeys.overdueBadge(ride.id),
+        ),
+        null => null,
+      },
       onTap: onTap ?? onViewDetails,
       // The link takes its own width and sits on the card's end edge.
       trailing: Flexible(

@@ -441,7 +441,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kTripRejected => 'Rejected';
 
   @override
-  String get kTripOnTrip => 'On trip';
+  String get kTripOnTrip => 'On ride';
 
   @override
   String get kTripCompleted => 'Completed';
@@ -490,12 +490,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kMoreOptions => 'More options';
 
   @override
-  String kTripDurationDistance(int minutes, String distance) {
-    return '$minutes min - $distance Km';
+  String kTripDurationDistance(int minutes, String distance, String unit) {
+    return '$minutes min - $distance $unit';
   }
 
   @override
+  String get kDistanceUnitMiles => 'mi';
+
+  @override
+  String get kDistanceUnitKilometres => 'Km';
+
+  @override
   String get kYourEarning => 'Your earning';
+
+  @override
+  String kTripDateTimeHours(String dateTime, String hours) {
+    return '$dateTime · $hours';
+  }
 
   @override
   String kTripDateTime(String date, String time) {
@@ -596,9 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kMeetAndGreetService => 'Meet & Greet Service';
 
   @override
-  String get kBookedHours => 'Booked Hours';
-
-  @override
   String get kTerminalNumber => 'Terminal Number';
 
   @override
@@ -618,14 +626,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kLocationRationaleMessage =>
-      'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a trip.';
+      'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a ride.';
 
   @override
   String get kNotificationRationaleTitle => 'Turn on notifications';
 
   @override
   String get kNotificationRationaleMessage =>
-      'Notifications tell you about new ride offers, trip updates and rider messages, even when the app is closed.';
+      'Notifications tell you about new ride offers, ride updates and rider messages, even when the app is closed.';
 
   @override
   String get kPreviousMonth => 'Previous month';
@@ -973,6 +981,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kBookingIdLabel => 'Booking ID: ';
 
   @override
+  String get kBookedOnLabel => 'Booked On: ';
+
+  @override
   String get kNoteLabel => 'Note:';
 
   @override
@@ -1015,14 +1026,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kArrived => 'Arrived';
 
   @override
-  String get kStartTrip => 'Start Trip';
+  String get kStartTrip => 'Start Ride';
 
   @override
-  String get kCompleteTrip => 'Complete Trip';
+  String get kCompleteTrip => 'Complete Ride';
 
   @override
   String get kCompleteTripMessage =>
-      'Are you sure you want to complete this trip? The rider will be charged the final fare.';
+      'Are you sure you want to complete this ride? The rider will be charged the final fare.';
 
   @override
   String get kYesComplete => 'Yes, Complete';
@@ -1034,10 +1045,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kRideArrivedDone => 'Marked as arrived';
 
   @override
-  String get kRideStartedDone => 'Trip started';
+  String get kRideStartedDone => 'Ride started';
 
   @override
-  String get kRideCompletedDone => 'Trip completed';
+  String get kRideCompletedDone => 'Ride completed';
 
   @override
   String get kRideUpdated => 'Ride updated';
