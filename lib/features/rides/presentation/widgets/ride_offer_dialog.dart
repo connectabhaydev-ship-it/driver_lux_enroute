@@ -190,8 +190,6 @@ class _RideOfferViewState extends State<_RideOfferView> {
                       offer: offer,
                       textKey: RidesWidgetKeys.offerCountdownText,
                       onExpired: _onExpired,
-                      textAlign: TextAlign.start,
-                      barColor: context.colors.secondary,
                     ),
                     AppSpacing.vGapMd,
                   ],

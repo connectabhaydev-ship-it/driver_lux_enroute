@@ -91,6 +91,11 @@ abstract final class AppConstants {
   static const Duration otpResendWait = Duration(seconds: 30);
   static const Duration countdownTick = Duration(seconds: 1);
 
+  /// Ride offer time bar: green above the warning share of the time left,
+  /// yellow down to the critical share, red below it.
+  static const double offerTimeWarningFraction = 0.5;
+  static const double offerTimeCriticalFraction = 0.2;
+
   /// How long connectivity must stay changed before the offline / online
   /// alert shows, so launch-time flaps (none → wifi) stay silent.
   static const Duration connectivityAlertDelay = Duration(seconds: 2);

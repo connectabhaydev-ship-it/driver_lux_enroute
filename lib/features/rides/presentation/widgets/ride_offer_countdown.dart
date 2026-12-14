@@ -8,16 +8,16 @@ import '../../../../core/extensions/extensions.dart';
 import '../../../../core/utils/utils.dart';
 import '../../domain/entities/ride_offer.dart';
 
-/// Time left to answer [offer]: "Respond in 00:20" over a bar that empties.
-/// Calls [onExpired] once at zero. While [onExpired] is null (an answer is
+/// Time left to answer [offer]: "Respond in 00:20" over a bar that empties,
+/// green while most of the time is left, then yellow, then red
+/// ([AppConstants.offerTimeWarningFraction], [AppConstants.offerTimeCriticalFraction]).
+/// One look everywhere (ride offer dialog, request card, Ride Details). Calls [onExpired] once at zero. While [onExpired] is null (an answer is
 /// being sent) the call waits until it is set again.
 class RideOfferCountdown extends StatefulWidget {
   const RideOfferCountdown({
     required this.offer,
     required this.textKey,
     this.onExpired,
-    this.textAlign = TextAlign.center,
-    this.barColor,
     super.key,
   });
 
@@ -26,12 +26,6 @@ class RideOfferCountdown extends StatefulWidget {
   /// Appium key of the text.
   final Key textKey;
   final VoidCallback? onExpired;
-
-  /// Text alignment: centred, or at the start (ride offer dialog).
-  final TextAlign textAlign;
-
-  /// Colour of the time left; the accent (`tertiary`) when null.
-  final Color? barColor;
 
   @override
   State<RideOfferCountdown> createState() => _RideOfferCountdownState();
@@ -119,15 +113,12 @@ class _RideOfferCountdownState extends State<RideOfferCountdown> {
           Text(
             context.l10n.kRespondIn(DateTimeUtils.formatSeconds(seconds)),
             key: widget.textKey,
-            textAlign: widget.textAlign,
+            textAlign: TextAlign.start,
             style: context.text.labelLarge,
           ),
           if (total > 0) ...[
             AppSpacing.vGapSm,
-            _TimeLeftBar(
-              fraction: (seconds / total).clamp(0, 1).toDouble(),
-              color: widget.barColor,
-            ),
+            _TimeLeftBar(fraction: (seconds / total).clamp(0, 1).toDouble()),
           ],
         ],
       );
@@ -137,10 +128,16 @@ class _RideOfferCountdownState extends State<RideOfferCountdown> {
 
 /// The share of the offer's time still left, emptying towards the start.
 class _TimeLeftBar extends StatelessWidget {
-  const _TimeLeftBar({required this.fraction, this.color});
+  const _TimeLeftBar({required this.fraction});
 
   final double fraction;
-  final Color? color;
+
+  /// Green, then yellow, then red as the time runs out.
+  AppTone get _tone => fraction > AppConstants.offerTimeWarningFraction
+      ? AppTone.success
+      : fraction > AppConstants.offerTimeCriticalFraction
+      ? AppTone.warning
+      : AppTone.error;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +154,12 @@ class _TimeLeftBar extends StatelessWidget {
                 : AppMotion.normal,
             alignment: AlignmentDirectional.centerStart,
             widthFactor: fraction,
-            child: ColoredBox(color: color ?? colors.tertiary),
+            child: AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppMotion.normal,
+              color: _tone.color(colors),
+            ),
           ),
         ),
       ),
