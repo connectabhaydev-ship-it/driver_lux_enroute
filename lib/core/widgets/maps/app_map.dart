@@ -296,8 +296,9 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
     AppMapMarkerType.dropOff => AppSizes.mapStopMarker / 2,
   };
 
-  /// Extra map padding so a fitted camera keeps the label chips (which
-  /// reach above and beside their markers) inside the map.
+  /// Room the label chips need above and beside their markers. Only the top
+  /// goes into the map padding; the sides widen the fit padding instead, so
+  /// the Google logo (bottom-left of the padded area) stays in its corner.
   EdgeInsets _labelRoom = EdgeInsets.zero;
 
   @override
@@ -605,7 +606,7 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
           southwest: _latLng(southwest),
           northeast: _latLng(northeast),
         ),
-        _fitPadding,
+        _fitPadding + _labelRoom.left,
       ),
     );
   }
@@ -674,7 +675,7 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
         target: _center,
         zoom: AppConstants.mapStreetZoom,
       ),
-      padding: widget.padding + _labelRoom,
+      padding: widget.padding + EdgeInsets.only(top: _labelRoom.top),
       // Only the app's own markers: never Google's blue location dot.
       myLocationEnabled: false,
       myLocationButtonEnabled: false,
