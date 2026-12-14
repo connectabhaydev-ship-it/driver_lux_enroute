@@ -13,25 +13,22 @@ void main() {
     useCase = RidesUseCase(repository);
   });
 
-  test('History tabs keep one sort per list', () async {
-    final expected = {
-      TripHistoryTab.upcoming: (
-        'list:future:20',
-        (BookingSortBy.scheduledDate, SortOrder.asc),
-      ),
-      TripHistoryTab.completed: (
-        'list:completed:20',
-        (BookingSortBy.scheduledDate, SortOrder.desc),
-      ),
-      TripHistoryTab.cancelled: (
-        'list:cancelled:20',
-        (BookingSortBy.updatedDate, SortOrder.desc),
-      ),
-    };
-    for (final MapEntry(key: tab, value: (call, sort)) in expected.entries) {
-      await useCase.getHistory(tab, offset: 20);
-      expect(repository.calls.last, call);
-      expect(repository.lastSort, sort, reason: tab.name);
-    }
-  });
+  test(
+    'Upcoming sorts by pickup; finished tabs keep the server order',
+    () async {
+      final expected = {
+        TripHistoryTab.upcoming: (
+          'list:future:20',
+          (BookingSortBy.scheduledDate, SortOrder.asc),
+        ),
+        TripHistoryTab.completed: ('list:completed:20', (null, null)),
+        TripHistoryTab.cancelled: ('list:cancelled:20', (null, null)),
+      };
+      for (final MapEntry(key: tab, value: (call, sort)) in expected.entries) {
+        await useCase.getHistory(tab, offset: 20);
+        expect(repository.calls.last, call);
+        expect(repository.lastSort, sort, reason: tab.name);
+      }
+    },
+  );
 }

@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-14 — Finished rides in the server's order (QA M12)
+The backend now lists `status=completed` / `cancelled` most recently finished first, and any `sortBy` overrides that. Completed and Cancelled no longer send `sortBy`/`sortOrder` (they were by pickup time and last update); Upcoming keeps pickup time ascending. Customer app: done the same day.
+
 ## 2026-12-14 — Start ride only in its window (QA M12)
 Bookings now send `canStartRide` and `rideStartAllowedAt` (epoch s). `Ride.canStartAt(now)` trusts `canStartRide` or compares now with the allowed time (fallback: pickup − `AppConstants.rideStartLeadTime`, for responses without it, e.g. an accept answer). `RideStartGate` disables Go to Ride (Ride Details) and Enroute (Active Ride) until then, shows "You can start at 1:30 PM", and enables itself at that time if the screen stays open. Card taps and accept answers open Active Ride only when `canGoToRide`. A too-early call's 400 text is shown as-is (existing error toast).
 

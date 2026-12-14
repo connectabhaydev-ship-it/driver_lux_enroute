@@ -26,18 +26,18 @@ enum TripHistoryTab {
     TripHistoryTab.cancelled => BookingStatus.cancelled,
   };
 
-  /// `sortBy`: upcoming and completed by pickup time, cancelled by when it was
-  /// cancelled (last change).
-  BookingSortBy get sortBy => switch (this) {
-    TripHistoryTab.upcoming ||
-    TripHistoryTab.completed => BookingSortBy.scheduledDate,
-    TripHistoryTab.cancelled => BookingSortBy.updatedDate,
+  /// `sortBy`: Upcoming by pickup time. Completed and Cancelled send none:
+  /// the server lists the most recently finished ride first (completion or
+  /// cancellation time), which a `sortBy` would override.
+  BookingSortBy? get sortBy => switch (this) {
+    TripHistoryTab.upcoming => BookingSortBy.scheduledDate,
+    TripHistoryTab.completed || TripHistoryTab.cancelled => null,
   };
 
-  /// `sortOrder`: upcoming soonest pickup first, the others newest first.
-  SortOrder get sortOrder => switch (this) {
+  /// `sortOrder`: Upcoming soonest pickup first; the others the server's.
+  SortOrder? get sortOrder => switch (this) {
     TripHistoryTab.upcoming => SortOrder.asc,
-    TripHistoryTab.completed || TripHistoryTab.cancelled => SortOrder.desc,
+    TripHistoryTab.completed || TripHistoryTab.cancelled => null,
   };
 
   /// The tab named [name] (e.g. the `tab` query parameter), or null.
