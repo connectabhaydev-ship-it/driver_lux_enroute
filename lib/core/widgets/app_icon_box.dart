@@ -36,21 +36,32 @@ class AppIconBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final glow = glowColor;
+    final shape = circle ? BoxShape.circle : BoxShape.rectangle;
+    final radius = circle
+        ? null
+        : (glow == null ? AppRadius.card : AppRadius.iconBox);
     return Container(
       width: size,
       height: height ?? size,
       alignment: Alignment.center,
+      // The padding (more than the corner curve's inset) keeps a contained
+      // image clear of the rounded corners, so the clip never cuts it.
       padding: AppSpacing.allXs,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circle
-            ? null
-            : (glow == null ? AppRadius.card : AppRadius.iconBox),
+      // Content is clipped to the shape and the border drawn on top, so a
+      // photo never covers the border.
+      clipBehavior: Clip.antiAlias,
+      foregroundDecoration: BoxDecoration(
+        shape: shape,
+        borderRadius: radius,
         border: Border.all(
           color: colors.outlineVariant,
           width: glow == null ? AppSizes.borderHairline : AppSizes.borderThin,
         ),
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        shape: shape,
+        borderRadius: radius,
         boxShadow: !elevated
             ? null
             : glow == null

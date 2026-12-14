@@ -171,7 +171,7 @@
   "kTripEnRoute": "On the way to pickup",
   "kTripArrived": "At pickup",
   "kTripRejected": "Rejected",
-  "kTripOnTrip": "On ride",
+  "kTripOnTrip": "Riding",
   "kTripCompleted": "Completed",
   "kTripCancelled": "Cancelled",
   "kTripDetails": "Ride Details",
@@ -543,6 +543,10 @@
   "kTotal": "Total",
   "@kTotal": {
     "description": "Ride Details: Total."
+  },
+  "kTotalPaid": "Total paid",
+  "@kTotalPaid": {
+    "description": "Ride Details: total row label once the ride is completed."
   },
   "kCancelledBy": "Cancelled by",
   "@kCancelledBy": {

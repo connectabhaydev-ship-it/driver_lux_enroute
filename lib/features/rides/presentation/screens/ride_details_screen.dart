@@ -320,7 +320,13 @@ class _RideDetailsView extends StatelessWidget {
               AppSpacing.vGapLg,
               Text(l10n.kFareBreakdown, style: text.titleMedium),
               AppSpacing.vGapMd,
-              RideFareBreakdown(fare: fareDetails, currencyCode: currencyCode),
+              RideFareBreakdown(
+                fare: fareDetails,
+                currencyCode: currencyCode,
+                totalLabel: ride.tripStatus == TripStatus.completed
+                    ? l10n.kTotalPaid
+                    : null,
+              ),
             ],
             if (ride.canProgress) ...[
               AppSpacing.vGapLg,

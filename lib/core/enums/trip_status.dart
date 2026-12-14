@@ -58,7 +58,7 @@ enum TripStatus {
 /// UI text and colours for [TripStatus].
 extension TripStatusX on TripStatus {
   /// "New request", "Accepted", "On the way to pickup", "At pickup",
-  /// "On ride", "Completed", "Cancelled", "Rejected".
+  /// "Riding", "Completed", "Cancelled", "Rejected".
   String label(AppLocalizations l10n) => switch (this) {
     TripStatus.request => l10n.kNewRideRequest,
     TripStatus.accepted => l10n.kTripAccepted,
@@ -71,7 +71,7 @@ extension TripStatusX on TripStatus {
   };
 
   /// Palette only, distinct within each list. Upcoming: yellow request,
-  /// gray accepted, black on the way / at pickup, green on ride. History:
+  /// gray accepted, black on the way / at pickup, green riding. History:
   /// green completed, red cancelled / rejected.
   AppTone get tone => switch (this) {
     TripStatus.request => AppTone.warning,

@@ -13,6 +13,8 @@ import '../../../../generated/assets.gen.dart';
 
 /// Car image, vehicle name, "12 min - 2.32 mi" and fare (the customer's trip
 /// vehicle row). [minutes] / [miles] are hidden while both are 0.
+/// [fareBelowName] puts the fare between the name and the time/distance
+/// (Ride Details) instead of at the row's end.
 class RideVehicleRow extends StatelessWidget {
   const RideVehicleRow({
     required this.name,
@@ -22,6 +24,7 @@ class RideVehicleRow extends StatelessWidget {
     this.minutes = 0,
     this.miles = 0,
     this.compact = false,
+    this.fareBelowName = false,
     super.key,
   });
 
@@ -34,6 +37,9 @@ class RideVehicleRow extends StatelessWidget {
 
   /// Smaller name and fare, and no empty image box (ride offer dialog).
   final bool compact;
+
+  /// Fare under the name, above the time/distance, instead of at the end.
+  final bool fareBelowName;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +79,18 @@ class RideVehicleRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (fare != null && fareBelowName) ...[
+                    AppSpacing.vGapXxs,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        CurrencyUtils.format(fare, currencyCode: currencyCode),
+                        style: titleStyle,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ],
                   if (minutes > 0 || miles > 0) ...[
                     AppSpacing.vGapXxs,
                     Row(
@@ -104,7 +122,7 @@ class RideVehicleRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (fare != null) ...[
+            if (fare != null && !fareBelowName) ...[
               AppSpacing.hGapSm,
               // Natural width up to its share; shrinks to fit, never cuts.
               ConstrainedBox(

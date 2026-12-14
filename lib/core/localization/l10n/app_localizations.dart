@@ -886,7 +886,7 @@ abstract class AppLocalizations {
   /// No description provided for @kTripOnTrip.
   ///
   /// In en, this message translates to:
-  /// **'On ride'**
+  /// **'Riding'**
   String get kTripOnTrip;
 
   /// No description provided for @kTripCompleted.
@@ -1824,6 +1824,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get kTotal;
+
+  /// Ride Details: total row label once the ride is completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get kTotalPaid;
 
   /// Ride Details: Cancelled by.
   ///

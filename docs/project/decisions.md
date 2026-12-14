@@ -865,3 +865,9 @@ Live statuses were all gray (`info` = gray, no blue in the stylesheet). Palette 
 ### 2026-12-14 — Ride time and distance fall back to the app's route
 - Order, per value (known when > 0): API (`tripMinutes` / `tripMiles`) → pickup → drop-off driving route → hidden (`Ride.tripEstimate`). Hourly rides and rides without both ends never use the route.
 - Ride Details / request reads the route the map already fetches (`RideRouteCubit.load`, now provided to the whole body by `RideRouteScope`; `RouteProgress` caches the route's length and time): no second request. Ride cards and the offer dialog show API values only. A failed route logs a warning, no toast.
+
+### 2026-12-14 — On-trip status reads "Riding"
+- `kTripOnTrip` is "Riding" (was "On ride", which read awkwardly). Key name unchanged.
+
+### 2026-12-14 — Bordered vehicle photos: clip + border on top
+- `AppIconBox` clips its content to its shape (`Clip.antiAlias`) and draws the border as a `foregroundDecoration`, so a vehicle photo never covers the rounded outline (customer driver-fixes #7). The `allXs` padding stays: it is wider than the corner curve's inset, so a `BoxFit.contain` image is never cut. Every bordered vehicle photo (trip rows, offer dialog, on-trip card) goes through `AppIconBox`.

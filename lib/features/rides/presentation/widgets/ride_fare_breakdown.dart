@@ -14,15 +14,20 @@ class RideFareBreakdown extends StatelessWidget {
   const RideFareBreakdown({
     required this.fare,
     required this.currencyCode,
+    this.totalLabel,
     super.key,
   });
 
   final FareDetails fare;
   final String currencyCode;
 
+  /// Label of the total row; defaults to "Total".
+  final String? totalLabel;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final text = context.text;
     String money(num amount) =>
         CurrencyUtils.format(amount, currencyCode: currencyCode);
     Widget row(FareCharge line, {bool discount = false}) => AppDetailRow(
@@ -47,10 +52,18 @@ class RideFareBreakdown extends StatelessWidget {
               AppSpacing.vGapSmd,
             ],
           ],
-          AppDetailRow(
+          AppSpacing.vGapXs,
+          const CommonDivider(),
+          AppSpacing.vGapMd,
+          Row(
             key: RidesWidgetKeys.detailsFareTotalRow,
-            label: l10n.kTotal,
-            value: money(fare.total),
+            children: [
+              Expanded(
+                child: Text(totalLabel ?? l10n.kTotal, style: text.titleMedium),
+              ),
+              AppSpacing.hGapMd,
+              Text(money(fare.total), style: text.headlineSmall),
+            ],
           ),
         ],
       ),

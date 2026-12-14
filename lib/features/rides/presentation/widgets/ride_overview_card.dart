@@ -53,6 +53,7 @@ class RideOverviewCard extends StatelessWidget {
         currencyCode: ride.currencyCode,
         minutes: trip.minutes,
         miles: trip.miles,
+        fareBelowName: true,
       );
 
   @override

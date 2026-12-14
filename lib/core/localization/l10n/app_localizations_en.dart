@@ -441,7 +441,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kTripRejected => 'Rejected';
 
   @override
-  String get kTripOnTrip => 'On ride';
+  String get kTripOnTrip => 'Riding';
 
   @override
   String get kTripCompleted => 'Completed';
@@ -965,6 +965,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kTotal => 'Total';
+
+  @override
+  String get kTotalPaid => 'Total paid';
 
   @override
   String get kCancelledBy => 'Cancelled by';
