@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-12 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-14 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**277 keys** · 33 of them are key builders that end with an id (shown as `<id>`).
+**279 keys** · 34 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14 | added | `rides_upcomingRides_overdueBadge_<id>` | Rides | Upcoming Rides | "Overdue" chip by booking id | `AppToneBadge` | read | `RidesWidgetKeys.overdueBadge(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
+| 2026-12-14 | added | `rides_rideDetails_overdueBadge` | Rides | Ride Details | "Overdue" chip | `AppToneBadge` | read | `RidesWidgetKeys.detailsOverdueBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_photoErrorText` | Auth | Sign up | Missing photo error | `Text` | read | `AuthWidgetKeys.signUpPhotoErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_termsErrorText` | Auth | Sign up | Terms not accepted error | `Text` | read | `AuthWidgetKeys.signUpTermsErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `earnings_earnings_totalEarningsLoading` | Earnings | Earnings | Total earnings loading dots | `LoadingDots` | read | `EarningsWidgetKeys.totalEarningsLoading` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -738,6 +740,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | No upcoming rides | `AppEmptyState` | read | `rides_upcomingRides_emptyState` | `RidesWidgetKeys.emptyState` |
 | Ride card by booking id | `RideSummaryCard` | tap, read | `rides_upcomingRides_rideCard_<id>` | `RidesWidgetKeys.rideCard(String id)` |
 | View ride details link by booking id | `AppTextLink` | tap | `rides_upcomingRides_viewDetailsLink_<id>` | `RidesWidgetKeys.viewDetailsLink(String id)` |
+| "Overdue" chip by booking id | `AppToneBadge` | read | `rides_upcomingRides_overdueBadge_<id>` | `RidesWidgetKeys.overdueBadge(String id)` |
 | New request badge by booking id | `AppToneBadge` | read | `rides_upcomingRides_requestBadge_<id>` | `RidesWidgetKeys.requestBadge(String id)` |
 | Time left to answer by booking id | `Text` | read | `rides_upcomingRides_countdownText_<id>` | `RidesWidgetKeys.requestCardCountdownText(String id)` |
 | Accept request by booking id | `AppButton` | tap | `rides_upcomingRides_acceptButton_<id>` | `RidesWidgetKeys.acceptButton(String id)` |
@@ -753,6 +756,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Route map | `RideRouteMap` | read | `rides_rideDetails_map` | `RidesWidgetKeys.detailsMap` |
 | Pickup date and time | `Text` | read | `rides_rideDetails_dateTimeText` | `RidesWidgetKeys.detailsDateTimeText` |
 | Ride status | `AppStatusLabel` | read | `rides_rideDetails_statusLabel` | `RidesWidgetKeys.detailsStatusLabel` |
+| "Overdue" chip | `AppToneBadge` | read | `rides_rideDetails_overdueBadge` | `RidesWidgetKeys.detailsOverdueBadge` |
 | Cancelled by | `AppDetailRow` | read | `rides_rideDetails_cancelledByRow` | `RidesWidgetKeys.detailsCancelledByRow` |
 | Cancelled on / Rejected on | `AppDetailRow` | read | `rides_rideDetails_cancelledAtRow` | `RidesWidgetKeys.detailsCancelledAtRow` |
 | Cancellation reason | `AppDetailRow` | read | `rides_rideDetails_cancellationReasonRow` | `RidesWidgetKeys.detailsCancellationReasonRow` |

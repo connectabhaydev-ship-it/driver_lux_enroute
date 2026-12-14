@@ -136,6 +136,25 @@ void main() {
     }
   });
 
+  testWidgets('an overdue ride shows the Overdue chip', (tester) async {
+    final overdue = Ride(
+      id: id,
+      status: BookingStatus.scheduled,
+      isOverdue: true,
+      pickup: 'Pickup',
+      dropOff: 'Drop-off',
+      scheduledAt: DateTime(2026, 12, 28, 17, 30),
+    );
+    useRepository(FakeRidesRepository(rides: [overdue]));
+    await tester.pumpWidget(authApp(upcomingRides()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.overdueBadge(id)), findsOneWidget);
+
+    await tester.pumpWidget(authApp(RideDetailsScreen(ride: overdue)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.detailsOverdueBadge), findsOneWidget);
+  });
+
   testWidgets('RidesWidgetKeys are wired (Ride Details)', (tester) async {
     final repo = FakeRidesRepository(rides: [ride]);
     useRepository(repo);

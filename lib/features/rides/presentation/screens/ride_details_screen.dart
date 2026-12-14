@@ -119,11 +119,24 @@ class _RideDetailsView extends StatelessWidget {
                 ),
                 if (status != null) ...[
                   AppSpacing.vGapXs,
-                  AppStatusLabel(
-                    key: RidesWidgetKeys.detailsStatusLabel,
-                    text: status.label(l10n),
-                    tone: status.tone,
-                    style: text.titleMedium,
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppStatusLabel(
+                        key: RidesWidgetKeys.detailsStatusLabel,
+                        text: status.label(l10n),
+                        tone: status.tone,
+                        style: text.titleMedium,
+                      ),
+                      if (ride.showsOverdue)
+                        AppToneBadge(
+                          key: RidesWidgetKeys.detailsOverdueBadge,
+                          label: l10n.kOverdue,
+                          tone: AppTone.warning,
+                        ),
+                    ],
                   ),
                 ],
                 if (isRejected || (ride.status?.isCancelled ?? false)) ...[

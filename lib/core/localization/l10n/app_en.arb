@@ -465,7 +465,11 @@
   "kCancelledByRider": "Rider",
   "kCancelledByYou": "You",
   "kCancelledBySupport": "Lux Enroute support",
-  "kCancelledBySystem": "Automatically (no driver available)",
+  "kCancelledBySystem": "Cancelled automatically",
+  "kOverdue": "Overdue",
+  "@kOverdue": {
+    "description": "Chip on an upcoming ride still not started 15+ minutes after pickup."
+  },
   "kRideCancelled": "Ride cancelled",
   "@kRideCancelled": {
     "description": "Upcoming Rides: toast after the driver gives a ride up, when the server sends only Success."

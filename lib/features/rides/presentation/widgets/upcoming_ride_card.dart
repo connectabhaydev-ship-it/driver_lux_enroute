@@ -31,6 +31,13 @@ class UpcomingRideCard extends StatelessWidget {
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,
       at: ride.scheduledAt,
+      status: ride.showsOverdue
+          ? AppToneBadge(
+              key: RidesWidgetKeys.overdueBadge(ride.id),
+              label: context.l10n.kOverdue,
+              tone: AppTone.warning,
+            )
+          : null,
       onTap: onTap ?? onViewDetails,
       // The link takes its own width and sits on the card's end edge.
       trailing: Flexible(

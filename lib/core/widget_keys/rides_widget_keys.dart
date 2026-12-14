@@ -29,6 +29,10 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> viewDetailsLink(String id) =>
       ValueKey<String>('rides_upcomingRides_viewDetailsLink_$id');
 
+  /// "Overdue" chip by booking id | AppToneBadge | read | added 2026-12-14
+  static ValueKey<String> overdueBadge(String id) =>
+      ValueKey<String>('rides_upcomingRides_overdueBadge_$id');
+
   // removed 2026-12-09: rides_upcomingRides_cancelLink_<id> (cancel moved to Ride Details)
 
   /// New request badge by booking id | AppToneBadge | read | added 2026-12-09
@@ -62,6 +66,11 @@ abstract final class RidesWidgetKeys {
   /// Ride status | AppStatusLabel | read | added 2026-12-09
   static const detailsStatusLabel = ValueKey<String>(
     'rides_rideDetails_statusLabel',
+  );
+
+  /// "Overdue" chip | AppToneBadge | read | added 2026-12-14
+  static const detailsOverdueBadge = ValueKey<String>(
+    'rides_rideDetails_overdueBadge',
   );
 
   /// Cancelled by | AppDetailRow | read | added 2026-12-09

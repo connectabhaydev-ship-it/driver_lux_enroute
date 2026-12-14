@@ -60,6 +60,7 @@ class Ride extends Equatable {
     this.isRatingSkippedByUser = false,
     this.isRatingSkippedByDriver = false,
     this.isDefaultBooking = false,
+    this.isOverdue = false,
     this.useReferralCode = false,
     this.referralCode,
     this.couponCode,
@@ -139,6 +140,9 @@ class Ride extends Equatable {
   final bool isRatingSkippedByDriver;
   final bool isDefaultBooking;
 
+  /// Still `scheduled` 15+ minutes after pickup: the ride hasn't started.
+  final bool isOverdue;
+
   final bool useReferralCode;
   final String? referralCode;
   final String? couponCode;
@@ -202,6 +206,10 @@ class Ride extends Equatable {
   /// scheduled, on the way, arrived or on the trip.
   bool get canProgress =>
       dispatch.driverStatus == DriverStatus.accept && status?.next != null;
+
+  /// Shows the "Overdue" chip: overdue and still not started (a live
+  /// update may have moved it on since the API said so).
+  bool get showsOverdue => isOverdue && status == BookingStatus.scheduled;
 
   /// The driver is on the way, waiting at the pickup or on the trip.
   bool get isInProgress =>
@@ -292,6 +300,7 @@ class Ride extends Equatable {
     isRatingSkippedByUser: isRatingSkippedByUser,
     isRatingSkippedByDriver: isRatingSkippedByDriver,
     isDefaultBooking: isDefaultBooking,
+    isOverdue: isOverdue,
     useReferralCode: useReferralCode,
     referralCode: referralCode,
     couponCode: couponCode,
@@ -350,6 +359,7 @@ class Ride extends Equatable {
     isRatingSkippedByUser,
     isRatingSkippedByDriver,
     isDefaultBooking,
+    isOverdue,
     useReferralCode,
     referralCode,
     couponCode,

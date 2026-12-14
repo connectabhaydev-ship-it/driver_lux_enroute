@@ -1720,8 +1720,14 @@ abstract class AppLocalizations {
   /// No description provided for @kCancelledBySystem.
   ///
   /// In en, this message translates to:
-  /// **'Automatically (no driver available)'**
+  /// **'Cancelled automatically'**
   String get kCancelledBySystem;
+
+  /// Chip on an upcoming ride still not started 15+ minutes after pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get kOverdue;
 
   /// Upcoming Rides: toast after the driver gives a ride up, when the server sends only Success.
   ///

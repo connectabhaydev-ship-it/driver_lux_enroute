@@ -68,6 +68,19 @@ void main() {
     expect(expired.isOpenRequest, isFalse);
   });
 
+  test('isOverdue parses, round-trips and shows only while scheduled', () {
+    final ride = RideModel.fromJson({...json, 'isOverdue': true})!;
+    expect(ride.isOverdue, isTrue);
+    expect(ride.showsOverdue, isTrue);
+    expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);
+    final started = RideModel.fromJson({
+      ...json,
+      'isOverdue': true,
+      'status': 'enRoute',
+    })!;
+    expect(started.showsOverdue, isFalse);
+  });
+
   test('toJson round-trips (cache)', () {
     final ride = RideModel.fromJson(json)!;
     expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);
