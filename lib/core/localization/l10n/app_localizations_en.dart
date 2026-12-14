@@ -914,6 +914,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kOverdue => 'Overdue';
 
   @override
+  String kRideStartsAt(String time) {
+    return 'You can start at $time';
+  }
+
+  @override
   String get kRideCancelled => 'Ride cancelled';
 
   @override

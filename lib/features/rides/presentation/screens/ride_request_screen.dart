@@ -62,7 +62,7 @@ class RideRequestScreen extends StatelessWidget {
       onSuccess: (answer) {
         onAnswer?.call(answer);
         final opensActive =
-            (answer.answeredRide?.canProgress ?? false) &&
+            (answer.answeredRide?.canGoToRide ?? false) &&
             !(hasOtherUnderway?.call() ?? false);
         context.pushReplacement(
           opensActive

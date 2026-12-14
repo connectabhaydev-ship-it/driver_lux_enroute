@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-14 — Start ride only in its window (QA M12)
+Bookings now send `canStartRide` and `rideStartAllowedAt` (epoch s). `Ride.canStartAt(now)` trusts `canStartRide` or compares now with the allowed time (fallback: pickup − `AppConstants.rideStartLeadTime`, for responses without it, e.g. an accept answer). `RideStartGate` disables Go to Ride (Ride Details) and Enroute (Active Ride) until then, shows "You can start at 1:30 PM", and enables itself at that time if the screen stays open. Card taps and accept answers open Active Ride only when `canGoToRide`. A too-early call's 400 text is shown as-is (existing error toast).
+
 ## 2026-12-14 — Overdue chip and automatic cancellation (QA M6)
 Bookings now send `isOverdue` (still `scheduled` 15+ min after pickup). Upcoming ride cards and Ride Details show an "Overdue" `AppToneBadge` (warning tone) while the ride is still scheduled (`Ride.showsOverdue`). The backend cancels rides not started within 2 h of pickup (`cancelledBy: system`), so `CancelledBy.system` now reads "Cancelled automatically"; the reason row shows the API's text. Customer app: done the same day.
 

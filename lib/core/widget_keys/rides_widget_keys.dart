@@ -163,6 +163,11 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_goToRideButton',
   );
 
+  /// "You can start at 1:30 PM" under a disabled Go to Ride | Text | read | added 2026-12-14
+  static const detailsStartAtText = ValueKey<String>(
+    'rides_rideDetails_startAtText',
+  );
+
   // ── Screen: Cancel ride dialog | lib/features/rides/presentation/widgets/cancel_ride_dialog.dart
   /// Dialog root | AppDialog | wait | added 2026-12-09
   static const cancelDialog = ValueKey<String>('rides_cancelRide_dialog');
@@ -285,6 +290,11 @@ abstract final class RidesWidgetKeys {
   /// Next step (Enroute / Arrived / Start Trip / Complete Trip) | AppButton | tap, read | added 2026-12-09
   static const activeStepButton = ValueKey<String>(
     'rides_activeRide_stepButton',
+  );
+
+  /// "You can start at 1:30 PM" under a disabled Enroute | Text | read | added 2026-12-14
+  static const activeStartAtText = ValueKey<String>(
+    'rides_activeRide_startAtText',
   );
 
   /// Cancel ride | AppTextLink | tap | added 2026-12-09

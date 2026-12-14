@@ -61,6 +61,8 @@ class Ride extends Equatable {
     this.isRatingSkippedByDriver = false,
     this.isDefaultBooking = false,
     this.isOverdue = false,
+    this.canStartRide = false,
+    this.rideStartAllowedAt,
     this.useReferralCode = false,
     this.referralCode,
     this.couponCode,
@@ -143,6 +145,13 @@ class Ride extends Equatable {
   /// Still `scheduled` 15+ minutes after pickup: the ride hasn't started.
   final bool isOverdue;
 
+  /// The API's `canStartRide`: accepted and at most 60 minutes before
+  /// pickup, worked out when the list loaded.
+  final bool canStartRide;
+
+  /// The earliest time the ride can be started (`rideStartAllowedAt`).
+  final DateTime? rideStartAllowedAt;
+
   final bool useReferralCode;
   final String? referralCode;
   final String? couponCode;
@@ -210,6 +219,24 @@ class Ride extends Equatable {
   /// Shows the "Overdue" chip: overdue and still not started (a live
   /// update may have moved it on since the API said so).
   bool get showsOverdue => isOverdue && status == BookingStatus.scheduled;
+
+  /// When the ride can be started: the API's time, else 60 minutes before
+  /// pickup (a response without it, e.g. an accept answer).
+  DateTime? get startAllowedAt =>
+      rideStartAllowedAt ??
+      scheduledAt?.subtract(AppConstants.rideStartLeadTime);
+
+  /// Whether the driver may start the ride (Enroute) at [now]. The API's
+  /// [canStartRide] dates from the list load, so the time is checked too.
+  /// A ride already under way is past that step.
+  bool canStartAt(DateTime now) {
+    if (status != BookingStatus.scheduled || canStartRide) return true;
+    final at = startAllowedAt;
+    return at != null && !now.isBefore(at);
+  }
+
+  /// [canProgress] and it can be started now: Go to Ride opens Active Ride.
+  bool get canGoToRide => canProgress && canStartAt(DateTime.now());
 
   /// The driver is on the way, waiting at the pickup or on the trip.
   bool get isInProgress =>
@@ -301,6 +328,8 @@ class Ride extends Equatable {
     isRatingSkippedByDriver: isRatingSkippedByDriver,
     isDefaultBooking: isDefaultBooking,
     isOverdue: isOverdue,
+    canStartRide: canStartRide,
+    rideStartAllowedAt: rideStartAllowedAt,
     useReferralCode: useReferralCode,
     referralCode: referralCode,
     couponCode: couponCode,
@@ -360,6 +389,8 @@ class Ride extends Equatable {
     isRatingSkippedByDriver,
     isDefaultBooking,
     isOverdue,
+    canStartRide,
+    rideStartAllowedAt,
     useReferralCode,
     referralCode,
     couponCode,

@@ -145,6 +145,10 @@ abstract final class AppConstants {
   /// A ride can be scheduled no later than this from now.
   static const Duration pickupMaxLeadTime = Duration(days: 60);
 
+  /// A ride can be started (Enroute) no sooner than this before pickup.
+  /// Fallback only: the API sends `rideStartAllowedAt`.
+  static const Duration rideStartLeadTime = Duration(minutes: 60);
+
   /// Hours offered for an hourly ride.
   static const List<int> bookingHourOptions = [2, 3, 4];
 

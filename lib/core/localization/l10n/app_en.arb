@@ -467,6 +467,15 @@
   "kCancelledBySupport": "Lux Enroute support",
   "kCancelledBySystem": "Cancelled automatically",
   "kOverdue": "Overdue",
+  "kRideStartsAt": "You can start at {time}",
+  "@kRideStartsAt": {
+    "description": "Under a disabled Go to Ride / Enroute button: the earliest start time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "@kOverdue": {
     "description": "Chip on an upcoming ride still not started 15+ minutes after pickup."
   },

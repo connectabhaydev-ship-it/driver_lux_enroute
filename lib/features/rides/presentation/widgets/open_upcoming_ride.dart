@@ -16,11 +16,12 @@ extension OpenUpcomingRideX on BuildContext {
   }
 
   /// Opens Active Ride for the [ride] the driver just accepted. False (and
-  /// nothing opens) when it can't move on, or while another ride is under
-  /// way: Active Ride would take over that ride's shared location.
+  /// nothing opens) when it can't move on or start yet, or while another
+  /// ride is under way: Active Ride would take over that ride's shared
+  /// location.
   bool openAcceptedRide(Ride? ride) {
     if (ride == null ||
-        !ride.canProgress ||
+        !ride.canGoToRide ||
         read<UpcomingRidesCubit>().state.hasOtherUnderway(ride.id)) {
       return false;
     }

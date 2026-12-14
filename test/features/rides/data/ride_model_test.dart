@@ -81,6 +81,25 @@ void main() {
     expect(started.showsOverdue, isFalse);
   });
 
+  test('the start window parses, round-trips and is checked against now', () {
+    final ride = RideModel.fromJson({
+      ...json,
+      'canStartRide': false,
+      'rideStartAllowedAt': 1797505200,
+    })!;
+    final at = DateTime.fromMillisecondsSinceEpoch(1797505200 * 1000);
+    expect(ride.canStartRide, isFalse);
+    expect(ride.rideStartAllowedAt, at);
+    expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);
+    expect(ride.canStartAt(at.subtract(const Duration(minutes: 1))), isFalse);
+    expect(ride.canStartAt(at), isTrue);
+    expect(
+      RideModel.fromJson({...json, 'canStartRide': true})!
+          .canStartAt(at.subtract(const Duration(days: 1))),
+      isTrue,
+    );
+  });
+
   test('toJson round-trips (cache)', () {
     final ride = RideModel.fromJson(json)!;
     expect(RideModel.fromJson(RideModel.fromEntity(ride).toJson()), ride);

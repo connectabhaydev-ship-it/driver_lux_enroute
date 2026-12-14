@@ -19,6 +19,7 @@ import '../widgets/ride_extra_details.dart';
 import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_rider_tile.dart';
 import '../widgets/ride_route_map.dart';
+import '../widgets/ride_start_gate.dart';
 import '../widgets/ride_vehicle_row.dart';
 import '../widgets/ride_watch.dart';
 import 'active_ride_screen.dart';
@@ -221,12 +222,18 @@ class _RideDetailsView extends StatelessWidget {
           ],
           if (ride.canProgress) ...[
             AppSpacing.vGapLg,
-            AppButton.primary(
-              key: RidesWidgetKeys.detailsGoToRideButton,
-              label: l10n.kGoToRide,
-              onPressed: () => context.pushReplacement(
-                ActiveRideScreen.routeName,
-                extra: args,
+            RideStartGate(
+              ride: ride,
+              hintKey: RidesWidgetKeys.detailsStartAtText,
+              builder: (context, canStart) => AppButton.primary(
+                key: RidesWidgetKeys.detailsGoToRideButton,
+                label: l10n.kGoToRide,
+                onPressed: canStart
+                    ? () => context.pushReplacement(
+                        ActiveRideScreen.routeName,
+                        extra: args,
+                      )
+                    : null,
               ),
             ),
           ],

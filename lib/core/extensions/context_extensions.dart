@@ -20,6 +20,12 @@ extension LocalizationContextX on BuildContext {
     DateTimeUtils.format(at, _timePattern),
   );
 
+  /// "1:30 PM" today, else "Tue, 13 Oct · 1:30 PM".
+  String dayAwareTime(DateTime at, {DateTime? now}) =>
+      DateTimeUtils.isSameDay(at, now ?? DateTime.now())
+      ? DateTimeUtils.format(at, _timePattern)
+      : pickupDateTime(at);
+
   /// Under a chat message: "Now" within a minute, else "10:24 AM".
   String chatTime(DateTime at, {DateTime? now}) =>
       (now ?? DateTime.now()).difference(at).inMinutes < 1

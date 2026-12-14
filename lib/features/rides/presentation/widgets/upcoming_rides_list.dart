@@ -77,7 +77,7 @@ class _RideItem extends StatelessWidget {
     ride: ride,
     onViewDetails: () =>
         context.openUpcomingRide(RideDetailsScreen.routeName, ride),
-    onTap: ride.canProgress
+    onTap: ride.canGoToRide
         ? () => context.openUpcomingRide(ActiveRideScreen.routeName, ride)
         : null,
   );

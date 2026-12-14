@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**279 keys** · 34 of them are key builders that end with an id (shown as `<id>`).
+**281 keys** · 34 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -19,6 +19,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-14 | added | `rides_upcomingRides_overdueBadge_<id>` | Rides | Upcoming Rides | "Overdue" chip by booking id | `AppToneBadge` | read | `RidesWidgetKeys.overdueBadge(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-14 | added | `rides_rideDetails_overdueBadge` | Rides | Ride Details | "Overdue" chip | `AppToneBadge` | read | `RidesWidgetKeys.detailsOverdueBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-14 | added | `rides_rideDetails_startAtText` | Rides | Ride Details | "You can start at 1:30 PM" under a disabled Go to Ride | `Text` | read | `RidesWidgetKeys.detailsStartAtText` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-14 | added | `rides_activeRide_startAtText` | Rides | Active Ride | "You can start at 1:30 PM" under a disabled Enroute | `Text` | read | `RidesWidgetKeys.activeStartAtText` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_photoErrorText` | Auth | Sign up | Missing photo error | `Text` | read | `AuthWidgetKeys.signUpPhotoErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `auth_signUp_termsErrorText` | Auth | Sign up | Terms not accepted error | `Text` | read | `AuthWidgetKeys.signUpTermsErrorText` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-12 | added | `earnings_earnings_totalEarningsLoading` | Earnings | Earnings | Total earnings loading dots | `LoadingDots` | read | `EarningsWidgetKeys.totalEarningsLoading` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -776,6 +778,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Cancel Ride | `AppTextLink` | tap | `rides_rideDetails_cancelRideButton` | `RidesWidgetKeys.detailsCancelRideButton` |
 | Fare line by fare key | `AppDetailRow` | read | `rides_rideDetails_fareRow_<key>` | `RidesWidgetKeys.detailsFareRow(String key)` |
 | Go to Ride (opens Active Ride) | `AppButton` | tap | `rides_rideDetails_goToRideButton` | `RidesWidgetKeys.detailsGoToRideButton` |
+| "You can start at 1:30 PM" under a disabled Go to Ride | `Text` | read | `rides_rideDetails_startAtText` | `RidesWidgetKeys.detailsStartAtText` |
 
 ### Cancel ride dialog
 
@@ -832,6 +835,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Pickup and drop-off | `RouteCard` | read | `rides_activeRide_routeBox` | `RidesWidgetKeys.activeRouteBox` |
 | Open directions in Google Maps | `AppCircleButton` | tap | `rides_activeRide_openInMapsButton` | `RidesWidgetKeys.activeOpenInMapsButton` |
 | Next step (Enroute / Arrived / Start Trip / Complete Trip) | `AppButton` | tap, read | `rides_activeRide_stepButton` | `RidesWidgetKeys.activeStepButton` |
+| "You can start at 1:30 PM" under a disabled Enroute | `Text` | read | `rides_activeRide_startAtText` | `RidesWidgetKeys.activeStartAtText` |
 | Cancel ride | `AppTextLink` | tap | `rides_activeRide_cancelLink` | `RidesWidgetKeys.activeCancelLink` |
 
 ### Ride offer dialog

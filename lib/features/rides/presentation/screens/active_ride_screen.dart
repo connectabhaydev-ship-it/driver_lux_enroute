@@ -30,6 +30,7 @@ import '../widgets/cancel_ride_link.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_rider_header.dart';
 import '../widgets/ride_route_map.dart';
+import '../widgets/ride_start_gate.dart';
 import '../widgets/ride_watch.dart';
 import 'rate_rider_screen.dart';
 
@@ -571,15 +572,24 @@ class _StepButton extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<RideProgressCubit, RideProgressState>(
         buildWhen: (a, b) =>
-            a.nextStep != b.nextStep || a.apiStatus != b.apiStatus,
+            a.nextStep != b.nextStep ||
+            a.apiStatus != b.apiStatus ||
+            a.ride != b.ride,
         builder: (context, state) {
           final next = state.nextStep;
           if (next == null) return const SizedBox.shrink();
-          return AppButton.primary(
+          Widget button({bool enabled = true}) => AppButton.primary(
             key: RidesWidgetKeys.activeStepButton,
             label: next.stepLabel(context.l10n),
             isLoading: state.apiStatus.isLoading,
-            onPressed: () => _advance(context, next),
+            onPressed: enabled ? () => _advance(context, next) : null,
+          );
+          // Starting (Enroute) waits for the ride's start window.
+          if (next != BookingStatus.enRoute) return button();
+          return RideStartGate(
+            ride: state.ride,
+            hintKey: RidesWidgetKeys.activeStartAtText,
+            builder: (_, canStart) => button(enabled: canStart),
           );
         },
       );

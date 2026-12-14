@@ -136,6 +136,39 @@ void main() {
     }
   });
 
+  testWidgets('Go to Ride waits for the start window', (tester) async {
+    Ride accepted({required bool canStart}) => Ride(
+      id: id,
+      status: BookingStatus.scheduled,
+      pickup: 'Pickup',
+      dropOff: 'Drop-off',
+      scheduledAt: DateTime.now().add(const Duration(hours: 3)),
+      rideStartAllowedAt: canStart
+          ? null
+          : DateTime.now().add(const Duration(hours: 2)),
+      canStartRide: canStart,
+      dispatch: const RideDispatch(driverStatus: DriverStatus.accept),
+    );
+    useRepository(FakeRidesRepository(rides: [ride]));
+
+    await tester.pumpWidget(
+      authApp(RideDetailsScreen(ride: accepted(canStart: false))),
+    );
+    await tester.pumpAndSettle();
+    final button = find.byKey(RidesWidgetKeys.detailsGoToRideButton);
+    expect(tester.widget<AppButton>(button).onPressed, isNull);
+    expect(find.byKey(RidesWidgetKeys.detailsStartAtText), findsOneWidget);
+
+    // A fresh screen: the open one keeps its ride in its own cubit.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      authApp(RideDetailsScreen(ride: accepted(canStart: true))),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<AppButton>(button).onPressed, isNotNull);
+    expect(find.byKey(RidesWidgetKeys.detailsStartAtText), findsNothing);
+  });
+
   testWidgets('an overdue ride shows the Overdue chip', (tester) async {
     final overdue = Ride(
       id: id,

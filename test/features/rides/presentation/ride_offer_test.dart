@@ -359,6 +359,7 @@ void main() {
       status: BookingStatus.scheduled,
       pickup: 'Pickup $id',
       scheduledAt: DateTime(2026, 12, 28),
+      canStartRide: true,
       dispatch: const RideDispatch(driverStatus: DriverStatus.assigned),
     );
     const underway = Ride(

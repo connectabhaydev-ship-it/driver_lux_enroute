@@ -1729,6 +1729,12 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get kOverdue;
 
+  /// Under a disabled Go to Ride / Enroute button: the earliest start time.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start at {time}'**
+  String kRideStartsAt(String time);
+
   /// Upcoming Rides: toast after the driver gives a ride up, when the server sends only Success.
   ///
   /// In en, this message translates to:
