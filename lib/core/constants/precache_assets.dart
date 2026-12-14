@@ -23,5 +23,6 @@ abstract final class PrecacheAssets {
     Assets.svgs.editAvatar.path,
     // Earnings tab banner artwork
     Assets.images.earningsBanner.path,
+    Assets.images.accountLoggedOut.path,
   ];
 }

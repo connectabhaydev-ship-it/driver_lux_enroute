@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -162,53 +163,58 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: RidesWidgetKeys.activePage,
-      body: Stack(
-        children: [
-          Positioned.fill(child: _ActiveRideMap(mapKey: _mapKey)),
-          SafeArea(
-            bottom: false,
-            child: LayoutBuilder(
-              builder: (context, constraints) => Stack(
-                children: [
-                  // Back (left) and re-center (right) over the map, just
-                  // above the sheet; they slide away when it opens fully.
-                  ValueListenableBuilder<double>(
-                    valueListenable: _sheetExtent,
-                    builder: (context, extent, child) => Positioned(
-                      left: AppSpacing.screenHorizontal,
-                      right: AppSpacing.screenHorizontal,
-                      bottom: constraints.maxHeight * extent + AppSpacing.lg,
-                      child: child!,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Map behind the status bar: dark icons, set here so a
+      // previous screen's light style doesn't stick.
+      value: AppSystemUi.dark,
+      child: Scaffold(
+        key: RidesWidgetKeys.activePage,
+        body: Stack(
+          children: [
+            Positioned.fill(child: _ActiveRideMap(mapKey: _mapKey)),
+            SafeArea(
+              bottom: false,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  children: [
+                    // Back (left) and re-center (right) over the map, just
+                    // above the sheet; they slide away when it opens fully.
+                    ValueListenableBuilder<double>(
+                      valueListenable: _sheetExtent,
+                      builder: (context, extent, child) => Positioned(
+                        left: AppSpacing.screenHorizontal,
+                        right: AppSpacing.screenHorizontal,
+                        bottom: constraints.maxHeight * extent + AppSpacing.lg,
+                        child: child!,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppCircleButton.back(onTap: () => context.pop()),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const _OpenInMapsButton(),
+                              MapFocusButton.recenter(
+                                onTap: () =>
+                                    unawaited(_mapKey.currentState?.recenter()),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        AppCircleButton.back(onTap: () => context.pop()),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const _OpenInMapsButton(),
-                            MapFocusButton.recenter(
-                              onTap: () =>
-                                  unawaited(_mapKey.currentState?.recenter()),
-                            ),
-                          ],
-                        ),
-                      ],
+                    AppDraggableSheet(
+                      onExtentChanged: (extent) => _sheetExtent.value = extent,
+                      child: const _RideSheet(),
                     ),
-                  ),
-                  AppDraggableSheet(
-                    onExtentChanged: (extent) => _sheetExtent.value = extent,
-                    child: const _RideSheet(),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

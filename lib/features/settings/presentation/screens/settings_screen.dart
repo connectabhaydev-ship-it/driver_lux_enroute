@@ -183,7 +183,6 @@ class _SettingsView extends StatelessWidget {
                                 key: SettingsWidgetKeys.deleteAccountTile,
                                 iconPath: Assets.svgs.bin.path,
                                 title: l10n.kDeleteAccount,
-                                muted: false,
                                 showChevron: false,
                                 onTap: () => _confirmDeleteAccount(context),
                               ),

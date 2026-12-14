@@ -48,8 +48,31 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> {
   /// Last reported extent, re-capped when the content shrinks.
   double? _extent;
 
+  /// Reports every size change, not only drags: an untouched sheet silently
+  /// takes a new initial or max size when its content grows, which left
+  /// buttons floated above it hidden under the sheet.
+  final _controller = DraggableScrollableController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onControllerChanged);
+  }
+
+  /// The controller also notifies while the sheet rebuilds (a replaced
+  /// extent), so report after the frame. Drags are still reported at once by
+  /// the notification listener below.
+  void _onControllerChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.isAttached) _report(_controller.size);
+    });
+  }
+
   @override
   void dispose() {
+    _controller
+      ..removeListener(_onControllerChanged)
+      ..dispose();
     _contentHeight.dispose();
     super.dispose();
   }
@@ -96,6 +119,7 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> {
               return false;
             },
             child: DraggableScrollableSheet(
+              controller: _controller,
               initialChildSize: initialSize,
               minChildSize: widget.minSize,
               maxChildSize: maxSize,

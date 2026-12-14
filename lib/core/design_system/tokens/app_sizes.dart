@@ -48,9 +48,8 @@ abstract final class AppSizes {
   /// White rounded box around a menu row's leading icon (design: profile menu).
   static const double menuIconBox = 48;
 
-  /// Leading icon box of a settings row (design: 41 × 41, reduced to
-  /// keep the rows compact).
-  static const double settingsIconBox = 36;
+  /// Icon inside a [menuIconBox] (settings menu rows).
+  static const double menuIcon = 26;
 
   /// Gray square around a menu row's trailing chevron.
   static const double menuChevronBox = 28;
@@ -127,6 +126,9 @@ abstract final class AppSizes {
 
   /// Splash icon: matches the native splash (924 px launcher icon as @4x).
   static const double splashLogo = 231;
+
+  /// Dialog artwork width (e.g. the signed-out-elsewhere illustration).
+  static const double dialogIllustration = 160;
 
   /// Empty-state illustration box.
   static const double emptyStateImage = 240;

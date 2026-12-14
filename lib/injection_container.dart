@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 import 'config/env/environment_config.dart';
+import 'core/design_system/design_system.dart';
 import 'core/localization/app_l10n.dart';
 import 'core/network/network.dart';
 import 'core/services/navigation_service/router.dart';
@@ -313,10 +314,13 @@ class ServiceLocator {
     await WidgetsBinding.instance.endOfFrame;
     final l10n = appL10n;
     await getIt<BaseDialogService>().confirm(
-      icon: UniversalImage(path: Assets.svgs.warning.path),
+      illustration: UniversalImage(
+        path: Assets.images.accountLoggedOut.path,
+        width: AppSizes.dialogIllustration,
+      ),
       title: l10n.kSessionEndedTitle,
       message: l10n.kSessionEndedMessage,
-      confirmLabel: l10n.kLogin,
+      confirmLabel: l10n.kLogInAgain,
       tone: AppDialogTone.neutral,
     );
   }

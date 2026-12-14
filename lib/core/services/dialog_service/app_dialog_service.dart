@@ -13,6 +13,7 @@ class AppDialogService implements BaseDialogService {
   @override
   Future<bool> confirm({
     Widget? icon,
+    Widget? illustration,
     required String title,
     required String message,
     required String confirmLabel,
@@ -25,6 +26,7 @@ class AppDialogService implements BaseDialogService {
     return AppDialog.show(
       context,
       icon: icon,
+      illustration: illustration,
       title: title,
       message: message,
       confirmLabel: confirmLabel,

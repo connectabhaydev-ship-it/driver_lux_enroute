@@ -10,6 +10,7 @@ abstract interface class BaseDialogService {
   /// No icon badge when [icon] is null.
   Future<bool> confirm({
     Widget? icon,
+    Widget? illustration,
     required String title,
     required String message,
     required String confirmLabel,

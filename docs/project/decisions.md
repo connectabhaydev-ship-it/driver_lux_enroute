@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-14 — Customer driver-fix sheet items 1, 2, 4, 5 applied; 3 skipped
+Applied: `AppScaffold.overlayStyle` defaults to dark (Active Ride wraps its map `Scaffold` the same way), `AppDraggableSheet` reports controller size changes, `AppTextStyles.display` → `displaySmall`, and the session-ended dialog uses the `account_logged_out` illustration with "Log In Again". Item 3 (Profile redesign) is skipped: the driver Settings tab keeps its own design (glow icons, avatar beside the name).
+
 ## 2026-12-14 — Finished rides in the server's order (QA M12)
 The backend now lists `status=completed` / `cancelled` most recently finished first, and any `sortBy` overrides that. Completed and Cancelled no longer send `sortBy`/`sortOrder` (they were by pickup time and last update); Upcoming keeps pickup time ascending. Customer app: done the same day.
 

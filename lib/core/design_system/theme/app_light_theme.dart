@@ -61,6 +61,7 @@ abstract final class AppLightTheme {
   /// Stylesheet styles mapped to Material text roles (see [AppTextStyles]).
   /// Roles the stylesheet does not define keep Material sizes in Poppins.
   static const TextTheme _textTheme = TextTheme(
+    displaySmall: AppTextStyles.display,
     headlineLarge: AppTextStyles.heading1,
     headlineSmall: AppTextStyles.heading2,
     titleLarge: AppTextStyles.largeText,

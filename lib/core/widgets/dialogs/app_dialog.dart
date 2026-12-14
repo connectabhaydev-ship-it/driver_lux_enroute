@@ -57,6 +57,7 @@ class AppDialog extends StatefulWidget {
     required this.title,
     required this.confirmLabel,
     this.icon,
+    this.illustration,
     this.message,
     this.secondaryLabel,
     this.cancelLabel,
@@ -72,6 +73,10 @@ class AppDialog extends StatefulWidget {
 
   /// A provided asset widget, tinted to the tone. No badge when null.
   final Widget? icon;
+
+  /// Full-colour artwork shown as-is above the title (no badge). Wins over
+  /// [icon] when both are set.
+  final Widget? illustration;
   final String title;
   final String? message;
   final String confirmLabel;
@@ -105,6 +110,7 @@ class AppDialog extends StatefulWidget {
   static Future<bool> show(
     BuildContext context, {
     Widget? icon,
+    Widget? illustration,
     required String title,
     required String message,
     required String confirmLabel,
@@ -123,6 +129,7 @@ class AppDialog extends StatefulWidget {
       builder: (_) => AppDialog(
         key: key,
         icon: icon,
+        illustration: illustration,
         title: title,
         message: message,
         confirmLabel: confirmLabel,
@@ -220,6 +227,7 @@ class _AppDialogState extends State<AppDialog> {
     final colors = context.colors;
     final AppDialog(
       :icon,
+      :illustration,
       :title,
       :message,
       :confirmLabel,
@@ -236,9 +244,11 @@ class _AppDialogState extends State<AppDialog> {
     return AppDialogFrame(
       title: title,
       message: message,
-      icon: icon == null
-          ? null
-          : AppDialogBadge(icon: icon, tone: tone, ringed: ringedIcon),
+      icon:
+          illustration ??
+          (icon == null
+              ? null
+              : AppDialogBadge(icon: icon, tone: tone, ringed: ringedIcon)),
       onClose: close,
       showClose: widget.dismissible,
       child: Column(

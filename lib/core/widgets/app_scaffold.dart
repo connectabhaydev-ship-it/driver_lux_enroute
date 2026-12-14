@@ -29,7 +29,7 @@ class AppScaffold extends StatelessWidget {
     this.safeBottom = true,
     this.extendBody = false,
     this.background,
-    this.overlayStyle,
+    this.overlayStyle = AppSystemUi.dark,
     super.key,
   });
 
@@ -69,8 +69,11 @@ class AppScaffold extends StatelessWidget {
   final Widget? background;
 
   /// System bar icon style for this screen, e.g. [AppSystemUi.light] over a
-  /// dark [background]. Null keeps the default ([AppSystemUi.dark]).
-  final SystemUiOverlayStyle? overlayStyle;
+  /// dark [background]. Always declared, so a screen without its own style
+  /// resets the bars instead of keeping the last screen's (e.g. light icons
+  /// after a dark screen is popped). A header region inside the body (a dark
+  /// profile header) still wins.
+  final SystemUiOverlayStyle overlayStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -148,11 +151,9 @@ class AppScaffold extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       body: safeBody,
     );
-    return overlayStyle == null
-        ? scaffold
-        : AnnotatedRegion<SystemUiOverlayStyle>(
-            value: overlayStyle!,
-            child: scaffold,
-          );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: scaffold,
+    );
   }
 }

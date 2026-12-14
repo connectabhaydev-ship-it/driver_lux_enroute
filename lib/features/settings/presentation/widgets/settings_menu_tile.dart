@@ -34,6 +34,7 @@ class SettingsMenuTile extends StatelessWidget {
     return PressableContainer(
       onTap: onTap,
       child: Container(
+        // 48 icon box + 2 × 8 = 64 tall (matches the customer app).
         padding: AppSpacing.hMd.add(AppSpacing.vSm),
         decoration: BoxDecoration(
           color: muted ? colors.surfaceContainer : colors.surface,
@@ -46,10 +47,14 @@ class SettingsMenuTile extends StatelessWidget {
         child: Row(
           children: [
             AppIconBox(
-              size: AppSizes.settingsIconBox,
               glowColor: colors.tertiary,
               // Tinted so every row matches, whatever colour the SVG ships in.
-              child: UniversalImage(path: iconPath, color: colors.tertiary),
+              child: UniversalImage(
+                path: iconPath,
+                width: AppSizes.menuIcon,
+                height: AppSizes.menuIcon,
+                color: colors.tertiary,
+              ),
             ),
             AppSpacing.hGapMd,
             Expanded(

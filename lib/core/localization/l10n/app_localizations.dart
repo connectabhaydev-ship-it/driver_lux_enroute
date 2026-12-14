@@ -118,14 +118,20 @@ abstract class AppLocalizations {
   /// No description provided for @kSessionEndedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Signed Out'**
+  /// **'You\'ve Been Logged Out'**
   String get kSessionEndedTitle;
 
   /// No description provided for @kSessionEndedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your session has ended, possibly because this account signed in on another device. Please sign in again.'**
+  /// **'Your session has ended. This can happen if your account was used on another device. Please log in again to continue.'**
   String get kSessionEndedMessage;
+
+  /// No description provided for @kLogInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In Again'**
+  String get kLogInAgain;
 
   /// No description provided for @kCancel.
   ///

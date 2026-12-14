@@ -27,6 +27,9 @@ class $AssetsIcLauncherGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/account_logged_out.png
+  AssetGenImage get accountLoggedOut => const AssetGenImage('assets/images/account_logged_out.png');
+
   /// File path: assets/images/app_logo.png
   AssetGenImage get appLogo => const AssetGenImage('assets/images/app_logo.png');
 
@@ -59,6 +62,7 @@ class $AssetsImagesGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [
+    accountLoggedOut,
     appLogo,
     authFormLogo,
     driverMarker,

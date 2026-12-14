@@ -11,6 +11,7 @@ import 'app_sizes.dart';
 ///
 /// | Stylesheet  | Size / weight | Theme role (`context.text.…`)          |
 /// |-------------|---------------|----------------------------------------|
+/// | Display     | 36 / 600      | `displaySmall` (booking confirmation)  |
 /// | Heading 1   | 28 / 500      | `headlineLarge`                        |
 /// | Heading 2   | 20 / 600      | `headlineSmall`                        |
 /// | Large Text  | 16 / 500      | `titleLarge`, `titleMedium`            |
@@ -41,6 +42,17 @@ abstract final class AppTextStyles {
 
   /// Line height 140% (design "line-height: 140%").
   static const double captionMediumLineHeight = 1.4;
+
+  /// Display (design: 40 / 600, line height 50px, letter spacing 0), e.g.
+  /// "Your SUV Ride is booked.". One step below the design like the other
+  /// headings: 36, same 125% line height.
+  static const TextStyle display = TextStyle(
+    fontFamily: AppFonts.primary,
+    fontSize: 36,
+    fontWeight: AppFonts.semiBold,
+    height: 45 / 36,
+    letterSpacing: 0,
+  );
 
   static const TextStyle heading1 = TextStyle(
     fontFamily: AppFonts.primary,
