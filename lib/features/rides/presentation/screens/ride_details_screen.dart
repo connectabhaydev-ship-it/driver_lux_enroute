@@ -201,151 +201,156 @@ class _RideDetailsView extends StatelessWidget {
       ),
       scrollable: true,
       bottomAction: isOffer ? _offerActions(context) : null,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RideRouteMap(
-            key: isOffer
-                ? RidesWidgetKeys.requestMap
-                : RidesWidgetKeys.detailsMap,
-            ride: ride,
-          ),
-          AppSpacing.vGapMd,
-          // Rider details (with chat and call) only while the ride is ongoing;
-          // an open offer shows the name and photo only.
-          RideOverviewCard(
-            ride: ride,
-            showRider: isOffer || (status?.showsRiderDetails ?? false),
-            riderKey: isOffer
-                ? RidesWidgetKeys.requestRiderTile
-                : RidesWidgetKeys.detailsRiderTile,
-            vehicleKey: isOffer
-                ? RidesWidgetKeys.requestVehicleRow
-                : RidesWidgetKeys.detailsVehicleRow,
-            bookingIdKey: RidesWidgetKeys.detailsBookingIdRow,
-            bookedOnKey: RidesWidgetKeys.detailsBookedOnRow,
-            riderActions: switch (ride.rider) {
-              final rider? when !isOffer => rideContactActions(
-                context,
-                rider,
-                chatKey: RidesWidgetKeys.detailsChatButton,
-                callKey: RidesWidgetKeys.detailsCallButton,
-              ),
-              _ => const [],
-            },
-          ),
-          AppSpacing.vGapMd,
-          RideTripCard(
-            key: isOffer
-                ? RidesWidgetKeys.requestRouteBox
-                : RidesWidgetKeys.detailsRouteBox,
-            ride: ride,
-            dateTimeKey: isOffer
-                ? RidesWidgetKeys.requestDateTimeText
-                : RidesWidgetKeys.detailsDateTimeText,
-            noteKey: isOffer
-                ? RidesWidgetKeys.requestNoteText
-                : RidesWidgetKeys.detailsNotesText,
-            boosterSeatKey: isOffer
-                ? RidesWidgetKeys.requestBoosterSeatCheckbox
-                : RidesWidgetKeys.detailsBoosterSeatRow,
-            showAirportDetails: false,
-            details: [
-              if (status != null) ...[
-                AppSpacing.vGapXs,
-                RideStatusLabel(
-                  status: status,
-                  style: text.titleMedium,
-                  overdue: ride.showsOverdue,
-                  labelKey: RidesWidgetKeys.detailsStatusLabel,
-                  overdueKey: RidesWidgetKeys.detailsOverdueBadge,
+      // The map and the vehicle row share one pickup → drop-off route.
+      body: RideRouteScope(
+        ride: ride,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RideRouteMap(
+              key: isOffer
+                  ? RidesWidgetKeys.requestMap
+                  : RidesWidgetKeys.detailsMap,
+              ride: ride,
+            ),
+            AppSpacing.vGapMd,
+            // Rider details (with chat and call) only while the ride is ongoing;
+            // an open offer shows the name and photo only.
+            RideOverviewCard(
+              ride: ride,
+              showRider: isOffer || (status?.showsRiderDetails ?? false),
+              estimateFromRoute: true,
+              riderKey: isOffer
+                  ? RidesWidgetKeys.requestRiderTile
+                  : RidesWidgetKeys.detailsRiderTile,
+              vehicleKey: isOffer
+                  ? RidesWidgetKeys.requestVehicleRow
+                  : RidesWidgetKeys.detailsVehicleRow,
+              bookingIdKey: RidesWidgetKeys.detailsBookingIdRow,
+              bookedOnKey: RidesWidgetKeys.detailsBookedOnRow,
+              riderActions: switch (ride.rider) {
+                final rider? when !isOffer => rideContactActions(
+                  context,
+                  rider,
+                  chatKey: RidesWidgetKeys.detailsChatButton,
+                  callKey: RidesWidgetKeys.detailsCallButton,
                 ),
-              ],
-              if (isOffer && earning != null && earning > 0) ...[
-                AppSpacing.vGapSmd,
-                AppDetailRow(
-                  key: RidesWidgetKeys.requestEarningRow,
-                  label: l10n.kYourEarning,
-                  value: CurrencyUtils.format(
-                    earning,
-                    currencyCode: currencyCode,
+                _ => const [],
+              },
+            ),
+            AppSpacing.vGapMd,
+            RideTripCard(
+              key: isOffer
+                  ? RidesWidgetKeys.requestRouteBox
+                  : RidesWidgetKeys.detailsRouteBox,
+              ride: ride,
+              dateTimeKey: isOffer
+                  ? RidesWidgetKeys.requestDateTimeText
+                  : RidesWidgetKeys.detailsDateTimeText,
+              noteKey: isOffer
+                  ? RidesWidgetKeys.requestNoteText
+                  : RidesWidgetKeys.detailsNotesText,
+              boosterSeatKey: isOffer
+                  ? RidesWidgetKeys.requestBoosterSeatCheckbox
+                  : RidesWidgetKeys.detailsBoosterSeatRow,
+              showAirportDetails: false,
+              details: [
+                if (status != null) ...[
+                  AppSpacing.vGapXs,
+                  RideStatusLabel(
+                    status: status,
+                    style: text.titleMedium,
+                    overdue: ride.showsOverdue,
+                    labelKey: RidesWidgetKeys.detailsStatusLabel,
+                    overdueKey: RidesWidgetKeys.detailsOverdueBadge,
                   ),
-                ),
-              ],
-              if (isRejected || (ride.status?.isCancelled ?? false)) ...[
-                // A rejected ride is the driver's own answer: no "by" row.
-                if (!isRejected)
-                  if (cancellation.cancelledBy case final by?) ...[
+                ],
+                if (isOffer && earning != null && earning > 0) ...[
+                  AppSpacing.vGapSmd,
+                  AppDetailRow(
+                    key: RidesWidgetKeys.requestEarningRow,
+                    label: l10n.kYourEarning,
+                    value: CurrencyUtils.format(
+                      earning,
+                      currencyCode: currencyCode,
+                    ),
+                  ),
+                ],
+                if (isRejected || (ride.status?.isCancelled ?? false)) ...[
+                  // A rejected ride is the driver's own answer: no "by" row.
+                  if (!isRejected)
+                    if (cancellation.cancelledBy case final by?) ...[
+                      AppSpacing.vGapSmd,
+                      AppDetailRow(
+                        key: RidesWidgetKeys.detailsCancelledByRow,
+                        label: l10n.kCancelledBy,
+                        value: by.label(l10n),
+                      ),
+                    ],
+                  if (endedAt case final at?) ...[
                     AppSpacing.vGapSmd,
                     AppDetailRow(
-                      key: RidesWidgetKeys.detailsCancelledByRow,
-                      label: l10n.kCancelledBy,
-                      value: by.label(l10n),
+                      key: RidesWidgetKeys.detailsCancelledAtRow,
+                      label: isRejected ? l10n.kRejectedOn : l10n.kCancelledOn,
+                      value: context.pickupDateTime(at),
                     ),
                   ],
-                if (endedAt case final at?) ...[
-                  AppSpacing.vGapSmd,
-                  AppDetailRow(
-                    key: RidesWidgetKeys.detailsCancelledAtRow,
-                    label: isRejected ? l10n.kRejectedOn : l10n.kCancelledOn,
-                    value: context.pickupDateTime(at),
-                  ),
-                ],
-                if (cancellation.reason case final reason?
-                    when reason.isNotEmpty) ...[
-                  AppSpacing.vGapSmd,
-                  AppDetailRow(
-                    key: RidesWidgetKeys.detailsCancellationReasonRow,
-                    label: l10n.kCancellationReason,
-                    value: reason,
-                  ),
+                  if (cancellation.reason case final reason?
+                      when reason.isNotEmpty) ...[
+                    AppSpacing.vGapSmd,
+                    AppDetailRow(
+                      key: RidesWidgetKeys.detailsCancellationReasonRow,
+                      label: l10n.kCancellationReason,
+                      value: reason,
+                    ),
+                  ],
                 ],
               ],
-            ],
-          ),
-          if (RideAirportCard.hasAny(ride)) ...[
-            AppSpacing.vGapLg,
-            Text(l10n.kAirportDetails, style: text.titleMedium),
-            AppSpacing.vGapMd,
-            RideAirportCard(
-              key: RidesWidgetKeys.detailsAirportCard,
-              ride: ride,
             ),
-          ],
-          if (fareDetails != null && fareDetails.charges.isNotEmpty) ...[
-            AppSpacing.vGapLg,
-            Text(l10n.kFareBreakdown, style: text.titleMedium),
-            AppSpacing.vGapMd,
-            RideFareBreakdown(fare: fareDetails, currencyCode: currencyCode),
-          ],
-          if (ride.canProgress) ...[
-            AppSpacing.vGapLg,
-            RideStartGate(
-              ride: ride,
-              hintKey: RidesWidgetKeys.detailsStartAtText,
-              builder: (context, canStart) => AppButton.primary(
-                key: RidesWidgetKeys.detailsGoToRideButton,
-                label: l10n.kGoToRide,
-                onPressed: canStart
-                    ? () => context.pushReplacement(
-                        ActiveRideScreen.routeName,
-                        extra: args,
-                      )
-                    : null,
+            if (RideAirportCard.hasAny(ride)) ...[
+              AppSpacing.vGapLg,
+              Text(l10n.kAirportDetails, style: text.titleMedium),
+              AppSpacing.vGapMd,
+              RideAirportCard(
+                key: RidesWidgetKeys.detailsAirportCard,
+                ride: ride,
               ),
-            ),
+            ],
+            if (fareDetails != null && fareDetails.charges.isNotEmpty) ...[
+              AppSpacing.vGapLg,
+              Text(l10n.kFareBreakdown, style: text.titleMedium),
+              AppSpacing.vGapMd,
+              RideFareBreakdown(fare: fareDetails, currencyCode: currencyCode),
+            ],
+            if (ride.canProgress) ...[
+              AppSpacing.vGapLg,
+              RideStartGate(
+                ride: ride,
+                hintKey: RidesWidgetKeys.detailsStartAtText,
+                builder: (context, canStart) => AppButton.primary(
+                  key: RidesWidgetKeys.detailsGoToRideButton,
+                  label: l10n.kGoToRide,
+                  onPressed: canStart
+                      ? () => context.pushReplacement(
+                          ActiveRideScreen.routeName,
+                          extra: args,
+                        )
+                      : null,
+                ),
+              ),
+            ],
+            if (status?.canCancel ?? false) ...[
+              // No gap under Go to Ride: the link's line height already spaces it.
+              if (!ride.canProgress) AppSpacing.vGapLg,
+              CancelRideLink(
+                linkKey: RidesWidgetKeys.detailsCancelRideButton,
+                label: l10n.kCancelRide,
+                onTap: () => _cancel(context),
+              ),
+            ],
+            AppSpacing.vGapLg,
           ],
-          if (status?.canCancel ?? false) ...[
-            // No gap under Go to Ride: the link's line height already spaces it.
-            if (!ride.canProgress) AppSpacing.vGapLg,
-            CancelRideLink(
-              linkKey: RidesWidgetKeys.detailsCancelRideButton,
-              label: l10n.kCancelRide,
-              onTap: () => _cancel(context),
-            ),
-          ],
-          AppSpacing.vGapLg,
-        ],
+        ),
       ),
     );
   }

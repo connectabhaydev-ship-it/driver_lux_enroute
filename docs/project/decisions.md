@@ -860,4 +860,8 @@ Live statuses were all gray (`info` = gray, no blue in the stylesheet). Palette 
 - Trip distance is shown in the API's unit, miles (`2.32 mi`), with up to 2 decimals. The unit is configurable via `AppConstants.distanceUnit` (`DistanceUnit.miles` / `.kilometres`); `DistanceUnit.fromMiles` converts and `label(l10n)` gives the unit text. Time is `estimatedTimeTaken` (seconds) rounded to minutes; the actual `timeTaken` / `milesCovered` win only when above 0.
 
 ### 2026-12-14 — Maps route returns a DrivingRoute
-`BaseMapsService.route` returns `DrivingRoute` (path, `distanceMeters`, `durationSeconds`; field mask adds `routes.distanceMeters,routes.duration`), matching the customer app. Driver screens still show ride time and distance from the API (`tripMinutes` / `tripMiles`); the route cubit uses `.points` only.
+`BaseMapsService.route` returns `DrivingRoute` (path, `distanceMeters`, `durationSeconds`; field mask adds `routes.distanceMeters,routes.duration`), matching the customer app. See the next entry for the time and distance fallback.
+
+### 2026-12-14 — Ride time and distance fall back to the app's route
+- Order, per value (known when > 0): API (`tripMinutes` / `tripMiles`) → pickup → drop-off driving route → hidden (`Ride.tripEstimate`). Hourly rides and rides without both ends never use the route.
+- Ride Details / request reads the route the map already fetches (`RideRouteCubit.load`, now provided to the whole body by `RideRouteScope`; `RouteProgress` caches the route's length and time): no second request. Ride cards and the offer dialog show API values only. A failed route logs a warning, no toast.

@@ -83,6 +83,23 @@ void main() {
     expect(RouteProgress.fromJson({'points': 'x'}), isNull);
   });
 
+  test('json keeps the length and drive time, through progress', () {
+    final p = RouteProgress.start(
+      points,
+      to: points.last,
+      distanceMeters: 3218.688,
+      durationSeconds: 600,
+    ).advance(const GeoPoint(30.003, 76));
+    final back = RouteProgress.fromJson(p.toJson())!;
+    expect(back.distanceMeters, 3218.688);
+    expect(back.durationSeconds, 600);
+    // A cache from before they were stored is dropped (refetched once).
+    final old = p.toJson()
+      ..remove('distanceMeters')
+      ..remove('durationSeconds');
+    expect(RouteProgress.fromJson(old), isNull);
+  });
+
   test('a fixed start is kept and checked; a live start is not', () {
     final fixed = RouteProgress.start(points, to: points.last, from: points[0]);
     final back = RouteProgress.fromJson(fixed.toJson())!;

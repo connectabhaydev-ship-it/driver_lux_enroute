@@ -197,6 +197,29 @@ class Ride extends Equatable {
   /// `estimatedMilesCovered`; 0 while unknown.
   num get tripMiles => _known(fare.milesCovered, fare.estimatedMilesCovered);
 
+  /// The API lacks the time or the distance (0), and a pickup → drop-off
+  /// route can fill it: both ends known, not hourly.
+  bool get needsRouteEstimate =>
+      !(type?.isHourly ?? false) &&
+      pickupLocation != null &&
+      dropOffLocation != null &&
+      (tripMinutes <= 0 || tripMiles <= 0);
+
+  /// [tripMinutes] and [tripMiles], each one the API lacks (0) taken from
+  /// the app's pickup → drop-off route ([routeMinutes], [routeMiles]) when
+  /// [needsRouteEstimate]; still 0 (hidden) when the route has none either.
+  ({int minutes, num miles}) tripEstimate({
+    int routeMinutes = 0,
+    num routeMiles = 0,
+  }) {
+    final (minutes, miles) = (tripMinutes, tripMiles);
+    if (!needsRouteEstimate) return (minutes: minutes, miles: miles);
+    return (
+      minutes: minutes > 0 ? minutes : routeMinutes,
+      miles: miles > 0 ? miles : routeMiles,
+    );
+  }
+
   /// [actual] when the API has set it (above 0), else [estimate], else 0.
   static num _known(num? actual, num? estimate) =>
       (actual != null && actual > 0) ? actual : (estimate ?? 0);

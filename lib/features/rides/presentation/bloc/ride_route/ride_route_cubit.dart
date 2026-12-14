@@ -153,11 +153,24 @@ class RideRouteCubit extends HydratedCubit<RideRouteState> {
     }
     _fetching[leg] = to;
     try {
-      final points = (await _maps.route(from, to)).points;
+      final route = await _maps.route(from, to);
       // A newer end for this leg was asked for meanwhile: this one is stale.
-      if (isClosed || points.isEmpty || _fetching[leg] != to) return;
+      if (isClosed || _fetching[leg] != to) return;
+      if (route.isEmpty) {
+        AppLogger.warning('No route for ${leg.name}', tag: _tag);
+        return;
+      }
       emit(
-        state.withLeg(leg, RouteProgress.start(points, to: to, from: start)),
+        state.withLeg(
+          leg,
+          RouteProgress.start(
+            route.points,
+            to: to,
+            from: start,
+            distanceMeters: route.distanceMeters,
+            durationSeconds: route.durationSeconds,
+          ),
+        ),
       );
     } on Object catch (e, s) {
       AppLogger.warning('Route failed', tag: _tag, error: e, stackTrace: s);

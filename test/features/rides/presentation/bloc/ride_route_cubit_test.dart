@@ -29,12 +29,16 @@ const _driver = GeoPoint(30, 76);
 /// Straight routes of 11 points; counts the calls.
 class _CountingMaps implements BaseMapsService {
   final List<(GeoPoint, GeoPoint)> calls = [];
+  bool fails = false;
 
   @override
   Future<DrivingRoute> route(GeoPoint from, GeoPoint to) async {
     calls.add((from, to));
+    if (fails) throw Exception('route');
     return DrivingRoute(
       points: [for (var i = 0; i <= 10; i++) GeoUtils.lerp(from, to, i / 10)],
+      distanceMeters: DistanceUnit.metersPerMile * 2,
+      durationSeconds: 600,
     );
   }
 
@@ -134,6 +138,20 @@ void main() {
     expect(cubit.state.leg, isNull);
     expect(cubit.state.remaining, isEmpty);
     expect(maps.calls, hasLength(1));
+  });
+
+  test('pickup → drop-off keeps its time and distance (one call)', () async {
+    expect(cubit.state.rideEstimate, DrivingRoute.none);
+    await cubit.load(_pickup, _dropOff);
+    expect(maps.calls, hasLength(1));
+    expect(cubit.state.rideEstimate.minutes, 10);
+    expect(cubit.state.rideEstimate.miles, closeTo(2, 1e-9));
+  });
+
+  test('a failed route leaves no estimate', () async {
+    maps.fails = true;
+    await cubit.load(_pickup, _dropOff);
+    expect(cubit.state.rideEstimate, DrivingRoute.none);
   });
 
   test('ride details reuse the cached pickup → drop-off route', () async {

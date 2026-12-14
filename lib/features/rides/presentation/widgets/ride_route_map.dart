@@ -3,42 +3,56 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/services/location_service/geo_point.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/ride_route/ride_route_cubit.dart';
 
+/// Provides Ride Details' [RideRouteCubit] (pickup → drop-off, fetched
+/// once) to [child], so the map draws the line and the vehicle row reads
+/// its time and distance from the same response.
+class RideRouteScope extends StatelessWidget {
+  const RideRouteScope({required this.ride, required this.child, super.key});
+
+  final Ride ride;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
+    // A new pickup or drop-off (push) makes a new cubit, which fetches the
+    // route for the new ends.
+    return BlocProvider(
+      key: ValueKey((pickup, dropOff)),
+      create: (_) =>
+          getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
+      child: child,
+    );
+  }
+}
+
 /// Rounded route map at the top of Ride Details (same as the customer trip
 /// map): pickup dot and drop-off dot with the driving route, or the
-/// location pin when only one end is known, each with a label chip.
+/// location pin when only one end is known, each with a label chip. Needs a
+/// [RideRouteScope] above it.
 class RideRouteMap extends StatelessWidget {
   const RideRouteMap({required this.ride, super.key});
 
   final Ride ride;
 
   @override
-  Widget build(BuildContext context) {
-    final (pickup, dropOff) = (ride.pickupLocation, ride.dropOffLocation);
-    return AspectRatio(
-      aspectRatio: AppSizes.tripMapAspectRatio,
-      child: ClipRRect(
-        borderRadius: AppRadius.tripCard,
-        // A new pickup or drop-off (push) makes a new cubit, which fetches
-        // the route for the new ends.
-        child: BlocProvider(
-          key: ValueKey((pickup, dropOff)),
-          create: (_) =>
-              getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
-          child: BlocBuilder<RideRouteCubit, RideRouteState>(
-            builder: (context, route) => AppMap(
-              markers: rideMarkers(context, ride),
-              route: route.fullRoute,
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: AppSizes.tripMapAspectRatio,
+    child: ClipRRect(
+      borderRadius: AppRadius.tripCard,
+      child: BlocSelector<RideRouteCubit, RideRouteState, List<GeoPoint>>(
+        selector: (route) => route.fullRoute,
+        builder: (context, route) =>
+            AppMap(markers: rideMarkers(context, ride), route: route),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The pickup dot and drop-off dot of [ride], each with its caption chip

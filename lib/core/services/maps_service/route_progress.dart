@@ -20,12 +20,22 @@ class RouteProgress {
     List<GeoPoint> points, {
     required GeoPoint to,
     GeoPoint? from,
-  }) : this._(points: List.unmodifiable(points), to: to, from: from);
+    num distanceMeters = 0,
+    int durationSeconds = 0,
+  }) : this._(
+         points: List.unmodifiable(points),
+         to: to,
+         from: from,
+         distanceMeters: distanceMeters,
+         durationSeconds: durationSeconds,
+       );
 
   RouteProgress._({
     required this.points,
     required this.to,
     this.from,
+    this.distanceMeters = 0,
+    this.durationSeconds = 0,
     this.segment = 0,
     this.fraction = 0,
     this.offRouteFixes = 0,
@@ -41,6 +51,10 @@ class RouteProgress {
   /// The fixed start the route was fetched for (the pickup); null when it
   /// starts at the driver's live position, which moves all the time.
   final GeoPoint? from;
+
+  /// The whole route's length and drive time, as fetched (0: not sent).
+  final num distanceMeters;
+  final int durationSeconds;
 
   /// Fetched for these ends: same [to], and the same fixed start when both
   /// have one.
@@ -87,6 +101,8 @@ class RouteProgress {
         points: points,
         to: to,
         from: from,
+        distanceMeters: distanceMeters,
+        durationSeconds: durationSeconds,
         segment: segment,
         fraction: fraction,
         offRouteFixes: offRouteFixes + 1,
@@ -101,6 +117,8 @@ class RouteProgress {
       points: points,
       to: to,
       from: from,
+      distanceMeters: distanceMeters,
+      durationSeconds: durationSeconds,
       segment: index,
       fraction: at,
     );
@@ -146,13 +164,19 @@ class RouteProgress {
     'points': [for (final p in points) p.toJson()],
     'to': to.toJson(),
     'from': from?.toJson(),
+    'distanceMeters': distanceMeters,
+    'durationSeconds': durationSeconds,
   };
 
-  /// Null on bad data.
+  /// Null on bad data, or on a cache from before the route's length and
+  /// time were stored (refetched once).
   static RouteProgress? fromJson(Object? json) {
     if (json is! Map) return null;
     final (points, to, from) = (json['points'], json['to'], json['from']);
-    if (points is! List || to is! Map) return null;
+    final (meters, seconds) = (json['distanceMeters'], json['durationSeconds']);
+    if (points is! List || to is! Map || meters is! num || seconds is! num) {
+      return null;
+    }
     try {
       return RouteProgress.start(
         [
@@ -163,6 +187,8 @@ class RouteProgress {
         from: from is Map
             ? GeoPoint.fromJson(Map<String, dynamic>.from(from))
             : null,
+        distanceMeters: meters,
+        durationSeconds: seconds.toInt(),
       );
     } on Object {
       return null;

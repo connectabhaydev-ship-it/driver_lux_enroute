@@ -21,6 +21,17 @@ class RideRouteState extends Equatable {
   /// The whole pickup → drop-off line (Ride Details).
   List<GeoPoint> get fullRoute => toDropOff?.points ?? const [];
 
+  /// Pickup → drop-off's length and drive time, as the route API gave
+  /// them ([DrivingRoute.none] until fetched): the fallback for a ride
+  /// whose time or distance the API lacks ([Ride.tripEstimate]).
+  DrivingRoute get rideEstimate => switch (toDropOff) {
+    final route? => DrivingRoute(
+      distanceMeters: route.distanceMeters,
+      durationSeconds: route.durationSeconds,
+    ),
+    null => DrivingRoute.none,
+  };
+
   /// What is still ahead on the shown leg (Active Ride).
   List<GeoPoint> get remaining => switch (leg) {
     final leg? => of(leg)?.remaining ?? const [],

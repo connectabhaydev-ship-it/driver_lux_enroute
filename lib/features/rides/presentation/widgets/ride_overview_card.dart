@@ -1,10 +1,14 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/extensions/extensions.dart';
+import '../../../../core/services/maps_service/maps_service.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/ride.dart';
+import '../../domain/entities/ride_vehicle.dart';
+import '../bloc/ride_route/ride_route_cubit.dart';
 import 'ride_rider_header.dart';
 import 'ride_vehicle_row.dart';
 
@@ -21,6 +25,7 @@ class RideOverviewCard extends StatelessWidget {
     this.bookedOnKey,
     this.showRider = true,
     this.riderActions = const [],
+    this.estimateFromRoute = false,
     super.key,
   });
 
@@ -33,6 +38,22 @@ class RideOverviewCard extends StatelessWidget {
   /// Off when the rider's details are private for this ride.
   final bool showRider;
   final List<Widget> riderActions;
+
+  /// Fills a time or distance the API lacks from the pickup → drop-off
+  /// route of the [RideRouteCubit] above (Ride Details' [RideRouteScope]);
+  /// off: the API's values only, hidden when missing.
+  final bool estimateFromRoute;
+
+  Widget _vehicleRow(RideVehicle vehicle, ({int minutes, num miles}) trip) =>
+      RideVehicleRow(
+        key: vehicleKey,
+        name: vehicle.name ?? AppStrings.emptyValue,
+        imageUrl: vehicle.imageUrl,
+        fare: ride.fareTotal,
+        currencyCode: ride.currencyCode,
+        minutes: trip.minutes,
+        miles: trip.miles,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -49,15 +70,18 @@ class RideOverviewCard extends StatelessWidget {
       if (vehicle != null)
         AppSectionCard(
           color: colors.surface,
-          child: RideVehicleRow(
-            key: vehicleKey,
-            name: vehicle.name ?? AppStrings.emptyValue,
-            imageUrl: vehicle.imageUrl,
-            fare: ride.fareTotal,
-            currencyCode: ride.currencyCode,
-            minutes: ride.tripMinutes,
-            miles: ride.tripMiles,
-          ),
+          child: estimateFromRoute && ride.needsRouteEstimate
+              ? BlocSelector<RideRouteCubit, RideRouteState, DrivingRoute>(
+                  selector: (state) => state.rideEstimate,
+                  builder: (context, route) => _vehicleRow(
+                    vehicle,
+                    ride.tripEstimate(
+                      routeMinutes: route.minutes,
+                      routeMiles: route.miles,
+                    ),
+                  ),
+                )
+              : _vehicleRow(vehicle, ride.tripEstimate()),
         ),
       if (hasTicket || bookedAt != null)
         Column(
