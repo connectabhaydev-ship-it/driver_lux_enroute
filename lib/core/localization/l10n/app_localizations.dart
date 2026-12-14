@@ -115,6 +115,18 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get kSessionExpired;
 
+  /// No description provided for @kSessionEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed Out'**
+  String get kSessionEndedTitle;
+
+  /// No description provided for @kSessionEndedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended, possibly because this account signed in on another device. Please sign in again.'**
+  String get kSessionEndedMessage;
+
   /// No description provided for @kCancel.
   ///
   /// In en, this message translates to:

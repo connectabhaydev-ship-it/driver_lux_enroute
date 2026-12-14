@@ -23,6 +23,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
+  String get kSessionEndedTitle => 'Signed Out';
+
+  @override
+  String get kSessionEndedMessage =>
+      'Your session has ended, possibly because this account signed in on another device. Please sign in again.';
+
+  @override
   String get kCancel => 'Cancel';
 
   @override

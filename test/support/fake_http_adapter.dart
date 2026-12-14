@@ -29,6 +29,9 @@ class FakeHttpAdapter implements HttpClientAdapter {
   /// mutates the same [RequestOptions]).
   final List<Map<String, dynamic>> sentHeaders = [];
 
+  /// Requests that never answer, until they are cancelled.
+  bool Function(RequestOptions options)? delayFor;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -37,6 +40,7 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     sentHeaders.add(Map.of(options.headers));
+    if (delayFor?.call(options) ?? false) await cancelFuture;
     final response = handler(options);
     return ResponseBody.fromString(
       jsonEncode(response.body),

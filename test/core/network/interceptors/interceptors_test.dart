@@ -15,20 +15,28 @@ _build({
   required FakeAuthService? auth,
   required FakeResponse Function(RequestOptions) backend,
   bool online = true,
+  List<String>? events,
 }) {
   final dio = Dio();
   final adapter = FakeHttpAdapter(backend);
   dio.httpClientAdapter = adapter;
   final expired = <String?>[];
+  final authToken = AuthTokenInterceptor(token: () => auth?.token);
   final api = DioApiService(
     dio: dio,
     interceptors: [
       ConnectivityInterceptor(isConnected: () => online),
-      AuthTokenInterceptor(token: () => auth?.token),
+      authToken,
       UnauthorizedInterceptor(
         dio: dio,
         authService: () => auth,
-        onSessionExpired: expired.add,
+        onSessionEnding: () async =>
+            events?.add('ending:${auth?.clearSessionCalls}'),
+        onSessionExpired: (message) {
+          events?.add('expired:${auth?.clearSessionCalls}');
+          authToken.cancelInFlight();
+          expired.add(message);
+        },
       ),
       LoggingInterceptor(),
     ],
@@ -117,21 +125,46 @@ void main() {
       expect(auth.refreshCalls, 1);
     });
 
+    test('signs out once, silently to callers, when refresh fails', () async {
+      final auth = FakeAuthService(token: 'old');
+      final events = <String>[];
+      final setup = _build(
+        auth: auth,
+        backend: _acceptsValidToken,
+        events: events,
+      );
+
+      await Future.wait([
+        for (var i = 0; i < 2; i++)
+          expectLater(
+            setup.api.getApiService(url: '/a$i'),
+            throwsA(isA<RequestCancelledException>()),
+          ),
+      ]);
+      expect(auth.clearSessionCalls, 1);
+      expect(setup.expiredMessages, ['Token expired']);
+      // Realtime stops before the session is cleared.
+      expect(events, ['ending:0', 'expired:1']);
+    });
+
     test(
-      'signs out once and reports the server message when refresh fails',
+      'cancels authenticated requests in flight when the session ends',
       () async {
         final auth = FakeAuthService(token: 'old');
-        final setup = _build(auth: auth, backend: _acceptsValidToken);
+        final setup = _build(
+          auth: auth,
+          backend: (o) => o.path == '/slow'
+              ? (status: 200, body: {'ok': true})
+              : _acceptsValidToken(o),
+        );
+        setup.adapter.delayFor = (o) => o.path == '/slow';
 
-        await Future.wait([
-          for (var i = 0; i < 2; i++)
-            expectLater(
-              setup.api.getApiService(url: '/a$i'),
-              throwsA(isA<UnAuthorizedException>()),
-            ),
-        ]);
-        expect(auth.clearSessionCalls, 1);
-        expect(setup.expiredMessages, ['Token expired']);
+        final slow = setup.api.getApiService(url: '/slow');
+        await expectLater(
+          setup.api.getApiService(url: '/a'),
+          throwsA(isA<RequestCancelledException>()),
+        );
+        await expectLater(slow, throwsA(isA<RequestCancelledException>()));
       },
     );
 
@@ -141,7 +174,7 @@ void main() {
 
       await expectLater(
         setup.api.getApiService(url: '/a'),
-        throwsA(isA<UnAuthorizedException>()),
+        throwsA(isA<RequestCancelledException>()),
       );
       expect(setup.adapter.requests, hasLength(2));
       expect(auth.clearSessionCalls, 1);

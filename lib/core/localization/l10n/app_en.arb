@@ -4,6 +4,8 @@
   "kYouAreOffline": "You are offline",
   "kYouAreOnline": "You are back online",
   "kSessionExpired": "Your session has expired. Please sign in again.",
+  "kSessionEndedTitle": "Signed Out",
+  "kSessionEndedMessage": "Your session has ended, possibly because this account signed in on another device. Please sign in again.",
   "kCancel": "Cancel",
   "kPleaseWait": "Please wait",
   "kOpenSettings": "Open Settings",

@@ -12,13 +12,19 @@ import '../utils/api_error_parser.dart';
 /// 2. Otherwise refresh once via [BaseAuthService.refreshToken] — parallel
 ///    401s share the same refresh — and retry on success.
 /// 3. If refresh fails or the retry is 401 again, expire the session once:
-///    [BaseAuthService.clearSession] + [onSessionExpired] (e.g. show a toast).
+///    [onSessionEnding] (stop realtime first), then
+///    [BaseAuthService.clearSession], then [onSessionExpired] (cancel
+///    in-flight requests, tell the user why).
+///
+/// The failed request is rethrown as a cancel, not a 401: the user is told
+/// once by [onSessionExpired], so screens stay silent instead of toasting.
 ///
 /// Must come **after** [AuthTokenInterceptor] in the chain.
 class UnauthorizedInterceptor extends Interceptor {
   UnauthorizedInterceptor({
     required this._dio,
     required this._authService,
+    this._onSessionEnding,
     this._onSessionExpired,
   });
 
@@ -27,6 +33,7 @@ class UnauthorizedInterceptor extends Interceptor {
 
   final Dio _dio;
   final BaseAuthService? Function() _authService;
+  final Future<void> Function()? _onSessionEnding;
   final void Function(String? serverMessage)? _onSessionExpired;
 
   Future<bool>? _refreshInFlight;
@@ -75,7 +82,13 @@ class UnauthorizedInterceptor extends Interceptor {
     }
 
     await _expireSessionOnce(auth, err.response);
-    handler.next(err);
+    handler.next(
+      DioException(
+        requestOptions: options,
+        type: DioExceptionType.cancel,
+        error: err.error,
+      ),
+    );
   }
 
   Future<bool> _refreshOnce(BaseAuthService auth) {
@@ -109,6 +122,16 @@ class UnauthorizedInterceptor extends Interceptor {
     if (_sessionExpired) return;
     _sessionExpired = true;
     AppLogger.warning('Session expired, signing out', tag: _tag);
+    try {
+      await _onSessionEnding?.call();
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Stopping session services failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+    }
     await auth.clearSession();
     _onSessionExpired?.call(ApiErrorParser.message(response));
   }

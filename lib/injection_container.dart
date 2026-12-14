@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:meta/meta.dart';
 
 import 'config/env/environment_config.dart';
 import 'core/localization/app_l10n.dart';
 import 'core/network/network.dart';
 import 'core/services/navigation_service/router.dart';
 import 'core/services/services.dart';
+import 'core/widgets/dialogs/app_dialog.dart';
+import 'core/widgets/universal_image.dart';
 import 'features/app_update/inject_app_update.dart';
 import 'features/auth/inject_auth.dart';
 import 'features/chat/inject_chat.dart';
@@ -16,6 +20,7 @@ import 'features/history/inject_history.dart';
 import 'features/rides/inject_rides.dart';
 import 'features/settings/inject_settings.dart';
 import 'features/static_pages/inject_static_pages.dart';
+import 'generated/assets.gen.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -272,22 +277,47 @@ class ServiceLocator {
   /// Add a new interceptor in `core/network/interceptors/` and insert it here.
   static ApiService _createApiService() {
     final dio = Dio();
+    final authToken = AuthTokenInterceptor(
+      token: () => _authServiceOrNull?.token,
+    );
     return DioApiService(
       dio: dio,
       interceptors: [
         ConnectivityInterceptor(
           isConnected: () => getIt<InternetService>().isConnected,
         ),
-        AuthTokenInterceptor(token: () => _authServiceOrNull?.token),
+        authToken,
         UnauthorizedInterceptor(
           dio: dio,
           authService: () => _authServiceOrNull,
+          // Stop sharing location and realtime before the session is cleared.
+          onSessionEnding: () async {
+            await getIt<DriverLocationPublisher>().stop();
+            await getIt<BaseRealtimeService>().disconnect();
+          },
           // The server's 401 text is technical: always show the readable one.
-          onSessionExpired: (_) =>
-              alertService.showErrorMessage(appL10n.kSessionExpired),
+          onSessionExpired: (_) {
+            authToken.cancelInFlight();
+            unawaited(_showSessionEndedDialog());
+          },
         ),
         LoggingInterceptor(),
       ],
+    );
+  }
+
+  /// Tells the user why they were signed out (e.g. signed in elsewhere).
+  /// Waits a frame so the redirect to sign-in lands first and doesn't drop
+  /// the dialog.
+  static Future<void> _showSessionEndedDialog() async {
+    await WidgetsBinding.instance.endOfFrame;
+    final l10n = appL10n;
+    await getIt<BaseDialogService>().confirm(
+      icon: UniversalImage(path: Assets.svgs.warning.path),
+      title: l10n.kSessionEndedTitle,
+      message: l10n.kSessionEndedMessage,
+      confirmLabel: l10n.kLogin,
+      tone: AppDialogTone.neutral,
     );
   }
 
