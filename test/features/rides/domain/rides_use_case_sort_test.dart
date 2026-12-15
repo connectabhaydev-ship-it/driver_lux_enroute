@@ -31,4 +31,10 @@ void main() {
       }
     },
   );
+
+  test('Ongoing asks for time=present by pickup', () async {
+    await useCase.getOngoing(offset: 20);
+    expect(repository.calls, ['list:present:20']);
+    expect(repository.lastSort, (BookingSortBy.scheduledDate, SortOrder.asc));
+  });
 }

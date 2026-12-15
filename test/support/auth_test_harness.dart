@@ -22,6 +22,7 @@ import 'package:driver_lux_enroute/features/earnings/presentation/bloc/stale_ear
 import 'package:driver_lux_enroute/features/history/presentation/bloc/history_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/history/presentation/bloc/stale_history_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ongoing_rides/ongoing_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_offer/ride_offer_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
@@ -209,6 +210,12 @@ Future<RecordingAuthRepository> setUpAuthScreens([
       ),
     )
     ..registerFactory(() => RideOfferCubit(rideUpdates: fakeRideUpdates()))
+    ..registerFactory(
+      () => OngoingRidesCubit(
+        ridesUseCase: RidesUseCase(FakeRidesRepository()),
+        rideUpdates: fakeRideUpdates(),
+      ),
+    )
     ..registerFactory(
       () => UpcomingRidesCubit(
         ridesUseCase: RidesUseCase(FakeRidesRepository()),

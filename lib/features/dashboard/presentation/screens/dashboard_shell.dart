@@ -20,6 +20,7 @@ import '../../../rides/domain/entities/ride.dart';
 import '../../../rides/presentation/bloc/ride_list/ride_list_cubit.dart';
 import '../../../rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import '../../../rides/presentation/widgets/active_ride_resumer.dart';
+import '../../../rides/presentation/widgets/open_upcoming_ride.dart';
 import '../../../rides/presentation/widgets/ride_offer_gate.dart';
 import '../widgets/on_trip_cards.dart';
 
@@ -128,12 +129,16 @@ class _DashboardShellState extends State<DashboardShell> {
           context.read<StaleHistoryCubit>().rideEnded();
           context.read<StaleEarningsCubit>().rideEnded();
         },
-        child: ActiveRideResumer(child: RideOfferGate(child: _scaffold(l10n))),
+        child: ActiveRideResumer(
+          child: RideOfferGate(
+            child: Builder(builder: (context) => _scaffold(context, l10n)),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _scaffold(AppLocalizations l10n) => AppScaffold(
+  Widget _scaffold(BuildContext context, AppLocalizations l10n) => AppScaffold(
     key: DashboardWidgetKeys.page,
     padded: false,
     // Tabs own their top inset.
@@ -148,6 +153,8 @@ class _DashboardShellState extends State<DashboardShell> {
         path: Assets.images.luxLogo.path,
         height: AppSizes.navLogoHeight,
       ),
+      leadingLabel: l10n.kOngoingRides,
+      onLeadingTap: context.openOngoingRides,
       currentIndex: navigationShell.currentIndex,
       onTap: _onTap,
       // Order matches the branches in DashboardRoutes.

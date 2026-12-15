@@ -42,15 +42,17 @@ class RideListState extends Equatable {
   /// A ride other than [rideId] is under way.
   bool hasOtherUnderway(String rideId) => underway.any((r) => r.id != rideId);
 
-  /// [rides] with the open ride requests on top; each group keeps its order.
-  /// For display only: [rides] stays in the server's order for paging.
-  List<Ride> get requestsFirst {
+  /// What the Upcoming tab shows: the open ride requests on top, then the
+  /// rides not started yet, each in the server's order. Rides [underway] are
+  /// on Ongoing Rides and the floating card. For display only: [rides] keeps
+  /// them all, in order, for paging and the card.
+  List<Ride> get upcoming {
     final all = rides ?? const <Ride>[];
     return [
       for (final r in all)
         if (r.isRequest) r,
       for (final r in all)
-        if (!r.isRequest) r,
+        if (!r.isRequest && !r.isInProgress) r,
     ];
   }
 

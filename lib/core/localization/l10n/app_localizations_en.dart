@@ -406,6 +406,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rides assigned to you will appear here.';
 
   @override
+  String get kOngoingRides => 'Ongoing Rides';
+
+  @override
+  String get kNoOngoingRides => 'No ongoing rides';
+
+  @override
+  String get kNoOngoingRidesMessage =>
+      'A ride you\'re on right now will appear here.';
+
+  @override
   String get kNoCompletedRides => 'No completed rides';
 
   @override

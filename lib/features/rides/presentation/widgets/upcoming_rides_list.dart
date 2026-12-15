@@ -21,7 +21,8 @@ import 'ride_request_card.dart';
 import 'upcoming_ride_card.dart';
 
 /// History's Upcoming list: the driver's open ride requests (dispatch offers)
-/// on top, then their upcoming and active rides, each by pickup time. A request has
+/// on top, then their rides not started yet, each by pickup time (a ride under
+/// way is on Ongoing Rides). A request has
 /// Reject / Accept (which opens Active Ride) and opens Ride Details (offer mode); a ride opens Active Ride or Ride
 /// Details. Reads the dashboard's [UpcomingRidesCubit].
 class UpcomingRidesList extends StatelessWidget {
@@ -42,7 +43,7 @@ class UpcomingRidesList extends StatelessWidget {
         onError: rides.refresh,
         child: RideListView<UpcomingRidesCubit>(
           scrollKey: RidesWidgetKeys.scrollView,
-          requestsFirst: true,
+          upcomingOnly: true,
           empty: AppEmptyState(
             key: RidesWidgetKeys.emptyState,
             physics: const NeverScrollableScrollPhysics(),

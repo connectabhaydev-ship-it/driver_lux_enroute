@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-14 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-15 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**285 keys** · 35 of them are key builders that end with an id (shown as `<id>`).
+**290 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,11 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 | added | `common_bottomNav_logoButton` | Common | Bottom navigation | LUX logo, opens Ongoing Rides | `AppBottomNavBar` | tap | `CommonWidgetKeys.bottomNavLogoButton` | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
+| 2026-12-15 | added | `rides_ongoingRides_page` | Rides | Ongoing Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.ongoingPage` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
+| 2026-12-15 | added | `rides_ongoingRides_scrollView` | Rides | Ongoing Rides | Scrollable content | `CustomScrollView` | scroll | `RidesWidgetKeys.ongoingScrollView` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
+| 2026-12-15 | added | `rides_ongoingRides_emptyState` | Rides | Ongoing Rides | No ongoing rides | `AppEmptyState` | read | `RidesWidgetKeys.ongoingEmptyState` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
+| 2026-12-15 | added | `rides_ongoingRides_rideCard_<id>` | Rides | Ongoing Rides | Ride card by booking id, opens Active Ride | `RideSummaryCard` | tap, read | `RidesWidgetKeys.ongoingRideCard(String id)` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
 | 2026-12-14 | added | `rides_upcomingRides_statusLabel_<id>` | Rides | Upcoming Rides | Ride status by booking id | `AppStatusLabel` | read | `RidesWidgetKeys.statusLabel(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-14 | added | `rides_upcomingRides_overdueBadge_<id>` | Rides | Upcoming Rides | "Overdue" chip by booking id | `AppToneBadge` | read | `RidesWidgetKeys.overdueBadge(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-14 | added | `rides_rideDetails_overdueBadge` | Rides | Ride Details | "Overdue" chip | `AppToneBadge` | read | `RidesWidgetKeys.detailsOverdueBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -381,6 +386,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
 | Tab by id (the `AppNavItem.id`) | `AppBottomNavBar` | tap | `common_bottomNav_tab_<id>` | `CommonWidgetKeys.bottomNavTab(String id)` |
+| LUX logo, opens Ongoing Rides | `AppBottomNavBar` | tap | `common_bottomNav_logoButton` | `CommonWidgetKeys.bottomNavLogoButton` |
 
 ### Segmented control
 
@@ -753,6 +759,17 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Time left to answer by booking id | `Text` | read | `rides_upcomingRides_countdownText_<id>` | `RidesWidgetKeys.requestCardCountdownText(String id)` |
 | Accept request by booking id | `AppButton` | tap | `rides_upcomingRides_acceptButton_<id>` | `RidesWidgetKeys.acceptButton(String id)` |
 | Reject request by booking id | `AppTextLink` | tap | `rides_upcomingRides_rejectButton_<id>` | `RidesWidgetKeys.rejectButton(String id)` |
+
+### Ongoing Rides
+
+`lib/features/rides/presentation/screens/ongoing_rides_screen.dart`
+
+| Widget (element) | Type | Action | Key | Dart |
+|---|---|---|---|---|
+| Page root | `Scaffold` | wait | `rides_ongoingRides_page` | `RidesWidgetKeys.ongoingPage` |
+| Scrollable content | `CustomScrollView` | scroll | `rides_ongoingRides_scrollView` | `RidesWidgetKeys.ongoingScrollView` |
+| No ongoing rides | `AppEmptyState` | read | `rides_ongoingRides_emptyState` | `RidesWidgetKeys.ongoingEmptyState` |
+| Ride card by booking id, opens Active Ride | `RideSummaryCard` | tap, read | `rides_ongoingRides_rideCard_<id>` | `RidesWidgetKeys.ongoingRideCard(String id)` |
 
 ### Ride Details
 

@@ -55,6 +55,24 @@ abstract final class RidesWidgetKeys {
   static ValueKey<String> rejectButton(String id) =>
       ValueKey<String>('rides_upcomingRides_rejectButton_$id');
 
+  // ── Screen: Ongoing Rides | lib/features/rides/presentation/screens/ongoing_rides_screen.dart
+  /// Page root | Scaffold | wait | added 2026-12-15
+  static const ongoingPage = ValueKey<String>('rides_ongoingRides_page');
+
+  /// Scrollable content | CustomScrollView | scroll | added 2026-12-15
+  static const ongoingScrollView = ValueKey<String>(
+    'rides_ongoingRides_scrollView',
+  );
+
+  /// No ongoing rides | AppEmptyState | read | added 2026-12-15
+  static const ongoingEmptyState = ValueKey<String>(
+    'rides_ongoingRides_emptyState',
+  );
+
+  /// Ride card by booking id, opens Active Ride | RideSummaryCard | tap, read | added 2026-12-15
+  static ValueKey<String> ongoingRideCard(String id) =>
+      ValueKey<String>('rides_ongoingRides_rideCard_$id');
+
   // ── Screen: Ride Details | lib/features/rides/presentation/screens/ride_details_screen.dart
   /// Page root | Scaffold | wait | added 2026-12-09
   static const detailsPage = ValueKey<String>('rides_rideDetails_page');

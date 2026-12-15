@@ -27,6 +27,17 @@ class RidesUseCase {
     limit: AppConstants.defaultPageSize,
   );
 
+  /// A page of the rides under way (on the way, arrived, on trip) from
+  /// [offset], soonest pickup first.
+  Future<Either<Exception, RidePage>> getOngoing({int offset = 0}) =>
+      _repository.getRides(
+        time: BookingTimeFilter.present,
+        sortBy: BookingSortBy.scheduledDate,
+        sortOrder: SortOrder.asc,
+        offset: offset,
+        limit: AppConstants.defaultPageSize,
+      );
+
   /// Accepts the open offer [ride]. On a broadcast offer the first accept
   /// wins; a later one fails (offer expired / already taken).
   Future<Either<Exception, RideAssignmentResult>> accept(Ride ride) =>

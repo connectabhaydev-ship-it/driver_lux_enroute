@@ -26,7 +26,7 @@ class AppNavItem {
 
 /// Floating bottom navigation (driver design): a black, fully rounded bar
 /// inset from the screen edges and lifted above the system inset. An optional
-/// [leading] logo sits first (not a tab); then the icon-only tabs, the active
+/// [leading] logo sits first (not a tab; tappable with [onLeadingTap]); then the icon-only tabs, the active
 /// one white and the others dimmed. The strip around the bar is frosted
 /// (blurred, translucent surface) so content scrolling underneath shows
 /// through; the host scaffold sets `extendBody`.
@@ -36,15 +36,26 @@ class AppBottomNavBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.leading,
+    this.onLeadingTap,
+    this.leadingLabel,
     super.key,
-  });
+  }) : assert(
+         onLeadingTap == null || leadingLabel != null,
+         'A tappable logo needs a label',
+       );
 
   final List<AppNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  /// Brand mark before the tabs (e.g. the LUX logo). Not tappable.
+  /// Brand mark before the tabs (e.g. the LUX logo).
   final Widget? leading;
+
+  /// Tap on [leading]; null = a plain logo.
+  final VoidCallback? onLeadingTap;
+
+  /// Tooltip and screen-reader label of a tappable [leading].
+  final String? leadingLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -85,13 +96,7 @@ class AppBottomNavBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Same equal-width slot as each tab, so the gaps stay even.
-                  if (leading != null)
-                    Expanded(
-                      child: Padding(
-                        padding: AppSpacing.navigationSlot,
-                        child: Center(child: leading),
-                      ),
-                    ),
+                  if (leading != null) Expanded(child: _leadingSlot(leading)),
                   for (final (i, item) in items.indexed)
                     Expanded(
                       child: Semantics(
@@ -110,6 +115,20 @@ class AppBottomNavBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _leadingSlot(Widget leading) {
+    final slot = Padding(
+      padding: AppSpacing.navigationSlot,
+      child: Center(child: leading),
+    );
+    if (onLeadingTap == null) return slot;
+    return PressableContainer(
+      key: CommonWidgetKeys.bottomNavLogoButton,
+      onTap: onLeadingTap,
+      tooltip: leadingLabel,
+      child: slot,
     );
   }
 }

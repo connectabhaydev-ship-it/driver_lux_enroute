@@ -6,6 +6,7 @@ import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_update.dart';
 import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_case.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/bloc/ride_list/ride_list_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -47,7 +48,7 @@ void main() {
     expect(repo.calls, ['list:future:0']);
   });
 
-  test('requestsFirst puts an offer on top until it is accepted', () async {
+  test('upcoming puts an offer on top until it is accepted', () async {
     final repo = FakeRidesRepository(rides: rides);
     final cubit = UpcomingRidesCubit(
       ridesUseCase: RidesUseCase(repo),
@@ -59,11 +60,22 @@ void main() {
     );
     await cubit.load();
     expect(cubit.state.rides?.map((r) => r.id), ['b1', 'b2']);
-    expect(cubit.state.requestsFirst.map((r) => r.id), ['b2', 'b1']);
+    expect(cubit.state.upcoming.map((r) => r.id), ['b2', 'b1']);
 
     await answers.accept(rides[1]);
     cubit.applyAnswer(answers.state);
-    expect(cubit.state.requestsFirst.map((r) => r.id), ['b1', 'b2']);
+    expect(cubit.state.upcoming.map((r) => r.id), ['b1', 'b2']);
+  });
+
+  test('a ride under way stays loaded but leaves the Upcoming tab', () {
+    const started = Ride(
+      id: 'b3',
+      status: BookingStatus.enRoute,
+      dispatch: RideDispatch(driverStatus: DriverStatus.accept),
+    );
+    final state = RideListState(rides: [started, ...rides]);
+    expect(state.upcoming.map((r) => r.id), ['b2', 'b1']);
+    expect(state.underway, [started]);
   });
 
   test('a failed refresh keeps the shown rides and reports once', () async {

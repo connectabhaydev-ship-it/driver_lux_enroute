@@ -20,6 +20,9 @@ Driver app of Lux Enroute. The customer app (`../customer_lux_enroute`) shares t
 - **UI-only work: docs stay minimal.** A plan of 2–3 bullets at most; add a rule only when the screen introduced something important and reusable.
 - **Docs: small and only what matters.** Write only the docs the rules require (plan, decisions, KB updates). A plan is a few short bullets (goal, routes/files, open questions), and a decision is 1–3 lines. No essays, no repeating what the code or another doc already says.
 
+## Check, don't assume
+- Before saying how an existing feature behaves (or suggesting a change that depends on it), read its code first, then answer. Never answer from memory or a guess; if something can't be checked here (backend, customer's device), say so.
+
 ## Reference projects
 - **pcs** (the template this app's structure came from): `~/Documents/Personal/pcs`. Use it as a reference **only when the developer asks**, and never copy project-specific code from it.
 - **Zippiee driver app** (source of the widget-key system and `tool/` scripts): `~/AndroidStudioProjects/zippiee/zippiee_mobile_driver`.

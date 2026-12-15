@@ -1,14 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/enums/enums.dart';
 import '../../../../core/network/network.dart';
 import '../bloc/ride_list/ride_list_cubit.dart';
 import '../bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'open_upcoming_ride.dart';
 
-/// Opens Active Ride once per session for a ride already under way
-/// (on the way, arrived or on the trip) — the earliest one, as the list is
-/// sorted by time. Checks the cached list on open and the first network
+/// Takes the driver back to their rides under way, once per session: Active
+/// Ride for the only one, or for the one on trip (its GPS trail is recorded
+/// only there); several with none on trip open Ongoing Rides to pick from.
+/// Checks the cached list on open and the first network
 /// answer, then stops, so a later refresh never pulls the driver away. Placed
 /// in the dashboard shell, so it works whichever tab opens first.
 class ActiveRideResumer extends StatefulWidget {
@@ -38,10 +40,17 @@ class _ActiveRideResumerState extends State<ActiveRideResumer> {
 
   void _resume(RideListState state) {
     if (_done || !mounted) return;
-    final active = state.underway.firstOrNull;
-    if (active == null) return;
+    final underway = state.underway;
+    if (underway.isEmpty) return;
     _done = true;
-    context.openUnderwayRide(active);
+    final ride = underway.length == 1
+        ? underway.single
+        : underway.where((r) => r.status == BookingStatus.onTrip).firstOrNull;
+    if (ride == null) {
+      context.openOngoingRides();
+    } else {
+      context.openUnderwayRide(ride);
+    }
   }
 
   @override

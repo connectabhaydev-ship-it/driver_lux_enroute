@@ -15,12 +15,19 @@ class RideArgs {
   });
 
   /// [ride] opened from a ride list ([list]): the driver's answers and
-  /// status steps are applied to that list without a refetch.
-  RideArgs.fromList(Ride ride, RideListCubit list)
+  /// status steps are applied to that list (and to [alsoIn], when the ride is
+  /// on a second one) without a refetch.
+  RideArgs.fromList(Ride ride, RideListCubit list, {RideListCubit? alsoIn})
     : this(
         ride: ride,
-        onAnswer: list.applyAnswer,
-        onProgress: list.applyProgress,
+        onAnswer: (answer) {
+          list.applyAnswer(answer);
+          alsoIn?.applyAnswer(answer);
+        },
+        onProgress: (ride) {
+          list.applyProgress(ride);
+          alsoIn?.applyProgress(ride);
+        },
         hasOtherUnderway: () => list.state.hasOtherUnderway(ride.id),
       );
 

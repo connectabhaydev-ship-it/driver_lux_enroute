@@ -86,6 +86,11 @@ abstract final class CommonWidgetKeys {
   static ValueKey<String> bottomNavTab(String id) =>
       ValueKey<String>('common_bottomNav_tab_$id');
 
+  /// LUX logo, opens Ongoing Rides | AppBottomNavBar | tap | added 2026-12-15
+  static const bottomNavLogoButton = ValueKey<String>(
+    'common_bottomNav_logoButton',
+  );
+
   // removed 2026-12-11: common_bottomNav_tab_rides (Upcoming Rides moved into History)
 
   // ── Screen: Segmented control | lib/core/widgets/segmented/app_segmented_control.dart

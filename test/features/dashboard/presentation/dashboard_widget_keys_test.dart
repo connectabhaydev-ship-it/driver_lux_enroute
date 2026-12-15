@@ -22,6 +22,7 @@ import 'package:driver_lux_enroute/features/rides/domain/use_cases/rides_use_cas
 import 'package:driver_lux_enroute/features/rides/presentation/args/ride_args.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/screens/active_ride_screen.dart';
+import 'package:driver_lux_enroute/features/rides/presentation/screens/ongoing_rides_screen.dart';
 import 'package:driver_lux_enroute/features/rides/presentation/widgets/active_ride_resumer.dart';
 import 'package:driver_lux_enroute/injection_container.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -117,6 +118,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(page), findsOneWidget);
     }
+  });
+
+  testWidgets('the LUX logo pushes Ongoing Rides over the dashboard; back '
+      'returns to the same tab', (tester) async {
+    await tester.pumpWidget(app(dashboard()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CommonWidgetKeys.bottomNavTab('earnings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CommonWidgetKeys.bottomNavLogoButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(RidesWidgetKeys.ongoingPage), findsOneWidget);
+    expect(find.byKey(RidesWidgetKeys.ongoingEmptyState), findsOneWidget);
+    expect(find.byKey(DashboardWidgetKeys.page), findsNothing);
+
+    await tester.tap(find.byKey(CommonWidgetKeys.backButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(EarningsWidgetKeys.page), findsOneWidget);
   });
 
   testWidgets('the ride card floats above the nav bar on every tab, pads the '
@@ -379,6 +397,55 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
+
+  final onTripRide = underway('b').withStatus(BookingStatus.onTrip);
+  for (final (name, rides, expected) in [
+    ('none: stays', <Ride>[], <String>[]),
+    ('one: Active Ride', [underway('a')], ['a']),
+    ('several, one on trip: that one', [underway('a'), onTripRide], ['b']),
+    (
+      'several, none on trip: Ongoing Rides',
+      [underway('a'), underway('b')],
+      ['ongoing'],
+    ),
+  ]) {
+    testWidgets('launch with rides under way, $name', (tester) async {
+      useRides(rides);
+      final opened = <String>[];
+      await tester.pumpWidget(
+        app(
+          GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => BlocProvider(
+                  create: (_) => getIt<UpcomingRidesCubit>()..load(),
+                  child: const ActiveRideResumer(child: SizedBox.shrink()),
+                ),
+              ),
+              GoRoute(
+                path: ActiveRideScreen.routeName,
+                builder: (_, state) {
+                  opened.add((state.extra! as RideArgs).ride.id);
+                  return const SizedBox.shrink();
+                },
+              ),
+              GoRoute(
+                path: OngoingRidesScreen.routeName,
+                builder: (_, state) {
+                  expect(state.extra, isA<UpcomingRidesCubit>());
+                  opened.add('ongoing');
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(opened, expected);
+    });
+  }
 
   testWidgets('a refresh after a cached start does not open a ride', (
     tester,

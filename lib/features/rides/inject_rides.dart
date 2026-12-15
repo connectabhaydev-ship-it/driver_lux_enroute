@@ -8,6 +8,7 @@ import 'domain/repositories/ride_updates_repository.dart';
 import 'domain/repositories/rides_repository.dart';
 import 'domain/use_cases/ride_updates_use_case.dart';
 import 'domain/use_cases/rides_use_case.dart';
+import 'presentation/bloc/ongoing_rides/ongoing_rides_cubit.dart';
 import 'presentation/bloc/rate_rider/rate_rider_cubit.dart';
 import 'presentation/bloc/ride_assignment/ride_assignment_cubit.dart';
 import 'presentation/bloc/ride_offer/ride_offer_cubit.dart';
@@ -38,6 +39,9 @@ void injectRides() {
     ..registerLazySingleton(() => RideUpdatesUseCase(getIt()))
     ..registerFactory(
       () => UpcomingRidesCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
+    )
+    ..registerFactory(
+      () => OngoingRidesCubit(ridesUseCase: getIt(), rideUpdates: getIt()),
     )
     ..registerFactory(() => RideOfferCubit(rideUpdates: getIt()))
     ..registerFactory(

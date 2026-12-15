@@ -22,7 +22,8 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
     required this.empty,
     required this.placeholder,
     required this.scrollKey,
-    this.requestsFirst = false,
+    this.upcomingOnly = false,
+    this.emptyBottomGap = AppSpacing.none,
     super.key,
   });
 
@@ -35,8 +36,12 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
   final Widget placeholder;
   final Key scrollKey;
 
-  /// Shows the open ride requests above the other rides (Upcoming).
-  final bool requestsFirst;
+  /// Shows [RideListState.upcoming]: open requests first, no ride under way.
+  final bool upcomingOnly;
+
+  /// Extra space kept under [empty], lifting it: a page without the nav bar
+  /// passes its app bar's height, else [empty] looks too low.
+  final double emptyBottomGap;
 
   @override
   State<RideListView<C>> createState() => _RideListViewState<C>();
@@ -84,8 +89,8 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
             buildWhen: (a, b) =>
                 a.rides != b.rides || a.isFirstLoad != b.isFirstLoad,
             builder: (context, state) {
-              final rides = widget.requestsFirst
-                  ? state.requestsFirst
+              final rides = widget.upcomingOnly
+                  ? state.upcoming
                   : state.rides ?? const <Ride>[];
               return SkeletonSwitcher.sliver(
                 loading: state.isFirstLoad,
@@ -93,7 +98,7 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
                 // Centred in the space above the nav bar.
                 child: rides.isEmpty
                     ? SliverEmptyFill(
-                        bottom: context.bottomInset,
+                        bottom: context.bottomInset + widget.emptyBottomGap,
                         child: widget.empty,
                       )
                     : _WithEndGap([

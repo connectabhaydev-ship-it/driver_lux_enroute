@@ -6,6 +6,7 @@ import '../../domain/entities/ride.dart';
 import '../args/ride_args.dart';
 import '../bloc/upcoming_rides/upcoming_rides_cubit.dart';
 import '../screens/active_ride_screen.dart';
+import '../screens/ongoing_rides_screen.dart';
 
 /// Opens a ride of the [UpcomingRidesCubit] above this context.
 extension OpenUpcomingRideX on BuildContext {
@@ -28,6 +29,10 @@ extension OpenUpcomingRideX on BuildContext {
     openUpcomingRide(ActiveRideScreen.routeName, ride);
     return true;
   }
+
+  /// Opens Ongoing Rides over the current screen.
+  void openOngoingRides() =>
+      push(OngoingRidesScreen.routeName, extra: read<UpcomingRidesCubit>());
 
   /// Opens Active Ride for [ride] at once, then checks it with the server: a
   /// cached ride may have ended while the app was closed.

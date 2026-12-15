@@ -817,6 +817,24 @@ abstract class AppLocalizations {
   /// **'Rides assigned to you will appear here.'**
   String get kNoUpcomingRidesMessage;
 
+  /// No description provided for @kOngoingRides.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing Rides'**
+  String get kOngoingRides;
+
+  /// No description provided for @kNoOngoingRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No ongoing rides'**
+  String get kNoOngoingRides;
+
+  /// No description provided for @kNoOngoingRidesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A ride you\'re on right now will appear here.'**
+  String get kNoOngoingRidesMessage;
+
   /// No description provided for @kNoCompletedRides.
   ///
   /// In en, this message translates to:
