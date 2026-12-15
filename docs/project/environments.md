@@ -49,7 +49,7 @@ env/.env.<flavor>
 - `resValue("string", "app_name", …)`. `AndroidManifest.xml` uses `android:label="@string/app_name"`.
 - `manifestPlaceholders["googleMapsApiKey"]` from `GOOGLE_MAPS_API_KEY_ANDROID` (Maps SDK meta-data in `AndroidManifest.xml`).
 - Namespace and `MainActivity` package: `com.luxenroute.driver`.
-- Firebase: one `google-services.json` per flavor in `android/app/src/<flavor>/` (read by the Google services Gradle plugin). Only `development` has one so far; staging / production builds fail until theirs is added.
+- Firebase: one `google-services.json` per flavor in `android/app/src/<flavor>/` (read by the Google services Gradle plugin). `development` and `production` have one (same Firebase project, `lux-enroute-d4397`); staging builds fail until its file is added.
 
 ## iOS
 
@@ -63,7 +63,7 @@ env/.env.<flavor>
 - `PRODUCT_BUNDLE_IDENTIFIER` is set per configuration (Runner + `RunnerTests`).
 - Shared schemes `development`, `staging`, `production` (`ios/Runner.xcodeproj/xcshareddata/xcschemes/`). Each has a Build pre-action that runs `ios/scripts/write_dart_defines_xcconfig.sh` (Provide build settings from: Runner).
 - No CocoaPods: plugins build through Swift Package Manager; there is no Podfile and no Pods include in the xcconfigs. If a plugin ever forces CocoaPods back, add the Pods includes and the nine `'<Mode>-<flavor>' => :debug/:release` entries to the generated Podfile's `project 'Runner', {…}` block.
-- Firebase: one `GoogleService-Info.plist` per flavor in `ios/config/<flavor>/`, copied into the app by the Runner build phase "Copy GoogleService-Info.plist" (`ios/scripts/copy_google_service_info.sh`, flavor from `${CONFIGURATION#*-}`). A missing file is a build warning and push stays off. Only `development` has one so far. The Push Notifications capability is on for every flavor (`aps-environment` in `ios/Runner/Runner.entitlements`; `development` there, Xcode switches it to `production` when exporting for TestFlight / App Store). Push also needs an APNs key uploaded for the driver iOS app in the Firebase console.
+- Firebase: one `GoogleService-Info.plist` per flavor in `ios/config/<flavor>/`, copied into the app by the Runner build phase "Copy GoogleService-Info.plist" (`ios/scripts/copy_google_service_info.sh`, flavor from `${CONFIGURATION#*-}`). A missing file is a build warning and push stays off. `development` and `production` have one; staging is pending. The Push Notifications capability is on for every flavor (`aps-environment` in `ios/Runner/Runner.entitlements`; `development` there, Xcode switches it to `production` when exporting for TestFlight / App Store). Push also needs an APNs key uploaded for the driver iOS app in the Firebase console.
 
 ## Adding a new env key (checklist)
 
