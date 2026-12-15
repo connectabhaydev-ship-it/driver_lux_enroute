@@ -67,6 +67,10 @@ abstract final class AppMotion {
   /// 4–5 s fixes at a fraction of the map redraws of every vsync.
   static const Duration mapMarkerFrame = Duration(milliseconds: 100);
 
+  /// How long a map the user moved away stays there, untouched, before it
+  /// fits its content again.
+  static const Duration mapAutoRefitDelay = Duration(seconds: 20);
+
   // ── Entrance & stagger (core/motion/EntranceAnimation) ──
 
   /// Entrance slide: start this fraction of the child's height below, then rise into place.

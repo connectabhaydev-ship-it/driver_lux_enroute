@@ -59,6 +59,10 @@ abstract final class AppConstants {
   /// false hides them on every map.
   static const bool showMapLabels = true;
 
+  /// A map the user moved away fits its content again by itself after
+  /// `AppMotion.mapAutoRefitDelay`; false leaves that to the refit button.
+  static const bool mapAutoRefit = true;
+
   /// Lines the address under a map marker's label may take (1 or 2).
   static const int mapLabelAddressMaxLines = 1;
 

@@ -21,6 +21,17 @@ class _FakeMaps extends GoogleMapsFlutterPlatform {
   final List<MarkerUpdates> markerUpdates = [];
   final List<PolylineUpdates> polylineUpdates = [];
   final Set<int> _created = {};
+  final _cameraMove = StreamController<CameraMoveEvent>.broadcast();
+  final _cameraIdle = StreamController<CameraIdleEvent>.broadcast();
+
+  /// The native camera moves (by a gesture or the app) and stops.
+  void reportCameraMove() {
+    final mapId = _created.last;
+    _cameraMove.add(
+      CameraMoveEvent(mapId, const CameraPosition(target: LatLng(31, 77))),
+    );
+    _cameraIdle.add(CameraIdleEvent(mapId));
+  }
 
   @override
   Future<void> init(int mapId) async {}
@@ -113,10 +124,10 @@ class _FakeMaps extends GoogleMapsFlutterPlatform {
       const Stream.empty();
   @override
   Stream<CameraMoveEvent> onCameraMove({required int mapId}) =>
-      const Stream.empty();
+      _cameraMove.stream.where((e) => e.mapId == mapId);
   @override
   Stream<CameraIdleEvent> onCameraIdle({required int mapId}) =>
-      const Stream.empty();
+      _cameraIdle.stream.where((e) => e.mapId == mapId);
   @override
   Stream<MarkerTapEvent> onMarkerTap({required int mapId}) =>
       const Stream.empty();
@@ -371,6 +382,110 @@ void main() {
     await tester.tap(focus);
     await tester.pump();
     expect(target(), const LatLng(30.03, 76));
+  });
+
+  group('auto refit', skip: !AppConstants.mapAutoRefit, () {
+    const delay = AppMotion.mapAutoRefitDelay;
+    const map = AppMap(markers: [pickupPin], route: [_pickup, _dropOff]);
+
+    /// The user drags the map: touch, camera move, release.
+    Future<void> pan(WidgetTester tester) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(GoogleMap)),
+      );
+      maps.reportCameraMove();
+      await tester.pump();
+      await finger.up();
+      await tester.pump();
+    }
+
+    testWidgets('a map moved away fits again once, after the delay', (
+      tester,
+    ) async {
+      await showMap(tester, map);
+      await pan(tester);
+      await tester.pump(delay ~/ 2);
+      expect(maps.lastMove, isNull);
+      await tester.pump(delay ~/ 2);
+      await tester.pump();
+      expect(maps.lastMove, isA<CameraUpdateNewLatLngBounds>());
+
+      // The refit's own camera move doesn't start another wait.
+      maps
+        ..lastMove = null
+        ..reportCameraMove();
+      await tester.pump();
+      await tester.pump(delay * 2);
+      await tester.pump();
+      expect(maps.lastMove, isNull);
+    });
+
+    testWidgets('touching the map again restarts the wait', (tester) async {
+      await showMap(tester, map);
+      await pan(tester);
+      await tester.pump(delay ~/ 2);
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(GoogleMap)),
+      );
+      await tester.pump(delay * 2);
+      expect(maps.lastMove, isNull, reason: 'a finger is on the map');
+      await finger.up();
+      await tester.pump(delay ~/ 2);
+      expect(maps.lastMove, isNull);
+      await tester.pump(delay ~/ 2);
+      await tester.pump();
+      expect(maps.lastMove, isNotNull);
+    });
+
+    testWidgets('a tap that moves nothing, or a manual refit, leaves no '
+        'refit due', (tester) async {
+      await showMap(tester, map);
+      await tester.tapAt(tester.getCenter(find.byType(GoogleMap)));
+      await tester.pump(delay);
+      await tester.pump();
+      expect(maps.lastMove, isNull);
+
+      await pan(tester);
+      await tester.tap(find.byKey(CommonWidgetKeys.mapFocusButton));
+      await tester.pump();
+      maps.lastMove = null;
+      await tester.pump(delay);
+      await tester.pump();
+      expect(maps.lastMove, isNull);
+    });
+
+    testWidgets('waits for the app to be back on screen', (tester) async {
+      await showMap(tester, map);
+      await pan(tester);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(delay * 2);
+      expect(maps.lastMove, isNull);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(delay);
+      await tester.pump();
+      expect(maps.lastMove, isNotNull);
+    });
+
+    testWidgets('never on a pin picker', (tester) async {
+      await showMap(
+        tester,
+        AppMap(initialTarget: _pickup, onCameraIdle: (_) {}),
+      );
+      await pan(tester);
+      await tester.pump(delay * 2);
+      await tester.pump();
+      expect(maps.lastMove, isNull);
+    });
   });
 
   testWidgets('a small map with labelled pins keeps a padding it can hold', (

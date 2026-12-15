@@ -27,6 +27,9 @@ To avoid billed calls, Active Ride no longer reroutes: a driver who leaves the l
 ## 2026-12-15 — Finished rides never call the route API
 Ride Details of a completed, cancelled or rejected ride (`Ride.isOver`) uses only the route cached for the ride (`RideRouteCubit.restore`), else a straight pickup → drop-off line (`RideRouteState.finishedRoute`), as in the customer app. A time or distance the API lacks then comes from the cached route, else stays hidden; it is never taken from the straight line.
 
+## 2026-12-15 — Maps refit by themselves after 20 s
+A map the user panned or zoomed fits its content again after `AppMotion.mapAutoRefitDelay` without a touch (every `AppMap` except pin pickers; `AppConstants.mapAutoRefit = false` turns it off). It only moves the camera over data already in memory: no route or API call. A touch restarts the wait; it pauses while the app is hidden. The maps package doesn't say who moved the camera, so `AppMap` counts a move after a touch as the user's.
+
 ## 2026-12-15 — Refit button on every map
 `AppMap.showRecenter` (default true) shows `MapFocusButton.recenter`, as in the customer app (driver-fixes #10): Ride Details now has it; Active Ride opts out and keeps its own above the sheet. Two differences: it is hidden when there is nothing to refit (no pins, route or `initialTarget`), and it keeps the `common_map_focusButton` key (no Appium rename) except on a map that shows both buttons, where it is `common_map_recenterButton` (two equal keys side by side would crash).
 
