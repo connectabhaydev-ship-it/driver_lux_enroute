@@ -294,6 +294,51 @@ void main() {
     }
   });
 
+  testWidgets('a small map with labelled pins keeps a padding it can hold', (
+    tester,
+  ) async {
+    final key = GlobalKey<AppMapState>();
+    const width = 320.0;
+    const height = 160.0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppLightTheme.theme,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: AppMap(
+                key: key,
+                markers: const [
+                  AppMapMarker(
+                    point: _pickup,
+                    type: AppMapMarkerType.pickup,
+                    label: 'Pickup',
+                    detail: 'A long street address that makes a wide chip',
+                  ),
+                  AppMapMarker(
+                    point: _dropOff,
+                    type: AppMapMarkerType.dropOff,
+                    label: 'Drop-off',
+                    detail: 'Another long street address for the chip',
+                  ),
+                ],
+                route: const [_pickup, _dropOff],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    maps.lastMove = null;
+    await key.currentState!.recenter();
+    final move = maps.lastMove! as CameraUpdateNewLatLngBounds;
+    // Both sides together leave at least half the short side for content.
+    expect(move.padding * 2, lessThanOrEqualTo(height / 2));
+  });
+
   testWidgets('glide frames repaint at about 10 FPS, not every vsync', (
     tester,
   ) async {

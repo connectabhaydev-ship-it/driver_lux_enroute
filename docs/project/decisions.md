@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — Map fit padding capped on small maps
+- `AppMap._boundsPadding()` caps the bounds-fit padding (edge + label-chip side room) at 25% of the padded map's short side: the SDK applies it on all sides, and too much makes the fit fail (Android) or zoom out (iOS). Customer driver-fixes #11; #9 was already in.
+
 ## 2026-12-14 — Ride offers close on `rideOfferClosed` and on 409
 New silent push `rideOfferClosed` (`reason`: taken / expired / withdrawn) is a ride removal: the offer dialog, Ride Details and the list drop the ride, and the `offer_<bookingId>` notification is removed (Android: by tag through flutter_local_notifications; iOS: by collapse id through the `com.luxenroute.driver/notifications` channel in `AppDelegate`, which the plugin can't address). The background handler does the same and passes the push to the running app over an `IsolateNameServer` port, so an open offer closes while the app is in the background. A 409 on `PUT …/assignment/status` with an `OFFER_*` `code` (`ConflictException.code`) closes the offer with that reason and toasts the server's `data`. The list drops the ride locally instead of refetching (same result; a list that isn't open reloads when it opens). Still open: a push that arrives while the app is terminated only removes the notification, so a cached "taken" offer stays in the list until the next load.
 

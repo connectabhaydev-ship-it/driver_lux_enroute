@@ -606,10 +606,30 @@ class AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
           southwest: _latLng(southwest),
           northeast: _latLng(northeast),
         ),
-        _fitPadding + _labelRoom.left,
+        _boundsPadding(),
       ),
     );
   }
+
+  /// The fit padding with the chips' side room, applied on every side by
+  /// the maps SDK. Capped so the padded map keeps at least half its short
+  /// side for the content: too much padding on a small map (a ride card, a
+  /// map above a sheet) makes the fit fail (Android) or zoom out (iOS).
+  double _boundsPadding() {
+    final wanted = _fitPadding + _labelRoom.left;
+    final size = context.size;
+    if (size == null || size.isEmpty) return _fitPadding;
+    final viewport = widget.padding + EdgeInsets.only(top: _labelRoom.top);
+    final shortSide = math.min(
+      size.width - viewport.horizontal,
+      size.height - viewport.vertical,
+    );
+    final cap = shortSide * _maxPaddingShare;
+    return math.max(math.min(wanted, cap), 0);
+  }
+
+  /// Most of the padded map's short side one padding edge may take.
+  static const double _maxPaddingShare = 0.25;
 
   @override
   Widget build(BuildContext context) {
