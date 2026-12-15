@@ -10,11 +10,11 @@ plugins {
 
 // ── Flavors ─────────────────────────────────────────────────────────
 // Each flavor reads its native values from ../env/.env.<flavor>.
-// Application IDs: production = com.luxenroute.driver,
-// others add a suffix so all three can be installed side by side.
+// Application IDs: staging and production = com.luxenroute.driver (one
+// store app); development adds .dev so it installs beside them.
 val appFlavors = mapOf(
     "development" to ".dev",
-    "staging" to ".staging",
+    "staging" to "",
     "production" to "",
 )
 

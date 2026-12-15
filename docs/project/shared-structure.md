@@ -9,7 +9,7 @@ Lux Enroute has two Flutter apps in `~/AndroidStudioProjects/LuxEnroute/`:
 
 Both use the **same** structure, flavors and KB:
 - Same `lib/` layout ([folder-structure.md](folder-structure.md)) and architecture rules.
-- Same three flavors with the same ID suffixes: `.dev`, `.staging`, none for production.
+- Same three flavors with the same ID scheme: `.dev` suffix for development; staging uses the production IDs (one store app per app, 2026-12-15).
 - Same env mechanism, toolchain (AGP / Gradle / SDK 37) and `docs/project/rules.md` rules.
 - Same `docs/` layout.
 

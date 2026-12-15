@@ -30,7 +30,7 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 
 | Area | State |
 |---|---|
-| Project + 3 flavors (Android + iOS), IDs `com.luxenroute.driver(.dev/.staging)` | Done — copied from the customer app |
+| Project + 3 flavors (Android + iOS), IDs `com.luxenroute.driver(.dev)`, iOS store app `com.luxdc.ios`; staging uses the production IDs | Done — same as the customer app |
 | Folder structure, `core/` (tokens, theme, widgets, network, services, motion, enums, l10n) | Done — same as the customer app |
 | Rules + architecture tests (`test/architecture/`) | Done — same as the customer app |
 | App update check (launch, optional / forced prompt; shared with customer) | Done — needs `APP_STORE_ID` per flavor for iOS |
@@ -42,5 +42,5 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Dashboard shell + floating bottom nav + ride card | Done (History, Earnings, Settings) |
 | Driver features | Upcoming rides (in History), ongoing rides (LUX logo), ride request, active ride (Enroute → Complete Ride) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending), live tracking on Active Ride (gliding car, shrinking route, one route call per leg) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
-| Firebase / push notifications | FCM done (Android + iOS development and production configs); iOS Push capability done; APNs key for the driver iOS app to confirm; staging configs pending |
+| Firebase / push notifications | FCM done (Android + iOS, all flavors; staging uses the production files); iOS Push capability done; APNs key for the driver iOS app to confirm |
 | Release signing (Android) | Pending — release still uses the debug key |

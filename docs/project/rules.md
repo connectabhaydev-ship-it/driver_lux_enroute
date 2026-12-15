@@ -112,7 +112,7 @@ Never duplicate a helper, widget or value. Never fall back to a raw value (numbe
 - `test/architecture/class_shape_test.dart` enforces all of the above.
 
 ## Flavors and env
-- Three flavors: `development`, `staging`, `production`. IDs: `com.luxenroute.driver.dev`, `.staging`, and `com.luxenroute.driver`.
+- Three flavors: `development`, `staging`, `production`. IDs: `com.luxenroute.driver.dev`, and for staging and production (one store app) `com.luxenroute.driver` on Android, `com.luxdc.ios` on iOS (the live App Store app). Never submit a staging build for App Store review.
 - Always run and build with all three flags for the same flavor: `--flavor <f> -t lib/main_<f>.dart --dart-define-from-file=env/.env.<f>`. Prefer the scripts, which do this for you, check the env file and regenerate env classes first:
   - `tool/run.sh <dev|staging|prod> [debug|profile|release] [args]`
   - `tool/build_flavor.sh <dev|staging|prod> <apk|appbundle|ipa> [args]`

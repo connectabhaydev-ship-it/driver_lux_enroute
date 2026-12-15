@@ -4,11 +4,11 @@ Last updated: 2026-12-15
 
 Setup steps that can't be done from the code. Tick each one when it's done.
 
-- [ ] **Firebase:** development and production are done (Android + iOS). Create the driver apps for staging (`com.luxenroute.driver.staging`). Add `google-services.json` to `android/app/src/<flavor>/` and `GoogleService-Info.plist` to `ios/config/<flavor>/`. Confirm an APNs key is uploaded for each driver iOS app (Project settings → Cloud Messaging).
+- [ ] **Firebase:** config files are done for all flavors (staging uses a copy of the production files; replace both together). Confirm an APNs key is uploaded for each driver iOS app, `com.luxenroute.driver.dev` and `com.luxdc.ios` (Project settings → Cloud Messaging).
 - [ ] **Google Maps keys:** if the keys are restricted to the customer app's package/bundle ID, add the driver IDs (and the Android SHA-1s) in Google Cloud, or make separate keys. Put them in `env/.env.<flavor>`.
 - [ ] **Env files:** Check the other values are right for the driver.
 - [ ] **Google and Apple sign-in:** create Google OAuth clients for the driver IDs and turn on the Sign in with Apple capability for the new bundle IDs.
-- [ ] **iOS signing:** choose the Team in Xcode and register the three driver bundle IDs and their provisioning profiles.
+- [ ] **iOS signing:** choose the Team in Xcode and register the two driver bundle IDs (`com.luxenroute.driver.dev`, and `com.luxdc.ios` for staging and production) and their provisioning profiles.
 - [ ] **App Store ID:** set `APP_STORE_ID` in each `env/.env.<flavor>` once the driver app is on the App Store (iOS "Update Now" link).
 - [ ] **Android release signing:** set up a keystore. Release builds still use the debug key.
 - [ ] **Missing icons:** Rides and History tab icons, and the Disclaimer icon in Settings. Put them in `assets/svgs/`.

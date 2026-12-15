@@ -53,10 +53,10 @@ Re-run `build_runner` whenever you change an env file or add assets/fonts.
 | Flavor | App ID (Android & iOS) | Entry point | Env file |
 |---|---|---|---|
 | development | `com.luxenroute.driver.dev` | `lib/main_development.dart` | `env/.env.development` |
-| staging | `com.luxenroute.driver.staging` | `lib/main_staging.dart` | `env/.env.staging` |
+| staging | `com.luxenroute.driver` (iOS `com.luxdc.ios`), same as production | `lib/main_staging.dart` | `env/.env.staging` |
 | production | `com.luxenroute.driver` (iOS `com.luxdc.ios`) | `lib/main_production.dart` | `env/.env.production` |
 
-All three can be installed side by side.
+Staging and production share one ID, so one replaces the other on a device; development installs beside them. Staging is the TestFlight test build: never submit it for App Store review.
 
 **Always pass all three flags for the same flavor:**
 
@@ -150,7 +150,7 @@ The version comes from `pubspec.yaml` (`version: 1.0.0+1` → name `1.0.0`, buil
 flutter build appbundle --release --build-name 1.2.0 --build-number 42 "${ARGS[@]}"
 ```
 
-The build number must increase for every upload to Play Store or App Store.
+The build number must increase for every upload to Play Store or App Store. Staging and production upload to the same store app, so they share one sequence: never reuse a number the other has used.
 
 ### Store releases: obfuscation (recommended)
 

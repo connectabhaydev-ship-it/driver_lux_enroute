@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — Staging uses the production IDs
+One App Store app, so no new bundle ID: the shared test build is the `staging` flavor with the production IDs (iOS `com.luxdc.ios`, Android `com.luxenroute.driver`) and a copy of the production Firebase files. `env/.env.staging` points at the dev server; `production` is kept for live values. Staging and production replace each other on a device, every upload needs an unused build number, and a staging build is for TestFlight only: never submit it for App Store review. Same as the customer app. Replaces the staging part of the 2026-12-12 bundle ID entry.
+
 ## 2026-12-15 — Counter at the field's edge
 A field's character counter sits 2 px (`AppSpacing.xxs`) from the end edge, as in the customer app (`driver-fixes.md` #28).
 
