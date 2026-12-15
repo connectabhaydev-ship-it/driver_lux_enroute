@@ -1,6 +1,7 @@
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/l10n/app_localizations.dart';
+import 'package:driver_lux_enroute/core/motion/motion.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.dart';
@@ -89,6 +90,22 @@ void main() {
     await cubit.close();
   });
 
+  test('known rides merge into the cache, which never shrinks', () async {
+    server.add(ride('b', BookingStatus.enRoute));
+    final cubit = ongoing();
+    await cubit.load();
+    cubit.showKnown(RideListState(rides: [ride('b', BookingStatus.arrived)]));
+    expect(ids(cubit), ['a', 'b']);
+    expect(cubit.state.rides?.last.status, BookingStatus.arrived);
+    await cubit.close();
+  });
+
+  test('no cache and nothing known: the skeleton, not the empty state', () {
+    final cubit = ongoing()..showKnown(const RideListState(rides: []));
+    expect(cubit.state.isFirstLoad, isTrue);
+    addTearDown(cubit.close);
+  });
+
   test('pushes: a step replaces, an ended ride leaves, a scheduled ride '
       'never shows or reloads', () async {
     final cubit = ongoing();
@@ -145,6 +162,16 @@ void main() {
     expect(find.byKey(RidesWidgetKeys.ongoingPage), findsOneWidget);
     expect(find.byKey(RidesWidgetKeys.ongoingScrollView), findsOneWidget);
     expect(card, findsOneWidget);
+    expect(
+      find.ancestor(of: card, matching: find.byType(EntranceAnimation)),
+      findsNothing,
+      reason: 'the page transition brings the cards in',
+    );
+    // One gap under the app bar, not the scaffold's and the list's.
+    expect(
+      tester.getTopLeft(card).dy - tester.getBottomLeft(find.byType(AppBar)).dy,
+      AppSpacing.md,
+    );
 
     await tester.tap(find.byKey(RidesWidgetKeys.viewDetailsLink('a')));
     await tester.pumpAndSettle();

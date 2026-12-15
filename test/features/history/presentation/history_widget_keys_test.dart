@@ -102,6 +102,18 @@ void main() {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
     expect(repo.calls, ['list:completed:0']);
+    // Same top gap as Earnings' banner.
+    expect(
+      tester.getRect(find.byKey(HistoryWidgetKeys.tabsSegmented)).top -
+          tester.getRect(find.byType(AppBar)).bottom,
+      AppSpacing.md,
+    );
+    // No band under the list: it scrolls right down to the bottom.
+    final list = HistoryWidgetKeys.scrollView(TripHistoryTab.completed.name);
+    expect(
+      tester.getRect(find.byKey(list)).bottom,
+      tester.getRect(find.byKey(HistoryWidgetKeys.page)).bottom,
+    );
 
     // Away and back: kept alive, no refetch.
     await openTab(tester, TripHistoryTab.upcoming);

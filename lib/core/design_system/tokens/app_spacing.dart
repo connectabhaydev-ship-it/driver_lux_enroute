@@ -82,6 +82,15 @@ abstract final class AppSpacing {
     horizontal: screenHorizontal,
     vertical: md,
   );
+
+  /// Sides and top only: an unpadded screen whose list ends with its own gap
+  /// and scrolls behind the bottom bar.
+  static const EdgeInsets screenWithTop = EdgeInsets.fromLTRB(
+    screenHorizontal,
+    md,
+    screenHorizontal,
+    none,
+  );
   static const EdgeInsets card = EdgeInsets.all(cardPadding);
 
   /// Welcome tagline side inset (design: wraps to two centred lines).

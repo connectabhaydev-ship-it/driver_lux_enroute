@@ -113,99 +113,102 @@ class _EarningsView extends StatelessWidget {
       ),
       // The list scrolls under the frosted nav bar (end padded below).
       safeBottom: false,
+      // Same top gap as History; no bottom gap: the list has its own.
+      padded: false,
       body:
           CustomScrollView(
-            key: EarningsWidgetKeys.scrollView,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              // No top padding: the banner artwork already rises above the card
-              // and fills the gap under the title (design).
-              SliverToBoxAdapter(
-                child: BlocBuilder<EarningsCubit, EarningsState>(
-                  buildWhen: (a, b) =>
-                      a.overview?.total != b.overview?.total ||
-                      a.overview?.selected != b.overview?.selected ||
-                      a.showSkeleton != b.showSkeleton,
-                  builder: (context, state) => EarningsBanner(
-                    total: state.overview?.total ?? 0,
-                    format: _money,
-                    loading: state.showSkeleton,
-                    // What the total and the list are for; none without weeks.
-                    summary: switch (state.overview?.selected) {
-                      final week? => EarningsWeekSummary(
-                        key: EarningsWidgetKeys.weekSummary,
-                        week: week,
-                        onTap: () => EarningsFilterSheet.show(context),
+                key: EarningsWidgetKeys.scrollView,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: BlocBuilder<EarningsCubit, EarningsState>(
+                      buildWhen: (a, b) =>
+                          a.overview?.total != b.overview?.total ||
+                          a.overview?.selected != b.overview?.selected ||
+                          a.showSkeleton != b.showSkeleton,
+                      builder: (context, state) => EarningsBanner(
+                        total: state.overview?.total ?? 0,
+                        format: _money,
+                        loading: state.showSkeleton,
+                        // What the total and the list are for; none without weeks.
+                        summary: switch (state.overview?.selected) {
+                          final week? => EarningsWeekSummary(
+                            key: EarningsWidgetKeys.weekSummary,
+                            week: week,
+                            onTap: () => EarningsFilterSheet.show(context),
+                          ),
+                          null => null,
+                        },
                       ),
-                      null => null,
-                    },
+                    ),
                   ),
-                ),
-              ),
-              // "Latest Transactions" only on the latest week, and only with
-              // rides; otherwise just the gap.
-              SliverToBoxAdapter(
-                child: BlocSelector<EarningsCubit, EarningsState, bool>(
-                  selector: (state) {
-                    final overview = state.overview;
-                    return overview?.latestWeek != null &&
-                        overview!.isOnLatestWeek &&
-                        (overview.shown?.rides.isNotEmpty ?? false);
-                  },
-                  builder: (_, show) => show
-                      ? Text(
-                          l10n.kLatestTransactions,
-                          key: EarningsWidgetKeys.latestTransactionsTitle,
-                          style: context.text.labelLarge,
-                        ).withPadding(AppSpacing.vSmd)
-                      : AppSpacing.vGapMd,
-                ),
-              ),
-              BlocBuilder<EarningsCubit, EarningsState>(
-                buildWhen: (a, b) =>
-                    a.overview?.shown != b.overview?.shown ||
-                    a.showSkeleton != b.showSkeleton,
-                builder: (_, state) {
-                  final rides = state.overview?.shown?.rides ?? const [];
-                  return SkeletonSwitcher.sliver(
-                    loading: state.showSkeleton,
-                    skeleton: const _WithBottomInset(_Skeleton()),
-                    // Empty: centred in the space left above the nav bar.
-                    child: rides.isEmpty
-                        ? SliverEmptyFill(
-                            bottom: context.bottomInset,
-                            child: AppEmptyState(
-                              key: EarningsWidgetKeys.emptyState,
-                              physics: const NeverScrollableScrollPhysics(),
-                              image: UniversalImage(
-                                path: Assets.images.noHistory.path,
-                              ),
-                              title: l10n.kNoTransactions,
-                              message: l10n.kNoTransactionsMessage,
-                            ),
-                          )
-                        : _WithBottomInset(
-                            SliverPadding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.md,
-                              ),
-                              sliver: SliverList.separated(
-                                itemCount: rides.length,
-                                separatorBuilder: (_, _) => AppSpacing.vGapMd,
-                                itemBuilder: (_, i) => EntranceAnimation(
-                                  delay: AppMotion.stagger(i),
-                                  child: _card(rides[i]),
+                  // "Latest Transactions" only on the latest week, and only with
+                  // rides; otherwise just the gap.
+                  SliverToBoxAdapter(
+                    child: BlocSelector<EarningsCubit, EarningsState, bool>(
+                      selector: (state) {
+                        final overview = state.overview;
+                        return overview?.latestWeek != null &&
+                            overview!.isOnLatestWeek &&
+                            (overview.shown?.rides.isNotEmpty ?? false);
+                      },
+                      builder: (_, show) => show
+                          ? Text(
+                              l10n.kLatestTransactions,
+                              key: EarningsWidgetKeys.latestTransactionsTitle,
+                              style: context.text.labelLarge,
+                            ).withPadding(AppSpacing.vSmd)
+                          : AppSpacing.vGapMd,
+                    ),
+                  ),
+                  BlocBuilder<EarningsCubit, EarningsState>(
+                    buildWhen: (a, b) =>
+                        a.overview?.shown != b.overview?.shown ||
+                        a.showSkeleton != b.showSkeleton,
+                    builder: (_, state) {
+                      final rides = state.overview?.shown?.rides ?? const [];
+                      return SkeletonSwitcher.sliver(
+                        loading: state.showSkeleton,
+                        skeleton: const _WithBottomInset(_Skeleton()),
+                        // Empty: centred in the space left above the nav bar.
+                        child: rides.isEmpty
+                            ? SliverEmptyFill(
+                                bottom: context.bottomInset,
+                                child: AppEmptyState(
+                                  key: EarningsWidgetKeys.emptyState,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  image: UniversalImage(
+                                    path: Assets.images.noHistory.path,
+                                  ),
+                                  title: l10n.kNoTransactions,
+                                  message: l10n.kNoTransactionsMessage,
+                                ),
+                              )
+                            : _WithBottomInset(
+                                SliverPadding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.md,
+                                  ),
+                                  sliver: SliverList.separated(
+                                    itemCount: rides.length,
+                                    separatorBuilder: (_, _) =>
+                                        AppSpacing.vGapMd,
+                                    itemBuilder: (_, i) => EntranceAnimation(
+                                      delay: AppMotion.stagger(i),
+                                      child: _card(rides[i]),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                  );
-                },
-              ),
-            ],
-          ).withPullToRefresh(
-            onRefresh: () => context.read<EarningsCubit>().refresh(),
-          ),
+                      );
+                    },
+                  ),
+                ],
+              )
+              .withPullToRefresh(
+                onRefresh: () => context.read<EarningsCubit>().refresh(),
+              )
+              .withPadding(AppSpacing.screenWithTop),
     );
   }
 

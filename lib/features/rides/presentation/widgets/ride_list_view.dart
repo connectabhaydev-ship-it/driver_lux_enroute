@@ -24,6 +24,7 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
     required this.scrollKey,
     this.upcomingOnly = false,
     this.emptyBottomGap = AppSpacing.none,
+    this.animateEntrance = true,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class RideListView<C extends RideListCubit> extends StatefulWidget {
   /// Extra space kept under [empty], lifting it: a page without the nav bar
   /// passes its app bar's height, else [empty] looks too low.
   final double emptyBottomGap;
+
+  /// Cards fade in one after another. Off on a pushed page: its transition
+  /// already brings the cards in, and a second one on top looks jerky.
+  final bool animateEntrance;
 
   @override
   State<RideListView<C>> createState() => _RideListViewState<C>();
@@ -105,13 +110,17 @@ class _RideListViewState<C extends RideListCubit> extends State<RideListView<C>>
                         SliverList.separated(
                           itemCount: rides.length,
                           separatorBuilder: (_, _) => AppSpacing.vGapMd,
-                          itemBuilder: (context, i) => EntranceAnimation(
-                            // Each page staggers from its own first card.
-                            delay: AppMotion.stagger(
-                              i % AppConstants.defaultPageSize,
-                            ),
-                            child: widget.itemBuilder(context, rides[i]),
-                          ),
+                          itemBuilder: (context, i) {
+                            final card = widget.itemBuilder(context, rides[i]);
+                            if (!widget.animateEntrance) return card;
+                            return EntranceAnimation(
+                              // Each page staggers from its own first card.
+                              delay: AppMotion.stagger(
+                                i % AppConstants.defaultPageSize,
+                              ),
+                              child: card,
+                            );
+                          },
                         ),
                         // The next page: a skeleton card while it loads.
                         SliverToBoxAdapter(

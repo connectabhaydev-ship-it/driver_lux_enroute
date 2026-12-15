@@ -153,6 +153,11 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
+    // No band under the list: it scrolls right down to the bottom.
+    expect(
+      tester.getRect(find.byKey(ChatWidgetKeys.conversationsList)).bottom,
+      tester.getRect(find.byKey(ChatWidgetKeys.conversationsPage)).bottom,
+    );
 
     await tester.longPress(
       find.byKey(ChatWidgetKeys.conversationTile('me.peer')),

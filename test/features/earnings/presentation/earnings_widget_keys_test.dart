@@ -77,6 +77,18 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
+    // Same top gap as History's tabs; no band under the list.
+    final scrollView = tester.getRect(
+      find.byKey(EarningsWidgetKeys.scrollView),
+    );
+    expect(
+      scrollView.top - tester.getRect(find.byType(AppBar)).bottom,
+      AppSpacing.md,
+    );
+    expect(
+      scrollView.bottom,
+      tester.getRect(find.byKey(EarningsWidgetKeys.page)).bottom,
+    );
     expect(find.text(r'$600.00'), findsOneWidget);
     expect(find.text(r'$80.00'), findsOneWidget);
     // The ride's payout status, not its trip status.

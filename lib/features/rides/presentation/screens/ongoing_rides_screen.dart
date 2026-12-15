@@ -75,9 +75,12 @@ class _OngoingRidesView extends StatelessWidget {
       appBar: AppAppBar(title: l10n.kOngoingRides),
       // The list scrolls behind the gesture bar (end padded by the list).
       safeBottom: false,
+      // The list has its own top and bottom gaps: sides only.
+      padded: false,
       body: RideListView<OngoingRidesCubit>(
         scrollKey: RidesWidgetKeys.ongoingScrollView,
         emptyBottomGap: AppSizes.appBarHeight,
+        animateEntrance: false,
         empty: AppEmptyState(
           key: RidesWidgetKeys.ongoingEmptyState,
           physics: const NeverScrollableScrollPhysics(),
@@ -101,7 +104,7 @@ class _OngoingRidesView extends StatelessWidget {
           onViewDetails: () =>
               _open(context, RideDetailsScreen.routeName, ride),
         ),
-      ),
+      ).withPadding(AppSpacing.screen),
     );
   }
 }

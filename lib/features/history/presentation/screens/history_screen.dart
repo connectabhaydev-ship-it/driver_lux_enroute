@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
@@ -60,6 +61,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppAppBar(title: l10n.kHistory, centerTitle: true),
       // The list scrolls under the frosted nav bar (end padded below).
       safeBottom: false,
+      // No bottom gap here: the list has its own.
+      padded: false,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -87,7 +90,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           ),
         ],
-      ),
+      ).withPadding(AppSpacing.screenWithTop),
     );
   }
 }

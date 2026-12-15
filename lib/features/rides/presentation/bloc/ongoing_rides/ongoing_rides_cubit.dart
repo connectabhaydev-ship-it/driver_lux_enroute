@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dartz/dartz.dart';
 
+import '../../../domain/entities/ride.dart';
 import '../../../domain/entities/ride_page.dart';
 import '../../../domain/entities/ride_update.dart';
 import '../../../domain/use_cases/ride_updates_use_case.dart';
@@ -26,15 +28,36 @@ class OngoingRidesCubit extends RideListCubit {
   Future<Either<Exception, RidePage>> fetchPage({int offset = 0}) =>
       _rides.getOngoing(offset: offset);
 
-  /// Shows the rides under way that [upcoming] already knows (it gets every
-  /// step and push at once, and is cached), so a ride just started is here
-  /// before the reload answers. Keeps the own cache while [upcoming] has
-  /// nothing loaded.
+  /// Merges the rides under way that [upcoming] already knows into the own
+  /// cache, so a ride just started (or moved a step) is here before the reload
+  /// answers. Never drops a cached ride: [upcoming] is a cache too and may not
+  /// hold them all, and a shorter list would grow back on the reload.
   void showKnown(RideListState upcoming) {
-    if (upcoming.rides == null) return;
-    final rides = upcoming.underway;
-    emit(state.copyWith(rides: rides, totalCount: rides.length));
+    final known = {for (final r in upcoming.underway) r.id: r};
+    if (known.isEmpty) return;
+    final cached = state.rides ?? const <Ride>[];
+    final rides = [for (final r in cached) known.remove(r.id) ?? r];
+    // New ones go where the server will put them: soonest pickup first.
+    if (known.isNotEmpty) {
+      rides
+        ..addAll(known.values)
+        ..sort(_byPickup);
+    }
+    emit(
+      state.copyWith(
+        rides: rides,
+        totalCount: math.max(state.totalCount, rides.length),
+      ),
+    );
   }
+
+  static int _byPickup(Ride a, Ride b) =>
+      switch ((a.scheduledAt, b.scheduledAt)) {
+        (final x?, final y?) => x.compareTo(y),
+        (null, null) => 0,
+        (null, _) => 1,
+        (_, null) => -1,
+      };
 
   /// The list shown so far, then always a silent reload: nothing updates it while
   /// the page is closed, so the cache may hold rides that ended since.

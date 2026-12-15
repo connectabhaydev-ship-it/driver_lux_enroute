@@ -125,6 +125,9 @@ class _ConversationsViewState extends State<_ConversationsView>
       child: AppScaffold(
         key: ChatWidgetKeys.conversationsPage,
         appBar: AppAppBar(title: l10n.kMessages),
+        // The list scrolls behind the gesture bar and has its own end gap.
+        safeBottom: false,
+        padded: false,
         body: Column(
           children: [
             CustomFormField(
@@ -143,7 +146,7 @@ class _ConversationsViewState extends State<_ConversationsView>
               ),
             ),
           ],
-        ),
+        ).withPadding(AppSpacing.screenWithTop),
       ),
     );
   }
