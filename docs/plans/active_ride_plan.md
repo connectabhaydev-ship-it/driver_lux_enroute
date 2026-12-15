@@ -28,7 +28,7 @@ The driver takes an accepted ride through its steps on one map screen: Enroute â
   - The sheet shows the title (ride type), the rider tile with chat / call, Booking ID + Booked On, pickup time, pickup + drop-off, and the step button.
   - Cancel shows while the ride is not yet `onTrip`.
   - The step button label comes from a `BookingStatus` extension (`nextStep`, `actionLabel`).
-  - Enroute is allowed at any time.
+  - Enroute waits for the start window; Enroute and Start Ride need location and notifications on (`ensureForRide`).
 - **Rate rider** (from the customer-style Review design):
   - Back and Skip.
   - The "Your ride is complete!" card with Booked On and 5 stars.

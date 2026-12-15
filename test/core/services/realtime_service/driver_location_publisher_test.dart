@@ -88,6 +88,8 @@ void main() {
       'fix', (tester) async {
     await publisher.start();
     await tester.pump();
+    // The fake's stream ends after one fix: don't follow it again.
+    location.accessNow = PermissionAccess.askable;
     final first = realtime.published.length;
 
     await tester.pump(RealtimeConstants.locationTripInterval);
@@ -161,6 +163,26 @@ void main() {
     expect(realtime.published, isEmpty);
     await refused.stop();
   });
+
+  test(
+    'start and resume ask for nothing; it follows once location is on',
+    () async {
+      location
+        ..point = null
+        ..accessNow = PermissionAccess.askable;
+      await publisher.start();
+      await pumpEventQueue();
+      await publisher.resume();
+      expect(location.permissionRequests, 0);
+
+      location
+        ..point = FakeLocationService.here
+        ..accessNow = PermissionAccess.granted;
+      await publisher.resume();
+      await pumpEventQueue();
+      expect(realtime.published, isNotEmpty);
+    },
+  );
 
   test('a 0,0 reading is never published', () async {
     final invalid = DriverLocationPublisher(

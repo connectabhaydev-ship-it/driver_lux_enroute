@@ -51,7 +51,7 @@ class _DashboardShellState extends State<DashboardShell> {
     // Ask once the driver reaches the dashboard, after the first frame so
     // the dialogs show over it.
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_requestPermissions()),
+      (_) => unawaited(getIt<BaseDriverPermissionService>().requestAll()),
     );
     // The Settings header shows this photo: load it now, so opening the tab
     // doesn't show a placeholder while it downloads or decodes.
@@ -78,29 +78,6 @@ class _DashboardShellState extends State<DashboardShell> {
     return (before.rides ?? const <Ride>[]).any(
       (r) => !r.isRequest && !left.contains(r.id),
     );
-  }
-
-  /// One after another so system dialogs never stack: location (shares the
-  /// location publisher's open request), precise location (live tracking),
-  /// then notifications (ride offers and updates; the settings dialog when
-  /// they're off). Android and iOS ask the same way.
-  /// Location explains itself before its prompt (`BaseLocationService`);
-  /// notifications are explained here, only while their prompt can show.
-  Future<void> _requestPermissions() async {
-    final l10n = context.l10n;
-    final location = getIt<BaseLocationService>();
-    if (await location.requestPermission()) {
-      await location.requestPreciseAccuracy();
-    }
-    final permissions = getIt<PermissionService>();
-    if (await permissions.canAskNotifications()) {
-      await permissions.explain(
-        icon: UniversalImage(path: Assets.svgs.bell.path),
-        title: l10n.kNotificationRationaleTitle,
-        message: l10n.kNotificationRationaleMessage,
-      );
-    }
-    await getIt<BaseNotificationService>().requestPermission();
   }
 
   void _onTap(int index) => navigationShell.goBranch(

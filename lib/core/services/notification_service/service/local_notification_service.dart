@@ -86,17 +86,6 @@ class LocalNotificationService {
   }
 
   /// ==============================================================
-  /// 📩 Android 13+ Notification Permission
-  /// ==============================================================
-  /// Shows the system dialog once; later calls return the saved answer.
-  /// Returns null on platforms without this permission.
-  Future<bool?> requestAndroidPermission() async => _plugin
-      .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-      >()
-      ?.requestNotificationsPermission();
-
-  /// ==============================================================
   /// 📢 Show Local Notification
   /// ==============================================================
   /// Shows [push] on its channel. Skipped when it has no title and no body.

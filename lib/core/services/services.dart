@@ -5,6 +5,7 @@ export 'app_badge_service/app_badge_service.dart';
 export 'app_info_service/app_info_service.dart';
 export 'auth_service/base_auth_service.dart';
 export 'dialog_service/dialog_service.dart';
+export 'driver_permission_service/driver_permission_service.dart';
 export 'file_picker_service/file_picker_service.dart';
 export 'file_upload_service/file_upload_service.dart';
 export 'internet_service.dart';

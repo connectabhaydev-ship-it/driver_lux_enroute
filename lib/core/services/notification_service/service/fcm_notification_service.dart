@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../constants/app_constants.dart';
 import '../../../constants/key_constants.dart';
+import '../../../enums/driver_permission.dart';
+import '../../../enums/permission_access.dart';
 import '../../../enums/push_notification_type.dart';
 import '../../../localization/app_l10n.dart';
 import '../../../network/constants/api_endpoints.dart';
@@ -156,8 +158,8 @@ class FcmNotificationService implements BaseNotificationService {
   /// ==============================================================
   /// Called where notifications are needed (dashboard), after [init].
   /// The system dialog shows only once; later calls return the saved
-  /// answer. When notifications are off, the settings dialog is offered on
-  /// every call: the driver gets ride offers by push.
+  /// answer. Refused for good before this call, the settings are offered
+  /// instead; a refusal just now gets no second dialog.
   @override
   Future<void> requestPermission() async {
     if (!await _initOnce()) return;
@@ -174,27 +176,74 @@ class FcmNotificationService implements BaseNotificationService {
         .whenComplete(() => _permissionRequest = null);
   }
 
+  @override
+  Future<PermissionAccess> access() => _readAccess(
+    () async => (await FirebaseMessaging.instance.getNotificationSettings())
+        .authorizationStatus,
+  );
+
+  @override
+  Future<PermissionAccess> prompt() => _readAccess(() async {
+    final status = (await _askSystem()).authorizationStatus;
+    if (_accessOf(status).isGranted) await deviceToken();
+    return status;
+  });
+
+  Future<PermissionAccess> _readAccess(
+    Future<AuthorizationStatus> Function() read,
+  ) async {
+    if (!await _initOnce()) return PermissionAccess.granted;
+    try {
+      return _accessOf(await read());
+    } on Object catch (error, stackTrace) {
+      AppLogger.warning(
+        '❌ Permission check failed',
+        tag: _tag,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return PermissionAccess.askable;
+    }
+  }
+
+  /// iOS prompts once, so a refusal is final; Android may prompt again.
+  static PermissionAccess _accessOf(AuthorizationStatus status) =>
+      switch (status) {
+        AuthorizationStatus.authorized ||
+        AuthorizationStatus.provisional => PermissionAccess.granted,
+        AuthorizationStatus.notDetermined => PermissionAccess.askable,
+        AuthorizationStatus.denied =>
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? PermissionAccess.blocked
+              : PermissionAccess.askable,
+        AuthorizationStatus.deniedPermanently => PermissionAccess.blocked,
+      };
+
+  /// The system prompt, when it can still show; the current answer.
+  /// Covers iOS and Android 13+ (older Android has no prompt); asking through
+  /// another plugin too would prompt twice.
+  Future<NotificationSettings> _askSystem() =>
+      FirebaseMessaging.instance.requestPermission(
+        /// 🔔 Show banners / alerts.
+        alert: true,
+
+        /// 🔴 Badge number on the app icon.
+        badge: true,
+
+        /// 🔊 Play a sound.
+        sound: true,
+
+        /// 🟡 OFF → ask for full permission (no quiet trial delivery).
+        provisional: false,
+
+        /// 🚨 OFF → respect Silent / Do Not Disturb (needs Apple approval).
+        criticalAlert: false,
+      );
+
   Future<void> _requestPermission() async {
-    // 🤖 Android 13+: runtime POST_NOTIFICATIONS permission.
-    await _local.requestAndroidPermission();
-
-    // 🍏 iOS (and older Android, where it's always granted).
-    final settings = await FirebaseMessaging.instance.requestPermission(
-      /// 🔔 Show banners / alerts.
-      alert: true,
-
-      /// 🔴 Badge number on the app icon.
-      badge: true,
-
-      /// 🔊 Play a sound.
-      sound: true,
-
-      /// 🟡 OFF → ask for full permission (no quiet trial delivery).
-      provisional: false,
-
-      /// 🚨 OFF → respect Silent / Do Not Disturb (needs Apple approval).
-      criticalAlert: false,
-    );
+    // Refused for good earlier: only the settings can turn them on.
+    if (await access() == PermissionAccess.blocked) return _offerSettings();
+    final settings = await _askSystem();
 
     /// Performing actions based on the authorization status.
     switch (settings.authorizationStatus) {
@@ -209,7 +258,6 @@ class FcmNotificationService implements BaseNotificationService {
       case AuthorizationStatus.denied:
       case AuthorizationStatus.deniedPermanently:
         AppLogger.info('🔴 [Denied] Notifications turned off', tag: _tag);
-        await _offerSettings();
     }
   }
 
@@ -217,7 +265,8 @@ class FcmNotificationService implements BaseNotificationService {
   /// the driver turned notifications on there.
   Future<void> _offerSettings() async {
     if (!await _permissionService.showOpenSettingsDialog(
-      message: appL10n.kNotificationPermissionMessage,
+      title: DriverPermission.notifications.title(appL10n),
+      message: DriverPermission.notifications.settingsMessage(appL10n),
     )) {
       return;
     }

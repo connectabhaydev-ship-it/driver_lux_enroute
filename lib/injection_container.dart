@@ -113,6 +113,9 @@ class ServiceLocator {
         ),
         dispose: (service) => (service as FcmNotificationService).dispose(),
       )
+      ..registerLazySingleton<BaseDriverPermissionService>(
+        () => AppDriverPermissionService(getIt(), getIt(), getIt(), getIt()),
+      )
       ..registerLazySingleton<BaseFilePickerService>(
         () => ImageFilePickerService(getIt(), getIt()),
       )
@@ -184,6 +187,10 @@ class ServiceLocator {
       _line<BaseFilePickerService>(_ServiceLabel.filePicker, lazy: true),
       _line<BaseFileUploadService>(_ServiceLabel.fileUpload, lazy: true),
       _line<BaseNotificationService>(_ServiceLabel.notifications, lazy: true),
+      _line<BaseDriverPermissionService>(
+        _ServiceLabel.driverPermissions,
+        lazy: true,
+      ),
       _line<BaseAppBadgeService>(_ServiceLabel.badge, lazy: true),
       _line<BaseRealtimeService>(
         _ServiceLabel.realtime,
@@ -356,6 +363,7 @@ abstract final class _ServiceLabel {
   static const String filePicker = 'File picker';
   static const String fileUpload = 'File upload';
   static const String notifications = 'Notifications';
+  static const String driverPermissions = 'Driver permissions';
   static const String badge = 'App badge';
   static const String realtime = 'Realtime (MQTT)';
   static const String locationSharing = 'Location sharing';

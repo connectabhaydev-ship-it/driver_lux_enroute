@@ -21,6 +21,10 @@ enum BookingStatus {
   /// The driver is on the way, waiting at the pickup or on the trip.
   bool get isActive => this == enRoute || this == arrived || this == onTrip;
 
+  /// Moving to this step needs the driver's location and notifications on:
+  /// the rider follows the car, and the trip's GPS trail gives the miles.
+  bool get needsPermissions => this == enRoute || this == onTrip;
+
   /// The next step in the ride's strict order (`scheduled` → `enRoute` →
   /// `arrived` → `onTrip` → `completed`); null once it can't move on.
   BookingStatus? get next => switch (this) {

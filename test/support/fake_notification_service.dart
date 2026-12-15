@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/services/services.dart';
 
 /// No Firebase in tests: records permission requests, returns a fixed token.
@@ -29,6 +30,20 @@ class FakeNotificationService implements BaseNotificationService {
 
   @override
   Future<void> requestPermission() async => permissionRequests++;
+
+  /// What [access] answers; a [prompt] moves it to [afterPrompt].
+  PermissionAccess accessNow = PermissionAccess.granted;
+  PermissionAccess afterPrompt = PermissionAccess.granted;
+  int prompts = 0;
+
+  @override
+  Future<PermissionAccess> access() async => accessNow;
+
+  @override
+  Future<PermissionAccess> prompt() async {
+    prompts++;
+    return accessNow = afterPrompt;
+  }
 
   @override
   Future<String?> deviceToken() async => token;

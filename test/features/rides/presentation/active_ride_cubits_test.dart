@@ -140,6 +140,22 @@ void main() {
     );
   });
 
+  test('RideTrackingCubit records once location is allowed after a '
+      'refusal', () async {
+    final location = FakeLocationService(point: null);
+    final cubit = RideTrackingCubit(
+      rideId: 'refused',
+      locationService: location,
+      locationSharing: FakeLocationSharing(),
+    )..track(recording: false);
+    await Future<void>.delayed(Duration.zero);
+    location.point = FakeLocationService.here;
+    cubit.track(recording: true);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.trail, [FakeLocationService.here]);
+    await cubit.close();
+  });
+
   group('RateRiderCubit', () {
     test('submits the stars and remarks, or skips', () async {
       final repo = FakeRidesRepository();

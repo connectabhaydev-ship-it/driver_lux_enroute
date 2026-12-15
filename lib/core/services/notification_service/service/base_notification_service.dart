@@ -1,3 +1,4 @@
+import '../../../enums/permission_access.dart';
 import '../model/push_notification_model.dart';
 
 /// Push notifications contract. The implementation is
@@ -9,10 +10,18 @@ abstract class BaseNotificationService {
   Future<void> init();
 
   /// Shows the system permission dialog the first time (Android 13+, iOS);
-  /// later calls return the saved answer; when notifications are off, offers
-  /// the settings (ride offers arrive by push). Call it where notifications
+  /// later calls return the saved answer; when they were refused for good
+  /// before, offers the settings instead (ride offers arrive by push). Call it where notifications
   /// are needed (dashboard), not at startup. Never throws.
   Future<void> requestPermission();
+
+  /// Whether notifications are on; asks for nothing. Granted when push is
+  /// unavailable (no Firebase config): there is nothing to turn on.
+  Future<PermissionAccess> access();
+
+  /// Asks with the system prompt only, for callers that explain it
+  /// themselves.
+  Future<PermissionAccess> prompt();
 
   /// This device's push token, sent to the API as `deviceToken`. Null when
   /// push notifications are unavailable (no Firebase config, no network).

@@ -14,6 +14,10 @@ extension ImagePickSourceX on ImagePickSource {
   String label(AppLocalizations l10n) =>
       isCamera ? l10n.kTakePhoto : l10n.kChooseFromGallery;
 
+  /// Settings-dialog title when access to this source was denied.
+  String deniedTitle(AppLocalizations l10n) =>
+      isCamera ? l10n.kTurnOnCameraAccess : l10n.kTurnOnPhotoAccess;
+
   /// Settings-dialog text when access to this source was denied.
   String deniedMessage(AppLocalizations l10n) => isCamera
       ? l10n.kCameraPermissionDescription

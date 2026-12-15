@@ -74,8 +74,8 @@ class DriverLocationPublisher implements BaseLocationSharing {
   set appState(AppVisibility state) => _appState = state;
 
   /// Starts sharing for the signed-in driver (no-op when running or signed
-  /// out). Asks for the location permission; when refused, [resume] tries
-  /// again.
+  /// out). Asks for no permission (it runs at launch, the dashboard asks):
+  /// [resume] and the heartbeat follow once it is granted.
   Future<void> start() async {
     final driverId = _auth.userId;
     if (isRunning || driverId == null || driverId.isEmpty) return;
@@ -86,9 +86,12 @@ class DriverLocationPublisher implements BaseLocationSharing {
   }
 
   /// Back in the foreground: follows the position again if it stopped (the
-  /// permission was refused or location turned off).
+  /// permission was refused or location turned off) and can be read now. Asks
+  /// for nothing: closing a system prompt also resumes the app, so asking here
+  /// would open a second dialog over the one being answered.
   Future<void> resume() async {
-    if (isRunning && _positions == null) await _follow();
+    if (!isRunning || _positions != null) return;
+    await _follow();
   }
 
   /// Stops sharing and clears the retained location (call before the
@@ -110,7 +113,7 @@ class DriverLocationPublisher implements BaseLocationSharing {
   }
 
   Future<void> _follow() async {
-    if (!await _location.requestPermission() || !isRunning) return;
+    if (!(await _location.access()).isGranted || !isRunning) return;
     if (_positions != null) return;
     await _location.setBackgroundMode(enabled: true);
     // Signed out while the mode was switching on: switch it off again.
@@ -152,6 +155,9 @@ class DriverLocationPublisher implements BaseLocationSharing {
   /// No fix for a whole interval (standing still): reads the device again,
   /// so the time sent stays fresh; the last fix when that fails.
   Future<void> _onHeartbeat() async {
+    // Allowed since: on screen only, as Android starts no location service
+    // from the background.
+    if (_appState == AppVisibility.foreground) await resume();
     final last = _latest ?? _location.cachedFix;
     final stale =
         last == null || DateTime.now().difference(last.recordedAt) >= _interval;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
@@ -31,10 +33,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
+import '../../../support/fake_driver_permission_service.dart';
 import '../../../support/fake_earnings_repository.dart';
 import '../../../support/fake_map_services.dart';
 import '../../../support/fake_notification_service.dart';
-import '../../../support/fake_permission_service.dart';
 import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
 
@@ -62,9 +64,7 @@ void main() {
     // Settings sub-routes open on the app's root navigator.
     getIt
       ..registerSingleton<BaseNavigationService>(navigation)
-      // The dashboard asks for location, then notification permission.
       ..registerLazySingleton<BaseLocationService>(FakeLocationService.new)
-      ..registerLazySingleton<PermissionService>(FakePermissionService.new)
       ..registerLazySingleton<BaseNotificationService>(
         FakeNotificationService.new,
       );
@@ -446,6 +446,30 @@ void main() {
       expect(opened, expected);
     });
   }
+
+  testWidgets('rides under way open only after the permission dialogs', (
+    tester,
+  ) async {
+    useRides([underway('a'), underway('b')]);
+    final permissions =
+        getIt<BaseDriverPermissionService>() as FakeDriverPermissionService
+          ..asking = Completer<void>();
+    await tester.pumpWidget(app(dashboard()));
+    await tester.pump(AppMotion.slow);
+    await tester.pump(AppMotion.slow);
+    // The rides are here, but the dialogs are still open.
+    final context = tester.element(find.byType(OnTripCards));
+    expect(context.read<UpcomingRidesCubit>().state.underway, hasLength(2));
+    expect(permissions.requests, 1);
+    expect(find.byKey(RidesWidgetKeys.ongoingPage), findsNothing);
+
+    permissions.asking!.complete();
+    await tester.pump();
+    await tester.pump(AppMotion.slow);
+    await tester.pump(AppMotion.slow);
+    expect(find.byKey(RidesWidgetKeys.ongoingPage), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('a refresh after a cached start does not open a ride', (
     tester,

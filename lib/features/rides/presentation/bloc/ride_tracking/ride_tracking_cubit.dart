@@ -42,8 +42,8 @@ class RideTrackingCubit extends HydratedCubit<RideTrackingState> {
   @override
   String get id => rideId;
 
-  /// Follows the driver's position (once; later calls only switch
-  /// recording) and adds each point to the trail while [recording]. The
+  /// Follows the driver's position (once, or again when it had ended;
+  /// later calls only switch recording) and adds each point to the trail while [recording]. The
   /// shared location carries this ride ([BaseLocationSharing.bookingId]).
   void track({required bool recording}) {
     _recording = recording;
@@ -58,6 +58,8 @@ class RideTrackingCubit extends HydratedCubit<RideTrackingState> {
             error: e,
             stackTrace: s,
           ),
+          // Ended (location off): the next [track] follows again.
+          onDone: () => _positions = null,
         );
   }
 

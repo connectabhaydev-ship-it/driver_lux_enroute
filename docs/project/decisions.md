@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — Location and notifications are required for Enroute and Start Ride
+`BaseDriverPermissionService` owns both permissions: `requestAll` (dashboard, may be refused) and `ensureForRide` (before the steps where `BookingStatus.needsPermissions`). The step isn't sent until both are on: a dialog says what is missing and why, then the system prompt, then Open Settings, and repeats until granted or closed with ✕. Arrived and Complete Ride are not blocked, so a ride under way can always be finished. Approximate location is accepted (precise is still asked for on the dashboard), and push being unavailable (no Firebase config) doesn't block.
+- **Wording:** each permission has one title everywhere ("Turn On Location", "Turn On Notifications" …), from `DriverPermissionX`; there is no generic "Permission Required", and the text is about driving, not one ride.
+- **Hidden dialogs:** the launch resume and an accepted offer pushed a page over the open permission dialogs. Both now wait for `settled`; any new automatic navigation from the dashboard must too.
+- **Asked once:** only the dashboard (one dialog per permission, no settings dialog on top of a refusal) and the ride steps may ask. Whatever reads the position (`fixes`, `readFix`, `DriverLocationPublisher`, `RideTrackingCubit`) never asks; it follows once location is allowed (app resume, publisher heartbeat, next step). Before, the publisher asked at launch, Active Ride asked on opening, and Android prompted for notifications through two plugins.
+- `RideTrackingCubit` follows again after a refusal (its ended stream was kept, so the trail stayed empty).
+
 ## 2026-12-15 — Where the app opens with rides under way
 One → Active Ride. Several → Active Ride for the one on trip (its GPS trail, from which the server computes the miles, is recorded only there), else Ongoing Rides so the driver picks: guessing could tag the shared location with the wrong `bookingId`. None → Upcoming.
 

@@ -22,19 +22,14 @@ class PermissionService {
   /// (denied, permanently denied, restricted) shows the settings dialog.
   Future<bool> request(
     Permission permission, {
-    String? title,
-    String? message,
+    required String title,
+    required String message,
   }) async {
     final status = await permission.request();
     if (status.isGranted || status.isLimited) return true;
     return await showOpenSettingsDialog(title: title, message: message) &&
         await isGranted(permission);
   }
-
-  /// True when the system notification prompt would still show (not yet
-  /// granted and not permanently denied): the moment for an in-app
-  /// explanation first.
-  Future<bool> canAskNotifications() => _canAsk(Permission.notification);
 
   /// A short in-app explanation before a system permission prompt, so the
   /// user knows why to allow; Continue (or closing it) goes on to the prompt.
@@ -51,34 +46,35 @@ class PermissionService {
     tone: AppDialogTone.neutral,
   );
 
-  Future<bool> _canAsk(Permission permission) async =>
-      (await permission.status).isDenied;
-
   Future<bool> isGranted(Permission permission) async {
     final status = await permission.status;
     return status.isGranted || status.isLimited;
   }
 
-  /// "Permission Required" dialog; "Open Settings" opens the app settings.
+  /// [title] names what to turn on; "Open Settings" opens the app settings.
   /// Completes when the user comes back to the app; true then, so the
   /// caller re-checks the permission. False when they cancel.
-  Future<bool> showOpenSettingsDialog({String? title, String? message}) async {
+  Future<bool> showOpenSettingsDialog({
+    required String title,
+    required String message,
+  }) async {
     final l10n = appL10n;
-    final openSettings = await _dialogService.confirm(
+    final confirmed = await _dialogService.confirm(
       icon: UniversalImage(path: Assets.svgs.warning.path),
-      title: title ?? l10n.kPermissionRequired,
-      message: message ?? l10n.kPermissionRequiredDescription,
+      title: title,
+      message: message,
       confirmLabel: l10n.kOpenSettings,
       cancelLabel: l10n.kCancel,
       tone: AppDialogTone.neutral,
     );
-    return openSettings && await _openSettingsAndWait();
+    return confirmed && await openSettings();
   }
 
   /// Opens the app settings and waits until the app is shown again. Only a
   /// real hide → show counts (`onShow`), not a resume: pulling down the status
   /// bar or control centre never hides the app, so it can't end the wait.
-  Future<bool> _openSettingsAndWait() async {
+  /// False when the settings can't be opened.
+  Future<bool> openSettings() async {
     final back = Completer<void>();
     final listener = AppLifecycleListener(
       onShow: () {

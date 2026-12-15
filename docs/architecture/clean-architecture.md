@@ -180,6 +180,7 @@ Semantic tokens (e.g. `AppRadius.button`) map components to the scale; when the 
 | `BaseStorageService` | `HiveStorageService` (async init) | local = Hive box, secure = FlutterSecureStorage; `clearUserData()` on logout (tokens + screen cache) |
 | `InternetService` | — (async init) | `isConnected`; toasts on drop / reconnect |
 | `PermissionService` | — | request → on denial offers "Open Settings" |
+| `BaseDriverPermissionService` | `AppDriverPermissionService` | location + notifications: `requestAll` (dashboard), `settled` (wait before navigating on your own), `ensureForRide` (blocks Enroute / Start Ride) |
 | `ApiService` | `DioApiService` + interceptor chain | see below |
 | `BaseAuthService` | registered by the **auth feature** | `token`, `isAuthenticated`, `refreshToken()`, `clearSession()` |
 

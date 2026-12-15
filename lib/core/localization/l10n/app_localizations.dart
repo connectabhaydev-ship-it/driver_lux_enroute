@@ -151,12 +151,6 @@ abstract class AppLocalizations {
   /// **'Open Settings'**
   String get kOpenSettings;
 
-  /// No description provided for @kPermissionRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Permission Required'**
-  String get kPermissionRequired;
-
   /// No description provided for @kUploadPhoto.
   ///
   /// In en, this message translates to:
@@ -181,23 +175,29 @@ abstract class AppLocalizations {
   /// **'Crop Image'**
   String get kCropImage;
 
+  /// No description provided for @kTurnOnCameraAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Camera Access'**
+  String get kTurnOnCameraAccess;
+
   /// No description provided for @kCameraPermissionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Camera access is off. Allow it in Settings to take a photo.'**
+  /// **'The camera is off for LUX Enroute. Turn it on in Settings to take your photo.'**
   String get kCameraPermissionDescription;
+
+  /// No description provided for @kTurnOnPhotoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Photo Access'**
+  String get kTurnOnPhotoAccess;
 
   /// No description provided for @kPhotosPermissionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Photo access is off. Allow it in Settings to choose a photo.'**
+  /// **'Photo access is off for LUX Enroute. Turn it on in Settings to choose your photo.'**
   String get kPhotosPermissionDescription;
-
-  /// No description provided for @kPermissionRequiredDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This permission is required to use this feature. Please enable it in settings.'**
-  String get kPermissionRequiredDescription;
 
   /// No description provided for @kErrorTimeout.
   ///
@@ -1243,28 +1243,28 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get kContinue;
 
-  /// No description provided for @kLocationRationaleTitle.
+  /// No description provided for @kTurnOnLocation.
   ///
   /// In en, this message translates to:
-  /// **'Share your location'**
-  String get kLocationRationaleTitle;
+  /// **'Turn On Location'**
+  String get kTurnOnLocation;
 
   /// No description provided for @kLocationRationaleMessage.
   ///
   /// In en, this message translates to:
-  /// **'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a ride.'**
+  /// **'Get ride offers near you and let riders follow your arrival in real time.'**
   String get kLocationRationaleMessage;
 
-  /// No description provided for @kNotificationRationaleTitle.
+  /// No description provided for @kTurnOnNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Turn on notifications'**
-  String get kNotificationRationaleTitle;
+  /// **'Turn On Notifications'**
+  String get kTurnOnNotifications;
 
   /// No description provided for @kNotificationRationaleMessage.
   ///
   /// In en, this message translates to:
-  /// **'Notifications tell you about new ride offers, ride updates and rider messages, even when the app is closed.'**
+  /// **'Be the first to know about new ride offers, ride changes and rider messages, even when the app is closed.'**
   String get kNotificationRationaleMessage;
 
   /// No description provided for @kPreviousMonth.
@@ -1360,20 +1360,50 @@ abstract class AppLocalizations {
   /// No description provided for @kLocationPermissionMessage.
   ///
   /// In en, this message translates to:
-  /// **'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.'**
+  /// **'Location is off, so you miss ride offers near you and riders can\'t see you coming. Turn it on in Settings to keep driving.'**
   String get kLocationPermissionMessage;
+
+  /// No description provided for @kTurnOnPreciseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Precise Location'**
+  String get kTurnOnPreciseLocation;
 
   /// No description provided for @kPreciseLocationMessage.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Precise Location so dispatch and your rider see exactly where you are.'**
+  /// **'Get matched with the closest rides and help riders spot you at pickup. Turn on Precise Location in Settings.'**
   String get kPreciseLocationMessage;
 
   /// No description provided for @kNotificationPermissionMessage.
   ///
   /// In en, this message translates to:
-  /// **'Turn on notifications so you don\'t miss ride offers and ride updates.'**
+  /// **'Notifications are off, so you could miss new ride offers and rider messages. Turn them on in Settings to keep driving.'**
   String get kNotificationPermissionMessage;
+
+  /// No description provided for @kTurnOnLocationAndNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Location and Notifications'**
+  String get kTurnOnLocationAndNotifications;
+
+  /// No description provided for @kTurnOnToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this on to continue.'**
+  String get kTurnOnToContinue;
+
+  /// No description provided for @kTurnOnBothToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn both on to continue.'**
+  String get kTurnOnBothToContinue;
+
+  /// No description provided for @kTurnOnBothInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn both on in Settings to continue.'**
+  String get kTurnOnBothInSettings;
 
   /// No description provided for @kLocationSharingChannel.
   ///

@@ -1,6 +1,8 @@
 import 'package:location/location.dart';
 
 import '../../../generated/assets.gen.dart';
+import '../../enums/driver_permission.dart';
+import '../../enums/permission_access.dart';
 import '../../localization/app_l10n.dart';
 import '../../widgets/universal_image.dart';
 import '../logger_service/logger_service.dart';
@@ -57,11 +59,7 @@ class DeviceLocationService implements BaseLocationService {
   @override
   Future<LocationFix?> readFix() async {
     try {
-      final status = await _location.hasPermission();
-      if (status != PermissionStatus.granted &&
-          status != PermissionStatus.grantedLimited) {
-        return null;
-      }
+      if (!(await access()).isGranted) return null;
       return _remember(await _location.getLocation());
     } on Object catch (e, s) {
       AppLogger.warning(
@@ -80,7 +78,7 @@ class DeviceLocationService implements BaseLocationService {
 
   @override
   Stream<LocationFix> fixes({required double distanceFilter}) async* {
-    if (!await requestPermission()) return;
+    if (!(await access()).isGranted) return;
     try {
       await _location.changeSettings(distanceFilter: distanceFilter);
     } on Object catch (e, s) {
@@ -169,6 +167,7 @@ class DeviceLocationService implements BaseLocationService {
       status = await _location.requestPermission();
       if (status == PermissionStatus.grantedLimited &&
           await _permissionService.showOpenSettingsDialog(
+            title: appL10n.kTurnOnPreciseLocation,
             message: appL10n.kPreciseLocationMessage,
           )) {
         status = await _location.hasPermission();
@@ -184,6 +183,50 @@ class DeviceLocationService implements BaseLocationService {
       return false;
     }
   }
+
+  @override
+  Future<PermissionAccess> access() => _readAccess(() async {
+    if (!await _location.serviceEnabled()) return PermissionAccess.serviceOff;
+    return _accessOf(await _location.hasPermission());
+  });
+
+  @override
+  Future<PermissionAccess> prompt() => _readAccess(() async {
+    if (!await _location.serviceEnabled() &&
+        !await _location.requestService()) {
+      return PermissionAccess.serviceOff;
+    }
+    final status = await _location.hasPermission();
+    return _accessOf(
+      status == PermissionStatus.denied
+          ? await _location.requestPermission()
+          : status,
+    );
+  });
+
+  Future<PermissionAccess> _readAccess(
+    Future<PermissionAccess> Function() read,
+  ) async {
+    try {
+      return await read();
+    } on Object catch (e, s) {
+      AppLogger.warning(
+        'Location access check failed',
+        tag: _tag,
+        error: e,
+        stackTrace: s,
+      );
+      return PermissionAccess.askable;
+    }
+  }
+
+  static PermissionAccess _accessOf(PermissionStatus status) =>
+      switch (status) {
+        PermissionStatus.granted ||
+        PermissionStatus.grantedLimited => PermissionAccess.granted,
+        PermissionStatus.denied => PermissionAccess.askable,
+        PermissionStatus.deniedForever => PermissionAccess.blocked,
+      };
 
   Future<bool> _requestAccess() async {
     try {
@@ -206,18 +249,18 @@ class DeviceLocationService implements BaseLocationService {
   Future<bool> _hasPermission() async {
     var status = await _location.hasPermission();
     if (status == PermissionStatus.denied) {
-      // Why first, then the system prompt (whoever asks first: the
-      // dashboard or the location publisher; they share this request).
+      // Why first, then the system prompt. Refused: no settings dialog on
+      // top; a ride step asks again (`BaseDriverPermissionService`).
       await _permissionService.explain(
         icon: UniversalImage(path: Assets.svgs.locationPin.path),
-        title: appL10n.kLocationRationaleTitle,
-        message: appL10n.kLocationRationaleMessage,
+        title: DriverPermission.location.title(appL10n),
+        message: DriverPermission.location.message(appL10n),
       );
       status = await _location.requestPermission();
-    }
-    if (status == PermissionStatus.deniedForever &&
+    } else if (status == PermissionStatus.deniedForever &&
         await _permissionService.showOpenSettingsDialog(
-          message: appL10n.kLocationPermissionMessage,
+          title: DriverPermission.location.title(appL10n),
+          message: DriverPermission.location.settingsMessage(appL10n),
         )) {
       // Back from the settings: use what the user chose there.
       status = await _location.hasPermission();

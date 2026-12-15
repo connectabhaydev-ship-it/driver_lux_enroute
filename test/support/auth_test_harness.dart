@@ -41,6 +41,7 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_chat_repository.dart';
+import 'fake_driver_permission_service.dart';
 import 'fake_earnings_repository.dart';
 import 'fake_env_values.dart';
 import 'fake_ride_updates_repository.dart';
@@ -170,6 +171,9 @@ Future<RecordingAuthRepository> setUpAuthScreens([
   final useCase = AuthUseCase(repo);
   getIt
     ..registerSingleton<BaseAlertService>(SilentAlertService())
+    ..registerSingleton<BaseDriverPermissionService>(
+      FakeDriverPermissionService(),
+    )
     // As in the app (inject_auth): the dashboard reads the driver's photo.
     ..registerSingleton<AuthUseCase>(useCase)
     ..registerFactory(() => LoginBloc(authUseCase: useCase))

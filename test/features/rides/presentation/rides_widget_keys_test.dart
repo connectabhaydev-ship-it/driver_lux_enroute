@@ -2,6 +2,7 @@ import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/localization/localization.dart';
+import 'package:driver_lux_enroute/core/services/driver_permission_service/driver_permission_service.dart';
 import 'package:driver_lux_enroute/core/services/location_service/base_location_service.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
@@ -35,6 +36,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/auth_test_harness.dart';
+import '../../../support/fake_driver_permission_service.dart';
 import '../../../support/fake_map_services.dart';
 import '../../../support/fake_ride_updates_repository.dart';
 import '../../../support/fake_rides_repository.dart';
@@ -551,6 +553,15 @@ void main() {
     final step = find.byKey(RidesWidgetKeys.activeStepButton);
     await tester.ensureVisible(step);
     await tester.pump();
+    // Not sent while location or notifications are off.
+    final permissions =
+        getIt<BaseDriverPermissionService>() as FakeDriverPermissionService
+          ..allowed = false;
+    await tester.tap(step);
+    await tester.pumpAndSettle();
+    expect(permissions.rideChecks, 1);
+    expect(repo.calls, isEmpty);
+    permissions.allowed = true;
     await tester.tap(step);
     await tester.pumpAndSettle();
     expect(repo.calls, ['status:onTrip:$id']);
@@ -566,6 +577,8 @@ void main() {
     await tester.tap(find.byKey(RidesWidgetKeys.completeTripConfirmButton));
     await tester.pumpAndSettle();
     expect(repo.calls.last, 'status:completed:$id');
+    // Only Enroute and Start Ride check them.
+    expect(permissions.rideChecks, 2);
     expect(find.byKey(RidesWidgetKeys.activePage), findsNothing);
     for (final key in [
       RidesWidgetKeys.ratePage,

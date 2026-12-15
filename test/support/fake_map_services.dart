@@ -1,3 +1,4 @@
+import 'package:driver_lux_enroute/core/enums/enums.dart';
 import 'package:driver_lux_enroute/core/services/location_service/base_location_service.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/location_service/location_fix.dart';
@@ -13,7 +14,7 @@ class FakeLocationService implements BaseLocationService {
 
   static const GeoPoint here = GeoPoint(40.75, -73.98);
 
-  final GeoPoint? point;
+  GeoPoint? point;
 
   @override
   Future<GeoPoint?> currentLocation() async => point;
@@ -49,8 +50,36 @@ class FakeLocationService implements BaseLocationService {
     return _fix;
   }
 
+  /// Calls of [requestPermission].
+  int permissionRequests = 0;
+
   @override
-  Future<bool> requestPermission() async => point != null;
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return point != null;
+  }
+
+  /// What [access] answers (by default from [point]); a [prompt] moves it to
+  /// [afterPrompt].
+  PermissionAccess? _access;
+
+  PermissionAccess get accessNow =>
+      _access ??
+      (point == null ? PermissionAccess.askable : PermissionAccess.granted);
+
+  set accessNow(PermissionAccess access) => _access = access;
+
+  PermissionAccess afterPrompt = PermissionAccess.granted;
+  int prompts = 0;
+
+  @override
+  Future<PermissionAccess> access() async => accessNow;
+
+  @override
+  Future<PermissionAccess> prompt() async {
+    prompts++;
+    return accessNow = afterPrompt;
+  }
 
   @override
   Future<bool> requestPreciseAccuracy() async => point != null;

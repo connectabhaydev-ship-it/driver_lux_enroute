@@ -1,3 +1,4 @@
+import '../../enums/permission_access.dart';
 import 'geo_point.dart';
 import 'location_fix.dart';
 
@@ -24,17 +25,26 @@ abstract interface class BaseLocationService {
 
   /// The device's position as it moves, at least [distanceFilter] metres
   /// apart (also in the background while [setBackgroundMode] is on). Asks
-  /// for the permission first; ends at once
-  /// when it is refused. Cancel the subscription to stop.
+  /// for nothing: ends at once when location can't be read ([access]).
+  /// Cancel the subscription to stop.
   Stream<GeoPoint> positions({required double distanceFilter});
 
   /// [positions] with each reading's details (heading, speed, time …).
   Stream<LocationFix> fixes({required double distanceFilter});
 
-  /// Asks to turn location on and for the permission when needed (settings
-  /// dialog if permanently denied); true when location can be read.
+  /// Asks to turn location on and for the permission when needed, one dialog
+  /// only: the explained prompt, or the settings when it was refused for good
+  /// before. True when location can be read. For the dashboard; nothing that
+  /// merely reads the position may call it.
   /// Concurrent callers share one request, so dialogs never stack.
   Future<bool> requestPermission();
+
+  /// Whether location can be read now; asks for nothing.
+  Future<PermissionAccess> access();
+
+  /// Asks with the system prompts only (turn location on, then the
+  /// permission), for callers that explain it themselves.
+  Future<PermissionAccess> prompt();
 
   /// Live tracking needs the precise position: when only approximate
   /// access is granted, asks again (Android's "change to precise" dialog),

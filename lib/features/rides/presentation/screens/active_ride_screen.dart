@@ -11,8 +11,7 @@ import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/localization/app_l10n.dart';
 import '../../../../core/network/network.dart';
-import '../../../../core/services/location_service/geo_point.dart';
-import '../../../../core/services/location_service/location_fix.dart';
+import '../../../../core/services/services.dart';
 import '../../../../core/utils/url_launcher_utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -154,8 +153,27 @@ class _ActiveRideViewState extends State<_ActiveRideView> {
   /// The map, so the re-center button above the sheet can move its camera.
   final _mapKey = GlobalKey<AppMapState>();
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _follow);
+  }
+
+  /// Back in the app: follows the position again if location was turned on
+  /// meanwhile, so a ride on trip doesn't lose its trail.
+  void _follow() {
+    final ride = context.read<RideProgressCubit>().state;
+    if (ride.nextStep == null) return;
+    context.read<RideTrackingCubit>().track(
+      recording: ride.ride.status == BookingStatus.onTrip,
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _sheetExtent.dispose();
     super.dispose();
   }
@@ -522,7 +540,8 @@ class _LabeledValue extends StatelessWidget {
   }
 }
 
-/// Sends the ride's next step; Complete Ride asks first.
+/// Sends the ride's next step; Complete Ride asks first. Enroute and Start Ride
+/// aren't sent until location and notifications are on.
 class _StepButton extends StatelessWidget {
   const _StepButton();
 
@@ -532,6 +551,12 @@ class _StepButton extends StatelessWidget {
     if (next == BookingStatus.completed && !await _confirmComplete(context)) {
       return;
     }
+    if (next.needsPermissions &&
+        !await getIt<BaseDriverPermissionService>().ensureForRide()) {
+      return;
+    }
+    // The ride may have moved on or left while a dialog was open.
+    if (!context.mounted || progress.state.nextStep != next) return;
     await progress.advance(trail: trail.state.trail);
   }
 

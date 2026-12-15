@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/network/network.dart';
+import '../../../../core/services/services.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/ride.dart';
 import '../bloc/ride_list/ride_list_cubit.dart';
@@ -36,6 +37,8 @@ class RideOfferGate extends StatelessWidget {
       },
       onError: () => cubit.recheck(ride.id),
     );
+    // Active Ride must not cover permission dialogs still open underneath.
+    if (accepted != null) await getIt<BaseDriverPermissionService>().settled;
     if (context.mounted && context.openAcceptedRide(accepted)) {
       // The next offer's dialog must open above Active Ride, not under it.
       await WidgetsBinding.instance.endOfFrame;

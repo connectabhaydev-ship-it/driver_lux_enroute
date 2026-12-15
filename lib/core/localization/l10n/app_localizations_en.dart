@@ -42,9 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kOpenSettings => 'Open Settings';
 
   @override
-  String get kPermissionRequired => 'Permission Required';
-
-  @override
   String get kUploadPhoto => 'Upload Photo';
 
   @override
@@ -57,16 +54,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kCropImage => 'Crop Image';
 
   @override
+  String get kTurnOnCameraAccess => 'Turn On Camera Access';
+
+  @override
   String get kCameraPermissionDescription =>
-      'Camera access is off. Allow it in Settings to take a photo.';
+      'The camera is off for LUX Enroute. Turn it on in Settings to take your photo.';
+
+  @override
+  String get kTurnOnPhotoAccess => 'Turn On Photo Access';
 
   @override
   String get kPhotosPermissionDescription =>
-      'Photo access is off. Allow it in Settings to choose a photo.';
-
-  @override
-  String get kPermissionRequiredDescription =>
-      'This permission is required to use this feature. Please enable it in settings.';
+      'Photo access is off for LUX Enroute. Turn it on in Settings to choose your photo.';
 
   @override
   String get kErrorTimeout =>
@@ -632,18 +631,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kContinue => 'Continue';
 
   @override
-  String get kLocationRationaleTitle => 'Share your location';
+  String get kTurnOnLocation => 'Turn On Location';
 
   @override
   String get kLocationRationaleMessage =>
-      'Lux Enroute uses your location to send you nearby ride offers and to show riders where you are during a ride.';
+      'Get ride offers near you and let riders follow your arrival in real time.';
 
   @override
-  String get kNotificationRationaleTitle => 'Turn on notifications';
+  String get kTurnOnNotifications => 'Turn On Notifications';
 
   @override
   String get kNotificationRationaleMessage =>
-      'Notifications tell you about new ride offers, ride updates and rider messages, even when the app is closed.';
+      'Be the first to know about new ride offers, ride changes and rider messages, even when the app is closed.';
 
   @override
   String get kPreviousMonth => 'Previous month';
@@ -695,15 +694,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kLocationPermissionMessage =>
-      'Allow location access so dispatch can send you nearby rides and your rider can see you on the way.';
+      'Location is off, so you miss ride offers near you and riders can\'t see you coming. Turn it on in Settings to keep driving.';
+
+  @override
+  String get kTurnOnPreciseLocation => 'Turn On Precise Location';
 
   @override
   String get kPreciseLocationMessage =>
-      'Turn on Precise Location so dispatch and your rider see exactly where you are.';
+      'Get matched with the closest rides and help riders spot you at pickup. Turn on Precise Location in Settings.';
 
   @override
   String get kNotificationPermissionMessage =>
-      'Turn on notifications so you don\'t miss ride offers and ride updates.';
+      'Notifications are off, so you could miss new ride offers and rider messages. Turn them on in Settings to keep driving.';
+
+  @override
+  String get kTurnOnLocationAndNotifications =>
+      'Turn On Location and Notifications';
+
+  @override
+  String get kTurnOnToContinue => 'Turn this on to continue.';
+
+  @override
+  String get kTurnOnBothToContinue => 'Turn both on to continue.';
+
+  @override
+  String get kTurnOnBothInSettings => 'Turn both on in Settings to continue.';
 
   @override
   String get kLocationSharingChannel => 'Location sharing';

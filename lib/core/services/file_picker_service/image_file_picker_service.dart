@@ -75,6 +75,7 @@ class ImageFilePickerService implements BaseFilePickerService {
     if (permission == null) return true;
     return _permissionService.request(
       permission,
+      title: source.deniedTitle(appL10n),
       message: source.deniedMessage(appL10n),
     );
   }
@@ -98,6 +99,7 @@ class ImageFilePickerService implements BaseFilePickerService {
     } on PlatformException catch (e, s) {
       if (_accessDeniedCodes.contains(e.code)) {
         await _permissionService.showOpenSettingsDialog(
+          title: source.deniedTitle(appL10n),
           message: source.deniedMessage(appL10n),
         );
         return null;
