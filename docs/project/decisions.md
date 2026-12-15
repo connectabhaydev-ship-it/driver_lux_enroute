@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — No non-exempt encryption (iOS)
+`Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false`, so App Store Connect stops asking about export compliance on every build. The app uses only exempt encryption (HTTPS, Keychain); review this if a package or feature adds its own.
+
 ## 2026-12-15 — Staging uses the production IDs
 One App Store app, so no new bundle ID: the shared test build is the `staging` flavor with the production IDs (iOS `com.luxdc.ios`, Android `com.luxenroute.driver`) and a copy of the production Firebase files. `env/.env.staging` points at the dev server; `production` is kept for live values. Staging and production replace each other on a device, every upload needs an unused build number, and a staging build is for TestFlight only: never submit it for App Store review. Same as the customer app. Replaces the staging part of the 2026-12-12 bundle ID entry.
 
