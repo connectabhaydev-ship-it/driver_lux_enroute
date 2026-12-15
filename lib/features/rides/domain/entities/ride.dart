@@ -292,6 +292,12 @@ class Ride extends Equatable {
     _ => status?.tripStatus,
   };
 
+  /// Completed, cancelled or rejected, for this driver or as a booking (an
+  /// unanswered offer whose booking was cancelled too): nothing left to drive.
+  bool get isOver =>
+      !(tripStatus?.isUpcoming ?? true) ||
+      !(status?.tripStatus.isUpcoming ?? true);
+
   /// This ride with [dispatch] in place of its own (e.g. after the driver
   /// accepts it).
   Ride withDispatch(RideDispatch dispatch) => _copy(dispatch: dispatch);

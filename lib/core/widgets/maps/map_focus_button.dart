@@ -8,7 +8,7 @@ import '../universal_image.dart';
 
 /// Round button over a map that centres it on the user's position.
 /// [AppMap] shows it when given `onFocus`. [MapFocusButton.recenter] fits the
-/// map's content instead.
+/// map's content instead; every [AppMap] shows it unless `showRecenter` is off.
 class MapFocusButton extends StatelessWidget {
   /// Carries [CommonWidgetKeys.mapFocusButton] unless a `key` is passed.
   const MapFocusButton({required this.onTap, Key? key})
@@ -16,7 +16,8 @@ class MapFocusButton extends StatelessWidget {
       super(key: key ?? CommonWidgetKeys.mapFocusButton);
 
   /// Brings the whole trip (route, pins, car) back into view, e.g. after the
-  /// user panned away. Same default key: a screen shows one of the two.
+  /// user panned away. Same default key; [AppMap] passes
+  /// [CommonWidgetKeys.mapRecenterButton] when it shows both buttons.
   const MapFocusButton.recenter({required this.onTap, Key? key})
     : _recenter = true,
       super(key: key ?? CommonWidgetKeys.mapFocusButton);

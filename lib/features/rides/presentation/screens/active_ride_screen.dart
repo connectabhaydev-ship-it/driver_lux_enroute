@@ -311,6 +311,8 @@ class _ActiveRideMap extends StatelessWidget {
               key: RidesWidgetKeys.activeMap,
               child: AppMap(
                 key: mapKey,
+                // Its own refit button sits above the sheet.
+                showRecenter: false,
                 initialTarget:
                     fix?.point ??
                     context.read<RideProgressCubit>().state.ride.pickupLocation,

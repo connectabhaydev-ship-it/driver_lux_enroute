@@ -15,6 +15,12 @@ One → Active Ride. Several → Active Ride for the one on trip (its GPS trail,
 ## 2026-12-15 — Ongoing Rides page behind the LUX logo
 The logo pushes `OngoingRidesScreen` (`time=present`) over the dashboard; it is not a tab. The Upcoming tab hides these rides (`RideListState.upcoming`), for display only: they stay loaded for paging, the floating card and the launch resume. On open the page shows the rides under way from the Upcoming list at once (`showKnown`: every step and push is already there), **merged into its own cache**, never replacing it (Upcoming is a cache too and may miss some, so the list would shrink and grow back), then **always reloads** silently: its own list isn't updated while it is closed. Its cards have no entrance animation (`RideListView.animateEntrance`): the page transition brings them in.
 
+## 2026-12-15 — Finished rides never call the route API
+Ride Details of a completed, cancelled or rejected ride (`Ride.isOver`) uses only the route cached for the ride (`RideRouteCubit.restore`), else a straight pickup → drop-off line (`RideRouteState.finishedRoute`), as in the customer app. A time or distance the API lacks then comes from the cached route, else stays hidden; it is never taken from the straight line.
+
+## 2026-12-15 — Refit button on every map
+`AppMap.showRecenter` (default true) shows `MapFocusButton.recenter`, as in the customer app (driver-fixes #10): Ride Details now has it; Active Ride opts out and keeps its own above the sheet. Two differences: it is hidden when there is nothing to refit (no pins, route or `initialTarget`), and it keeps the `common_map_focusButton` key (no Appium rename) except on a map that shows both buttons, where it is `common_map_recenterButton` (two equal keys side by side would crash).
+
 ## 2026-12-15 — Map fit padding capped on small maps
 - `AppMap._boundsPadding()` caps the bounds-fit padding (edge + label-chip side room) at 25% of the padded map's short side: the SDK applies it on all sides, and too much makes the fit fail (Android) or zoom out (iOS). Customer driver-fixes #11; #9 was already in.
 

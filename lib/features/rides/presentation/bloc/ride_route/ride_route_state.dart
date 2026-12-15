@@ -21,6 +21,16 @@ class RideRouteState extends Equatable {
   /// The whole pickup → drop-off line (Ride Details).
   List<GeoPoint> get fullRoute => toDropOff?.points ?? const [];
 
+  /// A finished ride's line (Ride Details): the cached route, else a
+  /// straight one between the pins. A route that was fetched again on the
+  /// way starts where the car was, so it is joined to the pickup.
+  List<GeoPoint> finishedRoute(GeoPoint? pickup, GeoPoint? dropOff) {
+    if (pickup == null || dropOff == null) return const [];
+    final route = toDropOff;
+    if (route == null || route.points.isEmpty) return [pickup, dropOff];
+    return route.from == null ? [pickup, ...route.points] : route.points;
+  }
+
   /// Pickup → drop-off's length and drive time, as the route API gave
   /// them ([DrivingRoute.none] until fetched): the fallback for a ride
   /// whose time or distance the API lacks ([Ride.tripEstimate]).

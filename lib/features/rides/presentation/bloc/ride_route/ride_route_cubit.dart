@@ -62,6 +62,15 @@ class RideRouteCubit extends HydratedCubit<RideRouteState> {
   Future<void> load(GeoPoint? pickup, GeoPoint? dropOff) =>
       _fetch(RouteLeg.toDropOff, pickup, dropOff, fixedStart: true);
 
+  /// A finished ride ([Ride.isOver]): never calls the route API. Keeps the
+  /// cached pickup → drop-off route, unless it was fetched for other ends.
+  void restore(GeoPoint? pickup, GeoPoint? dropOff) {
+    final cached = state.toDropOff;
+    if (cached == null || dropOff == null) return;
+    if (cached.fetchedFor(dropOff, from: pickup)) return;
+    emit(state.withLeg(RouteLeg.toDropOff, null));
+  }
+
   /// Active Ride, on each ride change: picks the leg for the ride's status
   /// and fetches its route if it isn't cached. Before the pickup the ride
   /// itself (pickup → drop-off) is fetched too, so the map shows the whole

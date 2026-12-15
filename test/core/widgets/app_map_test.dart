@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/design_system/design_system.dart';
+import 'package:driver_lux_enroute/core/localization/localization.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
+import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,6 +163,7 @@ const _dropOff = GeoPoint(30.03, 76);
 Widget _map(GeoPoint car, {List<GeoPoint> route = const [_pickup, _dropOff]}) =>
     MaterialApp(
       theme: AppLightTheme.theme,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: AppMap(
           markers: [
@@ -240,6 +243,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: AppMap(key: key, markers: markers, route: route),
         ),
@@ -294,6 +298,81 @@ void main() {
     }
   });
 
+  Future<void> showMap(WidgetTester tester, AppMap map) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: map),
+      ),
+    );
+    await tester.pump();
+    maps.lastMove = null;
+  }
+
+  const pickupPin = AppMapMarker(point: _pickup, type: AppMapMarkerType.pickup);
+
+  testWidgets('refit button shows by default and fits the content on tap', (
+    tester,
+  ) async {
+    await showMap(
+      tester,
+      const AppMap(markers: [pickupPin], route: [_pickup, _dropOff]),
+    );
+    await tester.tap(find.byKey(CommonWidgetKeys.mapFocusButton));
+    await tester.pump();
+    expect(maps.lastMove, isA<CameraUpdateNewLatLngBounds>());
+  });
+
+  testWidgets('showRecenter: false hides the refit button', (tester) async {
+    await showMap(
+      tester,
+      const AppMap(markers: [pickupPin], showRecenter: false),
+    );
+    expect(find.byType(MapFocusButton), findsNothing);
+  });
+
+  testWidgets('with no pins, refit returns to the start', (tester) async {
+    await showMap(tester, const AppMap(initialTarget: _dropOff));
+    await tester.tap(find.byKey(CommonWidgetKeys.mapFocusButton));
+    await tester.pump();
+    final move = maps.lastMove! as CameraUpdateNewLatLngZoom;
+    expect(move.latLng, const LatLng(30.03, 76));
+    expect(move.zoom, AppConstants.mapStreetZoom);
+  });
+
+  testWidgets('no refit button while there is nothing to refit; pins '
+      'arriving add it on the same map', (tester) async {
+    await showMap(tester, const AppMap());
+    expect(find.byType(MapFocusButton), findsNothing);
+    final map = tester.state(find.byType(GoogleMap));
+    await showMap(tester, const AppMap(markers: [pickupPin]));
+    expect(find.byType(MapFocusButton), findsOneWidget);
+    expect(tester.state(find.byType(GoogleMap)), same(map));
+  });
+
+  testWidgets('refit sits above the my-location button, each with its key', (
+    tester,
+  ) async {
+    await showMap(
+      tester,
+      AppMap(markers: const [pickupPin], onFocus: () async => _dropOff),
+    );
+    final refit = find.byKey(CommonWidgetKeys.mapRecenterButton);
+    final focus = find.byKey(CommonWidgetKeys.mapFocusButton);
+    expect(
+      tester.getBottomLeft(refit).dy,
+      lessThan(tester.getTopLeft(focus).dy),
+    );
+    LatLng target() => (maps.lastMove! as CameraUpdateNewLatLngZoom).latLng;
+    await tester.tap(refit);
+    await tester.pump();
+    expect(target(), const LatLng(30.01, 76));
+    await tester.tap(focus);
+    await tester.pump();
+    expect(target(), const LatLng(30.03, 76));
+  });
+
   testWidgets('a small map with labelled pins keeps a padding it can hold', (
     tester,
   ) async {
@@ -303,6 +382,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppLightTheme.theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -366,6 +446,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(body: AppMap(markers: [marker])),
       ),
     );

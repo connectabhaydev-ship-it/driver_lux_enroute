@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**290 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
+**291 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 | added | `common_map_recenterButton` | Common | Map focus button | Fit the map on its route / pins, only on a map that also shows the my location button | `MapFocusButton.recenter` | tap | `CommonWidgetKeys.mapRecenterButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-15 | added | `common_bottomNav_logoButton` | Common | Bottom navigation | LUX logo, opens Ongoing Rides | `AppBottomNavBar` | tap | `CommonWidgetKeys.bottomNavLogoButton` | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
 | 2026-12-15 | added | `rides_ongoingRides_page` | Rides | Ongoing Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.ongoingPage` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
 | 2026-12-15 | added | `rides_ongoingRides_scrollView` | Rides | Ongoing Rides | Scrollable content | `CustomScrollView` | scroll | `RidesWidgetKeys.ongoingScrollView` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
@@ -275,7 +276,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-04 | added | `auth_signUpCompleted_titleText` | Auth | Sign-up completed | "Sign up completed successfully" | `Text` | read | `AuthWidgetKeys.signUpCompletedTitleText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-04 | added | `auth_signUpCompleted_messageText` | Auth | Sign-up completed | Pending-review message | `Text` | read | `AuthWidgetKeys.signUpCompletedMessageText` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
 | 2026-12-04 | added | `auth_signUpCompleted_goHomeButton` | Auth | Sign-up completed | "Back to login" | `AppButton` | tap | `AuthWidgetKeys.signUpCompletedGoHomeButton` | `lib/features/auth/presentation/screens/sign_up_completed_screen.dart` |
-| 2026-12-03 | added | `common_map_focusButton` | Common | Map focus button | Centre the map on my location, or on the whole trip (Active Ride) | `MapFocusButton` | tap | `CommonWidgetKeys.mapFocusButton` | `lib/core/widgets/maps/map_focus_button.dart` |
+| 2026-12-03 | added | `common_map_focusButton` | Common | Map focus button | Centre the map on my location, or on the whole trip (Ride Details, Active Ride) | `MapFocusButton` | tap | `CommonWidgetKeys.mapFocusButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-03 | added | `common_optionSheet_page` | Common | Option sheet | Sheet root (title + options; a screen passes each option's key) | `AppOptionSheet` | wait | `CommonWidgetKeys.optionSheet` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
 | 2026-12-03 | added | `common_optionSheet_titleText` | Common | Option sheet | Sheet title | `Text` | read | `CommonWidgetKeys.optionSheetTitle` | `lib/core/widgets/bottom_sheets/app_option_sheet.dart` |
 | 2026-12-03 | added | `common_draggableSheet_page` | Common | Draggable sheet | Sheet over a map (large handle; drag to resize) | `AppDraggableSheet` | swipe | `CommonWidgetKeys.draggableSheet` | `lib/core/widgets/bottom_sheets/app_draggable_sheet.dart` |
@@ -329,7 +330,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Widget (element) | Type | Action | Key | Dart |
 |---|---|---|---|---|
-| Centre the map on my location, or on the whole trip (Active Ride) | `MapFocusButton` | tap | `common_map_focusButton` | `CommonWidgetKeys.mapFocusButton` |
+| Centre the map on my location, or on the whole trip (Ride Details, Active Ride) | `MapFocusButton` | tap | `common_map_focusButton` | `CommonWidgetKeys.mapFocusButton` |
+| Fit the map on its route / pins, only on a map that also shows the my location button | `MapFocusButton.recenter` | tap | `common_map_recenterButton` | `CommonWidgetKeys.mapRecenterButton` |
 
 ### More menu
 

@@ -26,8 +26,13 @@ abstract final class CommonWidgetKeys {
   static const closeButton = ValueKey<String>('common_shared_closeButton');
 
   // ── Screen: Map focus button | lib/core/widgets/maps/map_focus_button.dart
-  /// Centre the map on my location, or on the whole trip (Active Ride) | MapFocusButton | tap | added 2026-12-03
+  /// Centre the map on my location, or on the whole trip (Ride Details, Active Ride) | MapFocusButton | tap | added 2026-12-03
   static const mapFocusButton = ValueKey<String>('common_map_focusButton');
+
+  /// Fit the map on its route / pins, only on a map that also shows the my location button | MapFocusButton.recenter | tap | added 2026-12-15
+  static const mapRecenterButton = ValueKey<String>(
+    'common_map_recenterButton',
+  );
 
   // ── Screen: More menu | lib/core/widgets/dropdowns/app_more_menu.dart
   /// ⋮ button (default; a screen passes its own) | AppMoreMenu | tap | added 2026-12-02

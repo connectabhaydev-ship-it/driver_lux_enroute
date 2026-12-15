@@ -11,7 +11,8 @@ import '../bloc/ride_route/ride_route_cubit.dart';
 
 /// Provides Ride Details' [RideRouteCubit] (pickup → drop-off, fetched
 /// once) to [child], so the map draws the line and the vehicle row reads
-/// its time and distance from the same response.
+/// its time and distance from the same response. A finished ride
+/// ([Ride.isOver]) never calls the route API: only its cached route is used.
 class RideRouteScope extends StatelessWidget {
   const RideRouteScope({required this.ride, required this.child, super.key});
 
@@ -25,8 +26,11 @@ class RideRouteScope extends StatelessWidget {
     // route for the new ends.
     return BlocProvider(
       key: ValueKey((pickup, dropOff)),
-      create: (_) =>
-          getIt<RideRouteCubit>(param1: ride.id)..load(pickup, dropOff),
+      create: (_) {
+        final route = getIt<RideRouteCubit>(param1: ride.id);
+        if (ride.isOver) return route..restore(pickup, dropOff);
+        return route..load(pickup, dropOff);
+      },
       child: child,
     );
   }
@@ -34,8 +38,9 @@ class RideRouteScope extends StatelessWidget {
 
 /// Rounded route map at the top of Ride Details (same as the customer trip
 /// map): pickup dot and drop-off dot with the driving route, or the
-/// location pin when only one end is known, each with a label chip. Needs a
-/// [RideRouteScope] above it.
+/// location pin when only one end is known, each with a label chip. A
+/// finished ride shows its cached route, else a straight line between the
+/// pins. Needs a [RideRouteScope] above it.
 class RideRouteMap extends StatelessWidget {
   const RideRouteMap({required this.ride, super.key});
 
@@ -47,7 +52,9 @@ class RideRouteMap extends StatelessWidget {
     child: ClipRRect(
       borderRadius: AppRadius.tripCard,
       child: BlocSelector<RideRouteCubit, RideRouteState, List<GeoPoint>>(
-        selector: (route) => route.fullRoute,
+        selector: (route) => ride.isOver
+            ? route.finishedRoute(ride.pickupLocation, ride.dropOffLocation)
+            : route.fullRoute,
         builder: (context, route) =>
             AppMap(markers: rideMarkers(context, ride), route: route),
       ),
