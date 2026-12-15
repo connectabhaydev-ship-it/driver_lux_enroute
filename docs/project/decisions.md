@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — Entry point pinned in the flavor xcconfigs
+Each `<Mode>-<flavor>.xcconfig` sets `FLUTTER_TARGET`. `Generated.xcconfig` falls back to `lib/main.dart` (which doesn't exist) when Flutter runs without `-t`, so archiving from Xcode failed.
+
 ## 2026-12-15 — No non-exempt encryption (iOS)
 `Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false`, so App Store Connect stops asking about export compliance on every build. The app uses only exempt encryption (HTTPS, Keychain); review this if a package or feature adds its own.
 

@@ -1,3 +1,5 @@
 #include "Generated.xcconfig"
+// After Generated.xcconfig, which falls back to lib/main.dart when Flutter runs without -t.
+FLUTTER_TARGET = lib/main_staging.dart
 APP_NAME = Lux Enroute Driver
 #include? "DartDefines.xcconfig"
