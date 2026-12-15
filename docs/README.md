@@ -42,5 +42,5 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | Dashboard shell + floating bottom nav + ride card | Done (History, Earnings, Settings) |
 | Driver features | Upcoming rides (in History), ongoing rides (LUX logo), ride request, active ride (Enroute → Complete Ride) + rate rider, earnings, history, settings integrated, chat and live driver location over MQTT (broker values pending), live tracking on Active Ride (gliding car, shrinking route, one route call per leg) — see [plans/driver_app_plan.md](plans/driver_app_plan.md) |
 | Dark theme | Pending — needs a dark palette from design |
-| Firebase / push notifications | TODO — driver Firebase apps not created; FCM starts disabled (no `google-services.json` / plist) |
+| Firebase / push notifications | FCM done (Android + iOS development configs); iOS Push capability done; APNs key for the driver iOS app to confirm; staging/production configs pending |
 | Release signing (Android) | Pending — release still uses the debug key |

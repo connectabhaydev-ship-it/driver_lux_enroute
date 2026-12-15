@@ -127,7 +127,7 @@ class _RateRiderViewState extends State<_RateRiderView> {
               controller: _remarksController,
               focusNode: _remarksFocus,
               hintText: l10n.kFeedbackHint,
-              maxLines: AppConstants.ratingRemarksLines,
+              maxLines: AppConstants.multilineFieldLines,
               maxLength: AppConstants.ratingFeedbackMaxLength,
               borderRadius: AppRadius.inputMultiline,
               keyboardType: TextInputType.multiline,

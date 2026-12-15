@@ -28,31 +28,43 @@ class SettingsMenuTile extends StatelessWidget {
   /// Shown before the chevron (e.g. the Messages unread count).
   final Widget? trailing;
 
+  /// SVGs that fill their whole viewBox; the others have inner padding.
+  static final Set<String> _unpaddedIcons = {
+    Assets.svgs.lock.path,
+    Assets.svgs.termsAndConditions.path,
+    Assets.svgs.logout.path,
+  };
+
+  /// Unpadded icons are drawn smaller, so every glyph looks about 20 tall.
+  double get _iconSize =>
+      _unpaddedIcons.contains(iconPath) ? AppSizes.iconSm : AppSizes.iconMd;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return PressableContainer(
       onTap: onTap,
       child: Container(
-        // 48 icon box + 2 × 8 = 64 tall (matches the customer app).
+        // 40 icon box + 2 × 8 = 56 tall (matches the customer app).
         padding: AppSpacing.hMd.add(AppSpacing.vSm),
         decoration: BoxDecoration(
           color: muted ? colors.surfaceContainer : colors.surface,
           borderRadius: AppRadius.rLg,
           border: Border.all(
             color: colors.outlineVariant,
-            width: AppSizes.borderThin,
+            width: AppSizes.borderHairline,
           ),
         ),
         child: Row(
           children: [
             AppIconBox(
+              size: AppSizes.menuIconBoxSm,
               glowColor: colors.tertiary,
               // Tinted so every row matches, whatever colour the SVG ships in.
               child: UniversalImage(
                 path: iconPath,
-                width: AppSizes.menuIcon,
-                height: AppSizes.menuIcon,
+                width: _iconSize,
+                height: _iconSize,
                 color: colors.tertiary,
               ),
             ),

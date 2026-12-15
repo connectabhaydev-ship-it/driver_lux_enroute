@@ -38,6 +38,18 @@ void main() {
   String typed(WidgetTester tester) =>
       tester.widget<EditableText>(find.byType(EditableText)).controller.text;
 
+  testWidgets('the counter ends 2 px from the field edge', (tester) async {
+    const limit = AppConstants.ratingFeedbackMaxLength;
+    await tester.pumpWidget(
+      authApp(const Scaffold(body: CustomFormField(maxLength: limit))),
+    );
+    expect(
+      tester.getRect(find.byType(TextField)).right -
+          tester.getRect(find.text('0/$limit')).right,
+      moreOrLessEquals(AppSpacing.xxs),
+    );
+  });
+
   testWidgets('showCounter: false keeps the limit, hides the counter', (
     tester,
   ) async {

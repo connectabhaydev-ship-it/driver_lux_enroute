@@ -45,11 +45,11 @@ abstract final class AppSizes {
   /// Part of the profile photo that sits over the dark header.
   static const double profileAvatarOverlap = 76;
 
-  /// White rounded box around a menu row's leading icon (design: profile menu).
+  /// White rounded box around a tile's leading icon or logo (`AppIconBox`'s default).
   static const double menuIconBox = 48;
 
-  /// Icon inside a [menuIconBox] (settings menu rows).
-  static const double menuIcon = 26;
+  /// Smaller [menuIconBox]: settings menu rows (glyph: [iconMd]).
+  static const double menuIconBoxSm = 40;
 
   /// Gray square around a menu row's trailing chevron.
   static const double menuChevronBox = 28;

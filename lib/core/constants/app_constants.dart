@@ -40,8 +40,8 @@ abstract final class AppConstants {
   /// Stars on a rating bar (the API takes 0–5).
   static const int ratingMaxStars = 5;
 
-  /// Lines of the rating remarks field.
-  static const int ratingRemarksLines = 4;
+  /// Lines of a multi-line text box (rating remarks).
+  static const int multilineFieldLines = 3;
 
   /// Distance from the bottom (px) at which the next page is requested.
   static const double scrollOffset = 100;

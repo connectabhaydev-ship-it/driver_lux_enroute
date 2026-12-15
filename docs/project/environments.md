@@ -63,7 +63,7 @@ env/.env.<flavor>
 - `PRODUCT_BUNDLE_IDENTIFIER` is set per configuration (Runner + `RunnerTests`).
 - Shared schemes `development`, `staging`, `production` (`ios/Runner.xcodeproj/xcshareddata/xcschemes/`). Each has a Build pre-action that runs `ios/scripts/write_dart_defines_xcconfig.sh` (Provide build settings from: Runner).
 - No CocoaPods: plugins build through Swift Package Manager; there is no Podfile and no Pods include in the xcconfigs. If a plugin ever forces CocoaPods back, add the Pods includes and the nine `'<Mode>-<flavor>' => :debug/:release` entries to the generated Podfile's `project 'Runner', {…}` block.
-- Firebase: one `GoogleService-Info.plist` per flavor in `ios/config/<flavor>/`, copied into the app by the Runner build phase "Copy GoogleService-Info.plist" (`ios/scripts/copy_google_service_info.sh`, flavor from `${CONFIGURATION#*-}`). A missing file is a build warning and push stays off. Only `development` has one so far. Push also needs the Push Notifications capability (Xcode → Signing & Capabilities) and an APNs key in the Firebase project.
+- Firebase: one `GoogleService-Info.plist` per flavor in `ios/config/<flavor>/`, copied into the app by the Runner build phase "Copy GoogleService-Info.plist" (`ios/scripts/copy_google_service_info.sh`, flavor from `${CONFIGURATION#*-}`). A missing file is a build warning and push stays off. Only `development` has one so far. The Push Notifications capability is on for every flavor (`aps-environment` in `ios/Runner/Runner.entitlements`; `development` there, Xcode switches it to `production` when exporting for TestFlight / App Store). Push also needs an APNs key uploaded for the driver iOS app in the Firebase console.
 
 ## Adding a new env key (checklist)
 

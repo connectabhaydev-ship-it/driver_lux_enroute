@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-15 — Counter at the field's edge
+A field's character counter sits 2 px (`AppSpacing.xxs`) from the end edge, as in the customer app (`driver-fixes.md` #28).
+
 ## 2026-12-15 — Location and notifications are required for Enroute and Start Ride
 `BaseDriverPermissionService` owns both permissions: `requestAll` (dashboard, may be refused) and `ensureForRide` (before the steps where `BookingStatus.needsPermissions`). The step isn't sent until both are on: a dialog says what is missing and why, then the system prompt, then Open Settings, and repeats until granted or closed with ✕. Arrived and Complete Ride are not blocked, so a ride under way can always be finished. Approximate location is accepted (precise is still asked for on the dashboard), and push being unavailable (no Firebase config) doesn't block.
 - **Wording:** each permission has one title everywhere ("Turn On Location", "Turn On Notifications" …), from `DriverPermissionX`; there is no generic "Permission Required", and the text is about driving, not one ride.

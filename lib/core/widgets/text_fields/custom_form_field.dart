@@ -121,6 +121,20 @@ class CustomFormField extends StatelessWidget {
   /// ([AppRadius.input]). E.g. [AppRadius.inputMultiline] for a feedback box.
   final BorderRadius? borderRadius;
 
+  bool get _hasCounter => maxLength != null && showCounter;
+
+  /// Puts the counter [AppSpacing.xxs] from the field's end edge; an error
+  /// keeps its place at the start. The decorator adds the outline's
+  /// `gapPadding` to both sides, so it is taken off the end here.
+  static EdgeInsetsDirectional _counterPadding(InputBorder? border) {
+    final gap = border is OutlineInputBorder ? border.gapPadding : 0.0;
+    return EdgeInsetsDirectional.only(
+      start: AppSpacing.inputHorizontal,
+      top: AppSpacing.xs,
+      end: AppSpacing.xxs - gap,
+    );
+  }
+
   static Widget? _noCounter(
     BuildContext context, {
     required int currentLength,
@@ -181,7 +195,7 @@ class CustomFormField extends StatelessWidget {
       minLines: obscureText ? null : minLines,
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength ?? AppConstants.fieldMaxLength,
-      buildCounter: maxLength == null || !showCounter ? _noCounter : null,
+      buildCounter: _hasCounter ? null : _noCounter,
       style: AppTextStyles.input.copyWith(color: theme.colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hintText,
@@ -192,6 +206,9 @@ class CustomFormField extends StatelessWidget {
               )
             : fillColor,
         contentPadding: contentPadding,
+        supportingTextPadding: _hasCounter
+            ? _counterPadding(inputTheme.border)
+            : null,
         hint: hint == null
             ? null
             : DefaultTextStyle.merge(

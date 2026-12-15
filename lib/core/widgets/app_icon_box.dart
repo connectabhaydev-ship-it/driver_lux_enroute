@@ -28,8 +28,7 @@ class AppIconBox extends StatelessWidget {
   /// True = round box (Pickup date "Book a Car" icon).
   final bool circle;
 
-  /// Set = coloured glow instead of the card shadow, 1 px border and the
-  /// icon-box radius (settings rows).
+  /// Set = coloured glow instead of the card shadow (settings rows).
   final Color? glowColor;
 
   @override
@@ -37,9 +36,7 @@ class AppIconBox extends StatelessWidget {
     final colors = context.colors;
     final glow = glowColor;
     final shape = circle ? BoxShape.circle : BoxShape.rectangle;
-    final radius = circle
-        ? null
-        : (glow == null ? AppRadius.card : AppRadius.iconBox);
+    final radius = circle ? null : AppRadius.card;
     return Container(
       width: size,
       height: height ?? size,
@@ -55,7 +52,7 @@ class AppIconBox extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(
           color: colors.outlineVariant,
-          width: glow == null ? AppSizes.borderHairline : AppSizes.borderThin,
+          width: AppSizes.borderHairline,
         ),
       ),
       decoration: BoxDecoration(

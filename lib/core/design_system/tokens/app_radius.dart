@@ -52,9 +52,6 @@ abstract final class AppRadius {
   /// The Rate Rider feedback box: a rounded box, not the pill [input].
   static const BorderRadius inputMultiline = chip;
   static const BorderRadius card = rMd;
-  static const BorderRadius iconBox = BorderRadius.all(
-    Radius.circular(9),
-  ); // design: settings row icon box
   static const BorderRadius fab = rLg;
   static const BorderRadius dialog = rXl;
   static const BorderRadius snackBar = rXs;
