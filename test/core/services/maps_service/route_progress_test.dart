@@ -1,4 +1,3 @@
-import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/route_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +26,6 @@ void main() {
   test('GPS noise beside the road still matches', () {
     final p = start().advance(const GeoPoint(30.002, 76.0003));
     expect(p.segment, 2);
-    expect(p.offRouteFixes, 0);
   });
 
   test('never goes back: a fix behind leaves the route ahead as it is', () {
@@ -38,14 +36,12 @@ void main() {
     expect(back.remaining.length, at5.remaining.length);
   });
 
-  test('driving back far counts as off the route, then reroutes', () {
-    var p = start().advance(const GeoPoint(30.01, 76));
-    for (var i = 0; i < TrackingConstants.offRouteFixes; i++) {
-      p = p.advance(const GeoPoint(30.002, 76));
+  test('off the route nothing changes; back on it further on, it goes on', () {
+    final at10 = start().advance(const GeoPoint(30.01, 76));
+    for (final off in const [GeoPoint(30.002, 76), GeoPoint(30.012, 76.01)]) {
+      expect(identical(at10.advance(off), at10), isTrue);
     }
-    expect(p.segment, 10);
-    expect(p.needsReroute, isTrue);
-    expect(p.advance(const GeoPoint(30.011, 76)).offRouteFixes, 0);
+    expect(at10.advance(const GeoPoint(30.011, 76)).segment, 11);
   });
 
   test('a loop passing near the start does not cut the future route', () {
@@ -66,12 +62,56 @@ void main() {
   test('a fix far ahead (after a gap) still matches further on', () {
     final p = start().advance(const GeoPoint(30.015, 76));
     expect(p.segment, 15);
-    expect(p.offRouteFixes, 0);
   });
 
   test('an unchanged fix returns the same progress (no new state)', () {
     final p = start().advance(const GeoPoint(30.003, 76));
     expect(identical(p.advance(const GeoPoint(30.003, 76)), p), isTrue);
+  });
+
+  group('clearAtEnd', () {
+    // The pin is about 77 m east of where the line ends.
+    const pin = GeoPoint(30.02, 76.0008);
+    RouteProgress toPin() => RouteProgress.start(points, to: pin);
+
+    test('the end reached by another road removes the whole line', () {
+      final p = toPin().advance(pin, clearAtEnd: true);
+      expect(p.reached, isTrue);
+      expect(p.remaining, isEmpty);
+      // It stays gone, also when the car moves on.
+      expect(identical(p.advance(points[3], clearAtEnd: true), p), isTrue);
+    });
+
+    test('the end reached along the line removes it too', () {
+      final p = start().advance(points.last, clearAtEnd: true);
+      expect(p.remaining, isEmpty);
+    });
+
+    test('off the line and not there yet, the line stays', () {
+      final p = toPin();
+      const off = GeoPoint(30.02, 76.003);
+      expect(identical(p.advance(off, clearAtEnd: true), p), isTrue);
+    });
+
+    test('passing the end on the way to a later turn keeps the rest', () {
+      // Up the road past the end, then back down the other side to it.
+      final uTurn = [
+        ...points,
+        const GeoPoint(30.02, 76.0006),
+        for (var i = 19; i >= 10; i--) GeoPoint(30 + i * 0.001, 76.0006),
+      ];
+      var p = RouteProgress.start(uTurn, to: uTurn.last);
+      for (final at in points.take(11)) {
+        p = p.advance(at, clearAtEnd: true);
+      }
+      expect(p.reached, isFalse);
+      expect(p.remaining.length, greaterThan(10));
+    });
+
+    test('without it the end changes nothing', () {
+      final p = toPin();
+      expect(identical(p.advance(pin), p), isTrue);
+    });
   });
 
   test('json keeps the route and its end, not the progress', () {

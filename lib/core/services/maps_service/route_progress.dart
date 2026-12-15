@@ -11,8 +11,8 @@ import '../location_service/geo_point.dart';
 /// Matching only goes forward: a fix is matched first within
 /// [TrackingConstants.matchAheadMeters] ahead of the last match, so GPS
 /// noise, a car turning back or a loop passing near a later part of the
-/// route never removes the route still ahead. A car off the route for
-/// [TrackingConstants.offRouteFixes] fixes in a row [needsReroute].
+/// route never removes the route still ahead. A car off the route leaves it
+/// as it is, until it reaches the end ([advance] with `clearAtEnd`).
 @immutable
 class RouteProgress {
   /// The start of [points]: nothing travelled yet.
@@ -38,8 +38,8 @@ class RouteProgress {
     this.durationSeconds = 0,
     this.segment = 0,
     this.fraction = 0,
-    this.offRouteFixes = 0,
-  }) : remaining = _remaining(points, segment, fraction);
+    this.reached = false,
+  }) : remaining = reached ? const [] : _remaining(points, segment, fraction);
 
   /// The whole route, as fetched.
   final List<GeoPoint> points;
@@ -67,14 +67,12 @@ class RouteProgress {
   /// How far along that segment the car is (0–1).
   final double fraction;
 
-  /// Off-route fixes in a row.
-  final int offRouteFixes;
+  /// The car reached [to]: nothing is ahead any more, wherever it goes next.
+  final bool reached;
 
-  /// The car's matched point, then the rest of the route.
+  /// The car's matched point, then the rest of the route; empty once
+  /// [reached].
   final List<GeoPoint> remaining;
-
-  /// The car has been off the route long enough for a new one.
-  bool get needsReroute => offRouteFixes >= TrackingConstants.offRouteFixes;
 
   static List<GeoPoint> _remaining(
     List<GeoPoint> points,
@@ -90,14 +88,32 @@ class RouteProgress {
 
   /// Moves on to [fix]: matched near the last match first, else anywhere
   /// further on (e.g. after the app was in the background); not matched,
-  /// it counts as off the route and nothing is removed.
-  RouteProgress advance(GeoPoint fix) {
-    if (points.length < 2) return this;
+  /// the car is off the route and nothing is removed. With [clearAtEnd] the
+  /// whole line goes once the car reaches [to], also by another road.
+  RouteProgress advance(GeoPoint fix, {bool clearAtEnd = false}) {
+    if (reached || points.length < 2) return this;
     final match =
         _match(fix, within: TrackingConstants.matchAheadMeters) ??
         _match(fix, within: double.infinity, first: true);
-    if (match == null) {
-      return RouteProgress._(
+    final atEnd =
+        clearAtEnd &&
+        GeoUtils.distance(fix, to) <= TrackingConstants.reachedMeters;
+    if (match == null) return atEnd ? _at(segment, fraction, true) : this;
+    // The end of one segment is the start of the next: one form only.
+    final (index, at) = match.$2 >= 1 && match.$1 < points.length - 2
+        ? (match.$1 + 1, 0.0)
+        : match;
+    // On the route but only passing the end (it turns back further on): the
+    // rest is still to drive.
+    if (atEnd && _endsWithin(TrackingConstants.matchAheadMeters, index, at)) {
+      return _at(index, at, true);
+    }
+    if (index == segment && at == fraction) return this;
+    return _at(index, at, false);
+  }
+
+  RouteProgress _at(int segment, double fraction, bool reached) =>
+      RouteProgress._(
         points: points,
         to: to,
         from: from,
@@ -105,23 +121,17 @@ class RouteProgress {
         durationSeconds: durationSeconds,
         segment: segment,
         fraction: fraction,
-        offRouteFixes: offRouteFixes + 1,
+        reached: reached,
       );
+
+  /// At most [meters] of route are left from this point on it.
+  bool _endsWithin(double meters, int segment, double fraction) {
+    final rest = _remaining(points, segment, fraction);
+    var length = 0.0;
+    for (var i = 0; i < rest.length - 1 && length <= meters; i++) {
+      length += GeoUtils.distance(rest[i], rest[i + 1]);
     }
-    // The end of one segment is the start of the next: one form only.
-    final (index, at) = match.$2 >= 1 && match.$1 < points.length - 2
-        ? (match.$1 + 1, 0.0)
-        : match;
-    if (index == segment && at == fraction && offRouteFixes == 0) return this;
-    return RouteProgress._(
-      points: points,
-      to: to,
-      from: from,
-      distanceMeters: distanceMeters,
-      durationSeconds: durationSeconds,
-      segment: index,
-      fraction: at,
-    );
+    return length <= meters;
   }
 
   /// The nearest on-route point to [fix] from the last match up to

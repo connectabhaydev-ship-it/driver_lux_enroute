@@ -15,6 +15,15 @@ One → Active Ride. Several → Active Ride for the one on trip (its GPS trail,
 ## 2026-12-15 — Ongoing Rides page behind the LUX logo
 The logo pushes `OngoingRidesScreen` (`time=present`) over the dashboard; it is not a tab. The Upcoming tab hides these rides (`RideListState.upcoming`), for display only: they stay loaded for paging, the floating card and the launch resume. On open the page shows the rides under way from the Upcoming list at once (`showKnown`: every step and push is already there), **merged into its own cache**, never replacing it (Upcoming is a cache too and may miss some, so the list would shrink and grow back), then **always reloads** silently: its own list isn't updated while it is closed. Its cards have no entrance animation (`RideListView.animateEntrance`): the page transition brings them in.
 
+## 2026-12-15 — Failed route calls: 3 retries, 60 s apart
+Active Ride retried a failed (or empty) route call on every location fix. `RideRouteCubit` now waits `TrackingConstants.routeRetryDelay` and retries `maxRouteRetries` times per leg and ends; reopening the screen starts over. A request that never left the phone (`NoConnectionException`, new subtype of `FetchDataException`) doesn't count, so the line loads once back online.
+
+## 2026-12-15 — Pickup reached by another road removes its line
+The line to the pickup was cut only within 50 m of the line, so a driver who came another way kept it until Arrived. `RouteProgress.advance(clearAtEnd:)` now removes it within `TrackingConstants.reachedMeters` (100 m) of the pickup, for good. Not when the car is on the line with over 300 m left (passing the pickup before a U-turn). Driver → pickup leg only.
+
+## 2026-12-15 — A drawn route is never fetched again
+To avoid billed calls, Active Ride no longer reroutes: a driver who leaves the line, or reopens the screen off the cached pickup line, keeps the drawn line (it may not touch the car). It shrinks again once the car is back on it. Only a new leg or a moved pickup / drop-off fetches. Replaces the reroute rules (3 fixes / 60 s / 5 per leg) and the 2026-12-10 "stale route refetched at once" entry. The customer app still reroutes.
+
 ## 2026-12-15 — Finished rides never call the route API
 Ride Details of a completed, cancelled or rejected ride (`Ride.isOver`) uses only the route cached for the ride (`RideRouteCubit.restore`), else a straight pickup → drop-off line (`RideRouteState.finishedRoute`), as in the customer app. A time or distance the API lacks then comes from the cached route, else stays hidden; it is never taken from the straight line.
 
@@ -831,7 +840,7 @@ Ported from the customer's commit 8264062. Shared `GeoUtils`, `RouteProgress`, `
 - the trail skips `0,0` / NaN points.
 The publisher already sends the customer's full payload; it now drops NaN readings (they broke `jsonEncode`) and never publishes a `0,0` fix. The car is `driver_marker.png`. Open: `docs/api/mqtt_backend.md` exists only in the customer repo.
 - **2026-12-10 — Messages inbox deferred to the next phase.** `AppConstants.messagesInboxEnabled = false` hides the Settings "Messages" tile and skips `UnreadChatsCubit`, so `/api/chat/summary` and `/api/chat/unreadCount` are never called. Code, route and widget keys stay; in-ride chat is unaffected. Flip the flag to restore (`TODO(next-phase)`).
-- **2026-12-10 — Stale driver → pickup route refetched at once.** That leg starts at the driver's position when fetched, which goes stale when the screen reopens elsewhere (cache or stored fix). `RideRouteCubit` trusts it only after a live fix matches it; the first fix off an unconfirmed route refetches from that fix immediately (within the reroute cap, no cooldown). Beyond the customer app: `customer-fixes.md` #32.
+- **2026-12-10 — Stale driver → pickup route refetched at once (replaced 2026-12-15: never refetched).** That leg starts at the driver's position when fetched, which goes stale when the screen reopens elsewhere (cache or stored fix). `RideRouteCubit` trusts it only after a live fix matches it; the first fix off an unconfirmed route refetches from that fix immediately (within the reroute cap, no cooldown). Beyond the customer app: `customer-fixes.md` #32.
 - **2026-12-10 — Checkbox check mark.** `AppCheckbox` on-state is a filled black box with a white tick (`assets/svgs/check.svg`), drawn to match the developer's reference at their request; replaces the inner filled square. `AppRadius.checkboxFill` removed (unused).
 
 - **2026-12-12 — Content runs behind the home indicator.** `AppScaffold` no longer wraps a scrollable body in a bottom `SafeArea` (that left an empty band above the gesture handle). The scroll view pads `context.bottomInset` itself, and a `bottomAction` gets its own bottom `SafeArea`. Non-scrollable bodies keep the `SafeArea`.

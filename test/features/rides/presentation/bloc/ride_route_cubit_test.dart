@@ -1,5 +1,6 @@
 import 'package:driver_lux_enroute/core/constants/constants.dart';
 import 'package:driver_lux_enroute/core/enums/enums.dart';
+import 'package:driver_lux_enroute/core/network/network.dart';
 import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart';
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/utils/geo_utils.dart';
@@ -30,11 +31,15 @@ const _driver = GeoPoint(30, 76);
 class _CountingMaps implements BaseMapsService {
   final List<(GeoPoint, GeoPoint)> calls = [];
   bool fails = false;
+  bool offline = false;
+  bool empty = false;
 
   @override
   Future<DrivingRoute> route(GeoPoint from, GeoPoint to) async {
     calls.add((from, to));
+    if (offline) throw const NoConnectionException();
     if (fails) throw Exception('route');
+    if (empty) return DrivingRoute.none;
     return DrivingRoute(
       points: [for (var i = 0; i <= 10; i++) GeoUtils.lerp(from, to, i / 10)],
       distanceMeters: DistanceUnit.metersPerMile * 2,
@@ -68,14 +73,14 @@ Ride _ride(
 void main() {
   late _CountingStorage storage;
   late _CountingMaps maps;
-  late DateTime now;
   late RideRouteCubit cubit;
+  late DateTime now;
 
   setUp(() {
     storage = _CountingStorage();
     HydratedBloc.storage = storage;
     maps = _CountingMaps();
-    now = DateTime(2026, 12, 10, 9);
+    now = DateTime(2026, 12, 15, 9);
     cubit = RideRouteCubit(rideId: 'b1', mapsService: maps, clock: () => now);
   });
 
@@ -162,59 +167,111 @@ void main() {
     expect(cubit.state.fullRoute, hasLength(11));
   });
 
-  test('off route: reroutes once, then waits for the cooldown', () async {
-    await cubit.track(_ride(BookingStatus.onTrip));
-    await cubit.progress(_pickup);
-    const away = GeoPoint(30.02, 76.01);
-    for (var i = 0; i < TrackingConstants.offRouteFixes; i++) {
-      await cubit.progress(away);
-    }
-    expect(maps.calls.last, (away, _dropOff));
+  test('off the route the drawn line stays: no new call', () async {
+    await cubit.track(_ride(BookingStatus.enRoute));
+    await cubit.progress(_driver);
     expect(maps.calls, hasLength(2));
-
-    const further = GeoPoint(30.02, 76.02);
-    for (var i = 0; i < TrackingConstants.offRouteFixes + 1; i++) {
-      await cubit.progress(further);
+    final line = cubit.state.ahead;
+    for (var i = 1; i <= 20; i++) {
+      await cubit.progress(GeoPoint(30.005, 76 + i * 0.01));
     }
     expect(maps.calls, hasLength(2));
+    expect(cubit.state.ahead, line);
 
-    now = now.add(TrackingConstants.rerouteCooldown);
-    await cubit.progress(further);
-    expect(maps.calls, hasLength(3));
-  });
+    // Back on it further along: the travelled part is cut off again.
+    await cubit.progress(const GeoPoint(30.006, 76));
+    expect(cubit.state.remaining.first.latitude, closeTo(30.006, 1e-9));
 
-  test('at most maxReroutesPerLeg reroutes per leg', () async {
     await cubit.track(_ride(BookingStatus.onTrip));
-    await cubit.progress(_pickup);
-    for (var r = 0; r < TrackingConstants.maxReroutesPerLeg + 2; r++) {
-      final away = GeoPoint(30.02, 76.01 + r * 0.01);
-      for (var i = 0; i < TrackingConstants.offRouteFixes; i++) {
-        await cubit.progress(away);
-      }
-      now = now.add(TrackingConstants.rerouteCooldown);
+    for (var i = 1; i <= 20; i++) {
+      await cubit.progress(GeoPoint(30.02, 76 + i * 0.01));
     }
-    expect(maps.calls, hasLength(1 + TrackingConstants.maxReroutesPerLeg));
+    expect(maps.calls, hasLength(2));
+    expect(cubit.state.remaining, hasLength(11));
   });
 
-  test('a stale driver → pickup route is fetched again on the first '
-      'live fix off it', () async {
+  test('pickup reached by another road: only the ride is left', () async {
+    await cubit.track(_ride(BookingStatus.enRoute));
+    await cubit.progress(_driver);
+    await cubit.progress(const GeoPoint(30.005, 76.01));
+    expect(cubit.state.remaining, hasLength(11));
+
+    // About 77 m beside the pickup: off the line, but there.
+    await cubit.progress(const GeoPoint(30.01, 76.0008));
+    expect(cubit.state.remaining, isEmpty);
+    final line = RideRouteState.joined(cubit.state.ahead);
+    expect((line.first, line.last), (_pickup, _dropOff));
+    expect(maps.calls, hasLength(2));
+  });
+
+  test('reopened off the cached driver → pickup route: no new call', () async {
     await cubit.track(_ride(BookingStatus.enRoute));
     await cubit.progress(_driver);
     await cubit.close();
 
-    // Reopened later, far from where the cached route starts.
-    cubit = RideRouteCubit(rideId: 'b1', mapsService: maps, clock: () => now);
+    cubit = RideRouteCubit(rideId: 'b1', mapsService: maps);
     await cubit.track(_ride(BookingStatus.enRoute));
-    const elsewhere = GeoPoint(29.99, 76.01);
-    await cubit.progress(elsewhere);
-    expect(maps.calls.last, (elsewhere, _pickup));
-    expect(cubit.state.remaining.first, elsewhere);
+    for (var i = 1; i <= 5; i++) {
+      await cubit.progress(GeoPoint(29.99, 76 + i * 0.01));
+    }
+    expect(maps.calls, hasLength(2));
+    expect(cubit.state.remaining.first, _driver);
+  });
 
-    // Confirmed: later off-route fixes wait for the usual rules.
-    await cubit.progress(elsewhere);
-    final calls = maps.calls.length;
-    await cubit.progress(const GeoPoint(29.98, 76.03));
-    expect(maps.calls, hasLength(calls));
+  for (final (name, fail) in [
+    ('failed call', (_CountingMaps m) => m.fails = true),
+    ('call without a route', (_CountingMaps m) => m.empty = true),
+  ]) {
+    test('a $name is retried 3 times at most, 60 s apart', () async {
+      fail(maps);
+      await cubit.track(_ride(BookingStatus.onTrip));
+      for (var i = 0; i < 10; i++) {
+        await cubit.progress(_pickup);
+      }
+      expect(maps.calls, hasLength(1), reason: 'waits before a retry');
+      for (var i = 0; i < 10; i++) {
+        now = now.add(TrackingConstants.routeRetryDelay);
+        await cubit.progress(_pickup);
+        await cubit.progress(_pickup);
+      }
+      expect(maps.calls, hasLength(1 + TrackingConstants.maxRouteRetries));
+
+      // A moved drop-off is a new line with its own retries.
+      await cubit.load(_pickup, const GeoPoint(30.05, 76));
+      expect(maps.calls, hasLength(2 + TrackingConstants.maxRouteRetries));
+    });
+  }
+
+  test('a retry that works draws the line, then no more calls', () async {
+    maps.fails = true;
+    await cubit.track(_ride(BookingStatus.onTrip));
+    maps.fails = false;
+    now = now.add(TrackingConstants.routeRetryDelay);
+    for (var i = 0; i < 5; i++) {
+      await cubit.progress(_pickup);
+    }
+    expect(maps.calls, hasLength(2));
+    expect(cubit.state.remaining, hasLength(11));
+  });
+
+  test('offline uses up no retries: the line loads once back', () async {
+    maps.offline = true;
+    await cubit.track(_ride(BookingStatus.onTrip));
+    for (var i = 0; i < 10; i++) {
+      await cubit.progress(_pickup);
+    }
+    expect(cubit.state.remaining, isEmpty);
+    maps.offline = false;
+    await cubit.progress(_pickup);
+    expect(cubit.state.remaining, hasLength(11));
+  });
+
+  test('a moved drop-off still fetches its new route', () async {
+    await cubit.load(_pickup, _dropOff);
+    const moved = GeoPoint(30.05, 76);
+    await cubit.load(_pickup, moved);
+    expect(maps.calls, [(_pickup, _dropOff), (_pickup, moved)]);
+    expect(cubit.state.fullRoute.last, moved);
   });
 
   test('progress alone is not written to the cache', () async {

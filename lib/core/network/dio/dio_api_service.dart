@@ -240,7 +240,7 @@ class DioApiService implements ApiService {
         DioExceptionType.badCertificate => FetchDataException(
           l10n.kErrorBadCertificate,
         ),
-        DioExceptionType.connectionError => FetchDataException(
+        DioExceptionType.connectionError => NoConnectionException(
           error.message ?? l10n.kErrorNoInternet,
         ),
         DioExceptionType.badResponse => FetchDataException(

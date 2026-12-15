@@ -1,7 +1,7 @@
 import 'package:meta/meta.dart';
 
-/// Live tracking thresholds shared by the customer and driver apps: route
-/// matching (vanishing route), rerouting and GPS jitter.
+/// Live tracking thresholds: route matching (vanishing route),
+/// retries of a failed route call and GPS jitter.
 @immutable
 abstract final class TrackingConstants {
   const TrackingConstants._();
@@ -14,14 +14,17 @@ abstract final class TrackingConstants {
   /// route never cuts it. Over 4–5 s a car covers well under this.
   static const double matchAheadMeters = 300;
 
-  /// This many off-route fixes in a row ask for a new route.
-  static const int offRouteFixes = 3;
+  /// A driver this close to the pickup (metres) has reached it, whichever
+  /// way they came: the line to the pickup is removed. Wider than
+  /// [onRouteMeters], as a pin can be off the road the line ends on.
+  static const double reachedMeters = 100;
 
-  /// Shortest gap between two reroutes of one trip.
-  static const Duration rerouteCooldown = Duration(seconds: 60);
+  /// Retries of a route call that failed or found no route, per leg; then
+  /// the map keeps its pins only (each call may be billed).
+  static const int maxRouteRetries = 3;
 
-  /// Most reroutes per leg; after that the last route stays.
-  static const int maxReroutesPerLeg = 5;
+  /// Shortest wait after a failed route call before the next one.
+  static const Duration routeRetryDelay = Duration(seconds: 60);
 
   /// A move shorter than this (metres) is GPS noise: the car stays put.
   static const double jitterMeters = 5;

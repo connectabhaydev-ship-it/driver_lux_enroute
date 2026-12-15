@@ -68,7 +68,7 @@ lib/
 core/
 ├── constants/          constants.dart (barrel)
 │   ├── app_constants     ✅ pagination defaults, scroll offset, OTP length
-│   ├── tracking_constants ✅ live tracking thresholds, same as the customer app (on-route 50 m, match-ahead 300 m, 3 off-route fixes, 60 s / 5 reroutes, 5 m jitter, 500 m snap)
+│   ├── tracking_constants ✅ live tracking thresholds (on-route 50 m, match-ahead 300 m, 5 m jitter, 500 m snap, 3 route retries 60 s apart; no rerouting, unlike the customer app)
 │   ├── common_keys       ✅ Appium keys for shared widgets (`common_…`; see widget-keys.md)
 │   └── app_strings, key_constants          stubs
 ├── design_system/      design_system.dart (barrel)
@@ -119,7 +119,7 @@ core/
 │   ├── storage_service/ ✅ BaseStorageService + HiveStorageService (Hive local, secure storage, screen-cache clearing) + storage_service.dart barrel
 │   ├── location_service/ ✅ BaseLocationService + DeviceLocationService (`location` pkg) + GeoPoint, LocationFix, LocationFixFilter (which own fixes move the car: valid, ≤ 50 m accuracy, newer, ≥ 5 m, heading)
 │   ├── realtime_service/ ✅ BaseRealtimeService + MqttRealtimeService (the only `mqtt_client` import: backoff reconnect, re-subscribe) + RealtimeConfig, RealtimeTopics (`lux/{env}/…`), RealtimeMessage, RealtimeConnectionManager (session / lifecycle / network and network switch → connect, foreground status), DriverLocationPublisher (driver's location every 4 s, retained, REST fallback, cleared on sign-out) + realtime_service.dart barrel
-│   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion, RouteProgress (forward-only route matching, shrinking line, reroute flag); `models/` request models (ComputeRoute, PlaceAutocomplete)
+│   ├── maps_service/   ✅ BaseMapsService + GoogleMapsService (Geocoding, Places (New), Routes over its own ApiService) + PlaceAddress, PlaceSuggestion, RouteProgress (forward-only route matching, shrinking line); `models/` request models (ComputeRoute, PlaceAutocomplete)
 │   ├── internet_service ✅, permission_service ✅
 │   ├── driver_permission_service/ ✅ BaseDriverPermissionService + AppDriverPermissionService (location + notifications: asked on the dashboard, required for Enroute / Start Ride)
 │   └── file_picker_service   stub (needs file_picker package)

@@ -110,7 +110,7 @@ void main() {
     expect(maps.calls, 1);
   });
 
-  test('a route fetched again on the way is joined to the pickup', () {
+  test('a cached route starting at the car is joined to the pickup', () {
     final state = RideRouteState(
       toDropOff: RouteProgress.start(const [_bend, _dropOff], to: _dropOff),
     );

@@ -18,6 +18,11 @@ class FetchDataException extends AppExceptions {
   const FetchDataException([String? message]) : super(message ?? '');
 }
 
+/// No connection: the request never reached the server.
+class NoConnectionException extends FetchDataException {
+  const NoConnectionException([super.message]);
+}
+
 /// 400
 class BadRequestException extends AppExceptions {
   const BadRequestException([String? message]) : super(message ?? '');

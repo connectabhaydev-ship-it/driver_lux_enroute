@@ -22,8 +22,8 @@ class RideRouteState extends Equatable {
   List<GeoPoint> get fullRoute => toDropOff?.points ?? const [];
 
   /// A finished ride's line (Ride Details): the cached route, else a
-  /// straight one between the pins. A route that was fetched again on the
-  /// way starts where the car was, so it is joined to the pickup.
+  /// straight one between the pins. An older cached route may start where
+  /// the car was (no `from`), so it is joined to the pickup.
   List<GeoPoint> finishedRoute(GeoPoint? pickup, GeoPoint? dropOff) {
     if (pickup == null || dropOff == null) return const [];
     final route = toDropOff;
