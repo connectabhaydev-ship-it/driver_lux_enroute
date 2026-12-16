@@ -50,6 +50,7 @@ lib/
 │   ├── app_keys.dart         # single import for all Appium widget keys (CommonWidgetKeys + every <Feature>WidgetKeys)
 │   ├── bootstrap.dart        # flavor check, EnvironmentConfig, BlocObserver, storage, DI + startup status log, runApp
 │   ├── flavor_banner.dart    # DEV / STAGING corner banner (none in production)
+│   ├── text_settings_lock.dart # ignores the phone's font size and bold text settings
 │   └── app.dart              # MaterialApp.router (themes, l10n, router)
 ├── config/env/               # AppEnvironment, EnvKeys, EnvValues, Env<Flavor>, EnvironmentConfig, env.dart barrel
 ├── injection_container.dart  # getIt + ServiceLocator.setup() + service shortcuts
@@ -143,7 +144,7 @@ core/
     ├── buttons/app_button   ✅ AppButton: primary / destructive / secondary (+ icon, loading, disabled)
     ├── app_loading_indicator   ✅ the only spinner (small/medium/large, .page())
     ├── otp_fields/    ✅ OtpField (6 boxes, built-in TextField, SMS autofill) + otp_fields.dart barrel
-    ├── text_fields/   ✅ CustomFormField, FieldTitle, EmailField, PasswordField, PhoneField, AppSelectField + text_fields.dart barrel
+    ├── text_fields/   ✅ CustomFormField, FieldTitle, EmailField, PasswordField, PhoneField, AppSelectField, OutsideTapUnfocus + text_fields.dart barrel
     ├── tiles/         ✅ AppTile (pill / card; leading, title, subtitle, trailing) + tiles.dart barrel
     └── app_bars/ bottom_nav_bar/ bottom_sheets/ checkboxes/ dialogs/ dropdowns/
         otp_fields/ pull_to_refresh/ radio_buttons/   empty — styled widgets come with the design system

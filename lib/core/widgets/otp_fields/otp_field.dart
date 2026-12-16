@@ -6,6 +6,7 @@ import '../../design_system/design_system.dart';
 import '../../extensions/context_extensions.dart';
 import '../../validators/app_validators.dart';
 import '../../widget_keys/widget_keys.dart';
+import '../text_fields/outside_tap_unfocus.dart';
 
 /// One-time-code input (design: OTP boxes): [length] rounded boxes, the
 /// active one outlined in the accent colour with a cursor, empty ones show
@@ -53,47 +54,50 @@ class OtpField extends StatelessWidget {
             controller.text,
           ),
       builder: (state) {
-        final input = TextField(
-          key: CommonWidgetKeys.otpInput,
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          enabled: enabled,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(length),
-          ],
-          enableSuggestions: false,
-          autocorrect: false,
-          showCursor: false,
-          // Digits are drawn by the boxes; the real field stays invisible.
-          style: const TextStyle(color: Colors.transparent),
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
-            counterText: '',
-            contentPadding: EdgeInsets.zero,
+        final input = OutsideTapUnfocus(
+          builder: (context, onTapOutside, onTapUpOutside) => TextField(
+            key: CommonWidgetKeys.otpInput,
+            controller: controller,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            enabled: enabled,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(length),
+            ],
+            enableSuggestions: false,
+            autocorrect: false,
+            showCursor: false,
+            // Digits are drawn by the boxes; the real field stays invisible.
+            style: const TextStyle(color: Colors.transparent),
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
+              counterText: '',
+              contentPadding: EdgeInsets.zero,
+            ),
+            onTapOutside: onTapOutside,
+            onTapUpOutside: onTapUpOutside,
+            // The boxes clear the keyboard, not just the hidden cursor line.
+            scrollPadding: const EdgeInsets.only(
+              top: AppSpacing.mlg,
+              bottom: AppSizes.otpBoxHeight + AppSpacing.keyboardGap,
+            ),
+            // Keep the caret at the end so a tap never inserts mid-code.
+            onTap: () => controller.selection = TextSelection.collapsed(
+              offset: controller.text.length,
+            ),
+            onChanged: (value) {
+              state.didChange(value);
+              onChanged?.call(value);
+              if (value.length == length) onCompleted?.call(value);
+            },
           ),
-          onTapOutside: (_) => context.unfocus(),
-          // The boxes clear the keyboard, not just the hidden cursor line.
-          scrollPadding: const EdgeInsets.only(
-            top: AppSpacing.mlg,
-            bottom: AppSizes.otpBoxHeight + AppSpacing.keyboardGap,
-          ),
-          // Keep the caret at the end so a tap never inserts mid-code.
-          onTap: () => controller.selection = TextSelection.collapsed(
-            offset: controller.text.length,
-          ),
-          onChanged: (value) {
-            state.didChange(value);
-            onChanged?.call(value);
-            if (value.length == length) onCompleted?.call(value);
-          },
         );
 
         return Column(

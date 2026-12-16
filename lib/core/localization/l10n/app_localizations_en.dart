@@ -782,10 +782,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kVehicleNameHint => 'Enter your vehicle model';
 
   @override
-  String get kVehicleRegistrationNumber => 'Vehicle Registration Number';
+  String get kVehicleRegistrationNumber => 'VIN Number';
 
   @override
-  String get kVehicleRegistrationNumberHint => 'Enter your registration number';
+  String get kVehicleRegistrationNumberHint => 'Enter your VIN number';
 
   @override
   String get kSelectExpiryDate => 'Select expiry date';
@@ -828,9 +828,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String kVehicleRegistrationNumberInvalid(int min, int max) {
-    return 'Enter a valid registration number ($min–$max letters or numbers).';
-  }
+  String get kVehicleRegistrationNumberInvalid =>
+      'Enter a valid 17-character VIN number (letters and numbers, no I, O or Q).';
 
   @override
   String get kProfilePhoto => 'Profile Photo';

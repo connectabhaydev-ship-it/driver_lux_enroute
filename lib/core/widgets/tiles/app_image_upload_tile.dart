@@ -207,7 +207,7 @@ class _EmptyUploadBox extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppSpacing.vGapSm,
+                AppSpacing.vGapXs,
                 Text(
                   context.l10n.kChooseImage,
                   style: context.text.labelMedium,

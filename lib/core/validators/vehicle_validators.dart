@@ -3,11 +3,11 @@ import 'package:meta/meta.dart';
 import '../localization/app_l10n.dart';
 import 'us_vehicle_validators.dart';
 
-/// Vehicle field validators (make, model, plate, registration number) for
+/// Vehicle field validators (make, model, plate, VIN number) for
 /// one country. Each country with its own rules is a subclass in its own
 /// file, listed in [_byDialCode]; every other country uses these general
 /// rules. Make and plate are required (`POST /api/driver`); model and
-/// registration number are checked only when filled.
+/// VIN number are checked only when filled.
 ///
 /// ```dart
 /// final rules = VehicleValidators.forDialCode(account.dialCode);
@@ -30,10 +30,6 @@ class VehicleValidators {
   /// Most letters and digits a plate holds (separators not counted).
   int get plateMaxChars => 12;
 
-  /// Registration number length range (separators not counted).
-  int get registrationMinChars => 3;
-  int get registrationMaxChars => 25;
-
   /// Longest make / model accepted.
   int get makeMaxChars => 30;
   int get modelMaxChars => 40;
@@ -47,6 +43,10 @@ class VehicleValidators {
 
   /// Starts with a letter or digit; also `. / + & ' -` ("E-Class", "F-150").
   static final _modelRegex = RegExp(r"^[A-Za-z0-9][A-Za-z0-9 ./+&'-]*$");
+
+  /// VIN (ISO 3779, the same in every country): 17 letters and digits,
+  /// never I, O or Q.
+  static final _vinRegex = RegExp(r'^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$');
 
   static final _separatorRegex = RegExp(r'[ -]');
 
@@ -85,18 +85,12 @@ class VehicleValidators {
     return null;
   }
 
-  /// Vehicle registration number; optional.
+  /// VIN number (API: `vehicleRegistrationNumber`); optional.
   String? registrationNumber(String? value) {
     final text = value?.trim() ?? '';
     if (text.isEmpty) return null;
-    final chars = _codeLength(text);
-    if (!_codeRegex.hasMatch(text) ||
-        chars < registrationMinChars ||
-        chars > registrationMaxChars) {
-      return appL10n.kVehicleRegistrationNumberInvalid(
-        registrationMinChars,
-        registrationMaxChars,
-      );
+    if (!_vinRegex.hasMatch(text)) {
+      return appL10n.kVehicleRegistrationNumberInvalid;
     }
     return null;
   }

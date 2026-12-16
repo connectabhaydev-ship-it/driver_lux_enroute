@@ -1,6 +1,6 @@
 # Appium Key Mapping
 
-Generated 2026-12-15 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-16 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
 **291 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
@@ -175,7 +175,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-08 | added | `auth_vehicleDetails_documentDeleteButton_<name>` | Auth | Vehicle details (sign-up step 3) | Remove button on a filled image card, shown after tapping it (same documents as the card) | `PressableContainer` | tap | `AuthWidgetKeys.vehicleDetailsDocumentDeleteButton( DriverDocument document, )` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `auth_vehicleDetails_expiryField_<name>` | Auth | Vehicle details (sign-up step 3) | Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | `AppSelectField` | tap | `AuthWidgetKeys.vehicleDetailsExpiryField(DriverDocument document)` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `auth_vehicleDetails_airportPermitCheckbox` | Auth | Vehicle details (sign-up step 3) | "I have an airport permit" | `AppCheckbox` | tap | `AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
-| 2026-12-08 | added | `auth_vehicleDetails_registrationNumberField` | Auth | Vehicle details (sign-up step 3) | Vehicle registration number | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
+| 2026-12-08 | added | `auth_vehicleDetails_registrationNumberField` | Auth | Vehicle details (sign-up step 3) | VIN number | `CustomFormField` | type | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `auth_vehicleDetails_saveButton` | Auth | Vehicle details (sign-up step 3) | "Save Changes" (Settings → Vehicle Details) | `AppButton` | tap | `AuthWidgetKeys.vehicleDetailsSaveButton` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-08 | added | `dashboard_shell_page` | Dashboard | Dashboard shell | Page root | `Scaffold` | wait | `DashboardWidgetKeys.page` | `lib/features/dashboard/presentation/screens/dashboard_shell.dart` |
 | 2026-12-08 | added | `earnings_earnings_page` | Earnings | Earnings | Page root | `Scaffold` | wait | `EarningsWidgetKeys.page` | `lib/features/earnings/presentation/screens/earnings_screen.dart` |
@@ -621,7 +621,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Remove button on a filled image card, shown after tapping it (same documents as the card) | `PressableContainer` | tap | `auth_vehicleDetails_documentDeleteButton_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentDeleteButton( DriverDocument document, )` |
 | Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | `AppSelectField` | tap | `auth_vehicleDetails_expiryField_<name>` | `AuthWidgetKeys.vehicleDetailsExpiryField(DriverDocument document)` |
 | "I have an airport permit" | `AppCheckbox` | tap | `auth_vehicleDetails_airportPermitCheckbox` | `AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox` |
-| Vehicle registration number | `CustomFormField` | type | `auth_vehicleDetails_registrationNumberField` | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` |
+| VIN number | `CustomFormField` | type | `auth_vehicleDetails_registrationNumberField` | `AuthWidgetKeys.vehicleDetailsRegistrationNumberField` |
 | Plate number | `CustomFormField` | type | `auth_vehicleDetails_plateNumberField` | `AuthWidgetKeys.vehicleDetailsPlateNumberField` |
 | "Continue" | `AppButton` | tap | `auth_vehicleDetails_continueButton` | `AuthWidgetKeys.vehicleDetailsContinueButton` |
 | "Save Changes" (Settings → Vehicle Details) | `AppButton` | tap | `auth_vehicleDetails_saveButton` | `AuthWidgetKeys.vehicleDetailsSaveButton` |
