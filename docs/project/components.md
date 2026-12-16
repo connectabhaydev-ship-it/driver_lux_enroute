@@ -66,7 +66,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `ChatUnreadBadge` (chat feature) | Solid yellow unread count; nothing at 0 (inbox rows, Settings "Messages") |
 | `AppSoftCircle` | Soft yellow circle (accent at badge tint) behind badge artwork / an icon: Rate Rider, chat empty state |
 | `AppScreenHeader` | Screen title + gray subtitle ("Welcome back" / "Sign in to …"). The only place title/subtitle styles live: never restyle them per screen. `textAlign: center`, `gap`, `titleKey` / `subtitleKey` for success screens |
-| `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides"); centred in the space left (rules → "Empty states") |
+| `AppEmptyState` | Illustration + title + message + optional action ("No upcoming rides"); centred in the space left; `animateEntrance: false` on a pushed page that opens with it (rules → "Empty states") |
 | `SliverEmptyFill` | Puts an `AppEmptyState` in a `CustomScrollView`, filling the space left (`bottom:` keeps the nav bar clear) so it's centred |
 | `PageNotFoundScreen` | Shown by the router for an unknown location (`errorBuilder`): message + "Go Back", or "Back to Home" ("Back to login" when signed out) when there is no previous screen. Never opened directly |
 | `AppWebViewScreen` | In-app web page: `context.push(AppWebViewScreen.routeName, extra: WebPageArgs(title, url, isPdf))`. Backend static pages: `context.push(StaticPageScreen.routeName, extra: StaticPage.x)` (`features/static_pages`). Loader, error + retry (HTTP errors too), back steps through page history, non-web links open outside |

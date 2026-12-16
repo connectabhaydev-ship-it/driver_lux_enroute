@@ -84,6 +84,7 @@ class _OngoingRidesView extends StatelessWidget {
         empty: AppEmptyState(
           key: RidesWidgetKeys.ongoingEmptyState,
           physics: const NeverScrollableScrollPhysics(),
+          animateEntrance: false,
           image: UniversalImage(path: Assets.images.noHistory.path),
           title: l10n.kNoOngoingRides,
           message: l10n.kNoOngoingRidesMessage,

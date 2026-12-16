@@ -25,6 +25,7 @@ class AppEmptyState extends StatelessWidget {
     this.physics,
     this.imageSize = AppSizes.emptyStateImage,
     this.imageGap = AppSpacing.xs,
+    this.animateEntrance = true,
     super.key,
   });
 
@@ -46,6 +47,10 @@ class AppEmptyState extends StatelessWidget {
   /// empty state can be pulled even when it fits the screen.
   final ScrollPhysics? physics;
 
+  /// Fades and rises into place. Off on a pushed page that opens with it: the
+  /// page transition already brings it in, and a second one looks jerky.
+  final bool animateEntrance;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     // Fills the available height (content centred) so the whole area can be
@@ -62,36 +67,38 @@ class AppEmptyState extends StatelessWidget {
                 )
               : 0,
         ),
-        child: Center(child: _content(context)),
+        child: Center(
+          child: animateEntrance
+              ? EntranceAnimation(child: _content(context))
+              : _content(context),
+        ),
       ),
     ),
   );
 
-  Widget _content(BuildContext context) => EntranceAnimation(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (image != null) ...[
-          SizedBox.square(dimension: imageSize, child: image),
-          SizedBox(height: imageGap),
-        ],
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: context.text.headlineSmall,
-        ),
-        if (message != null) ...[
-          AppSpacing.vGapSmd,
-          Text(
-            message!,
-            textAlign: TextAlign.center,
-            style: context.text.bodyMedium?.copyWith(
-              color: context.colors.onSurfaceVariant,
-            ),
-          ),
-        ],
-        if (action != null) ...[AppSpacing.vGapXxxl, action!],
+  Widget _content(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (image != null) ...[
+        SizedBox.square(dimension: imageSize, child: image),
+        SizedBox(height: imageGap),
       ],
-    ),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: context.text.headlineSmall,
+      ),
+      if (message != null) ...[
+        AppSpacing.vGapSmd,
+        Text(
+          message!,
+          textAlign: TextAlign.center,
+          style: context.text.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+      if (action != null) ...[AppSpacing.vGapXxxl, action!],
+    ],
   );
 }

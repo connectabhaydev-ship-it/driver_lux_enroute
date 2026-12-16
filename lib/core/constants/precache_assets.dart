@@ -24,5 +24,7 @@ abstract final class PrecacheAssets {
     // Earnings tab banner artwork
     Assets.images.earningsBanner.path,
     Assets.images.accountLoggedOut.path,
+    // Empty ride lists (Ongoing Rides, Upcoming, History)
+    Assets.images.noHistory.path,
   ];
 }
