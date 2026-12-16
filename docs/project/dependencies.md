@@ -21,7 +21,7 @@ Policy: use the **latest** versions. Add packages with `flutter pub add <pkg>` (
 | Maps | `google_maps_flutter` | 2.20.0 (only in `AppMap`, `core/widgets/maps/`; keys: `GOOGLE_MAPS_API_KEY_ANDROID` / `_IOS`) |
 | Location | `location` | 10.2.0 (only in `DeviceLocationService`; background mode via its foreground service (`FOREGROUND_SERVICE_LOCATION`, type `location`), iOS `location` background mode, "while in use" permission only) |
 | Alerts | `toastification` | 3.2.2 |
-| Loading UI | `skeletonizer`, `lottie` | 3.0.0, 3.8.2 |
+| Loading UI | `skeletonizer` | 3.0.0 |
 | SVG | `flutter_svg` | 2.5.1 |
 | Network image disk cache | `cached_network_image` (brings `flutter_cache_manager`, `sqflite`) | 4.1.1 |
 | Neumorphic shadow | `flutter_neumorphism_ui` | 1.0.2 (only in `AppCircleButton`; shadows only — taps stay on `PressableContainer`) |

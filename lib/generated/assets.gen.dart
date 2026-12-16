@@ -72,16 +72,6 @@ class $AssetsImagesGen {
   ];
 }
 
-class $AssetsLottieGen {
-  const $AssetsLottieGen();
-
-  /// File path: assets/lottie/.gitkeep
-  String get aGitkeep => 'assets/lottie/.gitkeep';
-
-  /// List of all assets
-  List<String> get values => [aGitkeep];
-}
-
 class $AssetsSvgsGen {
   const $AssetsSvgsGen();
 
@@ -285,7 +275,6 @@ class $AssetsSvgsGen {
 abstract final class Assets {
   static const $AssetsIcLauncherGen icLauncher = $AssetsIcLauncherGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
-  static const $AssetsLottieGen lottie = $AssetsLottieGen();
   static const $AssetsSvgsGen svgs = $AssetsSvgsGen();
 }
 

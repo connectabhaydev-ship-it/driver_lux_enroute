@@ -107,7 +107,6 @@ Enforced by `test/architecture/offline_first_test.dart`. Network images use Flut
 | A region switches state (loading → content → error) | `AppAnimatedSwitcher` (cross-fade; give children distinct keys) |
 | Size / colour / alignment / opacity change | Implicit widgets: `AnimatedContainer`, `AnimatedOpacity`, `AnimatedSize`, `AnimatedAlign`, `TweenAnimationBuilder` |
 | Press feedback | `PressableContainer` |
-| Illustration | `lottie` with a designer-provided file |
 | Loading placeholder | `skeletonize()` |
 
 - Timings and curves: `AppMotion` only (`instant`, `fast`, `normal`, `slow`, `enter`, `exit` …). Raw `Duration(...)` fails `no_raw_values_test`.

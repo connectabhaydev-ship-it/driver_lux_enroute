@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-16 — `lottie` removed, `connectivity_plus` pinned
+`lottie` and the empty `assets/lottie/` were never used. `connectivity_plus` was `any`; it is now `^7.3.2`, so an upgrade can't bring in a breaking major version. `bloc` stays declared: `flutter_bloc` and `hydrated_bloc` build on it.
+
 ## 2026-12-15 — Entry point pinned in the flavor xcconfigs
 Each `<Mode>-<flavor>.xcconfig` sets `FLUTTER_TARGET`. `Generated.xcconfig` falls back to `lib/main.dart` (which doesn't exist) when Flutter runs without `-t`, so archiving from Xcode failed.
 

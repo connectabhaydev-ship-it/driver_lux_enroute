@@ -19,7 +19,6 @@ driver_lux_enroute/
 │   ├── ic_launcher/          # launcher_icon.png — provided
 │   ├── splash/               # android12_logo.png (padded launcher icon for Android 12+ splash; not bundled)
 │   ├── images/               # app_logo (Lux Enroute logo: auth screens, loading overlay), pickup_marker, drop_off_marker, location_marker, no_history, lux_logo (bottom nav) — provided
-│   ├── lottie/
 │   └── svgs/                 # provided icons → Assets.svgs.<name>.svg()
 ├── docs/                    # Knowledge base (this folder); appium_keys_mapping.md/.xlsx are generated; api/ = backend Postman collection
 ├── tool/                    # run.sh, build_flavor.sh (+ flavor_common.sh), generate_key_mapping.py — scripts ported from the Zippiee driver app
