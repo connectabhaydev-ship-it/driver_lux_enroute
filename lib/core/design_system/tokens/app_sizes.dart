@@ -42,17 +42,11 @@ abstract final class AppSizes {
   /// A star on the rating bar (Rate Rider).
   static const double ratingStar = 36;
 
-  /// Part of the profile photo that sits over the dark header.
-  static const double profileAvatarOverlap = 76;
-
   /// White rounded box around a tile's leading icon or logo (`AppIconBox`'s default).
   static const double menuIconBox = 48;
 
   /// Smaller [menuIconBox]: settings menu rows (glyph: [iconMd]).
   static const double menuIconBoxSm = 40;
-
-  /// Gray square around a menu row's trailing chevron.
-  static const double menuChevronBox = 28;
 
   // ── Components (M3 defaults) ──
   /// The one button height used app-wide (`AppButton` + Material buttons); a
@@ -121,9 +115,6 @@ abstract final class AppSizes {
   /// Logo at the top of auth screens.
   static const double authLogo = 84;
 
-  /// Welcome intro artwork (362 × 215): scales to the screen width.
-  static const double welcomeIntroAspectRatio = 362 / 215;
-
   /// Splash icon: matches the native splash (924 px launcher icon as @4x).
   static const double splashLogo = 231;
 
@@ -175,14 +166,9 @@ abstract final class AppSizes {
   /// Narrow screens: the car image and the fare each take at most this share
   /// of the vehicle row, so the vehicle name keeps room.
   static const double vehicleRowSideFactor = 0.3;
-  static const double vehicleCardImageWidthFactor =
-      0.55; // design: Choose your Ride car image
 
   /// Trip details route map (design: 362 × 193).
   static const double tripMapAspectRatio = 362 / 193;
-
-  /// Home map (design: 345 × 265).
-  static const double homeMapAspectRatio = 345 / 265;
 
   /// Checkbox box (design: rounded square, inner fill when checked).
   static const double checkbox = iconMd;

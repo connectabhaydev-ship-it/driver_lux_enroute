@@ -23,12 +23,6 @@ abstract final class AppStrings {
   /// Between the two ends of a date range (`Sep 28 – Oct 4, 2026`).
   static const String rangeSeparator = ' – ';
 
-  /// Masked card number before the last four digits.
-  static const String maskedCardPrefix = 'xxxx-xxxx-xxxx-';
-
-  /// Between digit groups in a card number or expiry (`1234-5678`, `12-2030`).
-  static const String groupSeparator = '-';
-
   /// International prefix the API expects before a mobile number (`+1555…`).
   static const String phonePlus = '+';
 }

@@ -24,40 +24,11 @@ abstract final class AppValidators {
     r"^(?=.{2,}$)[\p{L}'-]+(?: [\p{L}'-]+)*$",
     unicode: true,
   );
-  static final _usernameRegex = RegExp(r'^[A-Za-z0-9_-]+$');
   static final _mobileRegex = RegExp(r'^\d{7,15}$');
   static final _digitsRegex = RegExp(r'^\d+$');
 
-  /// Airline code (2–3 letters/digits) + 1–4 digits + optional suffix.
-  static final _flightNumberRegex = RegExp(
-    r'^[A-Za-z0-9]{2,3}\s?\d{1,4}[A-Za-z]?$',
-  );
-
   static String? required(String? value) =>
       _isBlank(value) ? appL10n.kFieldRequired : null;
-
-  // ── Booking (Where to?) ──
-  static String? pickupLocation(String? value) =>
-      _isBlank(value) ? appL10n.kPickupLocationRequired : null;
-
-  static String? dropOffLocation(String? value) =>
-      _isBlank(value) ? appL10n.kDropOffLocationRequired : null;
-
-  static String? bookingHours(String? value) =>
-      _isBlank(value) ? appL10n.kHoursRequired : null;
-
-  static String? pickupTime(String? value) =>
-      _isBlank(value) ? appL10n.kPickupTimeRequired : null;
-
-  static String? airportTerminal(String? value) =>
-      _isBlank(value) ? appL10n.kTerminalRequired : null;
-
-  static String? flightNumber(String? value) {
-    final v = value?.trim() ?? '';
-    if (v.isEmpty) return appL10n.kFlightNumberRequired;
-    if (!_flightNumberRegex.hasMatch(v)) return appL10n.kInvalidFlightNumber;
-    return null;
-  }
 
   static String? email(String? value) {
     final v = value?.trim() ?? '';
@@ -95,20 +66,6 @@ abstract final class AppValidators {
 
   static String? name(String? value) =>
       _name(value, appL10n.kNameRequired, appL10n.kInvalidName);
-
-  static String? firstName(String? value) =>
-      _name(value, appL10n.kFirstNameRequired, appL10n.kInvalidFirstName);
-
-  static String? lastName(String? value) =>
-      _name(value, appL10n.kLastNameRequired, appL10n.kInvalidLastName);
-
-  static String? username(String? value) {
-    final v = value?.trim() ?? '';
-    if (v.isEmpty) return appL10n.kUsernameEmpty;
-    if (v.length < 3 || v.length > 16) return appL10n.kUsernameLengthError;
-    if (!_usernameRegex.hasMatch(v)) return appL10n.kUsernameInvalidChars;
-    return null;
-  }
 
   /// Digits only (no country code), 7–15 long.
   static String? mobile(String? value) {

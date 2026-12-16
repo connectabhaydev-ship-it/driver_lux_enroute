@@ -41,7 +41,6 @@ abstract final class ApiEndpoints {
   /// `POST`: creates a driver pending admin approval (no session).
   static const String register = '/api/driver';
   static const String checkUserAvailability = '/api/driver/verify';
-  static const String userProfile = '/api/driver/profile';
 
   /// `PUT`: same path as [register].
   static const String updateProfile = register;
@@ -49,25 +48,13 @@ abstract final class ApiEndpoints {
   // ── Cards ──
   /// `GET` lists the rider's cards, `POST` adds one.
   static const String cards = '/api/card';
-  static const String setDefaultCard = '/api/card/default';
-  static String cardById(String id) => '$cards/$id';
-
-  // ── Vehicles ──
-  /// `POST`: vehicles with the estimated amount for the trip in the body.
-  static const String vehicleSummary = '/api/vehicle/summary';
 
   // ── Bookings ──
   /// `GET` lists the driver's bookings (`time`, `offset`, `limit`).
   static const String bookings = '/api/booking';
 
-  /// `POST`: estimated amount for a trip on one vehicle (create-booking body).
-  static const String estimateFare = '/api/booking/calculate/estimated/amount';
-
   /// Earliest / latest pickup time (public).
   static const String bookingTimeRange = '/api/booking/valid/time/range';
-
-  /// `GET` previews the cancellation charges, `POST` cancels.
-  static const String cancelBooking = '/api/booking/cancel';
 
   /// `PUT` (driver): accept, reject or cancel an assigned ride.
   static const String driverAssignmentStatus =

@@ -53,7 +53,7 @@ void main() {
   testWidgets('showCounter: false keeps the limit, hides the counter', (
     tester,
   ) async {
-    const limit = AppConstants.bookingNoteMaxLength;
+    const limit = AppConstants.ratingFeedbackMaxLength;
     await tester.pumpWidget(
       authApp(
         const Scaffold(

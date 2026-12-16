@@ -307,48 +307,6 @@ abstract class AppLocalizations {
   /// **'Please enter a valid name'**
   String get kInvalidName;
 
-  /// No description provided for @kFirstNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'First name is required'**
-  String get kFirstNameRequired;
-
-  /// No description provided for @kInvalidFirstName.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid first name'**
-  String get kInvalidFirstName;
-
-  /// No description provided for @kLastNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Last name is required'**
-  String get kLastNameRequired;
-
-  /// No description provided for @kInvalidLastName.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid last name'**
-  String get kInvalidLastName;
-
-  /// No description provided for @kUsernameEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Username cannot be empty'**
-  String get kUsernameEmpty;
-
-  /// No description provided for @kUsernameLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Username must be between 3 and 16 characters'**
-  String get kUsernameLengthError;
-
-  /// No description provided for @kUsernameInvalidChars.
-  ///
-  /// In en, this message translates to:
-  /// **'Username can contain only letters, numbers, _ and -'**
-  String get kUsernameInvalidChars;
-
   /// No description provided for @kMobileNumberRequired.
   ///
   /// In en, this message translates to:
@@ -1225,18 +1183,6 @@ abstract class AppLocalizations {
   /// **'Flight Number'**
   String get kFlightNumber;
 
-  /// No description provided for @kKidsBoosterSeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Kids Booster Seat'**
-  String get kKidsBoosterSeat;
-
-  /// No description provided for @kIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Included'**
-  String get kIncluded;
-
   /// No description provided for @kContinue.
   ///
   /// In en, this message translates to:
@@ -1459,59 +1405,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Hourly · 1 hour} other{Hourly · {count} hours}}'**
   String kHourlyRideHours(int count);
 
-  /// Where to?: pickup missing.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a pickup location'**
-  String get kPickupLocationRequired;
-
-  /// Where to?: drop-off missing.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a drop-off location'**
-  String get kDropOffLocationRequired;
-
-  /// Where to?: hourly ride without hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select the hours'**
-  String get kHoursRequired;
-
-  /// Where to?: pickup time missing.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select the pickup date & time'**
-  String get kPickupTimeRequired;
-
-  /// Where to?: airport pickup without terminal.
-  ///
-  /// In en, this message translates to:
-  /// **'Terminal details are required'**
-  String get kTerminalRequired;
-
-  /// Where to?: airport pickup without flight number.
-  ///
-  /// In en, this message translates to:
-  /// **'Flight number is required'**
-  String get kFlightNumberRequired;
-
-  /// Where to?: flight number format.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid flight number, e.g. AA123'**
-  String get kInvalidFlightNumber;
-
   /// Retry button.
   ///
   /// In en, this message translates to:
   /// **'Retry'**
   String get kRetry;
-
-  /// Ride Summary: section title.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer Details'**
-  String get kCustomerDetails;
 
   /// Ride Summary: customer name field hint.
   ///
@@ -1842,12 +1740,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Booking ID'**
   String get kBookingId;
-
-  /// Ride Details: Notes.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes'**
-  String get kNotesTitle;
 
   /// Ride Details: heading of the airport card (customer name, terminal, flight).
   ///

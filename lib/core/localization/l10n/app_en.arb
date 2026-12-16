@@ -50,13 +50,6 @@
   "kOldNewCannotBeSame": "New password cannot be the same as the old password",
   "kNameRequired": "Name is required",
   "kInvalidName": "Please enter a valid name",
-  "kFirstNameRequired": "First name is required",
-  "kInvalidFirstName": "Please enter a valid first name",
-  "kLastNameRequired": "Last name is required",
-  "kInvalidLastName": "Please enter a valid last name",
-  "kUsernameEmpty": "Username cannot be empty",
-  "kUsernameLengthError": "Username must be between 3 and 16 characters",
-  "kUsernameInvalidChars": "Username can contain only letters, numbers, _ and -",
   "kMobileNumberRequired": "Phone number is required",
   "kInvalidMobileNumber": "Phone number must contain only digits and be 7 to 15 digits long",
   "kInvalidMobileForCountry": "Enter a valid {country} phone number",
@@ -262,8 +255,6 @@
   "kMeetAndGreetService": "Meet & Greet Service",
   "kTerminalNumber": "Terminal Number",
   "kFlightNumber": "Flight Number",
-  "kKidsBoosterSeat": "Kids Booster Seat",
-  "kIncluded": "Included",
   "kContinue": "Continue",
   "kTurnOnLocation": "Turn On Location",
   "kLocationRationaleMessage": "Get ride offers near you and let riders follow your arrival in real time.",
@@ -339,41 +330,9 @@
       }
     }
   },
-  "kPickupLocationRequired": "Please select a pickup location",
-  "@kPickupLocationRequired": {
-    "description": "Where to?: pickup missing."
-  },
-  "kDropOffLocationRequired": "Please select a drop-off location",
-  "@kDropOffLocationRequired": {
-    "description": "Where to?: drop-off missing."
-  },
-  "kHoursRequired": "Please select the hours",
-  "@kHoursRequired": {
-    "description": "Where to?: hourly ride without hours."
-  },
-  "kPickupTimeRequired": "Please select the pickup date & time",
-  "@kPickupTimeRequired": {
-    "description": "Where to?: pickup time missing."
-  },
-  "kTerminalRequired": "Terminal details are required",
-  "@kTerminalRequired": {
-    "description": "Where to?: airport pickup without terminal."
-  },
-  "kFlightNumberRequired": "Flight number is required",
-  "@kFlightNumberRequired": {
-    "description": "Where to?: airport pickup without flight number."
-  },
-  "kInvalidFlightNumber": "Enter a valid flight number, e.g. AA123",
-  "@kInvalidFlightNumber": {
-    "description": "Where to?: flight number format."
-  },
   "kRetry": "Retry",
   "@kRetry": {
     "description": "Retry button."
-  },
-  "kCustomerDetails": "Customer Details",
-  "@kCustomerDetails": {
-    "description": "Ride Summary: section title."
   },
   "kCustomerName": "Customer name",
   "@kCustomerName": {
@@ -531,10 +490,6 @@
   "kBookingId": "Booking ID",
   "@kBookingId": {
     "description": "Ride Details: Booking ID."
-  },
-  "kNotesTitle": "Notes",
-  "@kNotesTitle": {
-    "description": "Ride Details: Notes."
   },
   "kAirportDetails": "Airport Details",
   "@kAirportDetails": {

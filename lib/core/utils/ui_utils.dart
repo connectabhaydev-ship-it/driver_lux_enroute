@@ -93,27 +93,4 @@ abstract final class UiUtils {
         error: e,
         stackTrace: s,
       );
-
-  /// Hides the status and navigation bars.
-  static Future<void> enterFullScreen() =>
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-
-  /// Restores the status and navigation bars.
-  static Future<void> exitFullScreen() =>
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-
-  /// Runs [action] after the current frame (optionally after [delay]),
-  /// e.g. to navigate or show a dialog from `initState`.
-  static void runAfterFrame(
-    VoidCallback action, {
-    Duration delay = Duration.zero,
-  }) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (delay == Duration.zero) {
-        action();
-      } else {
-        Future<void>.delayed(delay, action);
-      }
-    });
-  }
 }

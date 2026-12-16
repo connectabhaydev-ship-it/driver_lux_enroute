@@ -124,7 +124,7 @@ core/
 │   ├── driver_permission_service/ ✅ BaseDriverPermissionService + AppDriverPermissionService (location + notifications: asked on the dashboard, required for Enroute / Start Ride)
 │   └── file_picker_service   stub (needs file_picker package)
 ├── utils/              utils.dart barrel
-│   ├── date_time_utils, enum_utils, svg_utils, ui_utils   ✅
+│   ├── date_time_utils, enum_utils, ui_utils   ✅
 │   ├── geo_utils                                          ✅ GeoUtils (haversine distance, bearing, lerp, short-way turn, nearest point on a segment)
 │   └── url_launcher_utils                                 ✅ UrlLauncherUtils.open (external links)
 ├── validators/         ✅ app_validators (localized), vehicle_validators (per-country vehicle rules, picked by dial code; one subclass per country, e.g. us_vehicle_validators) + validators.dart barrel

@@ -57,7 +57,7 @@ void main() {
   testWidgets('explicit maxLength: stops there and shows its counter', (
     tester,
   ) async {
-    const limit = AppConstants.bookingNoteMaxLength;
+    const limit = AppConstants.ratingFeedbackMaxLength;
     await _pump(tester, const CustomFormField(maxLength: limit));
     expect(find.text('0/$limit'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'a' * (limit + 1));

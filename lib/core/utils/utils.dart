@@ -6,6 +6,5 @@ export 'id_utils.dart';
 export 'image_utils.dart';
 export 'json_utils.dart';
 export 'polyline_utils.dart';
-export 'svg_utils.dart';
 export 'ui_utils.dart';
 export 'url_launcher_utils.dart';

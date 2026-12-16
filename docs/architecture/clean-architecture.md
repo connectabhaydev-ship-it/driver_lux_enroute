@@ -165,7 +165,7 @@ Sizes above Body are one step below the stylesheet (see `decisions.md`, 2026-12-
 
 Roles the stylesheet doesn't define (`display*`, `bodySmall`, `labelSmall` …) keep Material sizes in Poppins. Letter spacing is 0.
 
-**Icons:** only the ones the developer provides, as assets in `assets/svgs/` or `assets/images/`, used through the generated `Assets` class (`Assets.svgs.x.svg(colorFilter: SvgUtils.colorFilter(context.colors.onSurface))` or `UniversalImage`). Never `Icons.*` / `CupertinoIcons.*` or icon packages (enforced by `test/architecture/no_builtin_icons_test.dart`). Missing icon → `// TODO(icon): <name>` and ask.
+**Icons:** only the ones the developer provides, as assets in `assets/svgs/` or `assets/images/`, used through the generated `Assets` class (shown with `UniversalImage(path: Assets.svgs.x.path, color: …)`). Never `Icons.*` / `CupertinoIcons.*` or icon packages (enforced by `test/architecture/no_builtin_icons_test.dart`). Missing icon → `// TODO(icon): <name>` and ask.
 
 **Themes:** `AppLightTheme` builds the `ColorScheme`, `TextTheme` and component themes (`component_themes/`, each `light(ColorScheme)`). Dark mode isn't designed: `AppDarkTheme.theme` is null, so the light theme is used everywhere.
 

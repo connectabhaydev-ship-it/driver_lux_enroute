@@ -10,9 +10,6 @@ abstract final class KeyConstants {
   /// Signed-in session (tokens + user) as JSON.
   static const String authSession = 'auth_session';
 
-  /// Drop-offs of the rider's booked rides (JSON list), for suggestions.
-  static const String recentDropOffs = 'recent_drop_offs';
-
   // ── Local storage keys ──
 
   /// Id of the local notification whose launch was last handled, so a

@@ -46,8 +46,6 @@ abstract final class AppConstants {
   /// Distance from the bottom (px) at which the next page is requested.
   static const double scrollOffset = 100;
 
-  static const ScrollPhysics defaultScrollPhysics = BouncingScrollPhysics();
-
   /// Digits in an SMS code (`/api/otp/verify`).
   static const int otpLength = 4;
 
@@ -108,9 +106,6 @@ abstract final class AppConstants {
   /// Timeout of the TCP reachability check to the API host.
   static const Duration reachabilityTimeout = Duration(seconds: 3);
 
-  /// Skeleton rows shown while a list first loads.
-  static const int skeletonItemCount = 2;
-
   // Text fields
   /// Default character limit of a text field that sets no `maxLength`
   /// of its own (no counter shown).
@@ -132,15 +127,6 @@ abstract final class AppConstants {
   /// Where a map opens when the location is unknown (Manhattan).
   static const GeoPoint defaultMapCenter = GeoPoint(40.7580, -73.9855);
 
-  /// Wait after the last keystroke before searching places.
-  static const Duration placeSearchDebounce = Duration(milliseconds: 350);
-
-  /// Characters typed before place search starts.
-  static const int placeSearchMinLength = 2;
-
-  /// Recent drop-offs kept for Choose Location's suggestions.
-  static const int recentDropOffsLimit = 5;
-
   // Ride offers
   /// Offers remembered as already shown, so the dialog never shows one twice.
   static const int seenRideOffersLimit = 100;
@@ -150,26 +136,12 @@ abstract final class AppConstants {
   static const String offerNotificationTagPrefix = 'offer_';
 
   // Booking
-  /// Gap between pickup time slots (10:30 am · 11:00 am …).
-  static const Duration pickupSlotInterval = Duration(minutes: 30);
-
-  /// A ride can be scheduled no sooner than this from now.
-  static const Duration pickupMinLeadTime = Duration(hours: 2);
-
-  /// A ride can be scheduled no later than this from now.
-  static const Duration pickupMaxLeadTime = Duration(days: 60);
 
   /// A ride can be started (Enroute) no sooner than this before pickup.
   /// Fallback only: the API sends `rideStartAllowedAt`.
   static const Duration rideStartLeadTime = Duration(minutes: 60);
 
-  /// Hours offered for an hourly ride.
-  static const List<int> bookingHourOptions = [2, 3, 4];
-
-  /// Longest booking note (`note`, API limit).
-  static const int bookingNoteMaxLength = 500;
-
-  /// Longest rating feedback, same as the booking note.
+  /// Longest rating feedback.
   static const int ratingFeedbackMaxLength = 500;
 
   /// Longest chat message.

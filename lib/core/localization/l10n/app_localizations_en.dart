@@ -130,29 +130,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kInvalidName => 'Please enter a valid name';
 
   @override
-  String get kFirstNameRequired => 'First name is required';
-
-  @override
-  String get kInvalidFirstName => 'Please enter a valid first name';
-
-  @override
-  String get kLastNameRequired => 'Last name is required';
-
-  @override
-  String get kInvalidLastName => 'Please enter a valid last name';
-
-  @override
-  String get kUsernameEmpty => 'Username cannot be empty';
-
-  @override
-  String get kUsernameLengthError =>
-      'Username must be between 3 and 16 characters';
-
-  @override
-  String get kUsernameInvalidChars =>
-      'Username can contain only letters, numbers, _ and -';
-
-  @override
   String get kMobileNumberRequired => 'Phone number is required';
 
   @override
@@ -622,12 +599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kFlightNumber => 'Flight Number';
 
   @override
-  String get kKidsBoosterSeat => 'Kids Booster Seat';
-
-  @override
-  String get kIncluded => 'Included';
-
-  @override
   String get kContinue => 'Continue';
 
   @override
@@ -767,31 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kPickupLocationRequired => 'Please select a pickup location';
-
-  @override
-  String get kDropOffLocationRequired => 'Please select a drop-off location';
-
-  @override
-  String get kHoursRequired => 'Please select the hours';
-
-  @override
-  String get kPickupTimeRequired => 'Please select the pickup date & time';
-
-  @override
-  String get kTerminalRequired => 'Terminal details are required';
-
-  @override
-  String get kFlightNumberRequired => 'Flight number is required';
-
-  @override
-  String get kInvalidFlightNumber => 'Enter a valid flight number, e.g. AA123';
-
-  @override
   String get kRetry => 'Retry';
-
-  @override
-  String get kCustomerDetails => 'Customer Details';
 
   @override
   String get kCustomerName => 'Customer name';
@@ -975,9 +922,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kBookingId => 'Booking ID';
-
-  @override
-  String get kNotesTitle => 'Notes';
 
   @override
   String get kAirportDetails => 'Airport Details';
