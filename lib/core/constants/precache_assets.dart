@@ -13,11 +13,20 @@ abstract final class PrecacheAssets {
     // TODO(welcome): restore when Welcome is shown again (skipped for now,
     // see AuthRoutes.signedOutHome).
     // Assets.images.welcomeScreenBg.path,
-    // Assets.svgs.email.path,
     // Assets.svgs.apple.path,
     // Assets.svgs.google.path,
+    // Auth screens (Login is the first screen when signed out); the logo is
+    // also on the blocking loading overlay
+    Assets.images.appLogo.path,
+    Assets.svgs.email.path,
+    Assets.svgs.lock.path,
+    Assets.svgs.eye.path,
+    Assets.svgs.eyeSlash.path,
     // Dashboard bottom nav
     Assets.images.luxLogo.path,
+    Assets.svgs.clock.path,
+    Assets.svgs.earnings.path,
+    Assets.svgs.settings.path,
     // Default avatar + edit badge (settings, sign up, driver details)
     Assets.svgs.defaultAvatar.path,
     Assets.svgs.editAvatar.path,

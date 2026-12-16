@@ -4,7 +4,7 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 
-/// Lux Enroute logo at the top of auth screens (provided `auth_form_logo.png`).
+/// Lux Enroute logo at the top of auth screens (provided `app_logo.png`).
 class AuthLogo extends StatelessWidget {
   const AuthLogo({super.key});
 
@@ -12,7 +12,7 @@ class AuthLogo extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: UniversalImage(
-      path: Assets.images.authFormLogo.path,
+      path: Assets.images.appLogo.path,
       height: AppSizes.authLogo,
     ),
   );

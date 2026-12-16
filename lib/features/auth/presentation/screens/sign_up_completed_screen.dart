@@ -31,7 +31,7 @@ class SignUpCompletedScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             UniversalImage(
-              path: Assets.images.authFormLogo.path,
+              path: Assets.images.appLogo.path,
               height: AppSizes.authLogo,
               semanticLabel: EnvironmentConfig.instance.appName,
             ),

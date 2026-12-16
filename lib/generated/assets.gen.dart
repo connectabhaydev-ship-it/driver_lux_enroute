@@ -33,9 +33,6 @@ class $AssetsImagesGen {
   /// File path: assets/images/app_logo.png
   AssetGenImage get appLogo => const AssetGenImage('assets/images/app_logo.png');
 
-  /// File path: assets/images/auth_form_logo.png
-  AssetGenImage get authFormLogo => const AssetGenImage('assets/images/auth_form_logo.png');
-
   /// File path: assets/images/driver_marker.png
   AssetGenImage get driverMarker => const AssetGenImage('assets/images/driver_marker.png');
 
@@ -64,7 +61,6 @@ class $AssetsImagesGen {
   List<AssetGenImage> get values => [
     accountLoggedOut,
     appLogo,
-    authFormLogo,
     driverMarker,
     dropOffMarker,
     earningsBanner,
@@ -89,14 +85,8 @@ class $AssetsLottieGen {
 class $AssetsSvgsGen {
   const $AssetsSvgsGen();
 
-  /// File path: assets/svgs/add.svg
-  SvgGenImage get add => const SvgGenImage('assets/svgs/add.svg');
-
   /// File path: assets/svgs/apple.svg
   SvgGenImage get apple => const SvgGenImage('assets/svgs/apple.svg');
-
-  /// File path: assets/svgs/arrow_1.svg
-  SvgGenImage get arrow1 => const SvgGenImage('assets/svgs/arrow_1.svg');
 
   /// File path: assets/svgs/arrow_back.svg
   SvgGenImage get arrowBack => const SvgGenImage('assets/svgs/arrow_back.svg');
@@ -115,9 +105,6 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/book_ride.svg
   SvgGenImage get bookRide => const SvgGenImage('assets/svgs/book_ride.svg');
-
-  /// File path: assets/svgs/calendar.svg
-  SvgGenImage get calendar => const SvgGenImage('assets/svgs/calendar.svg');
 
   /// File path: assets/svgs/call.svg
   SvgGenImage get call => const SvgGenImage('assets/svgs/call.svg');
@@ -179,9 +166,6 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/help.svg
   SvgGenImage get help => const SvgGenImage('assets/svgs/help.svg');
 
-  /// File path: assets/svgs/home.svg
-  SvgGenImage get home => const SvgGenImage('assets/svgs/home.svg');
-
   /// File path: assets/svgs/import.svg
   SvgGenImage get import => const SvgGenImage('assets/svgs/import.svg');
 
@@ -191,9 +175,6 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/lock.svg
   SvgGenImage get lock => const SvgGenImage('assets/svgs/lock.svg');
 
-  /// File path: assets/svgs/lock_1.svg
-  SvgGenImage get lock1 => const SvgGenImage('assets/svgs/lock_1.svg');
-
   /// File path: assets/svgs/logout.svg
   SvgGenImage get logout => const SvgGenImage('assets/svgs/logout.svg');
 
@@ -202,9 +183,6 @@ class $AssetsSvgsGen {
 
   /// File path: assets/svgs/message.svg
   SvgGenImage get message => const SvgGenImage('assets/svgs/message.svg');
-
-  /// File path: assets/svgs/moneys.svg
-  SvgGenImage get moneys => const SvgGenImage('assets/svgs/moneys.svg');
 
   /// File path: assets/svgs/more.svg
   SvgGenImage get more => const SvgGenImage('assets/svgs/more.svg');
@@ -218,26 +196,14 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/person.svg
   SvgGenImage get person => const SvgGenImage('assets/svgs/person.svg');
 
-  /// File path: assets/svgs/phone.svg
-  SvgGenImage get phone => const SvgGenImage('assets/svgs/phone.svg');
-
   /// File path: assets/svgs/phone_change.svg
   SvgGenImage get phoneChange => const SvgGenImage('assets/svgs/phone_change.svg');
 
   /// File path: assets/svgs/privacy_policy.svg
   SvgGenImage get privacyPolicy => const SvgGenImage('assets/svgs/privacy_policy.svg');
 
-  /// File path: assets/svgs/profile.svg
-  SvgGenImage get profile => const SvgGenImage('assets/svgs/profile.svg');
-
-  /// File path: assets/svgs/profile_1.svg
-  SvgGenImage get profile1 => const SvgGenImage('assets/svgs/profile_1.svg');
-
   /// File path: assets/svgs/profile_circle.svg
   SvgGenImage get profileCircle => const SvgGenImage('assets/svgs/profile_circle.svg');
-
-  /// File path: assets/svgs/profile_dummy.svg
-  SvgGenImage get profileDummy => const SvgGenImage('assets/svgs/profile_dummy.svg');
 
   /// File path: assets/svgs/rating_star.svg
   SvgGenImage get ratingStar => const SvgGenImage('assets/svgs/rating_star.svg');
@@ -263,21 +229,15 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/warning.svg
   SvgGenImage get warning => const SvgGenImage('assets/svgs/warning.svg');
 
-  /// File path: assets/svgs/welcome_intro.svg
-  SvgGenImage get welcomeIntro => const SvgGenImage('assets/svgs/welcome_intro.svg');
-
   /// List of all assets
   List<SvgGenImage> get values => [
-    add,
     apple,
-    arrow1,
     arrowBack,
     arrowDown,
     arrowRight,
     bell,
     bin,
     bookRide,
-    calendar,
     call,
     camera,
     carPlaceholder,
@@ -298,26 +258,19 @@ class $AssetsSvgsGen {
     gallery,
     google,
     help,
-    home,
     import,
     locationPin,
     lock,
-    lock1,
     logout,
     mapCameraRefit,
     message,
-    moneys,
     more,
     myLocation,
     pageNotFound,
     person,
-    phone,
     phoneChange,
     privacyPolicy,
-    profile,
-    profile1,
     profileCircle,
-    profileDummy,
     ratingStar,
     refundPolicy,
     send,
@@ -326,7 +279,6 @@ class $AssetsSvgsGen {
     termsAndConditions,
     vehicleDetails,
     warning,
-    welcomeIntro,
   ];
 }
 

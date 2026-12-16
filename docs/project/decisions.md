@@ -386,9 +386,9 @@ iOS plugins build through Swift Package Manager, so `permission_handler` turns p
 
 ## 2026-12-01 — Welcome matches the design; button text and icons
 
-- **Welcome intro:** the provided `welcome_intro.svg` (title, subtitle and illustration in one image) replaces the text title and subtitle, matching the design exactly ("planned" yellow, "ahead" black). It has a screen-reader label built from the existing ARB strings, so it stays accessible and translatable for screen readers.
+- **Welcome intro** (no longer used; file removed 2026-12-16)**:** the provided `welcome_intro.svg` (title, subtitle and illustration in one image) replaces the text title and subtitle, matching the design exactly ("planned" yellow, "ahead" black). It has a screen-reader label built from the existing ARB strings, so it stays accessible and translatable for screen readers.
 - **Button text:** `AppTextStyles.button`, 16/500 (developer spec; the stylesheet had no button style). **Button icon:** 20 dp (`AppSizes.iconSm`).
-- **Auth logo:** the provided `auth_form_logo.png` (402 × 255, 3x of 134 × 85; dark text for white screens), height 84 (`AppSizes.authLogo`).
+- **Auth logo:** `app_logo.png` (402 × 255, 3x of 134 × 85; dark text for white screens), height 84 (`AppSizes.authLogo`).
 
 ## 2026-12-01 — Auth screens and routing
 
