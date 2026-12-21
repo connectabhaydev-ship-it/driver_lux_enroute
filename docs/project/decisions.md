@@ -932,3 +932,6 @@ Live statuses were all gray (`info` = gray, no blue in the stylesheet). Palette 
 
 ### 2026-12-14 — Bordered vehicle photos: clip + border on top
 - `AppIconBox` clips its content to its shape (`Clip.antiAlias`) and draws the border as a `foregroundDecoration`, so a vehicle photo never covers the rounded outline (customer driver-fixes #7). The `allXs` padding stays: it is wider than the corner curve's inset, so a `BoxFit.contain` image is never cut. Every bordered vehicle photo (trip rows, offer dialog, on-trip card) goes through `AppIconBox`.
+
+### 2026-12-21 — `guardCall` catches every throw
+Dio timeouts already fail correctly (`test/core/network/dio_timeout_test.dart`). But `guardCall` only caught `Exception`, so a parse `TypeError` escaped, the cubit stayed on `loading` and its `isLoading` guard blocked Retry (QA: endless loader). Non-`Exception` throws are now logged and returned as `DataFormatException`. Mirrored from the customer app.
