@@ -1,6 +1,6 @@
 # Lux Enroute Driver App — Knowledge Base
 
-Last updated: 2026-12-16
+Last updated: 2026-12-21
 
 The KB for `driver_lux_enroute`, the driver app for Lux Enroute. It was created from the customer app (`customer_lux_enroute`) on 2026-12-04 and uses **the same structure, flavors and KB layout**; see [project/shared-structure.md](project/shared-structure.md).
 
@@ -21,7 +21,6 @@ Keep this KB current: every change that touches structure, flavors, env keys, de
 | [project/customer-fixes.md](project/customer-fixes.md) | Customer app issues found here, handed to the customer team to fix (never fixed from this project) |
 | [project/manual-todo.md](project/manual-todo.md) | Manual setup steps the developer still has to do (Firebase, keys, signing, icons …) |
 | [project/decisions.md](project/decisions.md) | Decision log (why things are the way they are) |
-| [api/lux_livery.postman_collection.json](api/lux_livery.postman_collection.json) | Backend API reference (Postman, with docs per request): import into Postman and set `baseUrl` |
 | [plans/driver_app_plan.md](plans/driver_app_plan.md) | Driver screens from the design and their TODO status |
 | [plans/](plans/) | Feature plans (`<feature>_plan.md`), written before implementation |
 | [templates/plan-template.md](templates/plan-template.md) | Template for a feature plan |

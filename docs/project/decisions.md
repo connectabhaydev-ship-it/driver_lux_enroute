@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-21 — Reference collection and design screenshots removed
+Out of date; API details now come from the doc or sample response the developer provides with each task, designs from the design file.
+
 ## 2026-12-16 — Vehicle Details says "VIN Number"
 The registration number field's title, hint and error now say VIN number. The API field stays `vehicleRegistrationNumber` and the widget key is unchanged. When filled, it must be a 17-character VIN (letters and digits, no I, O or Q) in every country; the check digit is not verified. A driver with an older registration number saved must correct or clear it before saving Vehicle Details.
 

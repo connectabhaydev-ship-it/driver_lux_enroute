@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 · Branch: `feature/2026-12-04-auth` · Status: Done (2026-12-04)
 
-Design: `assets/design_reference/02_auth.png` (may contain mistakes; the API wins). Reuses the customer `auth` feature (`../customer_lux_enroute/lib/features/auth`, `docs/plans/auth_plan.md`, `otp_plan.md`): copy what's built, don't re-create it.
+Design: the auth screens in the design file (may contain mistakes; the API wins). Reuses the customer `auth` feature (`../customer_lux_enroute/lib/features/auth`, `docs/plans/auth_plan.md`, `otp_plan.md`): copy what's built, don't re-create it.
 
 ## Goal
 A driver can sign up (account details → phone code → vehicle details), see "pending review", sign in once an admin activates them, reset a forgotten password, and stay signed in across launches.
@@ -29,7 +29,7 @@ A driver can sign up (account details → phone code → vehicle details), see "
 
 **Out:** Apple/Google sign-in logic, logout + delete account (settings plan), change password, dashboard.
 
-## API (`docs/api/lux_livery.postman_collection.json`)
+## API
 Existing `ApiEndpoints` names keep their names and get the driver paths; the `public` set follows.
 | `ApiEndpoints` | Method + path | Request | Response |
 |---|---|---|---|

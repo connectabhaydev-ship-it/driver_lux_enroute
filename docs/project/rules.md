@@ -259,7 +259,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - Before using a package, read its pub.dev README (native setup) and check the API in `~/.pub-cache/hosted/pub.dev/<package>-<version>/`.
 
 ## API integration
-- **Always read the API doc first.** Before integrating an endpoint, read its request in `docs/api/lux_livery.postman_collection.json`: method, URL, access/auth, body fields with required flags and limits, the description, and any response examples. Build the request model, endpoint and parsing from that doc, not from guesses or another endpoint. Note anything the doc leaves open (no response example, unclear fields) in the reply and in `decisions.md`.
+- **Always read the API doc first.** Before integrating an endpoint, read the API doc or sample request/response the developer provides: method, URL, access/auth, body fields with required flags and limits, the description, and any response examples. Build the request model, endpoint and parsing from that, not from guesses or another endpoint. If none is provided, ask for it. Note anything the doc leaves open (no response example, unclear fields) in the reply and in `decisions.md`.
 - **Parse every response field, used or not.** Models read every field the response sends into the entity (typed: numbers, bools, `DateTime` for epochs/ISO dates with `0`/`""` → null, enums where the API doc lists the values, else the raw string). Skip only exact duplicates (GeoJSON `…LocationPoint`) and Mongo's `__v`. Group large responses into sub-entities. Cached forms (`toJson`) write every field back. Use the `JsonUtils` readers.
 
 ## Small screens and large text

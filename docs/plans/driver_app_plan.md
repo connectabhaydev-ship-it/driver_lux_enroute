@@ -3,7 +3,7 @@
 Date: 2026-12-04 · Status: Draft (each feature gets its own `<feature>_plan.md`, approved before it's built)
 
 ## Goal
-Build the driver screens from the design (screenshots in `assets/design_reference/`, not bundled). Reuse the customer app's code where a screen matches; the API is the driver half of `docs/api/lux_livery.postman_collection.json`.
+Build the driver screens from the design file. Reuse the customer app's code where a screen matches; API details come from the doc or sample response the developer provides with each task.
 
 ## Screens (all TODO)
 - [x] **Splash**: done (signed out → Welcome; signed in → History, Upcoming).
