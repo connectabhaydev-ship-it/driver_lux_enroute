@@ -273,7 +273,7 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - Every simple title + message dialog shows an icon badge (`icon:` on `AppDialog` / `dialogService.confirm`), like the app's other dialogs. Use an existing asset, or generate a matching one if none fits. The icon must read clearly on its badge: a bold or filled glyph, never a thin one, and a neutral badge when a gold glyph would be lost on the yellow one.
 
 ## Git
-- Branches: `feature/YYYY-MM-DD-<name>`, `fix/YYYY-MM-DD-<name>`, branched from the **latest work branch** (`git branch --sort=-committerdate`), never from `main`, which lags behind. A new branch must hold all of `dev_approved_common` and every unmerged feature branch (check with `git log --oneline HEAD..<branch>`, empty for each).
+- Branches: `feature/YYYY-MM-DD-<name>`, `fix/YYYY-MM-DD-<name>`, created from the **branch currently checked out**, unless the developer names another base. Never switch to `main` first.
 
 ## Daily status report (DSR)
 - A DSR covers **every commit made that day on all branches** (`git log --all --since=<date>`), plus uncommitted work, never only the current branch.
