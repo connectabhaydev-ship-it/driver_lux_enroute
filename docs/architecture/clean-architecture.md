@@ -16,7 +16,7 @@ Screen ◀──state── Bloc (result.fold → emit)
 
 - **domain/** is pure Dart: no Flutter, Dio or JSON imports. Repositories are abstract and return `Either<Exception, T>` (`dartz`).
 - **data/** response models `extend` their entity and add `fromJson`. Request models `extend` their param and add `toJson()` + `fromEntity()`.
-- Remote data sources: an abstract class + `…Impl`. They call only `ApiService` methods. Every endpoint path is a `static const` in `ApiEndpoints` (`core/network/constants/api_endpoints.dart`), relative to the env base URL.
+- Remote data sources: an abstract class + `…Impl`. They call only `ApiService` methods. Every endpoint path is a `static const` in `ApiEndpoints` (`core/network/constants/api_endpoints.dart`), relative to the env base URL and built from the `/api/v1` prefix.
 - Repository impls catch `Exception` and return `Left(e)`.
 - Use cases: one class per feature, one method per action.
 - Blocs: one folder per bloc; `_event`/`_state` are `part of` the bloc. State has `ApiStatus apiStatus`, `errorMessage` and the data fields, plus `copyWith` (with `clearX` flags for nullable fields).

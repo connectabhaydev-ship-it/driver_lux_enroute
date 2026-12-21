@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-21 — REST calls use /api/v1
+Every path in `ApiEndpoints` is built from one prefix, `_api = '/api/v1'` (same as the customer app), so a build never mixes `/api` and `/api/v1`; `API_BASE_URL` stays the host. Per the backend note, v1 equals the current `/api` for the driver app (the vehicle card extras are ignored). Paths outside the note's list (`version/check`, `webview`, `card`, `booking/valid/time/range`, `s3upload/image-upload-sync`) are assumed to answer under v1 too, as the customer team checked on dev for theirs.
+
 ## 2026-12-16 — `lottie` removed, `connectivity_plus` pinned
 `lottie` and the empty `assets/lottie/` were never used. `connectivity_plus` was `any`; it is now `^7.3.2`, so an upgrade can't bring in a breaking major version. `bloc` stays declared: `flutter_bloc` and `hydrated_bloc` build on it.
 

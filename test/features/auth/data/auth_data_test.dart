@@ -404,7 +404,7 @@ void main() {
       );
       final session = await remote(adapter).login(params);
 
-      expect(adapter.requests.single.path, '/api/auth/driver/login');
+      expect(adapter.requests.single.path, '/api/v1/auth/driver/login');
       expect(adapter.requests.single.data, {
         'email': 'dev@x.co',
         'password': 'Secret#1',
@@ -450,7 +450,7 @@ void main() {
           UserAvailabilityParams(email: _signUp.email, mobile: _signUp.phone),
         );
         expect(message, 'Continue for OTP.');
-        expect(adapter.requests.single.path, '/api/driver/verify');
+        expect(adapter.requests.single.path, '/api/v1/driver/verify');
         expect(adapter.requests.single.data, {
           'email': 'dev@x.co',
           'mobile': '+15551234567',
@@ -482,7 +482,7 @@ void main() {
           .register(_register(_documents('https://cdn')));
 
       expect(message, 'Driver registered, pending approval');
-      expect(adapter.requests.single.path, '/api/driver');
+      expect(adapter.requests.single.path, '/api/v1/driver');
       expect(adapter.requests.single.data, {
         'fullName': 'Dev Driver',
         'email': 'dev@x.co',
@@ -616,7 +616,7 @@ void main() {
       );
       expect(
         adapter.requests.single.path,
-        '/api/auth/driver/password/reset/mobile',
+        '/api/v1/auth/driver/password/reset/mobile',
       );
       expect(adapter.requests.single.data, {
         'mobile': '+15551234567',
@@ -638,7 +638,7 @@ void main() {
         ),
       );
       expect(adapter.requests.single.method, 'POST');
-      expect(adapter.requests.single.path, '/api/auth/driver/password/change');
+      expect(adapter.requests.single.path, '/api/v1/auth/driver/password/change');
       expect(adapter.requests.single.data, {
         'oldPassword': 'Secret#1',
         'newPassword': 'Secret#2',

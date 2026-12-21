@@ -108,7 +108,7 @@ void main() {
     ]);
     final page = await StaticPageRemoteDataSourceImpl(api)
         .getPage(StaticPage.termsAndConditions);
-    expect(api.url, '/api/webview');
+    expect(api.url, '/api/v1/webview');
     expect(api.query, {'status': 'termsNConditions'});
     expect(page?.page, StaticPage.termsAndConditions);
   });
