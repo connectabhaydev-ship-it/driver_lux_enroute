@@ -1492,13 +1492,13 @@ abstract class AppLocalizations {
   /// No description provided for @kVehicleRegistrationNumber.
   ///
   /// In en, this message translates to:
-  /// **'Vehicle Registration Number'**
+  /// **'VIN Number'**
   String get kVehicleRegistrationNumber;
 
   /// No description provided for @kVehicleRegistrationNumberHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter your registration number'**
+  /// **'Enter your VIN number'**
   String get kVehicleRegistrationNumberHint;
 
   /// No description provided for @kSelectExpiryDate.
@@ -1561,11 +1561,11 @@ abstract class AppLocalizations {
   /// **'Enter a valid plate number (up to {max} letters or numbers).'**
   String kVehiclePlateNumberInvalid(int max);
 
-  /// Vehicle Details: the registration number doesn't match the country's format.
+  /// Vehicle Details: the VIN number (API: vehicleRegistrationNumber) isn't 17 letters and digits, or has an I, O or Q.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid registration number ({min}–{max} letters or numbers).'**
-  String kVehicleRegistrationNumberInvalid(int min, int max);
+  /// **'Enter a valid 17-character VIN number (letters and numbers, no I, O or Q).'**
+  String get kVehicleRegistrationNumberInvalid;
 
   /// No description provided for @kProfilePhoto.
   ///

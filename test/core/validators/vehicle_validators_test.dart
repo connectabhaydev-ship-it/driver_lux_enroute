@@ -28,7 +28,7 @@ void main() {
       expect(const VehicleValidators().plateNumber('ABCD12345'), isNull);
     });
 
-    test('make is required; model and registration are optional', () {
+    test('make is required; model is optional', () {
       const us = UsVehicleValidators();
       expect(us.make(' '), 'Please enter your Vehicle Make.');
       expect(us.make('Mercedes-Benz'), isNull);
@@ -36,9 +36,24 @@ void main() {
       expect(us.model(''), isNull);
       expect(us.model('F-150'), isNull);
       expect(us.model('E@Class'), isNotNull);
-      expect(us.registrationNumber(''), isNull);
-      expect(us.registrationNumber('ABC123'), isNull);
-      expect(us.registrationNumber('AB1'), isNotNull);
+    });
+
+    test('VIN: optional; 17 letters/digits without I, O or Q, everywhere', () {
+      for (final rules in const [UsVehicleValidators(), VehicleValidators()]) {
+        expect(rules.registrationNumber(''), isNull);
+        expect(rules.registrationNumber('1HGCM82633A004352'), isNull);
+        expect(rules.registrationNumber(' 1hgcm82633a004352 '), isNull);
+        // 16 and 18 characters.
+        expect(rules.registrationNumber('1HGCM82633A00435'), isNotNull);
+        expect(rules.registrationNumber('1HGCM82633A0043521'), isNotNull);
+        for (final bad in ['I', 'O', 'Q', 'i', 'o', 'q', '-', ' ']) {
+          expect(
+            rules.registrationNumber('1HGCM826${bad}3A004352'),
+            isNotNull,
+            reason: bad,
+          );
+        }
+      }
     });
   });
 }

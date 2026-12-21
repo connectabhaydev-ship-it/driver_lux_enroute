@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../constants/constants.dart';
 import '../../design_system/design_system.dart';
-import '../../extensions/context_extensions.dart';
 import 'field_icon.dart';
+import 'outside_tap_unfocus.dart';
 
 /// The app's text field (design: text fields): a filled pill field with an optional leading icon. Styling comes from the
 /// theme's `inputDecorationTheme`; specialised fields ([EmailField],
@@ -173,82 +173,89 @@ class CustomFormField extends StatelessWidget {
         ? border.copyWith(borderRadius: radius)
         : border;
 
-    return TextFormField(
-      controller: controller,
-      focusNode: focusNode,
-      validator: validator,
-      onChanged: onChanged,
-      onFieldSubmitted: _submitted,
-      onTap: onTap,
-      onTapOutside: (_) => context.unfocus(),
-      scrollPadding: _scrollPadding(context),
-      keyboardType: keyboardType,
-      textInputAction:
-          textInputAction ??
-          (nextFocusNode != null ? TextInputAction.next : TextInputAction.done),
-      textCapitalization: textCapitalization,
-      autofillHints: autofillHints,
-      inputFormatters: inputFormatters,
-      obscureText: obscureText,
-      readOnly: readOnly,
-      enabled: enabled,
-      minLines: obscureText ? null : minLines,
-      maxLines: obscureText ? 1 : maxLines,
-      maxLength: maxLength ?? AppConstants.fieldMaxLength,
-      buildCounter: _hasCounter ? null : _noCounter,
-      style: AppTextStyles.input.copyWith(color: theme.colorScheme.onSurface),
-      decoration: InputDecoration(
-        hintText: hintText,
-        filled: bordered ? null : false,
-        fillColor: greyedOut
-            ? theme.colorScheme.onSurface.withValues(
-                alpha: AppOpacity.disabledContainer,
-              )
-            : fillColor,
-        contentPadding: contentPadding,
-        supportingTextPadding: _hasCounter
-            ? _counterPadding(inputTheme.border)
-            : null,
-        hint: hint == null
-            ? null
-            : DefaultTextStyle.merge(
-                style: theme.inputDecorationTheme.hintStyle,
-                child: hint!,
-              ),
-        prefixIcon:
-            prefix ??
-            (prefixIcon == null ? null : FieldIcon.leading(prefixIcon!)),
-        prefixIconConstraints: const BoxConstraints(
-          minHeight: AppSizes.minTouchTarget,
-          maxHeight: AppSizes.minTouchTarget,
+    return OutsideTapUnfocus(
+      builder: (context, onTapOutside, onTapUpOutside) => TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        validator: validator,
+        onChanged: onChanged,
+        onFieldSubmitted: _submitted,
+        onTap: onTap,
+        onTapOutside: onTapOutside,
+        onTapUpOutside: onTapUpOutside,
+        scrollPadding: _scrollPadding(context),
+        keyboardType: keyboardType,
+        textInputAction:
+            textInputAction ??
+            (nextFocusNode != null
+                ? TextInputAction.next
+                : TextInputAction.done),
+        textCapitalization: textCapitalization,
+        autofillHints: autofillHints,
+        inputFormatters: inputFormatters,
+        obscureText: obscureText,
+        readOnly: readOnly,
+        enabled: enabled,
+        minLines: obscureText ? null : minLines,
+        maxLines: obscureText ? 1 : maxLines,
+        maxLength: maxLength ?? AppConstants.fieldMaxLength,
+        buildCounter: _hasCounter ? null : _noCounter,
+        style: AppTextStyles.input.copyWith(color: theme.colorScheme.onSurface),
+        decoration: InputDecoration(
+          hintText: hintText,
+          filled: bordered ? null : false,
+          fillColor: greyedOut
+              ? theme.colorScheme.onSurface.withValues(
+                  alpha: AppOpacity.disabledContainer,
+                )
+              : fillColor,
+          contentPadding: contentPadding,
+          supportingTextPadding: _hasCounter
+              ? _counterPadding(inputTheme.border)
+              : null,
+          hint: hint == null
+              ? null
+              : DefaultTextStyle.merge(
+                  style: theme.inputDecorationTheme.hintStyle,
+                  child: hint!,
+                ),
+          prefixIcon:
+              prefix ??
+              (prefixIcon == null ? null : FieldIcon.leading(prefixIcon!)),
+          prefixIconConstraints: const BoxConstraints(
+            minHeight: AppSizes.minTouchTarget,
+            maxHeight: AppSizes.minTouchTarget,
+          ),
+          suffixIcon: suffix ?? suffixIcon,
+          // A read-only field never shows the focused border: it keeps its
+          // resting (or error) border when tapped.
+          border: bordered ? shaped(inputTheme.border) : InputBorder.none,
+          enabledBorder: bordered
+              ? shaped(inputTheme.enabledBorder)
+              : InputBorder.none,
+          disabledBorder: bordered
+              ? shaped(inputTheme.disabledBorder)
+              : InputBorder.none,
+          errorBorder: bordered
+              ? shaped(inputTheme.errorBorder)
+              : InputBorder.none,
+          focusedBorder: !bordered
+              ? InputBorder.none
+              : shaped(
+                  readOnly
+                      ? inputTheme.enabledBorder
+                      : inputTheme.focusedBorder,
+                ),
+          focusedErrorBorder: !bordered
+              ? InputBorder.none
+              : shaped(
+                  readOnly
+                      ? inputTheme.errorBorder
+                      : inputTheme.focusedErrorBorder,
+                ),
         ),
-        suffixIcon: suffix ?? suffixIcon,
-        // A read-only field never shows the focused border: it keeps its
-        // resting (or error) border when tapped.
-        border: bordered ? shaped(inputTheme.border) : InputBorder.none,
-        enabledBorder: bordered
-            ? shaped(inputTheme.enabledBorder)
-            : InputBorder.none,
-        disabledBorder: bordered
-            ? shaped(inputTheme.disabledBorder)
-            : InputBorder.none,
-        errorBorder: bordered
-            ? shaped(inputTheme.errorBorder)
-            : InputBorder.none,
-        focusedBorder: !bordered
-            ? InputBorder.none
-            : shaped(
-                readOnly ? inputTheme.enabledBorder : inputTheme.focusedBorder,
-              ),
-        focusedErrorBorder: !bordered
-            ? InputBorder.none
-            : shaped(
-                readOnly
-                    ? inputTheme.errorBorder
-                    : inputTheme.focusedErrorBorder,
-              ),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
       ),
-      autovalidateMode: AutovalidateMode.onUserInteraction,
     );
   }
 }

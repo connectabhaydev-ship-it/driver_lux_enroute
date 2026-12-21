@@ -53,7 +53,6 @@ extension MediaQueryContextX on BuildContext {
   /// Bottom inset a scroll view pads by so its end clears whatever covers
   /// it (home indicator, or the bottom nav when the shell extends its body).
   double get bottomInset => MediaQuery.paddingOf(this).bottom;
-  bool get isKeyboardOpen => MediaQuery.viewInsetsOf(this).bottom > 0;
 
   /// Material 3 window size class for responsive layouts.
   WindowSizeClass get windowSizeClass => AppBreakpoints.of(this);

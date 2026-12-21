@@ -6,6 +6,9 @@ import 'package:flutter/widgets.dart';
 abstract final class AppSizes {
   const AppSizes._();
 
+  /// Keyboard height from which a form gets the whole [AppSpacing.keyboardGap].
+  static const double keyboardGapFullAt = 200;
+
   // ── Touch targets ──
 
   /// Minimum tappable size (M3 / Android accessibility: 48 dp; iOS HIG: 44 pt).

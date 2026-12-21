@@ -131,8 +131,6 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> {
                   color: context.colors.surface,
                   child: CustomScrollView(
                     controller: scrollController,
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
                       // Pinned inside the scroll view, so it stays in place
                       // and still drags the sheet.

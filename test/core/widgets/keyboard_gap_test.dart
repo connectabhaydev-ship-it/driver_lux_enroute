@@ -255,4 +255,45 @@ void main() {
       screen.height - keyboard - AppSpacing.sm,
     );
   });
+
+  testWidgets('the form comes down evenly as the keyboard closes', (
+    tester,
+  ) async {
+    usePhone(tester);
+    const homeIndicator = 34.0;
+    const step = 12.0;
+    void keyboardAt(double height) {
+      tester.view
+        ..viewInsets = FakeViewPadding(bottom: height)
+        ..viewPadding = const FakeViewPadding(bottom: homeIndicator)
+        ..padding = FakeViewPadding(
+          bottom: (homeIndicator - height).clamp(0, homeIndicator).toDouble(),
+        );
+    }
+
+    keyboardAt(0);
+    await pumpLast(tester, const CustomFormField());
+    final field = find.byType(CustomFormField);
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    keyboardAt(keyboard);
+    await tester.pumpAndSettle();
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    var top = tester.getRect(field).top;
+    for (var height = keyboard - step; height >= 0; height -= step) {
+      keyboardAt(height);
+      await tester.pump();
+      final next = tester.getRect(field).top;
+      // No stall and no snap: close to the keyboard's own step every frame.
+      expect(next - top, inInclusiveRange(step - 1, step * 1.25));
+      top = next;
+    }
+    await tester.pumpAndSettle();
+    expect(tester.getRect(field).top, moreOrLessEquals(top));
+  });
 }

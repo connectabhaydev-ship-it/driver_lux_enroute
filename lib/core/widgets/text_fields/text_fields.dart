@@ -6,5 +6,6 @@ export 'field_icon.dart';
 export 'field_suffix_link.dart';
 export 'field_title.dart';
 export 'name_field.dart';
+export 'outside_tap_unfocus.dart';
 export 'password_field.dart';
 export 'phone_field.dart';

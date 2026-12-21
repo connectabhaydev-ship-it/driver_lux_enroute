@@ -221,7 +221,7 @@ abstract final class AuthWidgetKeys {
     'auth_vehicleDetails_airportPermitCheckbox',
   );
 
-  /// Vehicle registration number | CustomFormField | type | added 2026-12-08
+  /// VIN number | CustomFormField | type | added 2026-12-08
   static const vehicleDetailsRegistrationNumberField = ValueKey<String>(
     'auth_vehicleDetails_registrationNumberField',
   );

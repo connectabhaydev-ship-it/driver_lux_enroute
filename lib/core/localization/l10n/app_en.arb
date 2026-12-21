@@ -365,8 +365,8 @@
   "@kVehicleNameHint": {
     "description": "Vehicle Details: hint of the vehicle name field (e.g. Mercedes E-Class)."
   },
-  "kVehicleRegistrationNumber": "Vehicle Registration Number",
-  "kVehicleRegistrationNumberHint": "Enter your registration number",
+  "kVehicleRegistrationNumber": "VIN Number",
+  "kVehicleRegistrationNumberHint": "Enter your VIN number",
   "kSelectExpiryDate": "Select expiry date",
   "kDocumentExpiryDate": "{document} Expiry Date",
   "@kDocumentExpiryDate": {
@@ -415,17 +415,9 @@
       }
     }
   },
-  "kVehicleRegistrationNumberInvalid": "Enter a valid registration number ({min}–{max} letters or numbers).",
+  "kVehicleRegistrationNumberInvalid": "Enter a valid 17-character VIN number (letters and numbers, no I, O or Q).",
   "@kVehicleRegistrationNumberInvalid": {
-    "description": "Vehicle Details: the registration number doesn't match the country's format.",
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
+    "description": "Vehicle Details: the VIN number (API: vehicleRegistrationNumber) isn't 17 letters and digits, or has an I, O or Q."
   },
   "kProfilePhoto": "Profile Photo",
   "kDrivingLicense": "Driving License",
