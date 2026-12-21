@@ -638,7 +638,10 @@ void main() {
         ),
       );
       expect(adapter.requests.single.method, 'POST');
-      expect(adapter.requests.single.path, '/api/v1/auth/driver/password/change');
+      expect(
+        adapter.requests.single.path,
+        '/api/v1/auth/driver/password/change',
+      );
       expect(adapter.requests.single.data, {
         'oldPassword': 'Secret#1',
         'newPassword': 'Secret#2',

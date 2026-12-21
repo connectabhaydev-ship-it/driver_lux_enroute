@@ -14,7 +14,8 @@ import '../../../static_pages/presentation/screens/static_page_screen.dart';
 class LegalLinks extends StatelessWidget {
   const LegalLinks({super.key});
 
-  void _open(BuildContext context, StaticPage page) =>
+  /// Opens a backend static page in the in-app web page.
+  static void open(BuildContext context, StaticPage page) =>
       context.push(StaticPageScreen.routeName, extra: page);
 
   @override
@@ -31,7 +32,7 @@ class LegalLinks extends StatelessWidget {
           text: context.l10n.kTermsAndConditions,
           color: gray,
           style: style,
-          onTap: () => _open(context, StaticPage.termsAndConditions),
+          onTap: () => open(context, StaticPage.termsAndConditions),
         ),
         Text(AppStrings.dotSeparator, style: style?.copyWith(color: gray)),
         AppTextLink(
@@ -39,7 +40,7 @@ class LegalLinks extends StatelessWidget {
           text: context.l10n.kPrivacyPolicy,
           color: gray,
           style: style,
-          onTap: () => _open(context, StaticPage.privacyPolicy),
+          onTap: () => open(context, StaticPage.privacyPolicy),
         ),
       ],
     );

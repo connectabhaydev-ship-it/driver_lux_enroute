@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-16 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-21 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**291 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
+**293 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21 | added | `auth_signUp_termsLink` | Auth | Sign up | "Terms and Conditions" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpTermsLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-21 | added | `auth_signUp_privacyLink` | Auth | Sign up | "Privacy Policy" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpPrivacyLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-15 | added | `common_map_recenterButton` | Common | Map focus button | Fit the map on its route / pins, only on a map that also shows the my location button | `MapFocusButton.recenter` | tap | `CommonWidgetKeys.mapRecenterButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-15 | added | `common_bottomNav_logoButton` | Common | Bottom navigation | LUX logo, opens Ongoing Rides | `AppBottomNavBar` | tap | `CommonWidgetKeys.bottomNavLogoButton` | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
 | 2026-12-15 | added | `rides_ongoingRides_page` | Rides | Ongoing Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.ongoingPage` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
@@ -569,6 +571,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Phone number | `PhoneField` | type | `auth_signUp_phoneField` | `AuthWidgetKeys.signUpPhoneField` |
 | Password | `PasswordField` | type | `auth_signUp_passwordField` | `AuthWidgetKeys.signUpPasswordField` |
 | Accept terms | `AppCheckbox` | tap | `auth_signUp_termsCheckbox` | `AuthWidgetKeys.signUpTermsCheckbox` |
+| "Terms and Conditions" link in the checkbox label | `Text` | tap | `auth_signUp_termsLink` | `AuthWidgetKeys.signUpTermsLink` |
+| "Privacy Policy" link in the checkbox label | `Text` | tap | `auth_signUp_privacyLink` | `AuthWidgetKeys.signUpPrivacyLink` |
 | Terms not accepted error | `Text` | read | `auth_signUp_termsErrorText` | `AuthWidgetKeys.signUpTermsErrorText` |
 | "Create Account" | `AppButton` | tap | `auth_signUp_createAccountButton` | `AuthWidgetKeys.signUpCreateAccountButton` |
 | "Log in" link | `AppTextLink` | tap | `auth_signUp_loginLink` | `AuthWidgetKeys.signUpLoginLink` |

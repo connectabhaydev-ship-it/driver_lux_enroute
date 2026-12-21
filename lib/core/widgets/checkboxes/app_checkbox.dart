@@ -20,6 +20,7 @@ class AppCheckbox extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
+    this.labelSpans,
     super.key,
   });
 
@@ -28,6 +29,35 @@ class AppCheckbox extends StatelessWidget {
 
   /// Text to the right of the box (Caption relaxed: 12 / 400, line height 18).
   final String? label;
+
+  /// Rich label instead of [label], e.g. text with [AppCheckbox.link]s.
+  final List<InlineSpan>? labelSpans;
+
+  /// An underlined, tappable word inside [labelSpans]. A tap on it runs
+  /// [onTap] only; the rest of the row still toggles the box.
+  static InlineSpan link({
+    required String text,
+    required VoidCallback onTap,
+    Key? key,
+  }) => WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: Builder(
+      builder: (context) => PressableContainer(
+        key: key,
+        onTap: onTap,
+        pressedScale: PressableContainer.noScale,
+        child: Text(
+          text,
+          style: AppTextStyles.captionRelaxed.copyWith(
+            color: context.colors.onSurface,
+            decoration: TextDecoration.underline,
+            decorationColor: context.colors.onSurface,
+          ),
+        ),
+      ),
+    ),
+  );
 
   bool get _enabled => onChanged != null;
 
@@ -70,11 +100,11 @@ class AppCheckbox extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 box,
-                if (label != null) ...[
+                if (label != null || labelSpans != null) ...[
                   AppSpacing.hGapSm,
                   Flexible(
-                    child: Text(
-                      label!,
+                    child: Text.rich(
+                      TextSpan(text: label, children: labelSpans),
                       style: AppTextStyles.captionRelaxed.copyWith(
                         color: colors.onSurface,
                       ),

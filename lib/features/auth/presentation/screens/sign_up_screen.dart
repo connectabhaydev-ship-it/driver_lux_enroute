@@ -16,6 +16,7 @@ import '../../domain/entities/sign_up_param.dart';
 import '../args/verify_otp_args.dart';
 import '../bloc/sign_up/sign_up_bloc.dart';
 import '../widgets/auth_form_layout.dart';
+import '../widgets/legal_links.dart';
 import 'login_screen.dart';
 import 'verify_otp_screen.dart';
 
@@ -189,7 +190,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 builder: (_, accepted, _) => AppCheckbox(
                   key: AuthWidgetKeys.signUpTermsCheckbox,
                   value: accepted,
-                  label: l10n.kAgreeToTerms,
+                  labelSpans: [
+                    TextSpan(text: l10n.kAgreeToTermsPrefix),
+                    AppCheckbox.link(
+                      key: AuthWidgetKeys.signUpTermsLink,
+                      text: l10n.kTermsAndConditions,
+                      onTap: () => LegalLinks.open(
+                        context,
+                        StaticPage.termsAndConditions,
+                      ),
+                    ),
+                    TextSpan(text: l10n.kAgreeToTermsJoin),
+                    AppCheckbox.link(
+                      key: AuthWidgetKeys.signUpPrivacyLink,
+                      text: l10n.kPrivacyPolicy,
+                      onTap: () =>
+                          LegalLinks.open(context, StaticPage.privacyPolicy),
+                    ),
+                    TextSpan(text: l10n.kAgreeToTermsSuffix),
+                  ],
                   onChanged: (value) => _acceptedTerms.value = value,
                 ),
               ),

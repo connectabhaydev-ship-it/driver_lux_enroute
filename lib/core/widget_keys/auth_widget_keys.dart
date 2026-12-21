@@ -104,6 +104,12 @@ abstract final class AuthWidgetKeys {
     'auth_signUp_termsCheckbox',
   );
 
+  /// "Terms and Conditions" link in the checkbox label | Text | tap | added 2026-12-21
+  static const signUpTermsLink = ValueKey<String>('auth_signUp_termsLink');
+
+  /// "Privacy Policy" link in the checkbox label | Text | tap | added 2026-12-21
+  static const signUpPrivacyLink = ValueKey<String>('auth_signUp_privacyLink');
+
   /// Terms not accepted error | Text | read | added 2026-12-12
   static const signUpTermsErrorText = ValueKey<String>(
     'auth_signUp_termsErrorText',

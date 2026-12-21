@@ -265,8 +265,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kEnterFullName => 'Enter your full name';
 
   @override
-  String get kAgreeToTerms =>
-      'I agree to the Terms and Conditions and Privacy Policy.';
+  String get kAgreeToTermsPrefix => 'I agree to the ';
+
+  @override
+  String get kAgreeToTermsJoin => ' and ';
+
+  @override
+  String get kAgreeToTermsSuffix => '.';
 
   @override
   String get kAcceptTermsRequired =>
