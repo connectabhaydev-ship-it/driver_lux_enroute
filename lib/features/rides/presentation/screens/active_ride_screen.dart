@@ -373,6 +373,7 @@ class _RideSheet extends StatelessWidget {
                   context,
                   rider,
                   chatKey: RidesWidgetKeys.activeChatButton,
+                  chatBadgeKey: RidesWidgetKeys.activeChatUnreadBadge,
                   callKey: RidesWidgetKeys.activeCallButton,
                 ),
               ),

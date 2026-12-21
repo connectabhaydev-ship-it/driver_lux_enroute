@@ -233,6 +233,7 @@ class _RideDetailsView extends StatelessWidget {
                   context,
                   rider,
                   chatKey: RidesWidgetKeys.detailsChatButton,
+                  chatBadgeKey: RidesWidgetKeys.detailsChatUnreadBadge,
                   callKey: RidesWidgetKeys.detailsCallButton,
                 ),
                 _ => const [],

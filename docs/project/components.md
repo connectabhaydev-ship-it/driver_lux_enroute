@@ -5,7 +5,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | Component | Use for |
 |---|---|
 | `AppButton` (`.primary` / `.destructive` / `.secondary` / `.success`) | All buttons: pill, one height `AppSizes.buttonHeight` (52 dp, no override; grows only for larger text), label 14/500 (`AppTextStyles.button`), 20 dp icon, loading, disabled |
-| `AppCircleButton` (`.close` / `.back`) | Round icon buttons (44 dp, gradient + neumorphic shadow): dialog ✕, back; `semanticLabel` doubles as the tooltip |
+| `AppCircleButton` (`.close` / `.back`) | Round icon buttons (44 dp, gradient + neumorphic shadow): dialog ✕, back; `semanticLabel` doubles as the tooltip; optional `badge` on the top-end corner (chat unread count) |
 | `AppLoadingIndicator` (`.page`) | Every spinner: `small` / `medium` / `large` / `extraLarge` (overlay ring); optional `trackColor` |
 | `MeasureSize` | Reading a child's laid-out size (`onChange`), e.g. to cap a `DraggableScrollableSheet` at its content height |
 | `PressableContainer` | Making any custom item tappable (press effect; `pressedScale: PressableContainer.noScale` to turn the shrink off; `tooltip:` for icon-only items) |

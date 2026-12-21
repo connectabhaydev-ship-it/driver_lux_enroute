@@ -3,10 +3,12 @@ import '../../../../../core/network/network.dart';
 import '../../../../../core/utils/json_utils.dart';
 import '../../../domain/entities/chat_conversation.dart';
 import '../../../domain/entities/chat_page.dart';
+import '../../../domain/entities/peer_unread_count.dart';
 import '../../chat_config.dart';
 import '../../models/chat_conversation_model.dart';
 import '../../models/chat_message_model.dart';
 import '../../models/chat_participant_model.dart';
+import '../../models/peer_unread_count_model.dart';
 
 abstract class ChatRemoteDataSource {
   /// History with [peerId]: [offset] 0 is the newest page, oldest first.
@@ -27,6 +29,9 @@ abstract class ChatRemoteDataSource {
 
   /// Conversations with unread messages.
   Future<int> getUnreadCount();
+
+  /// Messages from [peerId] we haven't read.
+  Future<PeerUnreadCount> getPeerUnreadCount(String peerId);
 
   /// Hides [conversationId] for us; the server's readable message (`''`
   /// when it only says Success).
@@ -102,6 +107,21 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     final count = data is Map<String, dynamic>
         ? JsonUtils.toInt(data['unreadChats'])
         : null;
+    if (count == null) throw DataFormatException(appL10n.kSomethingWentWrong);
+    return count;
+  }
+
+  /// `GET /api/v1/chat/unreadCount?peerId=` →
+  /// `data.{ conversationId, unreadMessages }`.
+  @override
+  Future<PeerUnreadCount> getPeerUnreadCount(String peerId) async {
+    final json = await _api.getApiService(
+      url: ApiEndpoints.chatUnreadCount,
+      queryParams: {'peerId': peerId},
+    );
+    final count = PeerUnreadCountModel.fromJson(
+      json is Map<String, dynamic> ? json['data'] : null,
+    );
     if (count == null) throw DataFormatException(appL10n.kSomethingWentWrong);
     return count;
   }

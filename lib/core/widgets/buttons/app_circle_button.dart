@@ -18,11 +18,14 @@ import '../pressable_container.dart';
 /// AppCircleButton(icon: Assets.svgs.more.svg(), onTap: _openMenu, semanticLabel: l10n.kMore)
 /// ```
 /// `.close()` / `.back()` carry their shared widget keys unless a `key` is passed.
+/// [badge] (e.g. an unread count) sits on the top-end corner and taps with
+/// the button.
 class AppCircleButton extends StatelessWidget {
   const AppCircleButton({
     required this.icon,
     required this.onTap,
     this.semanticLabel,
+    this.badge,
     super.key,
   }) : _preset = null;
 
@@ -33,6 +36,7 @@ class AppCircleButton extends StatelessWidget {
     Key? key,
   }) : icon = const _TintedIcon.close(),
        _preset = _Preset.close,
+       badge = null,
        super(key: key ?? CommonWidgetKeys.closeButton);
 
   /// ← — navigates back.
@@ -42,6 +46,7 @@ class AppCircleButton extends StatelessWidget {
     Key? key,
   }) : icon = const _TintedIcon.back(),
        _preset = _Preset.back,
+       badge = null,
        super(key: key ?? CommonWidgetKeys.backButton);
 
   /// A provided asset widget, sized to [AppSizes.iconMd].
@@ -51,6 +56,9 @@ class AppCircleButton extends StatelessWidget {
   /// Screen-reader label and tooltip. Defaults to the platform's localized
   /// "Close" / "Back" for the presets; pass one for a custom [icon].
   final String? semanticLabel;
+
+  /// Overlaid on the top-end corner; null shows none.
+  final Widget? badge;
   final _Preset? _preset;
 
   @override
@@ -67,45 +75,58 @@ class AppCircleButton extends StatelessWidget {
       onTap: onTap,
       semanticLabel: label,
       tooltip: label,
-      // Taps stay on PressableContainer; the package only paints the shadows.
-      child: FlutterNeumorphism(
-        width: AppSizes.circleButton,
-        height: AppSizes.circleButton,
-        padding: EdgeInsets.zero,
-        style: NeumorphismStyle(
-          color: colors.surface,
-          shape: BoxShape.circle,
-          depth: AppElevation.level4,
-          darkShadow: colors.shadow.withValues(alpha: AppOpacity.dragged),
-          lightShadow: colors.surface,
-        ),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
+      child: _withBadge(
+        // Taps stay on PressableContainer; the package only paints the shadows.
+        FlutterNeumorphism(
+          width: AppSizes.circleButton,
+          height: AppSizes.circleButton,
+          padding: EdgeInsets.zero,
+          style: NeumorphismStyle(
+            color: colors.surface,
             shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(
-                  colors.onSurface.withValues(alpha: AppOpacity.faintTint),
-                  colors.surface,
-                ),
-                colors.surface,
-              ],
-            ),
-            border: Border.all(
-              color: colors.surface,
-              width: AppSizes.borderThin,
-            ),
+            depth: AppElevation.level4,
+            darkShadow: colors.shadow.withValues(alpha: AppOpacity.dragged),
+            lightShadow: colors.surface,
           ),
-          child: _preset == null
-              ? SizedBox.square(dimension: AppSizes.iconMd, child: icon)
-              : icon,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    colors.onSurface.withValues(alpha: AppOpacity.faintTint),
+                    colors.surface,
+                  ),
+                  colors.surface,
+                ],
+              ),
+              border: Border.all(
+                color: colors.surface,
+                width: AppSizes.borderThin,
+              ),
+            ),
+            child: _preset == null
+                ? SizedBox.square(dimension: AppSizes.iconMd, child: icon)
+                : icon,
+          ),
         ),
       ),
     );
   }
+
+  Widget _withBadge(Widget button) => switch (badge) {
+    final badge? => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        PositionedDirectional(top: 0, end: 0, child: badge),
+      ],
+    ),
+    null => button,
+  };
 }
 
 enum _Preset { close, back }

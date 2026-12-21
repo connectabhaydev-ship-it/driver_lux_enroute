@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/extensions/extensions.dart';
@@ -7,32 +6,31 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../../chat/presentation/args/chat_args.dart';
-import '../../../chat/presentation/screens/chat_screen.dart';
+import '../../../chat/presentation/widgets/peer_chat_button.dart';
 import '../../domain/entities/ride_rider.dart';
 
 /// Chat and call buttons for the rider (Active Ride, Ride Details), each
 /// shown only when the rider has an id / a mobile. Only for rides that show
-/// the rider's details.
+/// the rider's details. The chat button shows the rider's unread messages
+/// ([PeerChatButton], badge keyed by [chatBadgeKey]).
 List<Widget> rideContactActions(
   BuildContext context,
   RideRider rider, {
   required Key chatKey,
+  required Key chatBadgeKey,
   required Key callKey,
 }) {
   final l10n = context.l10n;
   return [
     if (rider.id case final riderId?)
-      AppCircleButton(
+      PeerChatButton(
         key: chatKey,
-        icon: UniversalImage(path: Assets.svgs.message.path),
+        badgeKey: chatBadgeKey,
         semanticLabel: l10n.kChatWithRider,
-        onTap: () => context.push(
-          ChatScreen.routeName,
-          extra: ChatArgs(
-            peerId: riderId,
-            name: rider.firstName,
-            imageUrl: rider.profilePicUrl,
-          ),
+        args: ChatArgs(
+          peerId: riderId,
+          name: rider.firstName,
+          imageUrl: rider.profilePicUrl,
         ),
       ),
     if (rider.mobile case final mobile? when mobile.isNotEmpty)

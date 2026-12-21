@@ -14,7 +14,9 @@ import 'package:driver_lux_enroute/features/auth/presentation/bloc/reset_passwor
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/sign_up/sign_up_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/vehicle_details/vehicle_details_bloc.dart';
 import 'package:driver_lux_enroute/features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
+import 'package:driver_lux_enroute/features/chat/domain/entities/peer_unread_count.dart';
 import 'package:driver_lux_enroute/features/chat/domain/use_cases/chat_use_case.dart';
+import 'package:driver_lux_enroute/features/chat/presentation/bloc/peer_unread/peer_unread_cubit.dart';
 import 'package:driver_lux_enroute/features/chat/presentation/bloc/unread_chats/unread_chats_cubit.dart';
 import 'package:driver_lux_enroute/features/earnings/domain/use_cases/earnings_use_case.dart';
 import 'package:driver_lux_enroute/features/earnings/presentation/bloc/earnings_cubit.dart';
@@ -206,6 +208,14 @@ Future<RecordingAuthRepository> setUpAuthScreens([
     ..registerFactory(
       () => UnreadChatsCubit(
         chatUseCase: ChatUseCase(FakeChatRepository()..unreadCount = 2),
+      ),
+    )
+    ..registerFactory(
+      () => PeerUnreadCubit(
+        chatUseCase: ChatUseCase(
+          FakeChatRepository()
+            ..peerUnread = const PeerUnreadCount(unreadMessages: 2),
+        ),
       ),
     )
     ..registerFactory(

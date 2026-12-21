@@ -8,6 +8,7 @@ import '../../domain/entities/chat_conversation.dart';
 import '../../domain/entities/chat_event.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_page.dart';
+import '../../domain/entities/peer_unread_count.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../chat_config.dart';
 import '../data_sources/realtime/chat_realtime_data_source.dart';
@@ -62,6 +63,18 @@ class ChatRepositoryImpl implements ChatRepository {
   Stream<String?> get newMessagePushes => _notifications.pushes
       .where((push) => push.type == PushNotificationType.newMessage)
       .map((push) => push.conversationId);
+
+  @override
+  Stream<ChatEvent> get newMessagePushEvents => _notifications.pushes
+      .where((push) => push.type == PushNotificationType.newMessage)
+      .map(
+        (push) => ChatEvent(
+          type: ChatEventType.chat,
+          senderId: push.senderId,
+          messageId: push.chatMessageId,
+          conversationId: push.conversationId,
+        ),
+      );
 
   @override
   ChatMessage? sendText({required String peerId, required String text}) {
@@ -181,6 +194,11 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<Either<Exception, int>> getUnreadCount() =>
       guardCall(_remote.getUnreadCount);
+
+  @override
+  Future<Either<Exception, PeerUnreadCount>> getPeerUnreadCount(
+    String peerId,
+  ) => guardCall(() => _remote.getPeerUnreadCount(peerId));
 
   @override
   Future<Either<Exception, String>> deleteConversation(String conversationId) =>

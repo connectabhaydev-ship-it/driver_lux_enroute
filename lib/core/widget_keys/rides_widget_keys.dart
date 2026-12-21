@@ -120,6 +120,11 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_chatButton',
   );
 
+  /// Unread messages from the rider on the chat button | ChatUnreadBadge | read | added 2026-12-21
+  static const detailsChatUnreadBadge = ValueKey<String>(
+    'rides_rideDetails_chatUnreadBadge',
+  );
+
   /// Call rider | AppCircleButton | tap | added 2026-12-14
   static const detailsCallButton = ValueKey<String>(
     'rides_rideDetails_callButton',
@@ -298,6 +303,11 @@ abstract final class RidesWidgetKeys {
   /// Chat with rider | AppCircleButton | tap | added 2026-12-09
   static const activeChatButton = ValueKey<String>(
     'rides_activeRide_chatButton',
+  );
+
+  /// Unread messages from the rider on the chat button | ChatUnreadBadge | read | added 2026-12-21
+  static const activeChatUnreadBadge = ValueKey<String>(
+    'rides_activeRide_chatUnreadBadge',
   );
 
   /// Call rider | AppCircleButton | tap | added 2026-12-09

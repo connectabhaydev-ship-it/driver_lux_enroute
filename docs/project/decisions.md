@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-21 — Chat button shows the rider's unread messages
+Mirrored from the customer app (same code). The chat button on Active Ride and Ride Details is `PeerChatButton`, which owns its `PeerUnreadCubit`, so a screen gets the badge just by placing it (`rideContactActions`). `GET /api/v1/chat/unreadCount?peerId=<riderId>` (`data.{ conversationId, unreadMessages }`, counts every ride with that rider) is called only when the screen opens, not on resume or reconnect. After that each new message from the rider adds one without a call: an MQTT `chat` frame or a `newMessage` push (`senderId` = the rider), de-duplicated by `messageId` across both. Opening the chat pauses counting; closing it sets 0 locally (the server's MQTT `read` is processed async). The badge is `ChatUnreadBadge(compact: true)`, a 16 dp circle (`AppSizes.countBadge`); `AppCircleButton` gained an optional `badge`.
+
 ## 2026-12-21 — REST calls use /api/v1
 Every path in `ApiEndpoints` is built from one prefix, `_api = '/api/v1'` (same as the customer app), so a build never mixes `/api` and `/api/v1`; `API_BASE_URL` stays the host. Per the backend note, v1 equals the current `/api` for the driver app (the vehicle card extras are ignored). Paths outside the note's list (`version/check`, `webview`, `card`, `booking/valid/time/range`, `s3upload/image-upload-sync`) are assumed to answer under v1 too, as the customer team checked on dev for theirs.
 

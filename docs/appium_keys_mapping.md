@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**293 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
+**295 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -19,6 +19,8 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-21 | added | `auth_signUp_termsLink` | Auth | Sign up | "Terms and Conditions" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpTermsLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-21 | added | `auth_signUp_privacyLink` | Auth | Sign up | "Privacy Policy" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpPrivacyLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
+| 2026-12-21 | added | `rides_rideDetails_chatUnreadBadge` | Rides | Ride Details | Unread messages from the rider on the chat button | `ChatUnreadBadge` | read | `RidesWidgetKeys.detailsChatUnreadBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-21 | added | `rides_activeRide_chatUnreadBadge` | Rides | Active Ride | Unread messages from the rider on the chat button | `ChatUnreadBadge` | read | `RidesWidgetKeys.activeChatUnreadBadge` | `lib/features/rides/presentation/screens/active_ride_screen.dart` |
 | 2026-12-15 | added | `common_map_recenterButton` | Common | Map focus button | Fit the map on its route / pins, only on a map that also shows the my location button | `MapFocusButton.recenter` | tap | `CommonWidgetKeys.mapRecenterButton` | `lib/core/widgets/maps/map_focus_button.dart` |
 | 2026-12-15 | added | `common_bottomNav_logoButton` | Common | Bottom navigation | LUX logo, opens Ongoing Rides | `AppBottomNavBar` | tap | `CommonWidgetKeys.bottomNavLogoButton` | `lib/core/widgets/bottom_nav_bar/app_bottom_nav_bar.dart` |
 | 2026-12-15 | added | `rides_ongoingRides_page` | Rides | Ongoing Rides | Page root | `Scaffold` | wait | `RidesWidgetKeys.ongoingPage` | `lib/features/rides/presentation/screens/ongoing_rides_screen.dart` |
@@ -793,6 +795,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Cancellation reason | `AppDetailRow` | read | `rides_rideDetails_cancellationReasonRow` | `RidesWidgetKeys.detailsCancellationReasonRow` |
 | Rider | `RideRiderHeader` | read | `rides_rideDetails_riderTile` | `RidesWidgetKeys.detailsRiderTile` |
 | Chat with rider | `AppCircleButton` | tap | `rides_rideDetails_chatButton` | `RidesWidgetKeys.detailsChatButton` |
+| Unread messages from the rider on the chat button | `ChatUnreadBadge` | read | `rides_rideDetails_chatUnreadBadge` | `RidesWidgetKeys.detailsChatUnreadBadge` |
 | Call rider | `AppCircleButton` | tap | `rides_rideDetails_callButton` | `RidesWidgetKeys.detailsCallButton` |
 | Vehicle | `Row` | read | `rides_rideDetails_vehicleRow` | `RidesWidgetKeys.detailsVehicleRow` |
 | Trip card (time, stops, note) | `RideTripCard` | read | `rides_rideDetails_routeBox` | `RidesWidgetKeys.detailsRouteBox` |
@@ -860,6 +863,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Ride type title | `Text` | read | `rides_activeRide_titleText` | `RidesWidgetKeys.activeTitleText` |
 | Rider photo, name and rating | `RideRiderHeader` | read | `rides_activeRide_riderHeader` | `RidesWidgetKeys.activeRiderHeader` |
 | Chat with rider | `AppCircleButton` | tap | `rides_activeRide_chatButton` | `RidesWidgetKeys.activeChatButton` |
+| Unread messages from the rider on the chat button | `ChatUnreadBadge` | read | `rides_activeRide_chatUnreadBadge` | `RidesWidgetKeys.activeChatUnreadBadge` |
 | Call rider | `AppCircleButton` | tap | `rides_activeRide_callButton` | `RidesWidgetKeys.activeCallButton` |
 | Booking ID | `Text` | read | `rides_activeRide_bookingIdText` | `RidesWidgetKeys.activeBookingIdText` |
 | Booked on | `Text` | read | `rides_activeRide_bookedOnText` | `RidesWidgetKeys.activeBookedOnText` |

@@ -8,6 +8,7 @@ import 'domain/repositories/chat_repository.dart';
 import 'domain/use_cases/chat_use_case.dart';
 import 'presentation/bloc/chat/chat_cubit.dart';
 import 'presentation/bloc/conversations/conversations_cubit.dart';
+import 'presentation/bloc/peer_unread/peer_unread_cubit.dart';
 import 'presentation/bloc/unread_chats/unread_chats_cubit.dart';
 
 /// Chat feature (same code in the customer and driver apps; only
@@ -42,6 +43,7 @@ void injectChat() {
     ..registerLazySingleton(() => ChatUseCase(getIt()))
     ..registerFactory(() => ConversationsCubit(chatUseCase: getIt()))
     ..registerFactory(() => UnreadChatsCubit(chatUseCase: getIt()))
+    ..registerFactory(() => PeerUnreadCubit(chatUseCase: getIt()))
     ..registerFactoryParam<ChatCubit, String, void>(
       (peerId, _) => ChatCubit(peerId: peerId, chatUseCase: getIt()),
     );
