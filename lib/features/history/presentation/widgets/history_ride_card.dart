@@ -8,7 +8,7 @@ import '../../../rides/domain/entities/ride.dart';
 import '../../../rides/presentation/widgets/ride_status_label.dart';
 
 /// A ride on History's Completed / Cancelled tab: route, pickup time, the
-/// ride's status and its total from the fare breakdown (else the estimate; hidden without either). Tapping it calls [onTap]
+/// ride's status and the driver's amount (hidden when missing, cancelled or rejected). Tapping it calls [onTap]
 /// (the History screen opens Ride Details).
 class HistoryRideCard extends StatelessWidget {
   const HistoryRideCard({required this.ride, this.onTap, super.key});
@@ -19,7 +19,7 @@ class HistoryRideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = ride.tripStatus;
-    final total = ride.fareTotal;
+    final total = ride.driverEarning;
     return RideSummaryCard(
       pickup: ride.pickup ?? AppStrings.emptyValue,
       dropOff: ride.dropOff,

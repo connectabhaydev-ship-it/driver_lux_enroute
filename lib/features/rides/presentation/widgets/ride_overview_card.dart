@@ -49,7 +49,7 @@ class RideOverviewCard extends StatelessWidget {
         key: vehicleKey,
         name: vehicle.name ?? AppStrings.emptyValue,
         imageUrl: vehicle.imageUrl,
-        fare: ride.fareTotal,
+        fare: ride.driverEarning,
         currencyCode: ride.currencyCode,
         minutes: trip.minutes,
         miles: trip.miles,

@@ -21,8 +21,8 @@ abstract final class AppConstants {
 
   // Debug login: prefilled on Login in debug, non-production builds only
   // (gated by `EnvironmentConfig.debugEmail`). Empty strings turn it off.
-  static const String debugEmail = 'test@yopmail.com';
-  static const String debugPassword = 'Test@123';
+  static const String debugEmail = 'william@yopmail.com';
+  static const String debugPassword = 'Qwerty@1234';
 
   // Pagination
   static const int defaultPage = 1;

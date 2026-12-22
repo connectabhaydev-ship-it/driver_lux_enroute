@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-21 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-22 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**295 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
+**290 keys** · 35 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,11 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareSubtotalRow` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareTotalRow` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareRow_<key>` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-22 | removed (driver amount shows only on completed rides) | `rides_rideRequest_earningRow` | Rides | Ride Request (Ride Details, open offer) |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
+| 2026-12-22 | removed (driver amount shows only on completed rides) | `rides_rideOffer_earningRow` | Rides | Ride offer dialog |  |  |  |  | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-21 | added | `auth_signUp_termsLink` | Auth | Sign up | "Terms and Conditions" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpTermsLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-21 | added | `auth_signUp_privacyLink` | Auth | Sign up | "Privacy Policy" link in the checkbox label | `Text` | tap | `AuthWidgetKeys.signUpPrivacyLink` | `lib/features/auth/presentation/screens/sign_up_screen.dart` |
 | 2026-12-21 | added | `rides_rideDetails_chatUnreadBadge` | Rides | Ride Details | Unread messages from the rider on the chat button | `ChatUnreadBadge` | read | `RidesWidgetKeys.detailsChatUnreadBadge` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -60,7 +65,6 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-11 | added | `rides_rideOffer_closeButton` | Rides | Ride offer dialog | Close | `AppCircleButton` | tap | `RidesWidgetKeys.offerCloseButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_dateTimeText` | Rides | Ride offer dialog | Pickup date and time | `Text` | read | `RidesWidgetKeys.offerDateTimeText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_routeBox` | Rides | Ride offer dialog | Pickup and drop-off | `RouteCard` | read | `RidesWidgetKeys.offerRouteBox` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
-| 2026-12-11 | added | `rides_rideOffer_earningRow` | Rides | Ride offer dialog | Your earning | `AppDetailRow` | read | `RidesWidgetKeys.offerEarningRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_vehicleRow` | Rides | Ride offer dialog | Vehicle, trip and fare | `RideVehicleRow` | read | `RidesWidgetKeys.offerVehicleRow` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_countdownText` | Rides | Ride offer dialog | Time left to answer | `Text` | read | `RidesWidgetKeys.offerCountdownText` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
 | 2026-12-11 | added | `rides_rideOffer_rejectButton` | Rides | Ride offer dialog | Reject | `DeclineRideLink` | tap | `RidesWidgetKeys.offerRejectButton` | `lib/features/rides/presentation/widgets/ride_offer_dialog.dart` |
@@ -104,7 +108,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `history_history_emptyState_<tab>` | History | History | No rides on a tab, by tab (completed, cancelled) | `AppEmptyState` | read | `HistoryWidgetKeys.emptyState(String tab)` | `lib/features/history/presentation/screens/history_screen.dart` |
 | 2026-12-09 | added | `history_history_rideCard_<id>` | History | History | Ride card by booking id | `RideSummaryCard` | read | `HistoryWidgetKeys.rideCard(String id)` | `lib/features/history/presentation/screens/history_screen.dart` |
 | 2026-12-09 | added | `history_history_statusLabel_<id>` | History | History | Ride status by booking id | `AppStatusLabel` | read | `HistoryWidgetKeys.statusLabel(String id)` | `lib/features/history/presentation/screens/history_screen.dart` |
-| 2026-12-09 | added | `history_history_amountText_<id>` | History | History | Ride's fare total by booking id | `Text` | read | `HistoryWidgetKeys.amountText(String id)` | `lib/features/history/presentation/screens/history_screen.dart` |
+| 2026-12-09 | added | `history_history_amountText_<id>` | History | History | Driver's amount by booking id | `Text` | read | `HistoryWidgetKeys.amountText(String id)` | `lib/features/history/presentation/screens/history_screen.dart` |
 | 2026-12-09 | added | `rides_upcomingRides_scrollView` | Rides | Upcoming Rides | Scrollable content | `CustomScrollView` | scroll | `RidesWidgetKeys.scrollView` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-09 | added | `rides_upcomingRides_emptyState` | Rides | Upcoming Rides | No upcoming rides | `AppEmptyState` | read | `RidesWidgetKeys.emptyState` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
 | 2026-12-09 | added | `rides_upcomingRides_rideCard_<id>` | Rides | Upcoming Rides | Ride card by booking id | `RideSummaryCard` | tap, read | `RidesWidgetKeys.rideCard(String id)` | `lib/features/rides/presentation/widgets/upcoming_rides_list.dart` |
@@ -129,10 +133,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `rides_rideDetails_meetAndGreetNameRow` | Rides | Ride Details | Meet & greet name | `Text (trip card)` | read | `RidesWidgetKeys.detailsMeetAndGreetNameRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_boosterSeatRow` | Rides | Ride Details | Kids booster seat | `AppCheckbox` | read | `RidesWidgetKeys.detailsBoosterSeatRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_notesText` | Rides | Ride Details | Notes | `Text` | read | `RidesWidgetKeys.detailsNotesText` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
-| 2026-12-09 | added | `rides_rideDetails_fareSubtotalRow` | Rides | Ride Details | Fare subtotal | `AppDetailRow` | read | `RidesWidgetKeys.detailsFareSubtotalRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
-| 2026-12-09 | added | `rides_rideDetails_fareTotalRow` | Rides | Ride Details | Fare total | `AppDetailRow` | read | `RidesWidgetKeys.detailsFareTotalRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_cancelRideButton` | Rides | Ride Details | Cancel Ride | `AppTextLink` | tap | `RidesWidgetKeys.detailsCancelRideButton` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
-| 2026-12-09 | added | `rides_rideDetails_fareRow_<key>` | Rides | Ride Details | Fare line by fare key | `AppDetailRow` | read | `RidesWidgetKeys.detailsFareRow(String key)` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideDetails_goToRideButton` | Rides | Ride Details | Go to Ride (opens Active Ride) | `AppButton` | tap | `RidesWidgetKeys.detailsGoToRideButton` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_cancelRide_dialog` | Rides | Cancel ride dialog | Dialog root | `AppDialog` | wait | `RidesWidgetKeys.cancelDialog` | `lib/features/rides/presentation/widgets/cancel_ride_dialog.dart` |
 | 2026-12-09 | added | `rides_cancelRide_confirmButton` | Rides | Cancel ride dialog | Yes, Cancel | `AppButton` | tap | `RidesWidgetKeys.cancelConfirmButton` | `lib/features/rides/presentation/widgets/cancel_ride_dialog.dart` |
@@ -141,7 +142,6 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | 2026-12-09 | added | `rides_rideRequest_page` | Rides | Ride Request (Ride Details, open offer) | Page root | `Scaffold` | wait | `RidesWidgetKeys.requestPage` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideRequest_map` | Rides | Ride Request (Ride Details, open offer) | Route map | `RideRouteMap` | read | `RidesWidgetKeys.requestMap` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideRequest_dateTimeText` | Rides | Ride Request (Ride Details, open offer) | Pickup date & time | `Text` | read | `RidesWidgetKeys.requestDateTimeText` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
-| 2026-12-09 | added | `rides_rideRequest_earningRow` | Rides | Ride Request (Ride Details, open offer) | Driver's earning | `AppDetailRow` | read | `RidesWidgetKeys.requestEarningRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideRequest_riderTile` | Rides | Ride Request (Ride Details, open offer) | Rider | `RideRiderHeader` | read | `RidesWidgetKeys.requestRiderTile` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideRequest_vehicleRow` | Rides | Ride Request (Ride Details, open offer) | Vehicle and fare | `RideVehicleRow` | read | `RidesWidgetKeys.requestVehicleRow` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-09 | added | `rides_rideRequest_routeBox` | Rides | Ride Request (Ride Details, open offer) | Trip card (time, stops, note) | `RideTripCard` | read | `RidesWidgetKeys.requestRouteBox` | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -747,7 +747,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | No rides on a tab, by tab (completed, cancelled) | `AppEmptyState` | read | `history_history_emptyState_<tab>` | `HistoryWidgetKeys.emptyState(String tab)` |
 | Ride card by booking id | `RideSummaryCard` | read | `history_history_rideCard_<id>` | `HistoryWidgetKeys.rideCard(String id)` |
 | Ride status by booking id | `AppStatusLabel` | read | `history_history_statusLabel_<id>` | `HistoryWidgetKeys.statusLabel(String id)` |
-| Ride's fare total by booking id | `Text` | read | `history_history_amountText_<id>` | `HistoryWidgetKeys.amountText(String id)` |
+| Driver's amount by booking id | `Text` | read | `history_history_amountText_<id>` | `HistoryWidgetKeys.amountText(String id)` |
 
 ## Rides
 
@@ -808,10 +808,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Meet & greet name | `Text (trip card)` | read | `rides_rideDetails_meetAndGreetNameRow` | `RidesWidgetKeys.detailsMeetAndGreetNameRow` |
 | Kids booster seat | `AppCheckbox` | read | `rides_rideDetails_boosterSeatRow` | `RidesWidgetKeys.detailsBoosterSeatRow` |
 | Notes | `Text` | read | `rides_rideDetails_notesText` | `RidesWidgetKeys.detailsNotesText` |
-| Fare subtotal | `AppDetailRow` | read | `rides_rideDetails_fareSubtotalRow` | `RidesWidgetKeys.detailsFareSubtotalRow` |
-| Fare total | `AppDetailRow` | read | `rides_rideDetails_fareTotalRow` | `RidesWidgetKeys.detailsFareTotalRow` |
 | Cancel Ride | `AppTextLink` | tap | `rides_rideDetails_cancelRideButton` | `RidesWidgetKeys.detailsCancelRideButton` |
-| Fare line by fare key | `AppDetailRow` | read | `rides_rideDetails_fareRow_<key>` | `RidesWidgetKeys.detailsFareRow(String key)` |
 | Go to Ride (opens Active Ride) | `AppButton` | tap | `rides_rideDetails_goToRideButton` | `RidesWidgetKeys.detailsGoToRideButton` |
 | "You can start at 1:30 PM" under a disabled Go to Ride | `Text` | read | `rides_rideDetails_startAtText` | `RidesWidgetKeys.detailsStartAtText` |
 
@@ -842,7 +839,6 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Page root | `Scaffold` | wait | `rides_rideRequest_page` | `RidesWidgetKeys.requestPage` |
 | Route map | `RideRouteMap` | read | `rides_rideRequest_map` | `RidesWidgetKeys.requestMap` |
 | Pickup date & time | `Text` | read | `rides_rideRequest_dateTimeText` | `RidesWidgetKeys.requestDateTimeText` |
-| Driver's earning | `AppDetailRow` | read | `rides_rideRequest_earningRow` | `RidesWidgetKeys.requestEarningRow` |
 | Rider | `RideRiderHeader` | read | `rides_rideRequest_riderTile` | `RidesWidgetKeys.requestRiderTile` |
 | Vehicle and fare | `RideVehicleRow` | read | `rides_rideRequest_vehicleRow` | `RidesWidgetKeys.requestVehicleRow` |
 | Trip card (time, stops, note) | `RideTripCard` | read | `rides_rideRequest_routeBox` | `RidesWidgetKeys.requestRouteBox` |
@@ -884,7 +880,6 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Close | `AppCircleButton` | tap | `rides_rideOffer_closeButton` | `RidesWidgetKeys.offerCloseButton` |
 | Pickup date and time | `Text` | read | `rides_rideOffer_dateTimeText` | `RidesWidgetKeys.offerDateTimeText` |
 | Pickup and drop-off | `RouteCard` | read | `rides_rideOffer_routeBox` | `RidesWidgetKeys.offerRouteBox` |
-| Your earning | `AppDetailRow` | read | `rides_rideOffer_earningRow` | `RidesWidgetKeys.offerEarningRow` |
 | Vehicle, trip and fare | `RideVehicleRow` | read | `rides_rideOffer_vehicleRow` | `RidesWidgetKeys.offerVehicleRow` |
 | Time left to answer | `Text` | read | `rides_rideOffer_countdownText` | `RidesWidgetKeys.offerCountdownText` |
 | Reject | `DeclineRideLink` | tap | `rides_rideOffer_rejectButton` | `RidesWidgetKeys.offerRejectButton` |

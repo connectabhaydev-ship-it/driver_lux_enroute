@@ -492,9 +492,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kDistanceUnitKilometres => 'Km';
 
   @override
-  String get kYourEarning => 'Your earning';
-
-  @override
   String kTripDateTimeHours(String dateTime, String hours) {
     return '$dateTime · $hours';
   }
@@ -929,18 +926,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kAirportDetails => 'Airport Details';
-
-  @override
-  String get kFareBreakdown => 'Fare Breakdown';
-
-  @override
-  String get kSubtotal => 'Subtotal';
-
-  @override
-  String get kTotal => 'Total';
-
-  @override
-  String get kTotalPaid => 'Total paid';
 
   @override
   String get kCancelledBy => 'Cancelled by';

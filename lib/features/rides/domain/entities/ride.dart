@@ -224,8 +224,12 @@ class Ride extends Equatable {
   static num _known(num? actual, num? estimate) =>
       (actual != null && actual > 0) ? actual : (estimate ?? 0);
 
-  /// The ride's total: the fare breakdown's total, else the estimate.
-  num? get fareTotal => fareDetails?.total ?? fare.estimatedAmount;
+  /// The amount shown to the driver: their own share (`driverAmount`), never
+  /// the rider's fare. Only on completed rides: the API sets it once the ride
+  /// is done, so every other status shows no amount (null). No tip: the
+  /// driver app has no tip feature (`tipForDriver` is parsed, never shown).
+  num? get driverEarning =>
+      tripStatus == TripStatus.completed ? driverAmount : null;
 
   /// The fare's ISO currency code (upper case), else the app default.
   String get currencyCode =>

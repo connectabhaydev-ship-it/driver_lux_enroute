@@ -185,24 +185,15 @@ abstract final class RidesWidgetKeys {
     'rides_rideDetails_notesText',
   );
 
-  /// Fare subtotal | AppDetailRow | read | added 2026-12-09
-  static const detailsFareSubtotalRow = ValueKey<String>(
-    'rides_rideDetails_fareSubtotalRow',
-  );
-
-  /// Fare total | AppDetailRow | read | added 2026-12-09
-  static const detailsFareTotalRow = ValueKey<String>(
-    'rides_rideDetails_fareTotalRow',
-  );
+  // removed 2026-12-22: rides_rideDetails_fareSubtotalRow (driver sees only their amount, no fare breakdown)
+  // removed 2026-12-22: rides_rideDetails_fareTotalRow (driver sees only their amount, no fare breakdown)
 
   /// Cancel Ride | AppTextLink | tap | added 2026-12-09
   static const detailsCancelRideButton = ValueKey<String>(
     'rides_rideDetails_cancelRideButton',
   );
 
-  /// Fare line by fare key | AppDetailRow | read | added 2026-12-09
-  static ValueKey<String> detailsFareRow(String key) =>
-      ValueKey<String>('rides_rideDetails_fareRow_$key');
+  // removed 2026-12-22: rides_rideDetails_fareRow_<key> (driver sees only their amount, no fare breakdown)
 
   /// Go to Ride (opens Active Ride) | AppButton | tap | added 2026-12-09
   static const detailsGoToRideButton = ValueKey<String>(
@@ -244,10 +235,7 @@ abstract final class RidesWidgetKeys {
     'rides_rideRequest_dateTimeText',
   );
 
-  /// Driver's earning | AppDetailRow | read | added 2026-12-09
-  static const requestEarningRow = ValueKey<String>(
-    'rides_rideRequest_earningRow',
-  );
+  // removed 2026-12-22: rides_rideRequest_earningRow (driver amount shows only on completed rides)
 
   /// Rider | RideRiderHeader | read | added 2026-12-09
   static const requestRiderTile = ValueKey<String>(
@@ -370,8 +358,7 @@ abstract final class RidesWidgetKeys {
   /// Pickup and drop-off | RouteCard | read | added 2026-12-11
   static const offerRouteBox = ValueKey<String>('rides_rideOffer_routeBox');
 
-  /// Your earning | AppDetailRow | read | added 2026-12-11
-  static const offerEarningRow = ValueKey<String>('rides_rideOffer_earningRow');
+  // removed 2026-12-22: rides_rideOffer_earningRow (driver amount shows only on completed rides)
 
   /// Vehicle, trip and fare | RideVehicleRow | read | added 2026-12-11
   static const offerVehicleRow = ValueKey<String>('rides_rideOffer_vehicleRow');

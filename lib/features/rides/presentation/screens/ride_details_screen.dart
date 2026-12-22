@@ -7,7 +7,6 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
-import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
@@ -20,7 +19,6 @@ import '../widgets/cancel_ride_link.dart';
 import '../widgets/ride_airport_card.dart';
 import '../widgets/ride_assignment_listener.dart';
 import '../widgets/ride_contact_actions.dart';
-import '../widgets/ride_fare_breakdown.dart';
 import '../widgets/ride_offer_countdown.dart';
 import '../widgets/ride_overview_card.dart';
 import '../widgets/ride_route_map.dart';
@@ -33,14 +31,14 @@ import 'active_ride_screen.dart';
 /// Ride Details (no driver design yet; built after the customer's Trip
 /// Details): route map, pickup time and status (who cancelled, under it),
 /// the rider, vehicle and route, the booking choices, notes, airport details,
-/// fare breakdown and "Cancel Ride" while the ride can still be given up (not
+/// and "Cancel Ride" while the ride can still be given up (not
 /// once the driver rejected or cancelled it). A cancelled ride hands the
 /// answer to [onAnswer] (the list removes it without a refetch), then pops.
 /// An accepted ride that can still move on has "Go to Ride", which replaces
 /// this screen with Active Ride (its steps reach the list via [onProgress]).
 ///
 /// An open offer ([Ride.isRequest]) shows the same page with the booking
-/// type as title, the driver's earning, the rider's name only (no contact)
+/// type as title, the rider's name only (no contact)
 /// and, pinned at the bottom, the time left to answer, "Accept" and "Reject"
 /// (after a confirm). When the offer runs out it returns to Upcoming Rides.
 /// On an answer it hands it to [onAnswer] and is replaced: by Active Ride once
@@ -187,11 +185,8 @@ class _RideDetailsView extends StatelessWidget {
         ? ride.dispatch.driverStatusModifiedAt ?? ride.cancellation.cancelledAt
         : ride.cancellation.cancelledAt;
     final cancellation = ride.cancellation;
-    final fareDetails = ride.fareDetails;
     // An open offer keeps its own Appium keys.
     final isOffer = ride.isRequest;
-    final earning = ride.driverAmount;
-    final currencyCode = ride.currencyCode;
     return AppScaffold(
       key: isOffer ? RidesWidgetKeys.requestPage : RidesWidgetKeys.detailsPage,
       appBar: AppAppBar(
@@ -266,17 +261,6 @@ class _RideDetailsView extends StatelessWidget {
                     overdueKey: RidesWidgetKeys.detailsOverdueBadge,
                   ),
                 ],
-                if (isOffer && earning != null && earning > 0) ...[
-                  AppSpacing.vGapSmd,
-                  AppDetailRow(
-                    key: RidesWidgetKeys.requestEarningRow,
-                    label: l10n.kYourEarning,
-                    value: CurrencyUtils.format(
-                      earning,
-                      currencyCode: currencyCode,
-                    ),
-                  ),
-                ],
                 if (isRejected || (ride.status?.isCancelled ?? false)) ...[
                   // A rejected ride is the driver's own answer: no "by" row.
                   if (!isRejected)
@@ -315,18 +299,6 @@ class _RideDetailsView extends StatelessWidget {
               RideAirportCard(
                 key: RidesWidgetKeys.detailsAirportCard,
                 ride: ride,
-              ),
-            ],
-            if (fareDetails != null && fareDetails.charges.isNotEmpty) ...[
-              AppSpacing.vGapLg,
-              Text(l10n.kFareBreakdown, style: text.titleMedium),
-              AppSpacing.vGapMd,
-              RideFareBreakdown(
-                fare: fareDetails,
-                currencyCode: currencyCode,
-                totalLabel: ride.tripStatus == TripStatus.completed
-                    ? l10n.kTotalPaid
-                    : null,
               ),
             ],
             if (ride.canProgress) ...[

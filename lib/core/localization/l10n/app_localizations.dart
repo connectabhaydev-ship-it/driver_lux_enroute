@@ -985,12 +985,6 @@ abstract class AppLocalizations {
   /// **'Km'**
   String get kDistanceUnitKilometres;
 
-  /// No description provided for @kYourEarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Your earning'**
-  String get kYourEarning;
-
   /// Hourly ride: pickup date and time, then the booked hours, e.g. "Tue, 13 Oct · 9:00 AM · 3 hours".
   ///
   /// In en, this message translates to:
@@ -1758,30 +1752,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Airport Details'**
   String get kAirportDetails;
-
-  /// Ride Details: Fare Breakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Fare Breakdown'**
-  String get kFareBreakdown;
-
-  /// Ride Details: Subtotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Subtotal'**
-  String get kSubtotal;
-
-  /// Ride Details: Total.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get kTotal;
-
-  /// Ride Details: total row label once the ride is completed.
-  ///
-  /// In en, this message translates to:
-  /// **'Total paid'**
-  String get kTotalPaid;
 
   /// Ride Details: Cancelled by.
   ///

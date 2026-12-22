@@ -135,7 +135,6 @@ void main() {
       RidesWidgetKeys.offerCloseButton,
       RidesWidgetKeys.offerDateTimeText,
       RidesWidgetKeys.offerRouteBox,
-      RidesWidgetKeys.offerEarningRow,
       RidesWidgetKeys.offerVehicleRow,
       RidesWidgetKeys.offerRejectButton,
       RidesWidgetKeys.offerAcceptButton,

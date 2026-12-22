@@ -8,7 +8,6 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/extensions/extensions.dart';
 import '../../../../core/network/network.dart';
-import '../../../../core/utils/utils.dart';
 import '../../../../core/widget_keys/widget_keys.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../injection_container.dart';
@@ -23,8 +22,7 @@ import 'ride_offer_countdown.dart';
 import 'ride_vehicle_row.dart';
 import 'ride_watch.dart';
 
-/// A new ride offer over any screen: vehicle and fare, then pickup time,
-/// earning and route, the time left to answer, Accept and a red Reject link
+/// A new ride offer over any screen: vehicle, then pickup time and route, the time left to answer, Accept and a red Reject link
 /// (after a confirm). The ✕, back or a tap outside closes it
 /// without answering (the offer stays in Upcoming Rides), except while an
 /// answer is being sent. It closes by itself when the offer expires or is
@@ -233,8 +231,8 @@ class _RideOfferViewState extends State<_RideOfferView> {
       );
 }
 
-/// What the driver needs to decide: the vehicle and fare on top, then one
-/// card with the pickup time, earning and route.
+/// What the driver needs to decide: the vehicle on top, then one card with
+/// the pickup time and route.
 class _OfferDetails extends StatelessWidget {
   const _OfferDetails({required this.ride});
 
@@ -242,7 +240,6 @@ class _OfferDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final earning = ride.driverAmount;
     final vehicle = ride.vehicle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,7 +250,7 @@ class _OfferDetails extends StatelessWidget {
               key: RidesWidgetKeys.offerVehicleRow,
               name: vehicle.name ?? AppStrings.emptyValue,
               imageUrl: vehicle.imageUrl,
-              fare: ride.fareTotal,
+              fare: ride.driverEarning,
               currencyCode: ride.currencyCode,
               minutes: ride.tripMinutes,
               miles: ride.tripMiles,
@@ -278,18 +275,6 @@ class _OfferDetails extends StatelessWidget {
                 key: RidesWidgetKeys.offerDateTimeText,
                 style: context.text.titleMedium,
               ),
-              if (earning != null && earning > 0) ...[
-                AppSpacing.vGapXs,
-                AppDetailRow(
-                  key: RidesWidgetKeys.offerEarningRow,
-                  emphasized: true,
-                  label: context.l10n.kYourEarning,
-                  value: CurrencyUtils.format(
-                    earning,
-                    currencyCode: ride.currencyCode,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

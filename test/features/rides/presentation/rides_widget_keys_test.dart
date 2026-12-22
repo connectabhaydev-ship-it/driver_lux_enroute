@@ -8,7 +8,6 @@ import 'package:driver_lux_enroute/core/services/location_service/geo_point.dart
 import 'package:driver_lux_enroute/core/services/maps_service/maps_service.dart';
 import 'package:driver_lux_enroute/core/widget_keys/widget_keys.dart';
 import 'package:driver_lux_enroute/core/widgets/widgets.dart';
-import 'package:driver_lux_enroute/features/rides/domain/entities/fare_details.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_cancellation.dart';
 import 'package:driver_lux_enroute/features/rides/domain/entities/ride_dispatch.dart';
@@ -220,13 +219,7 @@ void main() {
         firstName: 'Sam Rider',
         mobile: '+15550100',
       ),
-      fareDetails: const FareDetails(
-        total: 60,
-        subtotal: 70,
-        totalDiscount: 10,
-        charges: [FareCharge(key: 'baseFare', label: 'Base fare', amount: 70)],
-        discounts: [FareCharge(key: 'coupon', label: 'Coupon', amount: 10)],
-      ),
+      driverAmount: 45,
     );
     await tester.pumpWidget(authApp(RideDetailsScreen(ride: full)));
     await tester.pumpAndSettle();
@@ -250,10 +243,6 @@ void main() {
       RidesWidgetKeys.detailsMeetAndGreetNameRow,
       RidesWidgetKeys.detailsBoosterSeatRow,
       RidesWidgetKeys.detailsNotesText,
-      RidesWidgetKeys.detailsFareRow('baseFare'),
-      RidesWidgetKeys.detailsFareSubtotalRow,
-      RidesWidgetKeys.detailsFareRow('coupon'),
-      RidesWidgetKeys.detailsFareTotalRow,
       RidesWidgetKeys.detailsCancelRideButton,
     ]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
@@ -431,7 +420,6 @@ void main() {
       RidesWidgetKeys.requestPage,
       RidesWidgetKeys.requestMap,
       RidesWidgetKeys.requestDateTimeText,
-      RidesWidgetKeys.requestEarningRow,
       RidesWidgetKeys.requestRiderTile,
       RidesWidgetKeys.requestVehicleRow,
       RidesWidgetKeys.requestRouteBox,

@@ -14,7 +14,6 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../generated/assets.gen.dart';
 import '../../../../injection_container.dart';
 import '../../../rides/domain/entities/ride.dart';
-import '../../../rides/domain/entities/ride_fare.dart';
 import '../../../rides/presentation/args/ride_args.dart';
 import '../../../rides/presentation/screens/ride_details_screen.dart';
 import '../../../rides/presentation/widgets/ride_list_view.dart';
@@ -167,7 +166,7 @@ class _EndedRidesTabState extends State<_EndedRidesTab> {
               dropOff: AppStrings.emptyValue,
               scheduledAt: DateTime.fromMillisecondsSinceEpoch(0),
               status: tab.status,
-              fare: const RideFare(estimatedAmount: 0),
+              driverAmount: 0,
             ),
           ),
           itemBuilder: (context, ride) => HistoryRideCard(

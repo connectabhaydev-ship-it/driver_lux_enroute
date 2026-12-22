@@ -185,7 +185,7 @@
   "kPageNotFoundMessage": "This page doesn't exist or is no longer available.",
   "kGoBack": "Go Back",
   "kMoreOptions": "More options",
-  "kTripDurationDistance": "{minutes}\u00A0min - {distance}\u00A0{unit}",
+  "kTripDurationDistance": "{minutes} min - {distance} {unit}",
   "@kTripDurationDistance": {
     "placeholders": {
       "minutes": {
@@ -201,7 +201,6 @@
   },
   "kDistanceUnitMiles": "mi",
   "kDistanceUnitKilometres": "Km",
-  "kYourEarning": "Your earning",
   "kTripDateTimeHours": "{dateTime} · {hours}",
   "@kTripDateTimeHours": {
     "description": "Hourly ride: pickup date and time, then the booked hours, e.g. \"Tue, 13 Oct · 9:00 AM · 3 hours\".",
@@ -488,22 +487,6 @@
   "kAirportDetails": "Airport Details",
   "@kAirportDetails": {
     "description": "Ride Details: heading of the airport card (customer name, terminal, flight)."
-  },
-  "kFareBreakdown": "Fare Breakdown",
-  "@kFareBreakdown": {
-    "description": "Ride Details: Fare Breakdown."
-  },
-  "kSubtotal": "Subtotal",
-  "@kSubtotal": {
-    "description": "Ride Details: Subtotal."
-  },
-  "kTotal": "Total",
-  "@kTotal": {
-    "description": "Ride Details: Total."
-  },
-  "kTotalPaid": "Total paid",
-  "@kTotalPaid": {
-    "description": "Ride Details: total row label once the ride is completed."
   },
   "kCancelledBy": "Cancelled by",
   "@kCancelledBy": {
