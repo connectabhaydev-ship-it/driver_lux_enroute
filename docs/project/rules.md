@@ -275,6 +275,10 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 ## Git
 - Branches: `feature/YYYY-MM-DD-<name>`, `fix/YYYY-MM-DD-<name>`, created from the **branch currently checked out**, unless the developer names another base. Never switch to `main` first.
 
+## Backups
+- All backups (project copies, git bundles, env files) are stored in `~/Documents/backups/`, never inside `~/AndroidStudioProjects/`. If you find one there, move it to `~/Documents/backups/`.
+- A full backup is a dated folder `~/Documents/backups/LuxEnroute-YYYY-MM-DD/` with both apps: a source copy without build outputs (`build/`, `.dart_tool/`, `.gradle/`, `ios/Pods/`), env files included, plus a verified `git bundle create <app>-all-branches.bundle --all`. One-off bundles and env copies go in `~/Documents/backups/LuxEnroute-misc/`.
+
 ## Daily status report (DSR)
 - A DSR covers **every commit made that day on all branches** (`git log --all --since=<date>`), plus uncommitted work, never only the current branch.
 - Keep it brief: the number of points asked for, one line each, grouped by feature/branch. Only work done; no pending/blocked items.
