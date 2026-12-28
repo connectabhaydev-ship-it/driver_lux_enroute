@@ -199,7 +199,7 @@ void main() {
     (tester) async {
       const inset = AppSpacing.inputHorizontal;
       // Material insets plain text by the outline border's own gap as well.
-      final textInset = inset + const OutlineInputBorder().gapPadding;
+      const textInset = inset + const OutlineInputBorder().gapPadding;
       final path = Assets.svgs.lock.path;
       Rect field() => tester.getRect(find.byType(InputDecorator));
 
