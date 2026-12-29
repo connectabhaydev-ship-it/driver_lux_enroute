@@ -1,8 +1,8 @@
 # Appium Key Mapping
 
-Generated 2026-12-22 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
+Generated 2026-12-29 from the widget-keys classes in `lib/core/widget_keys/` by `tool/generate_key_mapping.py`. **Do not edit by hand**: change the keys file and re-run the script. Spreadsheet version: `docs/appium_keys_mapping.xlsx`.
 
-**290 keys** · 35 of them are key builders that end with an id (shown as `<id>`).
+**291 keys** · 36 of them are key builders that end with an id (shown as `<id>`).
 
 ## How to use
 
@@ -17,6 +17,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 
 | Date | Change | Key | Feature | Screen | Widget (element) | Type | Action | Dart | File |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29 | added | `auth_vehicleDetails_documentErrorText_<name>` | Auth | Vehicle details (sign-up step 3) | Missing image error under a required card (drivingLicense / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | `Text` | read | `AuthWidgetKeys.vehicleDetailsDocumentErrorText( DriverDocument document, )` | `lib/features/auth/presentation/screens/vehicle_details_screen.dart` |
 | 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareSubtotalRow` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareTotalRow` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
 | 2026-12-22 | removed (driver sees only their amount, no fare breakdown) | `rides_rideDetails_fareRow_<key>` | Rides | Ride Details |  |  |  |  | `lib/features/rides/presentation/screens/ride_details_screen.dart` |
@@ -624,6 +625,7 @@ Keys added, renamed or removed after the first rollout (2026-12-01), newest firs
 | Vehicle make | `CustomFormField` | type | `auth_vehicleDetails_vehicleMakeField` | `AuthWidgetKeys.vehicleDetailsVehicleMakeField` |
 | Vehicle name (model) | `CustomFormField` | type | `auth_vehicleDetails_vehicleNameField` | `AuthWidgetKeys.vehicleDetailsVehicleNameField` |
 | Image card per document (vehicleImage / drivingLicense / vehicleRegistrationImage / insuranceImage / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | `AppImageUploadTile` | tap | `auth_vehicleDetails_documentTile_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentTile(DriverDocument document)` |
+| Missing image error under a required card (drivingLicense / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | `Text` | read | `auth_vehicleDetails_documentErrorText_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentErrorText( DriverDocument document, )` |
 | Remove button on a filled image card, shown after tapping it (same documents as the card) | `PressableContainer` | tap | `auth_vehicleDetails_documentDeleteButton_<name>` | `AuthWidgetKeys.vehicleDetailsDocumentDeleteButton( DriverDocument document, )` |
 | Expiry date per document (drivingLicense / vehicleRegistrationImage / insuranceImage) | `AppSelectField` | tap | `auth_vehicleDetails_expiryField_<name>` | `AuthWidgetKeys.vehicleDetailsExpiryField(DriverDocument document)` |
 | "I have an airport permit" | `AppCheckbox` | tap | `auth_vehicleDetails_airportPermitCheckbox` | `AuthWidgetKeys.vehicleDetailsAirportPermitCheckbox` |

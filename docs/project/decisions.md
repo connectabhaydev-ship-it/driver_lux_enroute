@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: what, why, date.
 
+## 2026-12-29 — Vehicle Details errors under the fields, no toast
+Replaces the 2026-12-08 required-field toasts. A missing required image shows its error under the card (`InlineError`, moved from Sign up to `core/widgets`), and Continue / Save scrolls to the first error. Only a missing profile photo still toasts, because that page has no card for it. Now a rule: "Form validation errors".
+
 ## 2026-12-21 — Chat button shows the rider's unread messages
 Mirrored from the customer app (same code). The chat button on Active Ride and Ride Details is `PeerChatButton`, which owns its `PeerUnreadCubit`, so a screen gets the badge just by placing it (`rideContactActions`). `GET /api/v1/chat/unreadCount?peerId=<riderId>` (`data.{ conversationId, unreadMessages }`, counts every ride with that rider) is called only when the screen opens, not on resume or reconnect. After that each new message from the rider adds one without a call: an MQTT `chat` frame or a `newMessage` push (`senderId` = the rider), de-duplicated by `messageId` across both. Opening the chat pauses counting; closing it sets 0 locally (the server's MQTT `read` is processed async). The badge is `ChatUnreadBadge(compact: true)`, a 16 dp circle (`AppSizes.countBadge`); `AppCircleButton` gained an optional `badge`.
 

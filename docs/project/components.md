@@ -18,6 +18,7 @@ Every shared UI component in `lib/core/widgets/` (import `core/widgets/widgets.d
 | `UrlLauncherUtils.open` (`core/utils`) | Open Terms / Privacy / any external link |
 | `CurrencyUtils.format` (`core/utils`) | Fares: `80, USD` → `$80` (decimals only when needed) |
 | `AppSelectField` | Tap-to-choose field (date/time, hours, lists); `autovalidateMode: always` after a submit so the error clears on pick |
+| `InlineError` | Error under a required item that isn't a text field (photo, image card, checkbox), shown after a submit (Sign up, Vehicle Details) |
 | `OtpField` | One-time code boxes |
 | `OutsideTapUnfocus` | Closes the keyboard on a tap outside a field, not on a scroll; built into `CustomFormField` and `OtpField` |
 | `ResendCodeTimer` | "Resend code in 00:30" countdown → "Resend code" link |

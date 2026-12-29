@@ -165,13 +165,18 @@ Same system as the Zippiee driver app. It applies to every task that adds or cha
 - **Every input field has a hint.** Always pass `hintText` (an ARB key), notes and multi-line fields included, even if the design leaves the field empty. Reuse the customer app's hint text when it has one, and end it with "(optional)" when the field is optional.
 - **No helper text under fields.** Don't add hint/rule lines below a field (e.g. "*Use at least 8 characters."), even if a design shows one; no `helperText` either. Requirements are reported by the field's validator error only.
 
+## Form validation errors
+- **Validation errors show under the field, never in a toast.** Text and select fields use their `validator`; anything else that is required (photo, image card, checkbox) has an `InlineError` right below it (`core/widgets/text_fields/`).
+- Submit checks everything in one pass, so all errors show at once, and each clears as soon as its item is fixed. On a form longer than the screen, submit also scrolls to the first error.
+- Error toasts are for API and device failures only. Sole exception: a missing item that isn't on the screen.
+
 ## Cancel and reject actions
 - Cancel, reject and decline are **low priority**: on a screen they are a red text link, never a filled or outlined button: `AppTextLink(color: colors.error, style: AppTextStyles.button)`, centred, **below** the primary button, with no gap between them (the link's line height spaces it). Giving up a ride uses `CancelRideLink`, which adds the spinner (Ride Details, Active Ride); the request card uses the same link, `DeclineRideLink`; Ride Request and the ride offer dialog have their Reject link (the dialog's is a `DeclineRideLink`).
 - The text is **always red** (`colors.error`), in dialogs too: `AppDialog`'s `cancelLabel` does this. Only a postpone action ("Update Later", accent tone) is yellow.
 - Exception: the confirmation step itself (`AppDialog`: "Yes, Cancel", "Yes, Reject") keeps its buttons.
 
 ## Toasts
-- A user-triggered action that succeeds (send/resend code, reset password, save, submit …) shows `alertService.showSuccessMessage(...)` wherever it fits the UX. Failures show `showErrorMessage`.
+- A user-triggered action that succeeds (send/resend code, reset password, save, submit …) shows `alertService.showSuccessMessage(...)` wherever it fits the UX. Failures show `showErrorMessage` (form validation never does, see "Form validation errors").
 - Use the server's readable message when it has one (a string `data`, else `message`). When the API returns only "Success", use an ARB string.
 - No toasts for OTP verification success, silent refreshes, background loads or plain navigation. A repeated identical message must still show (clear it in state first), and a toast must not re-fire on an unrelated state change.
 

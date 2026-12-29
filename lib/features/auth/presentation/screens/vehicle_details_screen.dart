@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +52,15 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   final _registrationFocus = FocusNode();
   final _plateFocus = FocusNode();
 
+  /// Continue / Save was tapped: the required image cards show their errors
+  /// inline from now on, with the fields' own errors.
+  final _showErrors = ValueNotifier<bool>(false);
+
+  /// Finds a card, to scroll to its error.
+  final _documentKeys = {
+    for (final document in DriverDocument.values) document: GlobalKey(),
+  };
+
   /// Field rules for the country of the dial code picked on Sign up.
   late final _rules = VehicleValidators.forDialCode(widget.args.dialCode);
 
@@ -75,6 +86,7 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     _nameFocus.dispose();
     _registrationFocus.dispose();
     _plateFocus.dispose();
+    _showErrors.dispose();
     super.dispose();
   }
 
@@ -135,28 +147,44 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     }
   }
 
+  /// Centres the first item with an error, which may be scrolled out of view.
+  void _reveal(BuildContext target) {
+    // Not awaited: a scroll the user interrupts needs no follow-up.
+    unawaited(
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppMotion.normal,
+        curve: AppMotion.standard,
+      ),
+    );
+  }
+
   void _submit(BuildContext context) {
     context.unfocus();
     final bloc = context.read<VehicleDetailsBloc>();
     final l10n = context.l10n;
-    // Inline errors on the fields, plus a toast with the first error in
-    // screen order (that field may be scrolled out of view).
-    _formKey.currentState!.validate();
-    final fieldError = [
-      _rules.make(_make.text),
-      _rules.model(_name.text),
-      _rules.plateNumber(_plate.text),
-      _rules.registrationNumber(_registration.text),
-    ].nonNulls.firstOrNull;
-    if (fieldError != null) {
-      alertService.showErrorMessage(fieldError);
-      return;
-    }
+    // Everything is checked in one pass, so all errors show at once, each
+    // under its own field or card.
+    _showErrors.value = true;
+    final invalidField = _formKey.currentState!
+        .validateGranularly()
+        .firstOrNull;
     final missing = bloc.state.missingDocument;
-    if (missing != null) {
-      alertService.showErrorMessage(
-        l10n.kDocumentRequired(missing.label(l10n)),
-      );
+    if (invalidField != null || missing != null) {
+      // Every text field sits above the first required card.
+      final target =
+          invalidField?.context ?? _documentKeys[missing]?.currentContext;
+      if (target != null) {
+        _reveal(target);
+      } else if (missing != null) {
+        // Not on this page (the profile photo): no card to show it under.
+        alertService.showErrorMessage(
+          l10n.kDocumentRequired(missing.label(l10n)),
+        );
+      }
       return;
     }
     final account = widget.args.account;
@@ -216,6 +244,7 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
           final expiry = state.expiries[document];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            key: _documentKeys[document],
             children: [
               FieldTitle(document.label(l10n)),
               AppImageUploadTile(
@@ -232,6 +261,14 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                 deleteKey: AuthWidgetKeys.vehicleDetailsDocumentDeleteButton(
                   document,
                 ),
+              ),
+              InlineError(
+                textKey: AuthWidgetKeys.vehicleDetailsDocumentErrorText(
+                  document,
+                ),
+                listenable: _showErrors,
+                visible: () => _showErrors.value && state.isMissing(document),
+                message: l10n.kDocumentRequired(document.label(l10n)),
               ),
               AppSpacing.vGapMd,
               if (document.expiryApiKey != null) ...[

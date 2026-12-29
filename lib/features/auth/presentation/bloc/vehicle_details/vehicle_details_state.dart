@@ -39,15 +39,17 @@ class VehicleDetailsState extends Equatable {
   bool isRequired(DriverDocument document) =>
       document.isRequired || (document.isAirportPermit && hasAirportPermit);
 
+  /// Whether [document] is required but has no image.
+  bool isMissing(DriverDocument document) =>
+      isRequired(document) &&
+      !documents.containsKey(document) &&
+      !documentUrls.containsKey(document);
+
   /// The first required document without an image, in card order; null when
   /// all are set.
   DriverDocument? get missingDocument {
     for (final document in DriverDocument.values) {
-      if (isRequired(document) &&
-          !documents.containsKey(document) &&
-          !documentUrls.containsKey(document)) {
-        return document;
-      }
+      if (isMissing(document)) return document;
     }
     return null;
   }

@@ -21,6 +21,10 @@ class AppAvatar extends StatelessWidget {
     super.key,
   });
 
+  /// How far the badge hangs below the photo; content under an avatar with a
+  /// badge starts below this.
+  static const double badgeOverhang = AppSpacing.smd;
+
   final String? imageUrl;
 
   /// Local image path (a just-picked photo); wins over [imageUrl].
@@ -76,7 +80,7 @@ class AppAvatar extends StatelessWidget {
             children: [
               photo,
               PositionedDirectional(
-                bottom: -AppSpacing.smd,
+                bottom: -badgeOverhang,
                 end: -AppSpacing.sm,
                 child: effectiveBadge,
               ),

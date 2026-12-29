@@ -143,12 +143,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ),
               ),
-              _InlineError(
+              InlineError(
                 textKey: AuthWidgetKeys.signUpPhotoErrorText,
                 listenable: Listenable.merge([_showErrors, _photo]),
                 visible: () => _showErrors.value && _photo.value == null,
                 message: l10n.kDocumentRequired(l10n.kProfilePhoto),
                 center: true,
+                // Clear of the edit button hanging below the photo.
+                padding: const EdgeInsets.only(
+                  top: AppAvatar.badgeOverhang + AppSpacing.xs,
+                  bottom: AppSpacing.xs,
+                ),
               ),
               AppSpacing.vGapLg,
               FieldTitle(l10n.kFullName),
@@ -212,7 +217,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   onChanged: (value) => _acceptedTerms.value = value,
                 ),
               ),
-              _InlineError(
+              InlineError(
                 textKey: AuthWidgetKeys.signUpTermsErrorText,
                 listenable: Listenable.merge([_showErrors, _acceptedTerms]),
                 visible: () => _showErrors.value && !_acceptedTerms.value,
@@ -241,41 +246,4 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
-}
-
-/// A required item's error under it (photo, terms), shown like a field's
-/// validator error once Create Account was tapped.
-class _InlineError extends StatelessWidget {
-  const _InlineError({
-    required this.listenable,
-    required this.visible,
-    required this.message,
-    required this.textKey,
-    this.center = false,
-  });
-
-  /// On the error text, so it is found only while the error shows.
-  final Key textKey;
-  final Listenable listenable;
-  final bool Function() visible;
-  final String message;
-  final bool center;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: listenable,
-    builder: (context, _) => visible()
-        ? Padding(
-            padding: AppSpacing.vXs,
-            child: Text(
-              message,
-              key: textKey,
-              textAlign: center ? TextAlign.center : TextAlign.start,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.error,
-              ),
-            ),
-          )
-        : const SizedBox.shrink(),
-  );
 }

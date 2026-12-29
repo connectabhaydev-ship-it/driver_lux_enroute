@@ -111,6 +111,13 @@ void main() {
       );
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
+    // The photo error sits below the edit button, not under it.
+    expect(
+      tester.getRect(find.byKey(AuthWidgetKeys.signUpPhotoErrorText)).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.byKey(CommonWidgetKeys.avatarEditButton)).bottom,
+      ),
+    );
   });
 
   testWidgets(
@@ -296,6 +303,60 @@ void main() {
     await tester.pump();
     expect(tester.widget<AppImageUploadTile>(card).imageUrl, isNull);
     expect(remove, findsNothing);
+  });
+
+  testWidgets('Vehicle details: an empty submit shows errors under the cards '
+      'and scrolls to the first', (tester) async {
+    await tester.pumpWidget(
+      authApp(
+        const VehicleDetailsScreen(
+          args: VehicleDetailsArgs(
+            account: SignUpParams(
+              fullName: 'Alex',
+              email: 'a@b.co',
+              phone: '+15551234567',
+              password: 'Secret#1',
+              profilePicPath: 'photo.jpg',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    Finder error(DriverDocument d) =>
+        find.byKey(AuthWidgetKeys.vehicleDetailsDocumentErrorText(d));
+    for (final d in DriverDocument.values) {
+      expect(error(d), findsNothing, reason: d.name);
+    }
+    final button = find.byKey(AuthWidgetKeys.vehicleDetailsContinueButton);
+    final make = find.byKey(AuthWidgetKeys.vehicleDetailsVehicleMakeField);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(make.hitTestable(), findsNothing);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(make.hitTestable(), findsOneWidget);
+    for (final d in DriverDocument.values) {
+      expect(
+        error(d),
+        d.isRequired && !d.isPickedOnSignUp ? findsOneWidget : findsNothing,
+        reason: d.name,
+      );
+    }
+
+    // Fields fixed: the next submit scrolls to the first missing card.
+    await tester.enterText(make, 'Toyota');
+    await tester.enterText(
+      find.byKey(AuthWidgetKeys.vehicleDetailsPlateNumberField),
+      '7ABC123',
+    );
+    // Let the focused field finish scrolling itself into view first.
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(error(DriverDocument.idCardInsurance).hitTestable(), findsOneWidget);
   });
 
   testWidgets('Vehicle details: ticking the airport permit shows its card', (

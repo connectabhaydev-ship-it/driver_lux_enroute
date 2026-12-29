@@ -211,6 +211,13 @@ abstract final class AuthWidgetKeys {
   static ValueKey<String> vehicleDetailsDocumentTile(DriverDocument document) =>
       ValueKey<String>('auth_vehicleDetails_documentTile_${document.name}');
 
+  /// Missing image error under a required card (drivingLicense / tcpCertificate / idCardInsurance / vehicleInspection / airportImage) | Text | read | added 2026-12-29
+  static ValueKey<String> vehicleDetailsDocumentErrorText(
+    DriverDocument document,
+  ) => ValueKey<String>(
+    'auth_vehicleDetails_documentErrorText_${document.name}',
+  );
+
   /// Remove button on a filled image card, shown after tapping it (same documents as the card) | PressableContainer | tap | added 2026-12-08
   static ValueKey<String> vehicleDetailsDocumentDeleteButton(
     DriverDocument document,
