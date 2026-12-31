@@ -15,8 +15,8 @@ abstract final class AppFonts {
   static const FontWeight semiBold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
 
-  /// Limits on the phone's font size setting (`TextSettingsLock`). Both are 1, so
-  /// text always shows at the design size. Raise the max to allow larger text.
+  /// Limits on the phone's font size setting (`TextSettingsLock`). Text never
+  /// shrinks below the design size and grows to at most 15% larger.
   static const double minTextScale = 1;
-  static const double maxTextScale = 1;
+  static const double maxTextScale = 1.15;
 }
